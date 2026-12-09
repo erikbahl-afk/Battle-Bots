@@ -36,6 +36,9 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
   bounces into a wall, gets pinned and dies (230 HP wasp chassis). A pivot-jam escape was added (bots wedged against a wall while
   turning now creep free) but the rammer's numbers did not change: test the ram plate on a sturdier chassis (brawler/doorstop) and
   with hit-and-run tactics before changing weapon numbers again. Per-hit ram damage is, if anything, already high.
+- `bruiser` (same ram plate on the 340 HP brawler chassis, targets exposed backs): 11% wins, 5.8 pts, 372 dmg, 0.54 kills —
+  double the wasp rammer but still about half of hammer/flail/nailer on the same budget. So the ram part itself is under par,
+  mainly on hit frequency and finishing. Next levers: shorter re-run cycle, ram damage vs. rear/side facings, cheaper price.
 - Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
 
 ## Known gaps / TODO (rough priority)

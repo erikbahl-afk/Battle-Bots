@@ -83,6 +83,15 @@ export const ARCHETYPES: Archetype[] = [
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Prod nearest' },
     ]),
   },
+  {
+    id: 'bruiser', plan: 'Ram plate on a sturdy box: hit backs and stragglers, shrug off the reply.',
+    build: { name: 'Fender Bender', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_hobby', armor: { front: 'ar_steel' }, mounts: { front: ['wp_ram'] }, bays: ['md_booster'] },
+    tactics: T('Rear-ender', [
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Punish' },
+      { if: 'has(exposed) && dist(exposed) < 12', do: { move: 'charge', target: 'exposed' }, label: 'Hit them in the back' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Ram nearest' },
+    ]),
+  },
   // ───────── mid ─────────
   {
     id: 'disc', plan: 'Vertical disc on a long chassis: big single hits.',
