@@ -16,7 +16,7 @@ import { FakeSim, freshCondition, slotList, type Doom, type Plan, type TruceScri
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(here, '../../seasons/_fixture');
-const START_FUNDS = 4000;
+const START_FUNDS = 6000;
 const T = TEAM_IDS;
 
 // ───────────────────────── arenas ─────────────────────────
@@ -621,7 +621,7 @@ function main() {
       'Between battles each team places workshop orders, spends pit points on repairs and may send one message to one rival.',
       'Truces are promises, not rules. The pact ledger remembers who kept them.',
       'Later rounds are worth more: +15% per round. Sudden death closes a ring on anyone who stalls.',
-      'Fixture season: two rounds of two battles, and a 4,000-credit start so every part family is on the floor.',
+      'Fixture season: two rounds of two battles, and a 6,000-credit start so every part family is on the floor.',
     ],
   });
 
@@ -653,7 +653,7 @@ function main() {
       ? [
         'Sponsor challenge — FIRST BLOOD: 150 credits for the first finishing blow of the round.',
         'Limited stock this round: 2 × Deflector shield, 2 × Optical cloak, 2 × Fusion cell. Sealed bids only.',
-        'All six teams start level on 4,000 credits and no parts.',
+        'All six teams start level on 6,000 credits and no parts.',
       ]
       : [
         'Sponsor challenge — GIANT KILLER: 200 credits for finishing the standings leader.',

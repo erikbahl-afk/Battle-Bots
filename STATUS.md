@@ -29,6 +29,9 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
     manoeuvre loop wider run-ups, consider stagger (brief stun) on big hits.
   - Wedge deals no damage itself by design; needs hazards/walls. Consider: lifted bots take bonus damage, wall-slam credit is already wired.
   - Saw: fragile carrier + slow flank routing. Check `flank` actually reaches the rear before tuning numbers.
+- Latest pass (ram stagger + 30% penetration, lifted bonus ×1.4, hammer 42→36): hammer 32% / nailer 33% / flail 22% / flamer 20% /
+  prodder 18% wins; rammer 1%, wedge 3%, saw 3% — numbers did not move them, so the problem is behavioural (they are not landing
+  hits in a six-bot melee). Trace `charge` for rammers and `flank` for the saw before touching numbers again.
 - Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
 
 ## Known gaps / TODO (rough priority)

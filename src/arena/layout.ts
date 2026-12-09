@@ -299,14 +299,18 @@ export class Layout {
   private build(stamp: Proto[], opts: PlaceOpts, jitter: number): Piece[] | 'dup' | null {
     const orbit = this.nextOrbit;
     const out: Piece[] = [];
-    const seen: Vec[] = [];
+    const seen: Proto[][] = [];
     let image = 0;
     for (const xf of SYM_OPS[this.sym]) {
       const parts = stamp.map((p) => this.xfProto(xf, p));
       const c = { x: parts[0].shape.x, y: parts[0].shape.y };
-      // An image that lands on its own source (piece on a symmetry axis) is not duplicated.
-      if (seen.some((q) => Math.hypot(q.x - c.x, q.y - c.y) < 0.05)) continue;
-      seen.push(c);
+      // An image that lands on its own source (a stamp sitting on a symmetry axis) is not
+      // duplicated. Every part has to coincide: a lopsided group on the axis counts as two
+      // images, which then overlap and are rejected, so the floor stays symmetric.
+      const same = (prev: Proto[]): boolean =>
+        parts.every((p) => prev.some((q) => q.o === p.o && q.h === p.h && Math.hypot(q.shape.x - p.shape.x, q.shape.y - p.shape.y) < 0.05));
+      if (seen.some(same)) continue;
+      seen.push(parts);
       // Motifs are laid out point by point: skip images an earlier call already placed.
       const head = parts[0];
       if (this.pieces.some((q) => q.h === head.h && q.o === head.o && Math.hypot(q.nom.x - c.x, q.nom.y - c.y) < 0.3)) continue;

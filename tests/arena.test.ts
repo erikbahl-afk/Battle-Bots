@@ -522,10 +522,11 @@ test('notes are the public briefing: concrete, complete and without supply-drop 
     const eventsLine = a.notes.find((l) => l.startsWith('Events:'))!;
     // The map line legitimately prints the arena centre; nothing else may carry coordinates.
     const body = a.notes.filter((l) => !l.startsWith('Arena ')).join('\n');
-    for (const e of drops) {
-      assert.ok(!eventsLine.includes(String(e.t)), `${tag} leaks a drop time`);
-      assert.ok(!body.includes(`${e.x}, ${e.y}`), `${tag} leaks a drop position`);
-    }
+    // The supply-drop sentence carries one number only (the count); the forecast uses m:ss
+    // clock times and whole seconds, so no drop time (one decimal) can appear anywhere in it.
+    assert.equal(eventsLine.split('). ')[0].replace(/\D/g, ''), String(drops.length), `${tag} drop sentence carries extra numbers`);
+    assert.ok(!/\d\.\d/.test(eventsLine), `${tag} events line carries a precise time`);
+    for (const e of drops) assert.ok(!body.includes(`${e.x}, ${e.y}`), `${tag} leaks a drop position`);
     const labels: Record<string, string> = { blackout: 'Blackout', storm: 'storm', slick: 'Slick', overdrive: 'Overdrive', hazard_surge: 'Hazard surge' };
     for (const e of a.events) if (e.kind !== 'supply_drop') assert.ok(eventsLine.includes(labels[e.kind]), `${tag} ${e.kind} not announced`);
     // Every hazard kind on the floor is explained, with its count.

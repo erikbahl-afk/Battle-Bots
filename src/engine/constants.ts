@@ -22,11 +22,13 @@ export const C = {
   BODY_FRICTION: 0.25,
 
   // ── collisions ──
-  RAM_MIN_DV: 1.2, // velocity change (m/s) below which a bump does no damage
-  RAM_DMG_PER_DV: 10, // kinetic damage per m/s of velocity change above the threshold
-  RAM_MAX: 110,
+  RAM_MIN_DV: 1.0, // velocity change (m/s) below which a bump does no damage
+  RAM_DMG_PER_DV: 14, // kinetic damage per m/s of velocity change above the threshold
+  RAM_MAX: 140,
   RAM_STRIKER_MIN: 0.25, // share of collision damage dealt by a bot that was not the one closing
   BOOST_SPEED: 1.8, // top-speed multiplier while a booster burns
+  RAM_STAGGER_DMG: 40, // a ram-weapon hit at least this hard rattles the victim's controller
+  RAM_STAGGER_DUR: 0.6,
   RAM_PAIR_CD: 0.3, // seconds before the same pair can damage each other by collision again
   WALL_DMG_SCALE: 0.8,
   PUSH_CREDIT_WINDOW: 5, // seconds a shove/hit earns credit for hazard and pit damage
@@ -40,6 +42,7 @@ export const C = {
   CRIT_CHANCE_PLATED: 0.35,
   CRIT_CHANCE_BARE: 0.8,
   BARE_HULL_MULT: 1.0,
+  LIFTED_BONUS: 1.4, // extra damage taken while propped up on a wedge or held by a lifter
   TOP_FLIPPED_BONUS: 1.25, // extra damage taken while flipped
 
   // ── heat ──

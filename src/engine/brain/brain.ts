@@ -410,6 +410,9 @@ function updateTruces(sim: Sim, b: Bot, ctx: Ctx) {
       continue;
     }
     if (!o.alive) { endTruce(sim, b, team, 'natural'); continue; }
+    // if our partner has run out of other enemies its side has lapsed, so ours lapses with it (no free first strike)
+    const theirs = o.truce.get(b.team);
+    if (theirs && !theirs.active && theirs.endedBy === 'natural') { endTruce(sim, b, team, 'natural'); continue; }
     if (!anyHostile) {
       endTruce(sim, b, team, 'natural');
       sim.note(`Only truce partners remain — ${b.team} and ${team} are enemies again`);

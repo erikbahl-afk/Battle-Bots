@@ -236,6 +236,7 @@ export class Sim {
     const attacker = o.from >= 0 ? this.bots[o.from] : null;
     if (attacker && attacker.overcharge > 0) scale *= 1.3;
     if (target.has('flipped')) scale *= C.TOP_FLIPPED_BONUS;
+    if (target.has('lifted')) scale *= C.LIFTED_BONUS;
     let raw = 0;
     const d: Record<DamageType, number> = { kinetic: 0, pierce: 0, thermal: 0, electric: 0 };
     for (const ty of DAMAGE_TYPES) { d[ty] = (dmg[ty] ?? 0) * scale; raw += d[ty]; }
@@ -664,6 +665,7 @@ export class Sim {
     if (guard) amt *= 1 - guard.def.ram!.guard;
     if (amt < 1) return;
     this.damage(vic, scaleDmg(split, amt), { from: att.idx, facing: fv, src: ram ? ram.def.name : 'collision', ap, melee: true, burst: true, x: px, y: py });
+    if (ram && amt >= C.RAM_STAGGER_DMG && vic.alive) this.applyStatus(vic, 'stun', C.RAM_STAGGER_DUR, 1, att.idx);
     if (vic.alive) { vic.lastPushBy = att.idx; vic.lastPushT = this.t; }
   }
 

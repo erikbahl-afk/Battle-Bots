@@ -211,7 +211,7 @@ function describeEvents(arena: ArenaDef): string {
       : 'no supply drops',
   );
   const globals = arena.events.filter((e) => e.kind !== 'supply_drop').sort((a, b) => a.t - b.t);
-  if (!globals.length) parts.push('no arena-wide events are forecast');
+  if (!globals.length) parts.push('No arena-wide events are forecast');
   for (const e of globals) {
     const [label, effect] = EVENT_TEXT[e.kind as Exclude<ArenaEventKind, 'supply_drop'>];
     parts.push(`${label} forecast around ${clock(e.t)} for roughly ${Math.round((e.dur ?? 10) / 5) * 5} s (${effect})`);

@@ -138,7 +138,7 @@ armor('ar_composite', 'Carbon composite', { cost: 300, mass: 6, hp: 130, tier: 3
 
 // ───────────────────────── Weapons: melee ─────────────────────────
 weapon('wp_ram', 'Ram plate', {
-  cost: 60, mass: 8, hp: 120, tier: 1, core: true, kind: 'ram', size: 1, arc: 1.6, range: 0, dmg: { kinetic: 1 }, ram: { mult: 2.0, guard: 0.5 },
+  cost: 60, mass: 8, hp: 120, tier: 1, core: true, kind: 'ram', size: 1, arc: 1.6, range: 0, dmg: { kinetic: 1 }, ap: 0.3, ram: { mult: 2.0, guard: 0.5 },
   desc: 'Doubles collision damage dealt on this side and halves what you take there. Needs speed and mass.',
 });
 weapon('wp_spikes', 'Lance spikes', {
@@ -176,7 +176,7 @@ weapon('wp_crusher', 'Hydraulic crusher', {
   desc: 'Pins a bot for 4 s and drives a spike through its armour.',
 });
 weapon('wp_hammer', 'Pneumatic hammer', {
-  cost: 190, mass: 13, hp: 90, tier: 1, core: true, kind: 'hammer', size: 2, facings: ['top', 'front'], arc: 1.0, range: 0.9, dmg: { kinetic: 42 }, knockback: 100, cooldown: 2.2, energy: 6, topAttack: true,
+  cost: 190, mass: 13, hp: 90, tier: 1, core: true, kind: 'hammer', size: 2, facings: ['top', 'front'], arc: 1.0, range: 0.9, dmg: { kinetic: 36 }, knockback: 100, cooldown: 2.2, energy: 6, topAttack: true,
   desc: 'Overhead blow that lands on TOP armour, wherever the target is facing.',
 });
 weapon('wp_axe', 'Overhead axe', {
