@@ -1,0 +1,72 @@
+// Engine tuning constants. Balance passes edit this file and src/data/catalog.ts only.
+export const C = {
+  // ── time ──
+  DT: 1 / 60,
+  FRAME_DT: 0.05, // replay sampling interval
+
+  // ── physics ──
+  G: 9.8,
+  REF_MASS: 110, // mass at which speed/turn multipliers are 1.0
+  LATERAL_GRIP: 1.0, // sideways friction as a fraction of traction
+  BRAKE_GRIP: 0.9, // braking friction as a fraction of traction
+  ROLL_DRAG: 0.6, // 1/s velocity damping while coasting
+  AIR_DRAG: 0.05,
+  TURN_GAIN: 8, // how hard steering chases the desired yaw rate
+  TURN_TRACTION: 0.9, // share of traction available as steering torque (× half track width)
+  LIFTED_GRIP: 0.15,
+  FLIPPED_GRIP: 0.5,
+  GRAVITY_Z: 14, // vertical gravity for launches (m/s²), tuned for readability rather than realism
+  AIRBORNE_CLEAR: 0.5, // z above which bots fly over other bots
+  LANDING_DMG: 4.5, // kinetic damage per m/s of landing speed
+  RESTITUTION: 0.15,
+  BODY_FRICTION: 0.25,
+
+  // ── collisions ──
+  RAM_MIN_IMPULSE: 140, // N·s below which a bump does no damage
+  RAM_DMG_PER_IMPULSE: 0.035, // kinetic damage per N·s above the threshold
+  RAM_MAX: 70,
+  WALL_DMG_SCALE: 0.5,
+  PUSH_CREDIT_WINDOW: 5, // seconds a shove/hit earns credit for hazard and pit damage
+  KILL_CREDIT_WINDOW: 6,
+
+  // ── damage model ──
+  PERF_FLOOR: 0.4, // performance of a nearly dead component
+  CRIT_SHARE: 0.5, // share of leaked damage also applied to a component on that facing
+  CRIT_CHANCE_PLATED: 0.35,
+  CRIT_CHANCE_BARE: 0.8,
+  BARE_HULL_MULT: 1.0,
+  TOP_FLIPPED_BONUS: 1.25, // extra damage taken while flipped
+
+  // ── heat ──
+  HEAT_CAP: 100,
+  BASE_COOL: 5,
+  OVERHEAT_DUR: 3,
+  HEAT_PER_THERMAL: 0.6, // heat per point of thermal damage that reaches the hull
+  COOK_THRESHOLD: 0.7, // above this fraction of heat cap internals take damage
+  COOK_DPS: 6,
+
+  // ── statuses ──
+  FLIP_TIME: 6,
+  STUN_ENERGY: 0,
+  BURN_DPS: 5,
+
+  // ── brain ──
+  NAV_CELL: 0.75,
+  REPATH: 0.4,
+  ARRIVE_DIST: 0.8,
+  IMMOBILE_SPEED: 0.25,
+
+  // ── sensing ──
+  BASE_SENSE: 0, // detailed sensing radius without a sensor
+  BLACKOUT_RANGE: 6,
+
+  // ── supply crates ──
+  CRATE_RADIUS: 0.9,
+  CRATE_REPAIR: 90,
+  CRATE_ENERGY: 150,
+  CRATE_SHIELD: 80,
+  CRATE_OVERCHARGE_DUR: 10,
+
+  // ── sudden death ──
+  SD_RAMP: 0.08, // extra dps fraction per second spent outside the ring
+} as const;

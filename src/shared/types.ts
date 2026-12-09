@@ -1,0 +1,812 @@
+// Iron Summit — core contracts shared by engine, season layer, lab and viewer.
+// Units: metres, kilograms, seconds, radians. Local bot frame: +x forward, +y left.
+
+// ───────────────────────── Teams ─────────────────────────
+export type TeamId = 'KOR' | 'JPN' | 'GER' | 'USA' | 'FRA' | 'BRA';
+export const TEAM_IDS: TeamId[] = ['KOR', 'JPN', 'GER', 'USA', 'FRA', 'BRA'];
+
+export interface TeamInfo {
+  id: TeamId;
+  country: string; // "South Korea"
+  teamName: string; // "Team South Korea"
+  color: string; // primary identity colour (hex)
+  accent: string; // secondary colour (hex)
+}
+
+// ───────────────────────── Parts ─────────────────────────
+export type Facing = 'front' | 'rear' | 'left' | 'right' | 'top' | 'bottom';
+export type SideFacing = 'front' | 'rear' | 'left' | 'right';
+export type MountFacing = SideFacing | 'top';
+export const FACINGS: Facing[] = ['front', 'rear', 'left', 'right', 'top', 'bottom'];
+export const MOUNT_FACINGS: MountFacing[] = ['front', 'left', 'right', 'rear', 'top'];
+
+export type DamageType = 'kinetic' | 'pierce' | 'thermal' | 'electric';
+export const DAMAGE_TYPES: DamageType[] = ['kinetic', 'pierce', 'thermal', 'electric'];
+export type Dmg = Partial<Record<DamageType, number>>;
+
+/** Hardpoint / weapon size: 1 = small, 2 = medium, 3 = large. */
+export type SizeClass = 1 | 2 | 3;
+
+export type PartCategory =
+  | 'chassis' | 'drive' | 'motor' | 'power' | 'armor'
+  | 'weapon' | 'module' | 'controller' | 'sensor';
+
+export interface PartBase {
+  id: string;
+  name: string;
+  category: PartCategory;
+  /** List price in credits (before market modifiers). */
+  cost: number;
+  mass: number;
+  /** Component hit points (for chassis this is hull HP). */
+  hp: number;
+  tier: 1 | 2 | 3;
+  /** One-line description shown to agents and viewers. */
+  desc: string;
+  /** Always stocked in the shop. */
+  core?: boolean;
+  tags?: string[];
+}
+
+export type ChassisShape = 'box' | 'wedge' | 'tri' | 'disc' | 'long' | 'hex';
+
+export interface ChassisDef extends PartBase {
+  category: 'chassis';
+  shape: ChassisShape;
+  length: number;
+  width: number;
+  /** Max combined mass of every other part. Overload is illegal. */
+  payload: number;
+  /** Hardpoints per facing; each entry is the max size class that hardpoint accepts. */
+  mounts: Partial<Record<MountFacing, SizeClass[]>>;
+  /** Internal module bays. */
+  bays: number;
+  /** Max mass of a single armour plate. */
+  armorCap: number;
+  /** Runs equally well upside-down: immune to the flipped status. */
+  invertible: boolean;
+  /** 0..1 — lower is harder to get a wedge under. */
+  clearance: number;
+  /** Resistance multiplier against flips/launches (1 = normal). */
+  stability: number;
+}
+
+export type DriveKind = 'wheels' | 'tracks' | 'omni' | 'hover' | 'legs';
+
+export interface DriveDef extends PartBase {
+  category: 'drive';
+  kind: DriveKind;
+  /** Friction coefficient: pushing power and resistance to being shoved. */
+  grip: number;
+  /** Multiplier on motor top speed. */
+  speed: number;
+  /** Max yaw rate (rad/s). */
+  turn: number;
+  /** Reverse speed as a fraction of forward speed. */
+  reverse: number;
+  /** Can translate sideways while holding heading. */
+  strafe?: boolean;
+  /** Ignores ground zones (oil, caltrops, glue, shock plates, mines). */
+  floorImmune?: boolean;
+  /** Can cross pits. */
+  crossPits?: boolean;
+  /** Immune to caltrops only. */
+  caltropImmune?: boolean;
+  /** Extra damage multiplier this drive takes from thermal. */
+  thermalWeak?: number;
+  /** Extra chassis payload (kg) granted by this drive (walkers). */
+  payloadBonus?: number;
+}
+
+export interface MotorDef extends PartBase {
+  category: 'motor';
+  /** Stall drive force (N). Actual push is limited by traction. */
+  force: number;
+  /** Free-running top speed (m/s) before drive multiplier. */
+  topSpeed: number;
+}
+
+export interface PowerDef extends PartBase {
+  category: 'power';
+  capacity: number;
+  /** Energy regenerated per second. */
+  regen: number;
+  /** If set, explodes for this much thermal damage to its own bot when destroyed. */
+  volatile?: number;
+}
+
+export interface ArmorDef extends PartBase {
+  category: 'armor';
+  /** Fraction of each damage type blocked while the plate has HP (0..0.95). */
+  resist: Record<DamageType, number>;
+  /** Plate wear multiplier per damage type (default 1): >1 means this type chews the plate up. */
+  wear?: Dmg;
+  /** Damage dealt back to anything that rams / melee-hits this facing. */
+  thorns?: Dmg;
+  /** Fraction of projectile damage bounced back at the shooter. */
+  reflect?: number;
+  /** Explosive tiles: each charge answers one melee hit with a blast. */
+  reactive?: { charges: number; dmg: Dmg; knockback: number };
+  /** Fraction of incoming heat blocked. */
+  heatShield?: number;
+  /** Facings this plate may be fitted to (default: all six). */
+  facings?: Facing[];
+}
+
+export type StatusKind =
+  | 'stun' // controller offline: no thinking, no driving, no firing
+  | 'slow' // drive force and top speed multiplied by (1 - power)
+  | 'snare' // like slow but can be cut free by spinning/sawing weapons
+  | 'blind' // sensors reduced to short range
+  | 'jam' // aim error multiplied, homing weapons lose lock
+  | 'burn' // thermal damage over time
+  | 'lifted' // traction mostly gone (on a wedge / clamp)
+  | 'flipped' // upside-down: immobile and unarmed until righted
+  | 'oiled' // grip multiplied by (1 - power)
+  | 'overheat'; // weapons offline, drive at half power
+
+export interface StatusApply {
+  kind: StatusKind;
+  dur: number;
+  /** 0..1 strength where meaningful. */
+  power?: number;
+}
+
+export type ZoneKind =
+  | 'oil' | 'fire' | 'caltrops' | 'mine' | 'smoke' | 'glue' | 'shock' | 'repair' | 'acid';
+
+export interface ZoneSpec {
+  kind: ZoneKind;
+  radius: number;
+  /** Lifetime in seconds (mines: until triggered or expired). */
+  dur: number;
+  /** Damage per second while inside (mines: damage on trigger). */
+  dmg?: Dmg;
+  statuses?: StatusApply[];
+  /** Mines: arming delay. */
+  arm?: number;
+  knockback?: number;
+  /** Ignites into a fire zone when touched by thermal damage. */
+  flammable?: boolean;
+  /** Hull HP restored per second (repair zones). */
+  heal?: number;
+}
+
+export type WeaponKind =
+  | 'ram' // passive: multiplies collision damage on its facing
+  | 'wedge' // passive: lifts lower-clearance victims, deflects frontal impacts
+  | 'flipper' // launches and may flip the target
+  | 'spinner' // stores energy while spinning, dumps it on contact
+  | 'hammer' // overhead strike: hits TOP armour
+  | 'saw' // continuous contact damage, shreds plates
+  | 'clamp' // grabs and holds a target, crushing or carrying it
+  | 'flamer' // short cone, thermal damage and heat
+  | 'tesla' // short arc, electric damage, drains energy
+  | 'gun' // fires projectiles (direct, lobbed, homing)
+  | 'beam' // hitscan continuous ray
+  | 'deployer' // drops zones (mines, oil, caltrops, smoke ...)
+  | 'emp' // radial pulse centred on self
+  | 'harpoon'; // fires a tether, reels the victim in
+
+export interface ProjectileSpec {
+  speed: number;
+  /** Seconds before it expires. */
+  life: number;
+  /** Blast radius (0 = single target). */
+  radius?: number;
+  /** Aim scatter (rad, std-dev) added to controller aim error. */
+  spread?: number;
+  pellets?: number;
+  /** Homing turn rate (rad/s). */
+  homing?: number;
+  /** Lobbed: flies over bots and obstacles, lands on the aim point, hits TOP armour. */
+  lob?: boolean;
+  /** Leaves a zone where it lands. */
+  zone?: ZoneSpec;
+  /** Visual hint for the viewer. */
+  look?: 'slug' | 'nail' | 'shell' | 'missile' | 'plasma' | 'net' | 'harpoon' | 'canister' | 'bolt';
+}
+
+export interface WeaponDef extends PartBase {
+  category: 'weapon';
+  kind: WeaponKind;
+  size: SizeClass;
+  /** Facings this weapon may be mounted on (default: any hardpoint). */
+  facings?: MountFacing[];
+  /** Total arc (rad) centred on the mount direction in which it can hit. */
+  arc: number;
+  /** Reach beyond the chassis edge (melee) or max range (ranged), metres. */
+  range: number;
+  /** Damage per hit (burst weapons) or per second (continuous weapons). */
+  dmg?: Dmg;
+  /** Armour penetration: fraction of damage that ignores plate resistance. */
+  ap?: number;
+  /** Impulse (N·s) applied to the victim per hit. */
+  knockback?: number;
+  /** Energy per shot, or per second for continuous weapons. */
+  energy?: number;
+  /** Shots/uses per battle (undefined = unlimited). */
+  ammo?: number;
+  /** Seconds between shots. */
+  cooldown?: number;
+  /** Self-heat per shot, or per second for continuous weapons. */
+  heat?: number;
+  /** Heat added to the victim per hit / per second. */
+  heatDmg?: number;
+  /** 0..1 chance that a hit on this weapon's facing strikes the weapon itself. */
+  exposed?: number;
+  statuses?: StatusApply[];
+  /** Energy drained from the victim per hit / per second. */
+  drain?: number;
+  /** Hits the TOP facing regardless of approach direction. */
+  topAttack?: boolean;
+  /** Plate wear multiplier (saws). */
+  shred?: number;
+  spin?: {
+    /** Seconds from rest to full speed. */
+    up: number;
+    /** Fraction of spin kept after a hit. */
+    retain: number;
+    /** Fraction of knockback thrown back at the wielder. */
+    recoil: number;
+    /** Turn-rate penalty at full spin (0..1). */
+    gyro: number;
+    /** Energy/s while spinning. */
+    idle: number;
+  };
+  launch?: {
+    /** Vertical launch speed (m/s). */
+    vz: number;
+    /** Flip strength; compared against chassis stability. */
+    flip: number;
+  };
+  proj?: ProjectileSpec;
+  turret?: { traverse: number; slew: number };
+  /** Deployer: what it drops and how far it can throw it (0 = drops behind itself). */
+  deploy?: ZoneSpec;
+  throwRange?: number;
+  /** EMP: pulse radius. */
+  pulse?: number;
+  /** Ram: multiplier on collision damage dealt / fraction of self-damage avoided. */
+  ram?: { mult: number; guard: number };
+  /** Wedge tier (0..1): beats chassis clearance above (1 - tier). */
+  wedge?: number;
+  clamp?: { hold: number; lift: boolean };
+  tether?: { length: number; reel: number; dur: number };
+}
+
+export type ModuleKind =
+  | 'shield' | 'booster' | 'repair' | 'srimech' | 'anchor' | 'downforce' | 'heatsink'
+  | 'ecm' | 'cloak' | 'ammo' | 'battery' | 'jump' | 'flares' | 'deadman' | 'gyro' | 'coolant'
+  | 'hardener' | 'showboat' | 'extinguisher';
+
+export interface ModuleDef extends PartBase {
+  category: 'module';
+  kind: ModuleKind;
+  size: SizeClass;
+  /** 'bay' = internal bay, 'mount' = uses a hardpoint, 'any' = either. */
+  slot: 'bay' | 'mount' | 'any';
+  /** True if it must be triggered by tactics (`modules` map); passive otherwise. */
+  active?: boolean;
+  energy?: number;
+  cooldown?: number;
+  duration?: number;
+  /** Uses per battle for active modules (undefined = unlimited). */
+  ammo?: number;
+  /** Kind-specific numbers, documented per module in the rulebook. */
+  p: Record<string, number>;
+}
+
+export interface ControllerDef extends PartBase {
+  category: 'controller';
+  /** Seconds between tactic re-evaluations. */
+  tick: number;
+  /** Seconds of command/observation lag. */
+  latency: number;
+  /** Max tactic rules it can run. */
+  maxRules: number;
+  /** Aim error (rad std-dev) for ranged fire. */
+  aim: number;
+  /** 0..1 resistance to stun/EMP. */
+  hardening: number;
+}
+
+export interface SensorDef extends PartBase {
+  category: 'sensor';
+  /** Radius within which detailed enemy data is available. */
+  range: number;
+  /** 1 = positions only, 2 = + enemy hull/status, 3 = + enemy weapons/energy/targets. */
+  level: 1 | 2 | 3;
+  /** Radius at which mines and cloaked bots are detected. */
+  detect: number;
+  /** 0..1 resistance to jam/blind. */
+  jamResist: number;
+}
+
+export type PartDef =
+  | ChassisDef | DriveDef | MotorDef | PowerDef | ArmorDef
+  | WeaponDef | ModuleDef | ControllerDef | SensorDef;
+
+export type Catalog = Record<string, PartDef>;
+
+// ───────────────────────── Builds ─────────────────────────
+export interface BotBuild {
+  /** Bot name chosen by the team (shown to viewers). */
+  name: string;
+  chassis: string;
+  drive: string;
+  motor: string;
+  power: string;
+  controller: string;
+  sensor?: string | null;
+  /** Armour plate part id per facing. */
+  armor: Partial<Record<Facing, string | null>>;
+  /** Weapon or mount-module part id per hardpoint, indexed like the chassis `mounts` arrays. */
+  mounts: Partial<Record<MountFacing, (string | null)[]>>;
+  /** Internal bay modules. */
+  bays: string[];
+}
+
+/** Remaining HP of every fitted part, keyed by slot key (see slotKeys in engine/build.ts). */
+export type BotCondition = Record<string, number>;
+
+/** Derived, human-readable stats for a build (used by briefings and the viewer). */
+export interface BuildStats {
+  mass: number;
+  payloadUsed: number;
+  payloadMax: number;
+  cost: number;
+  hullHp: number;
+  armorHp: number;
+  topSpeed: number;
+  accel: number;
+  turnRate: number;
+  pushForce: number;
+  energy: number;
+  regen: number;
+  brainTick: number;
+  latency: number;
+  maxRules: number;
+}
+
+// ───────────────────────── Tactics ─────────────────────────
+export type ManeuverKind =
+  | 'charge' // drive straight at the target, weapon first
+  | 'flank' // route to the target's side/rear, then strike
+  | 'orbit' // circle the target at `range`
+  | 'kite' // hold `range`: back off when closer, close in when farther
+  | 'shove' // get behind the target and push it toward `to`
+  | 'retreat' // move away from threats toward `to`
+  | 'hold' // go to `to` and stay there
+  | 'stalk' // shadow the target at `range` without engaging
+  | 'evade' // dodge: maximise distance from everyone
+  | 'goto' // travel to `to`
+  | 'guard' // stay near an ally/location and attack whatever comes close
+  | 'idle';
+
+export interface ManeuverCmd {
+  move: ManeuverKind;
+  /** Target selector, e.g. "nearest", "weakest", "leader", "attacker", "team:USA". */
+  target?: string;
+  /** Location selector, e.g. "repair", "center", "cover", "far", "pit", "hazard", "crate", "ally:USA". */
+  to?: string;
+  /** Desired distance (m) for orbit / kite / stalk. */
+  range?: number;
+  /** 0..1 throttle cap. */
+  speed?: number;
+  /** Which side of your own bot to point at the target (default front). */
+  face?: SideFacing;
+  /** For flank: which side of the TARGET to attack (default rear). */
+  side?: 'rear' | 'left' | 'right' | 'any';
+  /** Fire policy: all = anything hostile in arc; target = only the chosen target; none = hold fire. */
+  fire?: 'all' | 'target' | 'none';
+  /** Named flags/numbers to store in bot memory when this rule fires. */
+  set?: Record<string, number>;
+}
+
+export interface TacticRule {
+  /** Condition expression; first rule whose condition is true wins each tick. */
+  if: string;
+  do: ManeuverCmd;
+  /** Short label shown in reports and the viewer. */
+  label?: string;
+}
+
+export interface TruceSpec {
+  with: TeamId;
+  /** Expression; while false the truce holds. Omit for "until one of us is dead". */
+  until?: string;
+  /** Break the truce automatically if they damage us (default true). */
+  retaliate?: boolean;
+}
+
+export interface Tactics {
+  name?: string;
+  rules: TacticRule[];
+  truces?: TruceSpec[];
+  /** Trigger expression per active module part id, e.g. { "mod_booster": "dist(target) < 9" }. */
+  modules?: Record<string, string>;
+}
+
+// ───────────────────────── Arena ─────────────────────────
+export type Shape =
+  | { type: 'circle'; x: number; y: number; r: number }
+  | { type: 'box'; x: number; y: number; w: number; h: number; angle?: number };
+
+export type ObstacleKind = 'pillar' | 'block' | 'barrier' | 'bumper';
+
+export interface ObstacleDef {
+  id: string;
+  kind: ObstacleKind;
+  shape: Shape;
+  /** Bumpers kick bots away with this impulse. */
+  kick?: number;
+}
+
+export type HazardKind =
+  | 'pit' // falling in is elimination
+  | 'flame_vent' // periodic thermal jets
+  | 'crusher' // periodic heavy kinetic slam (telegraphed)
+  | 'saw_slot' // periodic floor saws: pierce to bottom armour
+  | 'shock_plate' // periodic electric floor
+  | 'turntable' // rotates bots standing on it
+  | 'conveyor' // pushes bots along a direction
+  | 'oil_patch' // permanent low-grip area
+  | 'magnet' // slows heavy bots
+  | 'repair_pad' // slowly heals a bot that sits on it
+  | 'spike_wall'; // damaging wall strip
+
+export interface HazardDef {
+  id: string;
+  kind: HazardKind;
+  shape: Shape;
+  /** Cycle length in seconds for periodic hazards (0 = always on). */
+  period?: number;
+  /** Fraction of the cycle it is active. */
+  duty?: number;
+  /** Phase offset in seconds. */
+  phase?: number;
+  /** Seconds of visible warning before activation. */
+  warn?: number;
+  dmg?: Dmg;
+  /** Direction (rad) for conveyors; spin rate (rad/s) for turntables. */
+  dir?: number;
+  /** Strength: conveyor speed (m/s), magnet slow (0..1), heal per second, heat per second ... */
+  power?: number;
+}
+
+export type ArenaEventKind =
+  | 'supply_drop' // a crate lands: first bot to touch it gets the payload
+  | 'blackout' // sensor ranges collapse for a while
+  | 'storm' // controller latency rises for a while
+  | 'slick' // grip drops arena-wide for a while
+  | 'overdrive' // weapon cooldowns shorten for a while
+  | 'hazard_surge'; // periodic hazards run double-time for a while
+
+export interface ArenaEvent {
+  t: number;
+  kind: ArenaEventKind;
+  dur?: number;
+  x?: number;
+  y?: number;
+  /** supply_drop payload. */
+  crate?: 'repair' | 'energy' | 'ammo' | 'overcharge' | 'shield';
+  power?: number;
+}
+
+export interface ArenaDef {
+  id: string;
+  name: string;
+  /** Venue theme key (drives hazard mix and visuals). */
+  theme: string;
+  seed: number;
+  width: number;
+  height: number;
+  obstacles: ObstacleDef[];
+  hazards: HazardDef[];
+  /** One spawn per entrant: position and heading. */
+  spawns: { x: number; y: number; angle: number }[];
+  events: ArenaEvent[];
+  /** Arena-wide multipliers. */
+  mods: { grip: number; visibility: number };
+  /** Sudden death: from `start` the safe zone shrinks to `minRadius` by `end`; outside it bots take escalating damage. */
+  suddenDeath: { start: number; end: number; minRadius: number; dps: number };
+  /** Hard time limit (s). */
+  timeLimit: number;
+  /** Short human-readable notes for briefings / broadcast. */
+  notes: string[];
+}
+
+export interface VenueTheme {
+  key: string;
+  name: string;
+  blurb: string;
+  /** Palette hints for the viewer. */
+  floor: string;
+  line: string;
+  glow: string;
+}
+
+// ───────────────────────── Battle ─────────────────────────
+export interface Entrant {
+  team: TeamId;
+  build: BotBuild;
+  tactics: Tactics;
+  /** Carried-over part HP from earlier battles this round (missing = full). */
+  condition?: BotCondition;
+  /** Season standing before this battle (1 = leader). */
+  rank?: number;
+  /** Extra consumables/bonuses applied this battle (from base camp etc.). */
+  perks?: Record<string, number>;
+}
+
+export interface BattleRules {
+  /** Placement points, index 0 = winner. */
+  placement: number[];
+  /** Points for landing the finishing blow on a bot. */
+  killPoints: number;
+  /** Pool split between attackers in proportion to damage dealt. */
+  damagePool: number;
+  /** Extra points for finishing the standings leader / runner-up. */
+  bounty: number[];
+  /** Multiplier applied to every point this battle (escalation). */
+  multiplier: number;
+  /** Seconds a bot may be immobile before it is counted out. */
+  countOut: number;
+}
+
+export interface BattleConfig {
+  id: string;
+  seed: number;
+  arena: ArenaDef;
+  entrants: Entrant[];
+  rules: BattleRules;
+  /** Record a replay (off for bulk lab sims). */
+  record?: boolean;
+}
+
+export type EliminationCause = 'ko' | 'pit' | 'countout' | 'sudden_death' | 'survived';
+
+export interface Elimination {
+  team: TeamId;
+  t: number;
+  cause: EliminationCause;
+  /** Who gets finisher credit (null = nobody). */
+  by: TeamId | null;
+}
+
+export interface PointsBreakdown {
+  placement: number;
+  kills: number;
+  damage: number;
+  bounty: number;
+  total: number;
+}
+
+export interface PactOutcome {
+  a: TeamId;
+  b: TeamId;
+  /** mutual = both declared a truce; onesided = only `a` did. */
+  kind: 'mutual' | 'onesided';
+  outcome: 'honored' | 'betrayed' | 'expired' | 'exploited';
+  /** For betrayed/exploited: who struck first. */
+  by?: TeamId;
+  t?: number;
+}
+
+export interface TeamBattleStats {
+  timeAlive: number;
+  damageDealt: number;
+  damageTaken: number;
+  shotsFired: number;
+  shotsHit: number;
+  distance: number;
+  flips: number;
+  pitKills: number;
+  /** Seconds each rule (by index) was the active rule. */
+  ruleTime: number[];
+  /** Damage dealt broken down by weapon slot key / source label. */
+  bySource: Record<string, number>;
+  /** Damage received by type. */
+  takenByType: Record<DamageType, number>;
+  partsLost: string[];
+}
+
+export interface BattleResult {
+  id: string;
+  seed: number;
+  duration: number;
+  /** Finishing order, winner first. */
+  placements: TeamId[];
+  eliminations: Elimination[];
+  /** damage[attacker][victim] = effective damage dealt. */
+  damage: Record<TeamId, Record<TeamId, number>>;
+  points: Record<TeamId, PointsBreakdown>;
+  /** End-of-battle part HP per team. */
+  condition: Record<TeamId, BotCondition>;
+  stats: Record<TeamId, TeamBattleStats>;
+  pacts: PactOutcome[];
+  /** Human-readable timeline of the notable moments. */
+  highlights: { t: number; text: string }[];
+}
+
+// ───────────────────────── Replay ─────────────────────────
+// A replay is self-contained: the viewer needs nothing but this file to draw the battle.
+
+export interface ReplayPart {
+  /** Slot key, e.g. "mount.front.0", "armor.left", "drive". */
+  slot: string;
+  id: string;
+  name: string;
+  category: PartCategory;
+  kind?: string;
+  facing?: Facing;
+  size?: SizeClass;
+  maxHp: number;
+  /** Weapon geometry for drawing arcs/effects. */
+  arc?: number;
+  range?: number;
+  look?: string;
+}
+
+export interface ReplayBot {
+  team: TeamId;
+  name: string;
+  color: string;
+  accent: string;
+  shape: ChassisShape;
+  length: number;
+  width: number;
+  driveKind: DriveKind;
+  mass: number;
+  maxHull: number;
+  maxEnergy: number;
+  parts: ReplayPart[];
+  /** Slot keys of weapons, in the order their state appears in frames. */
+  weaponSlots: string[];
+  rules: { label: string; if: string }[];
+}
+
+/**
+ * One sampled frame. All numbers are integers.
+ * b[i] = [x_cm, y_cm, angle_mrad, z_cm, hull, energy, heat, flags, ruleIdx, shield, ...weaponState pairs]
+ *   flags bitmask: see BotFlag. weaponState pairs: [primary, aux] per weapon slot
+ *   (primary: spin% / firing 0-1 / cooldown%; aux: turret angle mrad or beam length cm).
+ * p = projectiles: [id, kindIdx, x_cm, y_cm, z_cm] flattened.
+ */
+export interface ReplayFrame {
+  t: number;
+  b: number[][];
+  p: number[];
+}
+
+export const BotFlag = {
+  alive: 1,
+  stunned: 2,
+  flipped: 4,
+  burning: 8,
+  shielded: 16,
+  cloaked: 32,
+  boosting: 64,
+  lifted: 128,
+  overheated: 256,
+  anchored: 512,
+  slowed: 1024,
+  airborne: 2048,
+} as const;
+
+export type ReplayEvent =
+  | { t: number; e: 'hit'; from: TeamId | null; to: TeamId; x: number; y: number; dmg: number; type: DamageType; facing: Facing; src: string; plate?: boolean }
+  | { t: number; e: 'ko'; team: TeamId; by: TeamId | null; cause: EliminationCause; x: number; y: number }
+  | { t: number; e: 'part'; team: TeamId; slot: string; name: string; state: 'damaged' | 'destroyed' }
+  | { t: number; e: 'status'; team: TeamId; kind: StatusKind; dur: number; by?: TeamId | null }
+  | { t: number; e: 'fire'; team: TeamId; slot: string; kind: WeaponKind; x: number; y: number; angle: number }
+  | { t: number; e: 'zone_add'; id: number; zone: ZoneKind; x: number; y: number; r: number; dur: number; owner: TeamId | null }
+  | { t: number; e: 'zone_del'; id: number; boom?: boolean }
+  | { t: number; e: 'boom'; x: number; y: number; r: number; kind: string }
+  | { t: number; e: 'hazard'; id: string; state: 'warn' | 'on' | 'off' }
+  | { t: number; e: 'arena'; kind: ArenaEventKind | 'sudden_death'; dur?: number; text: string }
+  | { t: number; e: 'crate'; id: number; state: 'drop' | 'taken'; x: number; y: number; crate: string; team?: TeamId }
+  | { t: number; e: 'truce'; a: TeamId; b: TeamId; state: 'broken' | 'betrayed' | 'retaliated' }
+  | { t: number; e: 'rule'; team: TeamId; idx: number; label: string; target?: TeamId | null }
+  | { t: number; e: 'module'; team: TeamId; slot: string; kind: ModuleKind; state: 'on' | 'off' }
+  | { t: number; e: 'beam'; team: TeamId; slot: string; x1: number; y1: number; x2: number; y2: number; kind: string }
+  | { t: number; e: 'note'; text: string };
+
+export interface Replay {
+  version: 1;
+  id: string;
+  arena: ArenaDef;
+  bots: ReplayBot[];
+  /** Projectile look names indexed by kindIdx. */
+  projKinds: string[];
+  /** Seconds between frames. */
+  dt: number;
+  frames: ReplayFrame[];
+  events: ReplayEvent[];
+  result: BattleResult;
+}
+
+// ───────────────────────── Season / show ─────────────────────────
+export interface StandingRow {
+  team: TeamId;
+  rank: number;
+  score: number;
+  funds: number;
+  wins: number;
+  kills: number;
+  /** Score after each battle so far (for charts). */
+  history: number[];
+}
+
+export interface DiploMessage {
+  from: TeamId;
+  to: TeamId;
+  text: string;
+  /** Credits attached as a gift/bribe. */
+  gift: number;
+}
+
+export interface DiploReaction {
+  team: TeamId;
+  /** What the team privately decided about each message it received. */
+  about: TeamId;
+  stance: 'accept' | 'ignore' | 'reject' | 'deceive';
+  comment: string;
+}
+
+export interface WorkshopCard {
+  team: TeamId;
+  fundsBefore: number;
+  fundsAfter: number;
+  bought: { id: string; name: string; price: number }[];
+  sold: { id: string; name: string; price: number }[];
+  upgrades: { id: string; name: string; level: number; price: number }[];
+  build: BotBuild;
+  stats: BuildStats;
+  basecamp: Record<string, number>;
+  statement: string;
+  tacticsName: string;
+  rules: { label: string; if: string; move: string }[];
+}
+
+export interface PitCard {
+  team: TeamId;
+  /** Hull/armour/parts condition before repairs: slot → fraction 0..1. */
+  before: Record<string, number>;
+  after: Record<string, number>;
+  repairs: { slot: string; name: string; points: number }[];
+  swaps: { slot: string; from: string | null; to: string | null }[];
+  statement: string;
+}
+
+export interface MarketNote {
+  id: string;
+  name: string;
+  oldPrice: number;
+  newPrice: number;
+  reason: string;
+}
+
+export type Scene =
+  | { type: 'season_intro'; title: string; blurb: string; teams: TeamInfo[]; rules: string[] }
+  | { type: 'round_intro'; round: number; rounds: number; venue: VenueTheme; multiplier: number; market: MarketNote[]; standings: StandingRow[]; news: string[] }
+  | { type: 'workshop'; round: number; cards: WorkshopCard[] }
+  | { type: 'battle_intro'; round: number; battle: number; arena: ArenaDef; lineup: { team: TeamId; bot: string; health: number }[] }
+  | { type: 'pit'; round: number; battle: number; cards: PitCard[] }
+  | { type: 'diplomacy'; round: number; battle: number; messages: DiploMessage[]; reactions: DiploReaction[] }
+  | { type: 'battle'; round: number; battle: number; title: string; replay: string }
+  | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; commentary?: string[] }
+  | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, { prize: number; stipend: number; bonus: number; total: number }>; standings: StandingRow[] }
+  | { type: 'season_finale'; standings: StandingRow[]; awards: { title: string; team: TeamId; text: string }[]; reflections: { team: TeamId; text: string }[] };
+
+export interface Show {
+  version: 1;
+  season: string;
+  title: string;
+  teams: TeamInfo[];
+  /** Display info for every part referenced anywhere in the show. */
+  parts: Record<string, { name: string; category: PartCategory; kind?: string; desc: string; cost: number; tier: number }>;
+  basecamp: Record<string, { name: string; desc: string }>;
+  scenes: Scene[];
+}

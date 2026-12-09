@@ -1,0 +1,25 @@
+{
+  "name": "iron-summit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Iron Summit: six AI-run national robotics teams fight a season of free-for-all robot combat.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test tests/*.test.ts",
+    "battle": "tsx src/cli/battle.ts",
+    "season": "tsx src/cli/season.ts",
+    "lab": "tsx src/cli/lab.ts",
+    "viewer:build": "node viewer/build.mjs",
+    "viewer:serve": "node viewer/serve.mjs"
+  },
+  "dependencies": {
+    "planck": "^1.5.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "@types/node": "^22.0.0"
+  }
+}
