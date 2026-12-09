@@ -667,7 +667,14 @@ export function drive(sim: Sim, b: Bot, dt: number) {
   if (need && !obs) { idleFace(sim, b, it); return; }
   let pushing = false;
 
-  switch (it.move) {
+  // the closing ring outranks every rule: get inside before doing anything else
+  let ringRun = false;
+  if (sim.ringR !== Infinity && Math.hypot(b.x - sim.cx, b.y - sim.cy) > sim.ringR - 2.5) {
+    travel(sim, b, sim.cx, sim.cy, 1, 'front', null, { arrive: 0.5, brake: false });
+    ringRun = true;
+  }
+
+  if (!ringRun) switch (it.move) {
     case 'charge': {
       const o = obs!;
       const d = Math.hypot(o.x - b.x, o.y - b.y);

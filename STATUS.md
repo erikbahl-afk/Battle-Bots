@@ -42,6 +42,11 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
 - Ram punt added (`RAM_PUNT`: ram hits throw the victim, feeding wall slams and pits): bruiser 7.1 pts / 439 dmg (mid-pack),
   wasp rammer still last (2.9). Hammer is now the clear top of the cheap pool (44% wins) and median length fell to 50 s:
   next pass lower `DMG_SCALE` to ~0.55 and trim the hammer (cooldown or energy), then look at wedge and saw.
+- Mid pool (80 battles): `drum` dominates (47% wins, 16.6 pts, 1,278 dmg — spinner damage per hit needs a cut or spin-up a cost),
+  `crusher` wins 44% by sheer bulk, `harpoon` build is useless (2.7 m/s, 1.7 pts), flipper / tesla / turret / shell / trapper all
+  under 5.5 pts. High pool (80 battles, only 5 archetypes): median 109 s (heavy armour), `bar` 47% wins, EMP bots get counted out
+  41% of the time (EMPs fry each other's controllers), railgun and plasma died to the ring a quarter of the time — fixed by a
+  ring override in `drive()` (any bot within 2.5 m of the ring edge heads for the centre regardless of its rule).
 - Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
 
 ## Known gaps / TODO (rough priority)
