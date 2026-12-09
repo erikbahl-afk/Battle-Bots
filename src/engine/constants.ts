@@ -22,9 +22,10 @@ export const C = {
   BODY_FRICTION: 0.25,
 
   // ── collisions ──
-  RAM_MIN_IMPULSE: 140, // N·s below which a bump does no damage
-  RAM_DMG_PER_IMPULSE: 0.035, // kinetic damage per N·s above the threshold
+  RAM_MIN_DV: 1.2, // velocity change (m/s) below which a bump does no damage
+  RAM_DMG_PER_DV: 6, // kinetic damage per m/s of velocity change above the threshold
   RAM_MAX: 70,
+  RAM_PAIR_CD: 0.3, // seconds before the same pair can damage each other by collision again
   WALL_DMG_SCALE: 0.5,
   PUSH_CREDIT_WINDOW: 5, // seconds a shove/hit earns credit for hazard and pit damage
   KILL_CREDIT_WINDOW: 6,
