@@ -51,6 +51,12 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
   battle: drum itself 609, wall slams 177, hard landings 133, collisions 103 (disc: 547 from the disc; hammer: 254 from the hammer).
   So spinners are simply the best damage per credit, not bugged — trim spinner base damage/retain ~20% and their knockback.
   Shell spinner bot loses its controller in 5 of 12 battles (no side armour) — archetype problem, not the part.
+- Last pass of window 1: spinners trimmed ~15% (flail 24, disc 60/12, drum 50 + weaker launch, bar 105), hammer 31 dmg / 2.6 s,
+  `DMG_SCALE` 0.6. Before the final hammer trim: budget pool median 57 s — hammer 47% wins (11.8 pts), flail/nailer/prodder ~8.6,
+  bruiser 7.3, flamer 7.0, wedge 4.2, rammer 3.7, saw 3.1. Mid pool median 85 s with p90 at the 130 s limit — drum 13.5 pts,
+  crusher 11.3, laser 10.2, disc 10.1, then a gap to sniper/turret ~6, trapper 5.7, tesla 5.1, shell 4.8, flipper 4.1, harpoon 1.4.
+  Open: the hammer's edge is the unarmoured TOP facing (counter exists: top plate) — decide whether that is healthy counter-play or
+  needs a rule change; mid-tier fights that reach the time limit; weak control weapons (flipper, tesla, harpoon, wedge, saw).
 - Economy decisions agreed with the owner so far: repairs between rounds stay FREE (paid repairs punish whoever got beaten up, which
   deepens the snowball); if a money sink is needed use upkeep proportional to fitted bot value. Agent-to-agent contracts must give the
   payer a direct return: escrowed conditional offers attached to the pre-battle message, and bonded pacts (see chat log / DESIGN.md).

@@ -176,7 +176,7 @@ weapon('wp_crusher', 'Hydraulic crusher', {
   desc: 'Pins a bot for 4 s and drives a spike through its armour.',
 });
 weapon('wp_hammer', 'Pneumatic hammer', {
-  cost: 190, mass: 13, hp: 90, tier: 1, core: true, kind: 'hammer', size: 2, facings: ['top', 'front'], arc: 1.0, range: 0.9, dmg: { kinetic: 36 }, knockback: 100, cooldown: 2.2, energy: 6, topAttack: true,
+  cost: 190, mass: 13, hp: 90, tier: 1, core: true, kind: 'hammer', size: 2, facings: ['top', 'front'], arc: 1.0, range: 0.9, dmg: { kinetic: 31 }, knockback: 100, cooldown: 2.6, energy: 6, topAttack: true,
   desc: 'Overhead blow that lands on TOP armour, wherever the target is facing.',
 });
 weapon('wp_axe', 'Overhead axe', {
@@ -192,22 +192,22 @@ weapon('wp_drill', 'Auger drill', {
   desc: 'Bores straight through armour into the hull while in contact.',
 });
 weapon('wp_flail', 'Chain flail', {
-  cost: 110, mass: 6, hp: 50, tier: 1, core: true, kind: 'spinner', size: 1, arc: 3.2, range: 0.9, dmg: { kinetic: 28 }, knockback: 250, energy: 0,
+  cost: 110, mass: 6, hp: 50, tier: 1, core: true, kind: 'spinner', size: 1, arc: 3.2, range: 0.9, dmg: { kinetic: 24 }, knockback: 250, energy: 0,
   spin: { up: 1.2, retain: 0.6, recoil: 0.1, gyro: 0.05, idle: 1.5 }, exposed: 0.3,
   desc: 'Light, wide-arc spinner. Quick to spin back up; cuts nets.',
 });
 weapon('wp_disc', 'Undercutter disc', {
-  cost: 280, mass: 15, hp: 110, tier: 2, kind: 'spinner', size: 2, arc: 1.8, range: 0.5, dmg: { kinetic: 70, pierce: 15 }, knockback: 800,
+  cost: 280, mass: 15, hp: 110, tier: 2, kind: 'spinner', size: 2, arc: 1.8, range: 0.5, dmg: { kinetic: 60, pierce: 12 }, knockback: 700,
   spin: { up: 3, retain: 0.35, recoil: 0.4, gyro: 0.2, idle: 3 }, exposed: 0.4,
   desc: 'Mid-weight horizontal spinner: big hits every few seconds.',
 });
 weapon('wp_drum', 'Vertical drum', {
-  cost: 300, mass: 16, hp: 130, tier: 2, kind: 'spinner', size: 2, arc: 1.0, range: 0.35, dmg: { kinetic: 60 }, knockback: 500,
-  spin: { up: 2.2, retain: 0.5, recoil: 0.15, gyro: 0.5, idle: 3 }, launch: { vz: 4, flip: 0.6 }, exposed: 0.25,
+  cost: 300, mass: 16, hp: 130, tier: 2, kind: 'spinner', size: 2, arc: 1.0, range: 0.35, dmg: { kinetic: 50 }, knockback: 350,
+  spin: { up: 2.2, retain: 0.5, recoil: 0.15, gyro: 0.5, idle: 3 }, launch: { vz: 3.6, flip: 0.45 }, exposed: 0.25,
   desc: 'Pops victims into the air, little recoil. Its gyro makes turning sluggish.',
 });
 weapon('wp_bar', 'Horizontal bar spinner', {
-  cost: 420, mass: 24, hp: 160, tier: 2, kind: 'spinner', size: 3, arc: 2.4, range: 0.7, dmg: { kinetic: 120 }, knockback: 1400,
+  cost: 420, mass: 24, hp: 160, tier: 2, kind: 'spinner', size: 3, arc: 2.4, range: 0.7, dmg: { kinetic: 105 }, knockback: 1300,
   spin: { up: 5, retain: 0.25, recoil: 0.5, gyro: 0.3, idle: 4 }, exposed: 0.5,
   desc: 'The big hit. Five seconds to spin up, throws both bots apart, and the bar itself can be broken.',
 });

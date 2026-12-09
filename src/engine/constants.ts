@@ -37,7 +37,7 @@ export const C = {
   KILL_CREDIT_WINDOW: 6,
 
   // ── damage model ──
-  DMG_SCALE: 0.62, // global multiplier on all weapon/hazard damage (battle length knob)
+  DMG_SCALE: 0.6, // global multiplier on all weapon/hazard damage (battle length knob)
   CORE_EXPOSED_BELOW: 0.6, // controller, power and motor can only be hit once hull drops below this fraction
   PERF_FLOOR: 0.4, // performance of a nearly dead component
   CRIT_SHARE: 0.5, // share of leaked damage also applied to a component on that facing
