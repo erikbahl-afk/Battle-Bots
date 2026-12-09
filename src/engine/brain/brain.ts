@@ -684,7 +684,7 @@ export function drive(sim: Sim, b: Bot, dt: number) {
       }
       if (d < contact && b.speed < 1.2 && st.rammer) {
         st.leanT = (st.leanT ?? 0) + dt;
-        if (st.leanT > 0.5) { st.leanT = 0; st.backoffT = 1.2; }
+        if (st.leanT > 0.3) { st.leanT = 0; st.backoffT = 1.2; }
       } else st.leanT = 0;
       const sideOn = it.face === 'left' || it.face === 'right';
       if (sideOn && d < contact + 0.6) { faceAngle(b, Math.atan2(o.y - b.y, o.x - b.x), it.face); b.throttle = 0.15; pushing = true; break; }

@@ -39,6 +39,9 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
 - `bruiser` (same ram plate on the 340 HP brawler chassis, targets exposed backs): 11% wins, 5.8 pts, 372 dmg, 0.54 kills —
   double the wasp rammer but still about half of hammer/flail/nailer on the same budget. So the ram part itself is under par,
   mainly on hit frequency and finishing. Next levers: shorter re-run cycle, ram damage vs. rear/side facings, cheaper price.
+- Ram punt added (`RAM_PUNT`: ram hits throw the victim, feeding wall slams and pits): bruiser 7.1 pts / 439 dmg (mid-pack),
+  wasp rammer still last (2.9). Hammer is now the clear top of the cheap pool (44% wins) and median length fell to 50 s:
+  next pass lower `DMG_SCALE` to ~0.55 and trim the hammer (cooldown or energy), then look at wedge and saw.
 - Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
 
 ## Known gaps / TODO (rough priority)

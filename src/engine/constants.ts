@@ -29,6 +29,7 @@ export const C = {
   BOOST_SPEED: 1.8, // top-speed multiplier while a booster burns
   RAM_STAGGER_DMG: 40, // a ram-weapon hit at least this hard rattles the victim's controller
   RAM_STAGGER_DUR: 0.6,
+  RAM_PUNT: 5, // extra shove (N·s) per point of ram-weapon damage: rams punt their victims
   RAM_PAIR_CD: 0.3, // seconds before the same pair can damage each other by collision again
   WALL_DMG_SCALE: 0.8,
   PUSH_CREDIT_WINDOW: 5, // seconds a shove/hit earns credit for hazard and pit damage

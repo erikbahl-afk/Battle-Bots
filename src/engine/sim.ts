@@ -666,6 +666,7 @@ export class Sim {
     if (amt < 1) return;
     this.damage(vic, scaleDmg(split, amt), { from: att.idx, facing: fv, src: ram ? ram.def.name : 'collision', ap, melee: true, burst: true, x: px, y: py });
     if (ram && amt >= C.RAM_STAGGER_DMG && vic.alive) this.applyStatus(vic, 'stun', C.RAM_STAGGER_DUR, 1, att.idx);
+    if (ram && vic.alive) this.push(vic, vic.x - att.x, vic.y - att.y, amt * C.RAM_PUNT, att.idx);
     if (vic.alive) { vic.lastPushBy = att.idx; vic.lastPushT = this.t; }
   }
 
