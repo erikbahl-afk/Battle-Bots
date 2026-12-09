@@ -1,0 +1,113 @@
+// Engine invariants: determinism, sane results, validation, truce lapse.
+//   npx tsx --test tests/engine.test.ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { generateArena } from '../src/arena/generator';
+import { DEFAULT_RULES, runBattle, validateBuild, validateTactics } from '../src/engine/index';
+import { ARCH, ARCHETYPES } from '../src/lab/archetypes';
+import { Rng } from '../src/shared/rng';
+import { TEAM_IDS } from '../src/shared/types';
+import type { BattleConfig, Entrant, Tactics } from '../src/shared/types';
+
+function config(seed: number, ids: string[], record = false, theme = 'colosseum'): BattleConfig {
+  const entrants: Entrant[] = ids.map((id, i) => ({ team: TEAM_IDS[i], build: ARCH[id].build, tactics: ARCH[id].tactics, rank: i + 1 }));
+  return { id: `t-${seed}`, seed, arena: generateArena({ theme, seed, entrants: ids.length, round: 1 }), entrants, rules: DEFAULT_RULES, record };
+}
+
+function pick6(seed: number): string[] {
+  return new Rng(seed).shuffle(ARCHETYPES.map((a) => a.id)).slice(0, 6);
+}
+
+test('every archetype is a legal build with legal tactics', () => {
+  for (const a of ARCHETYPES) {
+    assert.deepEqual(validateBuild(a.build), [], `${a.id} build`);
+    assert.deepEqual(validateTactics(a.tactics, a.build).errors, [], `${a.id} tactics`);
+  }
+});
+
+test('same seed gives the same battle, with or without recording', () => {
+  for (const seed of [11, 12]) {
+    const ids = pick6(seed);
+    const a = runBattle(config(seed, ids)).result;
+    const b = runBattle(config(seed, ids)).result;
+    const c = runBattle(config(seed, ids, true));
+    assert.deepEqual(a, b, `seed ${seed} repeat`);
+    assert.deepEqual(a, c.result, `seed ${seed} recorded`);
+    assert.ok(c.replay && c.replay.frames.length > 10);
+  }
+});
+
+test('results are well formed across venues and line-ups', () => {
+  const themes = ['foundry', 'scrapyard', 'refinery', 'assembly_line', 'power_station', 'colosseum', 'docks', 'warehouse'];
+  for (let seed = 21; seed < 29; seed++) {
+    const cfg = config(seed, pick6(seed), true, themes[seed % themes.length]);
+    const { result, replay } = runBattle(cfg);
+    const label = `seed ${seed}`;
+    assert.equal(new Set(result.placements).size, 6, label);
+    assert.equal(result.eliminations.length, 6, label);
+    assert.ok(result.duration > 3 && result.duration <= cfg.arena.timeLimit + 0.1, `${label} duration ${result.duration}`);
+    let placement = 0;
+    let dmg = 0;
+    for (const t of result.placements) {
+      const p = result.points[t];
+      placement += p.placement;
+      dmg += p.damage;
+      assert.ok(Number.isFinite(p.total) && p.total >= 0, label);
+      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty)) < 0.02, label);
+      for (const hp of Object.values(result.condition[t])) assert.ok(Number.isFinite(hp) && hp >= 0, label);
+    }
+    assert.equal(placement, 23, label);
+    assert.ok(dmg <= 10.05, `${label} damage pool ${dmg}`);
+    // every frame: finite poses inside the walls
+    for (const f of replay!.frames) {
+      for (const b of f.b) {
+        for (const v of b) assert.ok(Number.isFinite(v), `${label} non-finite frame value at t=${f.t}`);
+        assert.ok(b[0] >= -150 && b[0] <= cfg.arena.width * 100 + 150 && b[1] >= -150 && b[1] <= cfg.arena.height * 100 + 150, `${label} bot outside arena at t=${f.t}: ${b[0]},${b[1]}`);
+      }
+    }
+    // kills in the points table match credited eliminations
+    for (const t of result.placements) {
+      const kills = result.eliminations.filter((e) => e.by === t && e.cause !== 'survived').length;
+      assert.ok(Math.abs(result.points[t].kills - kills * DEFAULT_RULES.killPoints) < 0.01, label);
+    }
+  }
+});
+
+test('tactics validation catches mistakes', () => {
+  const build = ARCH.rammer.build;
+  const bad = (t: Tactics) => validateTactics(t, build).errors.length > 0;
+  assert.ok(bad({ rules: [] }));
+  assert.ok(bad({ rules: [{ if: 'hull <', do: { move: 'charge' } }] }));
+  assert.ok(bad({ rules: [{ if: 'true', do: { move: 'teleport' as never } }] }));
+  assert.ok(bad({ rules: [{ if: 'dist(nobody) < 3', do: { move: 'charge' } }] }));
+  assert.ok(bad({ rules: [{ if: 'true', do: { move: 'charge', target: 'the_moon' } }] }));
+  assert.ok(bad({ rules: [{ if: 'ready(wp_railgun)', do: { move: 'charge' } }] }), 'part not fitted');
+  assert.ok(bad({ rules: Array.from({ length: 6 }, () => ({ if: 'true', do: { move: 'charge' as const } })) }), 'hobby radio runs 5 rules');
+  assert.ok(!bad({ rules: [{ if: 'hull < 0.5 && dist(nearest) < 4 || m.flag == 1', do: { move: 'retreat', to: 'repair', set: { flag: 1 } } }, { if: 'true', do: { move: 'charge', target: 'team:USA' } }] }));
+});
+
+test('a truce between the last two bots lapses and they fight', () => {
+  const truce = (other: 'KOR' | 'JPN'): Tactics => ({ rules: [{ if: 'true', do: { move: 'charge', target: 'nearest' } }], truces: [{ with: other }] });
+  const cfg = config(31, ['hammer', 'flail']);
+  cfg.entrants[0].tactics = truce('JPN');
+  cfg.entrants[1].tactics = truce('KOR');
+  const { result } = runBattle(cfg);
+  assert.equal(result.pacts.length, 1);
+  assert.equal(result.pacts[0].kind, 'mutual');
+  assert.equal(result.pacts[0].outcome, 'honored');
+  assert.ok(result.stats.KOR.damageDealt + result.stats.JPN.damageDealt > 50, 'they fought once only partners remained');
+});
+
+test('a truce holds while other enemies are alive', () => {
+  const cfg = config(32, ['hammer', 'flail', 'prodder', 'flamer']);
+  const withTruce = (t: Tactics, other: 'KOR' | 'JPN'): Tactics => ({ ...t, truces: [{ with: other, retaliate: false }] });
+  cfg.entrants[0].tactics = withTruce(cfg.entrants[0].tactics, 'JPN');
+  cfg.entrants[1].tactics = withTruce(cfg.entrants[1].tactics, 'KOR');
+  const { result, replay } = runBattle({ ...cfg, record: true });
+  // no weapon hits between the partners while a third bot was still alive (collisions and area effects excluded)
+  const firstTwoLeft = result.eliminations.filter((e) => e.cause !== 'survived' && e.team !== 'KOR' && e.team !== 'JPN').map((e) => e.t).sort((a, b) => a - b)[1] ?? result.duration;
+  const direct = replay!.events.filter((e) => e.e === 'hit' && e.t < firstTwoLeft - 0.5
+    && ((e.from === 'KOR' && e.to === 'JPN') || (e.from === 'JPN' && e.to === 'KOR'))
+    && (e.src === 'Pneumatic hammer' || e.src === 'Chain flail'));
+  assert.equal(direct.length, 0, `partners hit each other with weapons: ${JSON.stringify(direct.slice(0, 3))}`);
+});
