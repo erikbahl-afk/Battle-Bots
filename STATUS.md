@@ -32,6 +32,10 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
 - Latest pass (ram stagger + 30% penetration, lifted bonus ×1.4, hammer 42→36): hammer 32% / nailer 33% / flail 22% / flamer 20% /
   prodder 18% wins; rammer 1%, wedge 3%, saw 3% — numbers did not move them, so the problem is behavioural (they are not landing
   hits in a six-bot melee). Trace `charge` for rammers and `flank` for the saw before touching numbers again.
+- Six-bot trace of the rammer: the first hit lands at ~10 m/s closing speed and does ~160 effective damage in one blow, then it
+  bounces into a wall, gets pinned and dies (230 HP wasp chassis). A pivot-jam escape was added (bots wedged against a wall while
+  turning now creep free) but the rammer's numbers did not change: test the ram plate on a sturdier chassis (brawler/doorstop) and
+  with hit-and-run tactics before changing weapon numbers again. Per-hit ram damage is, if anything, already high.
 - Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
 
 ## Known gaps / TODO (rough priority)

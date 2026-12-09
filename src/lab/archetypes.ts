@@ -18,7 +18,7 @@ export const ARCHETYPES: Archetype[] = [
     id: 'rammer', plan: 'Cheap fast ram with nitro: hit hard, back off, hit again.',
     build: { name: 'Battering Ram', chassis: 'ch_wasp', drive: 'dr_2wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_hobby', armor: { front: 'ar_steel' }, mounts: { front: ['wp_ram'] }, bays: ['md_booster'] },
     tactics: T('Ram and repeat', [
-      { if: 'has(helpless)', do: { move: 'charge', target: 'helpless' }, label: 'Punish' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Punish' },
       { if: 'hull < 0.25 && enemies >= 3', do: { move: 'retreat', to: 'repair' }, label: 'Limp off' },
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Ram nearest' },
     ]),
@@ -69,7 +69,7 @@ export const ARCHETYPES: Archetype[] = [
     id: 'saw', plan: 'Fast flanker with a saw that eats rear armour.',
     build: { name: 'Paper Cut', chassis: 'ch_wasp', drive: 'dr_2wd', motor: 'mo_race', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_foam' }, mounts: { front: ['wp_saw'] }, bays: [] },
     tactics: T('Backstab', [
-      { if: 'has(helpless)', do: { move: 'charge', target: 'helpless' }, label: 'Carve the helpless' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Carve the helpless' },
       { if: 'hull < 0.3 && threats >= 2', do: { move: 'evade' }, label: 'Scatter' },
       { if: 'has(engaged)', do: { move: 'flank', target: 'engaged', side: 'rear' }, label: 'Backstab the busy' },
       { if: 'true', do: { move: 'flank', target: 'nearest', side: 'rear' }, label: 'Flank nearest' },
@@ -156,7 +156,7 @@ export const ARCHETYPES: Archetype[] = [
     id: 'drum', plan: 'Compact drum spinner with foam tyres: pops bots upward.',
     build: { name: 'Popcorn', chassis: 'ch_doorstop', drive: 'dr_foam', motor: 'mo_brushless', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_ar500', top: 'ar_steel' }, mounts: { front: ['wp_drum'] }, bays: ['md_gyro', 'md_srimech'] },
     tactics: T('Pop and chase', [
-      { if: 'has(helpless)', do: { move: 'charge', target: 'helpless' }, label: 'Hit them while down' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Hit them while down' },
       { if: 'spin(wp_drum) < 0.5 && dist(nearest) < 3', do: { move: 'kite', target: 'nearest', range: 5 }, label: 'Spin back up' },
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Drum nearest' },
     ]),
@@ -200,7 +200,7 @@ export const ARCHETYPES: Archetype[] = [
     id: 'emp', plan: 'EMP brawler: black everything out, then axe it.',
     build: { name: 'Lights Out', chassis: 'ch_bastion', drive: 'dr_4wd', motor: 'mo_twin', power: 'pw_fusion', controller: 'ct_mil', armor: { front: 'ar_ar500', left: 'ar_faraday', right: 'ar_faraday' }, mounts: { front: ['wp_axe'], top: ['wp_emp'] }, bays: ['md_hardener', 'md_battery'] },
     tactics: T('Blackout', [
-      { if: 'has(helpless)', do: { move: 'charge', target: 'helpless' }, label: 'Axe the stunned' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Axe the stunned' },
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Close and pulse' },
     ]),
   },
@@ -215,7 +215,7 @@ export const ARCHETYPES: Archetype[] = [
     id: 'harpoon', plan: 'Harpoon and drill: reel them in, bore through.',
     build: { name: 'Fish Story', chassis: 'ch_lancer', drive: 'dr_tracks', motor: 'mo_torque', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_ar500' }, mounts: { front: ['wp_drill'], top: ['wp_net'], rear: ['wp_harpoon'] }, bays: ['md_anchor'] },
     tactics: T('Catch of the day', [
-      { if: 'has(helpless)', do: { move: 'charge', target: 'helpless' }, label: 'Drill the netted' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Drill the netted' },
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Drill nearest' },
     ]),
   },

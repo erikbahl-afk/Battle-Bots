@@ -826,25 +826,41 @@ export function drive(sim: Sim, b: Bot, dt: number) {
     travel(sim, b, sim.cx, sim.cy, 1, 'front', null, { arrive: 0.5 });
   }
 
-  // jam detection: wants to move, is not moving, and is not deliberately pushing a bot
-  const wants = Math.abs(b.throttle) > 0.3 || Math.abs(b.strafe) > 0.3;
-  if (wants && !pushing && !b.has('lifted') && !b.has('snare') && !b.anchored) {
+  // jam detection: wants to move (or pivot), is not getting anywhere, and is not deliberately pushing a bot
+  const wants = (Math.abs(b.throttle) > 0.3 || Math.abs(b.strafe) > 0.3) && !pushing;
+  const pivoting = !wants && Math.abs(b.turn) > 0.7 && Math.abs(b.throttle) < 0.3;
+  const st = b as any;
+  if ((wants || pivoting) && !b.has('lifted') && !b.has('snare') && !b.anchored) {
     b.stuckT += dt;
-    if (b.stuckT >= 1.0) {
-      if (Math.hypot(b.x - b.stuckX, b.y - b.stuckY) < 0.25) {
+    if (b.stuckT >= (pivoting ? 0.6 : 1.0)) {
+      const still = Math.hypot(b.x - b.stuckX, b.y - b.stuckY) < 0.25;
+      const turned = Math.abs(wrapAngle(b.angle - (st.stuckA ?? b.angle))) > 0.2;
+      if (still && !(pivoting && turned)) {
         b.unstickT = 0.55;
-        (b as any).unstickSign = b.throttle > 0 ? -0.9 : 0.9;
-        b.unstickTurn = sim.rng.chance(0.5) ? 1 : -1;
+        if (pivoting) {
+          // wedged against something while trying to turn: creep toward open floor, keep turning the same way
+          const o = pathOpts(sim, b);
+          const fwd = sim.nav.free(b.x + Math.cos(b.angle) * 1.1, b.y + Math.sin(b.angle) * 1.1, o);
+          const back = sim.nav.free(b.x - Math.cos(b.angle) * 1.1, b.y - Math.sin(b.angle) * 1.1, o);
+          st.unstickFlip = !st.unstickFlip;
+          st.unstickSign = fwd && !back ? 0.9 : back && !fwd ? -0.9 : st.unstickFlip ? 0.9 : -0.9;
+          b.unstickTurn = Math.sign(b.turn) || 1;
+        } else {
+          st.unstickSign = b.throttle > 0 ? -0.9 : 0.9;
+          b.unstickTurn = sim.rng.chance(0.5) ? 1 : -1;
+        }
         b.path = [];
       }
       b.stuckT = 0;
       b.stuckX = b.x;
       b.stuckY = b.y;
+      st.stuckA = b.angle;
     }
   } else {
     b.stuckT = 0;
     b.stuckX = b.x;
     b.stuckY = b.y;
+    st.stuckA = b.angle;
   }
 }
 
