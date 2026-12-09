@@ -62,6 +62,13 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
   payer a direct return: escrowed conditional offers attached to the pre-battle message, and bonded pacts (see chat log / DESIGN.md).
 - Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
 
+## Viewer state (work stream stopped at the usage line, mid-build)
+
+- On disk: `viewer/index.html`, `viewer/build.mjs`, `viewer/serve.mjs`, `viewer/src/flags.ts`, `viewer/src/battle.ts` (battle renderer,
+  ~71 KB, unreviewed and never built), plus fixtures (`viewer/fixtures/fakesim.ts`, `make-fixture.ts`, `catalog.ts`) that fake a season.
+- Not started: the app shell / scene player (season intro, workshop, pit, diplomacy, results, standings), autoplay + Next, styling.
+- First step on resume: run `npm run viewer:build`, fix what breaks, open a real replay (`tmp/replayN.json` from the battle CLI).
+
 ## Known gaps / TODO (rough priority)
 
 1. Season layer: economy (merit/catch-up/hybrid), shop with market prices and limited stock, base-camp upgrades, pit repairs,
