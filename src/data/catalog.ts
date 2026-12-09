@@ -184,7 +184,7 @@ weapon('wp_axe', 'Overhead axe', {
   desc: 'Slow, armour-piercing strike to TOP armour.',
 });
 weapon('wp_saw', 'Circular saw', {
-  cost: 120, mass: 7, hp: 70, tier: 1, core: true, kind: 'saw', size: 1, arc: 0.9, range: 0.4, dmg: { pierce: 22 }, shred: 2.5, energy: 3,
+  cost: 120, mass: 7, hp: 70, tier: 1, core: true, kind: 'saw', size: 1, arc: 0.9, range: 0.4, dmg: { pierce: 28 }, shred: 2.5, energy: 3,
   desc: 'Continuous cutting while in contact; strips armour plates fast.',
 });
 weapon('wp_drill', 'Auger drill', {
@@ -328,7 +328,7 @@ weapon('wp_smoke', 'Smoke generator', {
 
 // ───────────────────────── Modules ─────────────────────────
 mod('md_srimech', 'Self-righting arm', { cost: 90, mass: 5, hp: 50, tier: 1, core: true, kind: 'srimech', size: 1, slot: 'any', p: { time: 1.2 }, desc: 'Back on your wheels 1.2 s after a flip (otherwise ~6 s).' });
-mod('md_booster', 'Nitro booster', { cost: 150, mass: 6, hp: 40, tier: 1, core: true, kind: 'booster', size: 1, slot: 'bay', active: true, cooldown: 8, ammo: 6, duration: 1.2, p: { force: 3500 }, desc: 'Burst of thrust for rams and escapes. 6 charges. Needs a trigger in tactics.modules.' });
+mod('md_booster', 'Nitro booster', { cost: 150, mass: 6, hp: 40, tier: 1, core: true, kind: 'booster', size: 1, slot: 'bay', active: true, cooldown: 8, ammo: 6, duration: 1.2, p: { force: 1100 }, desc: 'Burst of thrust for rams and escapes. 6 charges. Needs a trigger in tactics.modules.' });
 mod('md_heatsink', 'Heat sinks', { cost: 90, mass: 4, hp: 40, tier: 1, core: true, kind: 'heatsink', size: 1, slot: 'bay', p: { cool: 8, cap: 40 }, desc: 'Sheds heat faster and tolerates more of it.' });
 mod('md_ammo', 'Ammo rack', { cost: 80, mass: 6, hp: 40, tier: 1, core: true, kind: 'ammo', size: 1, slot: 'bay', p: { mult: 1.6, volatile: 30 }, desc: '+60% ammo, fuel and charges for every weapon. Cooks off if destroyed.' });
 mod('md_battery', 'Aux battery', { cost: 90, mass: 6, hp: 40, tier: 1, core: true, kind: 'battery', size: 1, slot: 'bay', p: { cap: 80, regen: 2 }, desc: '+80 energy capacity, +2 regen.' });

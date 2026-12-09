@@ -169,7 +169,7 @@ function scoreLayout(L: Layout, V: VenueSpec, T: Targets): number {
 
 /** Later rounds: a few more hazards on top of the same floor plan. */
 function addExtras(L: Layout, V: VenueSpec, danger: number): void {
-  const want = Math.max(1, Math.round(L.threatCount * 0.3 * danger));
+  const want = Math.max(1, Math.min(3, Math.round(L.threatCount * 0.3 * danger)));
   const before = L.metrics();
   let added = 0;
   let fails = 0;
@@ -184,7 +184,7 @@ function addExtras(L: Layout, V: VenueSpec, danger: number): void {
     const n = L.pieces.length - mark;
     const m = L.metrics();
     const unfair = m.dangerSpread > Math.max(before.dangerSpread + 0.4, DANGER_SPREAD);
-    if (n > want - added + 2 || unfair || !L.safeOk() || !L.centreOk()) {
+    if (n > want - added + 1 || unfair || !L.safeOk() || !L.centreOk()) {
       L.pieces.length = mark;
       fails++;
       continue;

@@ -108,7 +108,7 @@ export const VENUE_SPECS: VenueSpec[] = [
     sym: { rot: 5, mx: 2.5, my: 1.5, d2: 1 },
     cornerSpawns: 0.25,
     freePhase: true,
-    jitter: 0.45,
+    jitter: 0.4,
     angleJitter: 0.3,
     angles: 'any',
     cover: { pile: 4, block: 3, barrier: 2.5, pillar: 1.5, lwall: 1, wallblock: 2 },

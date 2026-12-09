@@ -232,7 +232,7 @@ export class Sim {
   /** Apply damage to a bot. Returns effective damage dealt (hull + plate + component). */
   damage(target: Bot, dmg: Dmg, o: DamageOpts): number {
     if (!target.alive) return 0;
-    let scale = 1;
+    let scale: number = C.DMG_SCALE;
     const attacker = o.from >= 0 ? this.bots[o.from] : null;
     if (attacker && attacker.overcharge > 0) scale *= 1.3;
     if (target.has('flipped')) scale *= C.TOP_FLIPPED_BONUS;
@@ -390,7 +390,12 @@ export class Sim {
 
   private pickComponent(target: Bot, f: Facing): PartState | null {
     const c: PartState[] = [];
-    const add = (p?: PartState) => { if (p && !p.dead) c.push(p); };
+    const core = target.hullFrac < C.CORE_EXPOSED_BELOW;
+    const add = (p?: PartState) => {
+      if (!p || p.dead) return;
+      if (!core && (p === target.controller || p === target.power || p === target.motor)) return;
+      c.push(p);
+    };
     for (const p of target.parts) if (p.key.startsWith(`mount.${f}.`)) add(p);
     const bays = target.parts.filter((p) => p.key.startsWith('bay.'));
     switch (f) {
@@ -609,8 +614,15 @@ export class Sim {
         const dvB = c.J / b.mass;
         if (dvA < C.RAM_MIN_DV && dvB < C.RAM_MIN_DV) continue;
         this.pairCd.set(key, this.t + C.RAM_PAIR_CD);
-        this.ramHit(a, b, dvB, c.px, c.py);
-        this.ramHit(b, a, dvA, c.px, c.py);
+        // the bot doing the closing is the striker: it deals most of the damage and takes the least
+        const nx = b.x - a.x;
+        const ny = b.y - a.y;
+        const nl = Math.hypot(nx, ny) || 1;
+        const sA = Math.max(0, (a.pvx * nx + a.pvy * ny) / nl);
+        const sB = Math.max(0, -(b.pvx * nx + b.pvy * ny) / nl);
+        const shA = sA + sB > 0.01 ? sA / (sA + sB) : 0.5;
+        this.ramHit(a, b, dvB, c.px, c.py, C.RAM_STRIKER_MIN + (1 - C.RAM_STRIKER_MIN) * shA);
+        this.ramHit(b, a, dvA, c.px, c.py, C.RAM_STRIKER_MIN + (1 - C.RAM_STRIKER_MIN) * (1 - shA));
       } else {
         const bot = (a ?? b)!;
         if (!bot.alive) continue;
@@ -639,11 +651,11 @@ export class Sim {
   }
 
   /** `att` rams `vic`: damage to vic scales with vic's velocity change and att's ram gear. */
-  private ramHit(att: Bot, vic: Bot, dvVic: number, px: number, py: number) {
+  private ramHit(att: Bot, vic: Bot, dvVic: number, px: number, py: number, share = 1) {
     if (dvVic < C.RAM_MIN_DV) return;
     const fa = att.facingOf(px, py);
     const fv = vic.facingOf(px, py);
-    let amt = Math.min(C.RAM_MAX, (dvVic - C.RAM_MIN_DV) * C.RAM_DMG_PER_DV);
+    let amt = Math.min(C.RAM_MAX, (dvVic - C.RAM_MIN_DV) * C.RAM_DMG_PER_DV) * share;
     const ram = att.weapons.find((w) => w.def.ram && !w.part.dead && w.facing === fa);
     const guard = vic.weapons.find((w) => w.def.ram && !w.part.dead && w.facing === fv);
     let split: Dmg = { kinetic: 1 };
@@ -668,7 +680,7 @@ export class Sim {
     if (other >= tier) return;
     if (vic.d.ch.clearance <= 1 - tier) return;
     if (vic.anchored) return;
-    this.applyStatus(vic, 'lifted', 0.35, 1, att.idx);
+    this.applyStatus(vic, 'lifted', 0.5, 1, att.idx);
     vic.lastPushBy = att.idx;
     vic.lastPushT = this.t;
   }
@@ -707,6 +719,7 @@ export class Sim {
     this.updateZones(dt);
     this.updateCrates();
 
+    for (const b of this.bots) if (b.alive) { b.pvx = b.vx; b.pvy = b.vy; }
     this.world.step(dt, 6, 3);
     this.resolveContacts();
 
@@ -923,7 +936,8 @@ export class Sim {
         Fl = (-vl / sp) * f;
       }
     } else {
-      const vmax = b.d.topSpeed * motorPerf * slow * (0.5 + 0.5 * drivePerf);
+      const boosting = b.modules.some((m) => m.def.kind === 'booster' && m.on);
+      const vmax = b.d.topSpeed * motorPerf * slow * (0.5 + 0.5 * drivePerf) * (boosting ? C.BOOST_SPEED : 1);
       const motorF = b.d.mo.force * motorPerf * slow;
       if (canDrive && Math.abs(b.throttle) > 0.02) {
         const target = b.throttle * vmax * (b.throttle < 0 ? dr.reverse : 1);

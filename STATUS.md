@@ -1,0 +1,49 @@
+# Iron Summit — build status
+
+Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `claude/iron-summit`.
+
+## What exists and runs
+
+| Area | State | Entry points |
+|---|---|---|
+| Contracts | done | `src/shared/types.ts`, `rng.ts`, `teams.ts` |
+| Parts catalog (~100 parts) | done, first balance pass only | `src/data/catalog.ts` |
+| Battle engine | runs end to end, deterministic per seed; typecheck clean | `src/engine/sim.ts`, `weapons.ts`, `bot.ts`, `battle.ts`, `index.ts` |
+| Tactics language + brain | done (rules, selectors, locations, 12 moves, truces/pacts, module triggers, A* nav) | `src/engine/brain/{expr,lang,validate,nav,brain}.ts` |
+| Arena generator (8 venues) | done by parallel work stream | `src/arena/generator.ts` → `generateArena({theme, seed, entrants, round})` |
+| Reference archetypes (24) | done, all validate | `src/lab/archetypes.ts` |
+| Single battle CLI | done | `npx tsx src/cli/battle.ts --seed 3 --bots rammer,hammer,... --out tmp/r.json` |
+| Balance lab | done (sequential; run 4 processes with `--raw` then `--agg`) | `npx tsx src/lab/run.ts --n 60 --pool budget|mid|high|all` |
+| Viewer | in progress (parallel work stream; see `viewer/STATUS.md` when present) | `viewer/` |
+| Season layer | NOT started | planned: `src/season/**`, `src/cli/season.ts` |
+| Tests | arena tests only; engine determinism/invariant tests NOT written | `tests/` |
+
+## Balance findings so far (budget pool, 120 battles, 6 random archetypes each)
+
+- Battle length after `DMG_SCALE 0.62`: p10 41 s / median 58 s / p90 96 s. Fates: KO 61%, survive 17%, pit 13%, count-out 6%, ring 3%.
+- Too strong: `hammer` (42% wins — top attack ignores the armour most cheap bots carry), `nailer` (32% — kites and outlives).
+- Too weak: `rammer` (5% wins, ~100 dmg/battle), `wedge` (2%), `saw` (4%).
+  - Ram trace (rammer vs hammer duel): only one solid hit every ~4 s; front steel halves it; light chassis dies to return fire.
+    Fixes tried: striker-share damage split (`RAM_STRIKER_MIN`), longer run-up, booster now a ×1.8 top-speed burst (was a 3500 N rocket that
+    threw bots at 28 m/s). Still weak → next: raise `RAM_DMG_PER_DV`, give ram plates armour penetration vs. plates, make the charge
+    manoeuvre loop wider run-ups, consider stagger (brief stun) on big hits.
+  - Wedge deals no damage itself by design; needs hazards/walls. Consider: lifted bots take bonus damage, wall-slam credit is already wired.
+  - Saw: fragile carrier + slow flank routing. Check `flank` actually reaches the rear before tuning numbers.
+- Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
+
+## Known gaps / TODO (rough priority)
+
+1. Season layer: economy (merit/catch-up/hybrid), shop with market prices and limited stock, base-camp upgrades, pit repairs,
+   diplomacy (one ≤10-word message each before every battle), briefings for the LLM team principals, decision validation with
+   fallbacks, show assembly for the viewer, scripted managers for dry runs.
+2. Engine tests: determinism (same seed → same result), invariants (no NaN, bots inside the arena, damage ledger sums), validation.
+3. Balance passes across all pools; then economy experiments.
+4. Rulebook generation (catalog table + `tacticsReference()` + scoring/economy rules) for the agents.
+5. LLM seasons: rehearsal (2 rounds), fix what breaks, then the full season; commentary snippets; publish viewer.
+6. Viewer integration with real replays and the season `show.json`.
+
+## Conventions
+
+- Units m / kg / s / rad. Origin top-left, x right, y down. Angle 0 = +x, positive turns toward +y. Bot-local left = (−sin a, cos a).
+- Tuning knobs live in `src/engine/constants.ts` and `src/data/catalog.ts` only.
+- `tmp/` is git-ignored scratch (replays, lab output).

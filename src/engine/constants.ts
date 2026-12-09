@@ -23,14 +23,18 @@ export const C = {
 
   // ── collisions ──
   RAM_MIN_DV: 1.2, // velocity change (m/s) below which a bump does no damage
-  RAM_DMG_PER_DV: 6, // kinetic damage per m/s of velocity change above the threshold
-  RAM_MAX: 70,
+  RAM_DMG_PER_DV: 10, // kinetic damage per m/s of velocity change above the threshold
+  RAM_MAX: 110,
+  RAM_STRIKER_MIN: 0.25, // share of collision damage dealt by a bot that was not the one closing
+  BOOST_SPEED: 1.8, // top-speed multiplier while a booster burns
   RAM_PAIR_CD: 0.3, // seconds before the same pair can damage each other by collision again
-  WALL_DMG_SCALE: 0.5,
+  WALL_DMG_SCALE: 0.8,
   PUSH_CREDIT_WINDOW: 5, // seconds a shove/hit earns credit for hazard and pit damage
   KILL_CREDIT_WINDOW: 6,
 
   // ── damage model ──
+  DMG_SCALE: 0.62, // global multiplier on all weapon/hazard damage (battle length knob)
+  CORE_EXPOSED_BELOW: 0.6, // controller, power and motor can only be hit once hull drops below this fraction
   PERF_FLOOR: 0.4, // performance of a nearly dead component
   CRIT_SHARE: 0.5, // share of leaked damage also applied to a component on that facing
   CRIT_CHANCE_PLATED: 0.35,

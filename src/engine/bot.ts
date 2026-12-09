@@ -115,6 +115,10 @@ export class Bot {
   overcharge = 0;
   tempShield = 0;
 
+  /** Velocity just before the last physics step (who was closing on whom). */
+  pvx = 0;
+  pvy = 0;
+
   // drive command (set by the brain every step)
   throttle = 0;
   turn = 0;
