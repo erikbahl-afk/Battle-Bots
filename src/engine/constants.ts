@@ -16,8 +16,9 @@ export const C = {
   LIFTED_GRIP: 0.15,
   FLIPPED_GRIP: 0.5,
   GRAVITY_Z: 14, // vertical gravity for launches (m/s²), tuned for readability rather than realism
+  RELAUNCH_GRACE: 0.9, // seconds after landing during which a bot cannot be launched again (no juggling)
   AIRBORNE_CLEAR: 0.5, // z above which bots fly over other bots
-  LANDING_DMG: 4.5, // kinetic damage per m/s of landing speed
+  LANDING_DMG: 3.2, // kinetic damage per m/s of landing speed
   RESTITUTION: 0.15,
   BODY_FRICTION: 0.25,
 
@@ -55,7 +56,7 @@ export const C = {
   COOK_DPS: 6,
 
   // ── statuses ──
-  FLIP_TIME: 6,
+  FLIP_TIME: 4.5,
   STUN_ENERGY: 0,
   BURN_DPS: 5,
 

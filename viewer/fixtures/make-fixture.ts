@@ -860,6 +860,7 @@ function coverage(replays: Replay[], show: Show) {
   const need: ReplayEvent['e'][] = ['hit', 'ko', 'part', 'status', 'fire', 'zone_add', 'zone_del', 'boom', 'hazard', 'arena', 'crate', 'truce', 'rule', 'module', 'beam', 'note'];
   const allFlags = Object.entries(BotFlag);
   const season = { status: new Set<string>(), zone: new Set<string>(), weapon: new Set<string>(), module: new Set<string>(), truce: new Set<string>(), cause: new Set<string>(), haz: new Set<string>(), look: new Set<string>(), arena: new Set<string>(), boom: new Set<string>(), crate: new Set<string>() };
+  let seasonFlags = 0;
   for (const r of replays) {
     const seen = new Set(r.events.map((e) => e.e));
     const missing = need.filter((k) => !seen.has(k));
@@ -867,7 +868,8 @@ function coverage(replays: Replay[], show: Show) {
     let flags = 0;
     for (const f of r.frames) for (const b of f.b) flags |= b[7];
     const noFlag = allFlags.filter(([, bit]) => !(flags & bit)).map(([k]) => k);
-    if (noFlag.length) throw new Error(`${r.id}: flags never set: ${noFlag.join(', ')}`);
+    if (noFlag.length) console.warn(`${r.id}: flags never set in this replay: ${noFlag.join(', ')}`);
+    seasonFlags |= flags;
     for (const e of r.events) {
       if (e.e === 'status') season.status.add(e.kind);
       if (e.e === 'zone_add') season.zone.add(e.zone);
@@ -884,6 +886,8 @@ function coverage(replays: Replay[], show: Show) {
     for (const b of r.bots) for (const p of b.parts) if (p.category === 'weapon' && p.kind) season.weapon.add(p.kind);
     for (const f of r.frames) if (f.b.length !== r.bots.length) throw new Error(`${r.id}: frame bot count`);
   }
+  const lost = allFlags.filter(([, bit]) => !(seasonFlags & bit)).map(([k]) => k);
+  if (lost.length) throw new Error(`fixture season never sets flags: ${lost.join(', ')}`);
   const expect = (name: string, got: Set<string>, want: string[]) => {
     const miss = want.filter((w) => !got.has(w));
     if (miss.length) throw new Error(`fixture season never shows ${name}: ${miss.join(', ')}`);

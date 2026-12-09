@@ -47,6 +47,13 @@ Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `cl
   under 5.5 pts. High pool (80 battles, only 5 archetypes): median 109 s (heavy armour), `bar` 47% wins, EMP bots get counted out
   41% of the time (EMPs fry each other's controllers), railgun and plasma died to the ring a quarter of the time — fixed by a
   ring override in `drive()` (any bot within 2.5 m of the ring edge heads for the centre regardless of its rule).
+- Anti-juggle (`RELAUNCH_GRACE` 0.9 s), `FLIP_TIME` 6→4.5, `LANDING_DMG` 4.5→3.2: drum still 41% wins / 1,115 dmg. Source split per
+  battle: drum itself 609, wall slams 177, hard landings 133, collisions 103 (disc: 547 from the disc; hammer: 254 from the hammer).
+  So spinners are simply the best damage per credit, not bugged — trim spinner base damage/retain ~20% and their knockback.
+  Shell spinner bot loses its controller in 5 of 12 battles (no side armour) — archetype problem, not the part.
+- Economy decisions agreed with the owner so far: repairs between rounds stay FREE (paid repairs punish whoever got beaten up, which
+  deepens the snowball); if a money sink is needed use upkeep proportional to fitted bot value. Agent-to-agent contracts must give the
+  payer a direct return: escrowed conditional offers attached to the pre-battle message, and bonded pacts (see chat log / DESIGN.md).
 - Not yet examined: mid and high pools, economy modes, truce behaviour in mixed fields, hover/omni drives, clamp/harpoon, deployers.
 
 ## Known gaps / TODO (rough priority)

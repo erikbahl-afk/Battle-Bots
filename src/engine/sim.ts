@@ -453,6 +453,7 @@ export class Sim {
 
   launch(target: Bot, vz: number, flipPower: number, by: number) {
     if (!target.alive || target.anchored || target.z > 0.05) return;
+    if (this.t - ((target as any).landT ?? -9) < C.RELAUNCH_GRACE) return;
     target.vz = vz * Math.min(1.3, Math.max(0.55, Math.sqrt(C.REF_MASS / target.mass)));
     target.z = 0.02;
     if (by >= 0) { target.lastPushBy = by; target.lastPushT = this.t; }
@@ -985,6 +986,7 @@ export class Sim {
     const impact = Math.abs(b.vz);
     b.z = 0;
     b.vz = 0;
+    (b as any).landT = this.t;
     const jump = (b as any).jumping;
     (b as any).jumping = null;
     if (jump) {
