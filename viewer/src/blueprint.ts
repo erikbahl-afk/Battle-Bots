@@ -20,6 +20,8 @@ export interface BlueprintOpts {
   parts?: PartLookup;
   /** Draw text callouts for weapons and plates. */
   labels?: boolean;
+  /** Filled with the callouts (weapons, fresh plates/drive) for an HTML key beside an unlabelled drawing. */
+  key?: { text: string; where: string; isNew: boolean; wpn: boolean; cond?: number }[];
 }
 
 /** Slot key → part id for every fitted part of a build. */
@@ -83,6 +85,8 @@ export function blueprintSvg(b: BotBuild, o: BlueprintOpts = {}): string {
   const callouts: Callout[] = [];
   const callout = (ax: number, ay: number, text: string, cls: string, key: string, side: -1 | 0 | 1) => {
     if (o.labels) callouts.push({ ax, ay, text, cls, isNew: fresh.has(key), side });
+    const where = /^mount\.(\w+)/.exec(key)?.[1] ?? /^armor\.(\w+)/.exec(key)?.[1] ?? key;
+    o.key?.push({ text: text.replace(/^top: /, ''), where, isNew: fresh.has(key), wpn: cls === 'bp-wpn', cond: cond[key] });
   };
 
   // drive

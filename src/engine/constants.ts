@@ -34,6 +34,7 @@ export const C = {
   RAM_STAGGER_DMG: 40, // a ram-weapon hit at least this hard rattles the victim's controller
   RAM_STAGGER_DUR: 0.6,
   RAM_PUNT: 5, // extra shove (N·s) per point of ram-weapon damage: rams punt their victims
+  SHOVE_FLIP_ERR: 2.2, // shove: if the pushing face is this far (rad) off the push line, push with the other end
   RAM_BACKOFF: 2.0, // max seconds a ram bot reverses for another run-up
   RAM_RUNUP: 3.0, // metres of gap it wants before charging again
   RAM_PAIR_CD: 0.3, // seconds before the same pair can damage each other by collision again
@@ -43,7 +44,10 @@ export const C = {
   KILL_CREDIT_WINDOW: 6,
 
   // ── damage model ──
-  DMG_SCALE: 0.6, // global multiplier on all weapon/hazard damage (battle length knob)
+  DMG_SCALE: 0.6, // global multiplier on weapon, collision and other damage (battle length knob)
+  HAZARD_SCALE: 1.0, // the same for arena hazards (flame vents, crushers, floor saws, shock plates, spike walls)
+  NAV_FLOOR_HAZ_COST: 1.5, // path cost per cell of floor saws / shock plates (wheels avoid them; lower = cut across more often)
+  CRUSH_WHOLE_STROKE: true, // crushers hit bots that arrive during the down-stroke, not only those under it as it starts
   CORE_EXPOSED_BELOW: 0.6, // controller, power and motor can only be hit once hull drops below this fraction
   PERF_FLOOR: 0.4, // performance of a nearly dead component
   CRIT_SHARE: 0.5, // share of leaked damage also applied to a component on that facing

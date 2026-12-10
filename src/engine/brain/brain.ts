@@ -781,8 +781,12 @@ export function drive(sim: Sim, b: Bot, dt: number) {
       const md = Math.hypot(mx, my) || 0.01;
       const aligned = (mx * ux + my * uy) / md;
       if (aligned > 0.8 && md < gap + 1.2) {
-        // lined up: drive through the target toward the hazard
-        moveDir(b, Math.atan2(o.y + uy * 0.5 - b.y, o.x + ux * 0.5 - b.x), it.speed, it.face === 'rear' ? 'rear' : 'front', b.d.dr.strafe ? Math.atan2(uy, ux) : null);
+        // lined up: drive through the target toward the hazard. A bot wedged in facing the wrong way (it cannot turn
+        // while pressed between bots) pushes with the side that is touching instead of spinning in place forever.
+        const pushAng = Math.atan2(o.y + uy * 0.5 - b.y, o.x + ux * 0.5 - b.x);
+        let side: Side = it.face === 'rear' ? 'rear' : 'front';
+        if (!b.d.dr.strafe && Math.abs(wrapAngle(pushAng - SIDE_ANGLE[side] - b.angle)) > C.SHOVE_FLIP_ERR) side = side === 'rear' ? 'front' : 'rear';
+        moveDir(b, pushAng, it.speed, side, b.d.dr.strafe ? Math.atan2(uy, ux) : null);
         pushing = true;
       } else {
         travel(sim, b, px, py, it.speed, it.face === 'rear' ? 'rear' : 'front', null, { circles: [{ x: o.x, y: o.y, r: gap - 0.2, cost: 6 }], arrive: 0.35, brake: false });

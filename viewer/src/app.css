@@ -681,7 +681,7 @@ blockquote.lead-q.xxl { font-size: 13.5px; line-height: 1.18; }
 
 .bt-paused { position: absolute; left: 8px; top: 8px; padding: 5px 14px; background: rgba(8,10,13,.9); color: var(--hazard); border: 1px solid var(--hazard); font-family: var(--cond); font-weight: 800; font-size: 14px; letter-spacing: .12em; cursor: pointer; white-space: nowrap; }
 .bt-paused[hidden] { display: none; }
-@media (max-height: 500px), (max-width: 700px) { .bt-paused { font-size: 12px; padding: 3px 10px; } }
+@media (max-height: 500px), (max-width: 700px) { .bt-paused { font-size: 12px; padding: 3px 10px; top: auto; bottom: 44px; } }
 
 /* winner card at the end of a battle */
 .bt-winner { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,.25) 70%); animation: fadein .5s ease-out; cursor: pointer; }
@@ -756,3 +756,43 @@ blockquote.lead-q.xxl { font-size: 13.5px; line-height: 1.18; }
 .buys li.more-line .nm { color: var(--ink-3); }
 .sc-workshop .camp-card header { margin-bottom: 3px; } .sc-workshop .camp-card blockquote.lead-q { margin: 1px 0 4px; }
 .sc-workshop.scene { padding-top: 12px; }
+.hz.hz-key { display: grid; gap: 3px; }
+.hz.hz-key li { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 8px; text-transform: none; letter-spacing: 0; background: none; border: 0; padding: 0; color: var(--ink-2); font-size: 14px; }
+.hz.hz-key b { color: var(--hazard); text-transform: uppercase; letter-spacing: .05em; }
+.hz-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--hazard); color: #111; font-style: normal; font-weight: 800; font-size: 13px; }
+.sub-h small { text-transform: none; letter-spacing: 0; color: var(--ink-3); font-weight: 400; }
+.bi-read { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; color: var(--ink-2); }
+.bi-read b { font-family: var(--cond); color: #9fcbff; margin-right: 4px; }
+
+/* pit blueprint: unlabelled drawing + readable key beside it */
+.pit-bp { justify-content: flex-start; align-items: center; gap: 4px; padding: 2px 4px 2px 0; }
+.pit-bp svg.bp { flex: none; width: 46%; height: auto; max-height: 120px; }
+.pit-card.q-long .pit-bp svg.bp { max-height: 104px; }
+.pit-bp .badge { left: 4px; right: auto; top: 3px; font-size: 11px; }
+.bp-key { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: grid; gap: 3px; font-family: var(--cond); font-size: 13px; line-height: 1.05; color: var(--ink); }
+.bp-key li { overflow-wrap: anywhere; }
+.bp-key small { display: block; font-size: 11px; letter-spacing: .08em; color: var(--ink-3); }
+.bp-key li.new { color: var(--hazard); } .bp-key li.new b { margin-right: 2px; }
+.bp-key li.worn small::after { content: " · worn"; color: #ff8a80; }
+.pit-left > .spons.bp-spons { font-size: 11px; align-self: flex-start; max-width: 100%; }
+.pit-bp svg.bp { width: 52%; }
+.pit-plan .df { margin: 0 4px 0 2px; }
+.pp-new { color: var(--hazard); } .pp-chg { color: #7fdcff; } .pp-drop { color: #ff8a6b; }
+.lineage figcaption { font-size: 11px; }
+.pit-card .lineage figure { flex: 0 1 72px; } .pit-card .lineage figure .bp { height: 34px; }
+.lineage.evo figure { flex: 0 1 110px; } .lineage.evo figure .bp { height: 66px; }
+.pit-plan { font-size: 12px; line-height: 1.15; }
+.pit-bp .bp-spons { font-size: 11px; max-width: 50%; }
+.pit-bp { min-height: 96px; }
+.tbl th .s { display: none; }
+@media (max-width: 700px) and (min-height: 501px) {
+  .tbl th .l { display: none; } .tbl th .s { display: inline; }
+  .tbl.placings .rk { width: 30px; }
+  .bt-paused { left: 8px; top: auto; bottom: 44px; }
+  .bt-feed div:nth-last-child(n+4) { display: none; }
+  .tp.out .tp-bar.hull { display: none; }
+  .tp-ko { position: static; font-size: 9px; padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bi-map { height: auto; aspect-ratio: 3 / 2; }
+  .hz.hz-key li { font-size: 13px; }
+}
+@media (max-width: 700px) and (min-height: 501px) { .co-text { white-space: normal; } .bt-callout { align-items: stretch; } .co-kick { display: flex; align-items: center; } }

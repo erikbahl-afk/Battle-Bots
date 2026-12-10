@@ -66,7 +66,7 @@ export class Nav {
             case 'pit': this.pit[i] = Math.min(this.pit[i], hd); break;
             case 'flame_vent': case 'crusher': if (hd < 0.6) this.hazCost[i] += 6; break;
             case 'spike_wall': if (hd < 1.0) this.hazCost[i] += 5; break;
-            case 'saw_slot': case 'shock_plate': if (hd < 0.5) this.floorCost[i] += 6; break;
+            case 'saw_slot': case 'shock_plate': if (hd < 0.5) this.floorCost[i] += C.NAV_FLOOR_HAZ_COST; break;
             case 'oil_patch': if (hd < 0.2) this.floorCost[i] += 2.5; break;
             case 'magnet': if (hd < 0) this.hazCost[i] += 1; break;
             case 'conveyor': case 'turntable': if (hd < 0) this.floorCost[i] += 0.8; break;

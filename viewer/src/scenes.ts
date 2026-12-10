@@ -4,7 +4,7 @@ import type {
   Scene, Show, SponsorInfo, StandingRow, TeamId, VenueTheme, WorkshopCard,
 } from '../../src/shared/types';
 import { familyOf } from '../../src/season/sponsors';
-import { BattleView, renderArenaPreview } from './battle';
+import { BattleView, hazardKey, renderArenaPreview } from './battle';
 import { blueprintSvg, buildSlots, fitBlueprintLabels, freshSlots, partGlyphSvg, type PartLookup } from './blueprint';
 import { standingsChart } from './charts';
 import { flagSvg } from './flags';
@@ -396,7 +396,7 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     const df = planDiff(p, previousPlan(show, dipIdx, t));
     if (df.first) return '';
     const n = df.added.size + df.changed.size + df.dropped.length;
-    return `<p class="pit-plan${n ? ' has' : ''}"><b>PLAN</b>${n ? `${[df.added.size ? `<i class="df df-new">NEW</i>${df.added.size}` : '', df.changed.size ? `<i class="df df-chg">CHANGED</i>${df.changed.size}` : '', df.dropped.length ? `<i class="df df-drop2">DROPPED</i>${df.dropped.length}` : ''].filter(Boolean).join(' ')} rule${n === 1 ? '' : 's'}` : 'same rules as last battle'}</p>`;
+    return `<p class="pit-plan${n ? ' has' : ''}"><b>PLAN</b>${n ? `${[df.added.size ? `<span class="pp-new">${df.added.size} new</span>` : '', df.changed.size ? `<span class="pp-chg">${df.changed.size} changed</span>` : '', df.dropped.length ? `<span class="pp-drop">${df.dropped.length} dropped</span>` : ''].filter(Boolean).join(' · ')} rule${n === 1 ? '' : 's'}` : 'same as last battle'}</p>`;
   };
   let changed = 0, lessons = 0;
   const card = (c: PitCard, i: number) => {
@@ -417,10 +417,10 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     const fixedPts = (c.repairs ?? []).reduce((a, r) => a + r.points, 0);
     const condRows = damaged.length
       ? `<ul class="cond">${damaged.slice(0, NCOND).map(({ k, b0, a0 }) => `<li><span class="nm">${esc(slotName(c, show, k))}</span><span class="cbar"><i class="b" style="width:${pct(b0)}"></i><i class="a" style="left:${pct(b0)};width:${pct(Math.max(0, a0 - b0))}"></i></span><em class="${a0 < 0.4 ? 'bad' : a0 < 0.75 ? 'mid' : ''}">${pct(a0)}</em></li>`).join('')}${damaged.length > NCOND ? `<li class="more">+${damaged.length - NCOND} more worn part${damaged.length - NCOND > 1 ? 's' : ''}</li>` : ''}</ul>`
-      : `<p class="note ok">${debut ? 'Fresh off the bench.' : fixedPts ? 'Fully repaired.' : 'No damage carried in.'}</p>`;
-    const repairs = fixedPts ? `<span class="rep" title="Pit points spent on repairs">${fixedPts} repair pts spent</span>` : '';
+      : `<p class="note ok">${debut ? 'Fresh off the bench.' : fixedPts ? 'Fully repaired.' : 'Wear: no damage carried in.'}</p>`;
+    const repairs = fixedPts ? `<span class="rep" title="Pit points spent on repairs">${fixedPts} pts repaired</span>` : '';
     const adds = chips.filter((x) => x.cls === 'add'), rems = chips.filter((x) => x.cls === 'rem'), mods = chips.filter((x) => x.cls === 'mod');
-    const NCH = 3;
+    const NCH = rems.length ? 2 : 3;
     const chg = debut
       ? '<div class="changes debut"><b>DEBUT</b> first time in the arena</div>'
       : chips.length
@@ -429,7 +429,10 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     const badge = debut ? '<i class="badge">NEW BOT</i>' : rebuilt ? '<i class="badge hot">REBUILT</i>' : fresh.size ? `<i class="badge hot">${fresh.size} NEW PART${fresh.size > 1 ? 'S' : ''}</i>` : '';
     // the lineage goes under whichever column is likely shorter: the info column when there is no change list
     const linLeft = !debut && chips.length > 0;
-    const lin = lineageStrip(show, idx, c.team, t.color, linLeft ? 4 : 3);
+    const lin = chips.length || debut ? lineageStrip(show, idx, c.team, t.color, 3) : ''; // an unchanged bot needs no before/after strip
+    // the drawing carries no text; weapons and new parts are listed beside it at a readable size
+    const bpKey: NonNullable<Parameters<typeof blueprintSvg>[1]>['key'] & object = [];
+    const bpSvg = blueprintSvg(c.build, { fresh, cond: c.after, color: t.color, parts: lookup, key: bpKey });
     const lesson = (c as { lesson?: string }).lesson?.trim();
     const qLong = (c.statement ?? '').length > 105 || (!!lesson && (c.statement ?? '').length > 62);
     if (debut || chips.length || fresh.size) changed++;
@@ -439,8 +442,8 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
       ${lesson ? `<p class="lesson"><b>WHAT WE LEARNED</b>${esc(lesson)}</p>` : ''}
       ${leadQuote(c.statement)}
       <div class="pit-body">
-        <div class="pit-left"><div class="pit-bp">${blueprintSvg(c.build, { fresh, cond: c.after, color: t.color, parts: lookup, labels: true })}${sponsorTag(show, c.team, 'bp-spons')}${badge}</div>${kstats}${linLeft ? lin : ''}</div>
-        <div class="pit-info">${chg}${planLine(c.team)}<div class="sub-h" title="Condition of parts after repairs">Wear ${repairs}</div>${condRows}${linLeft ? '' : lin}</div>
+        <div class="pit-left"><div class="pit-bp">${bpSvg}<ul class="bp-key">${bpKey.filter((k) => k.wpn).map((k) => `<li class="${k.isNew ? 'new' : ''}${k.cond !== undefined && k.cond < 0.75 ? ' worn' : ''}"><small>${esc(k.where.toUpperCase())}</small>${k.isNew ? '<b>+</b>' : ''}${esc(k.text)}</li>`).join('')}</ul>${badge}${sponsorTag(show, c.team, 'bp-spons')}</div>${kstats}${linLeft ? lin : ''}</div>
+        <div class="pit-info">${chg}${planLine(c.team)}${damaged.length || fixedPts ? `<div class="sub-h" title="Condition of parts after repairs">Wear ${repairs}</div>` : ''}${condRows}${linLeft ? '' : lin}</div>
       </div>
     </article>`;
   };
@@ -564,28 +567,44 @@ function eventSummary(evs: { kind: string; t: number }[]): string {
   for (const e of evs) { const k = e.kind.replace(/_/g, ' '); n.set(k, [...(n.get(k) ?? []), e.t]); }
   return [...n].map(([k, ts]) => `${esc(k)}${ts.length > 1 ? ` ×${ts.length}` : ` at ${fmtClock(ts[0])}`}`).join(', ');
 }
+const HAZARD_INFO: Record<string, [string, string]> = {
+  pit: ['Pit', 'fall in and you are out'],
+  flame_vent: ['Flame vent', 'fires in bursts; burns'],
+  crusher: ['Crusher', 'slams down on a timer; flashes first'],
+  saw_slot: ['Floor saw', 'pops up on a timer; cuts from below'],
+  shock_plate: ['Shock plate', 'electrified on a timer'],
+  turntable: ['Turntable', 'spins whatever sits on it'],
+  conveyor: ['Conveyor', 'drags bots along'],
+  oil_patch: ['Oil', 'no grip'],
+  magnet: ['Magnet', 'slows heavy bots'],
+  repair_pad: ['Repair pad', 'slowly heals a bot that sits still'],
+  spike_wall: ['Spike wall', 'hurts on contact'],
+};
+
 function battleIntro(s: Extract<Scene, { type: 'battle_intro' }>): SceneView {
   const root = el('section', 'scene sc-bintro');
   const a = s.arena;
   const v = venueByKey(a.theme);
   const counts = new Map<string, number>();
   for (const h of a.hazards ?? []) counts.set(h.kind, (counts.get(h.kind) ?? 0) + 1);
-  const hz = [...counts].map(([k, n]) => `<li>${esc(k.replace(/_/g, ' '))}${n > 1 ? ` ×${n}` : ''}</li>`).join('');
+  const key = hazardKey(a);
+  const hz = key.map((k, i) => { const n = counts.get(k) ?? 1, info = HAZARD_INFO[k]; return `<li><i class="hz-n">${i + 1}</i><b>${esc(info?.[0] ?? k.replace(/_/g, ' '))}${n > 1 ? ` ×${n}` : ''}</b><span>${esc(info?.[1] ?? '')}</span></li>`; }).join('');
   root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle}`, a.name, v ? esc(v.name) : '')}
     <div class="bi-grid"><div class="bi-map"><canvas></canvas></div>
     <div class="bi-side">
       <dl class="facts"><dt>Floor</dt><dd>${a.width} × ${a.height} m</dd><dt>Time limit</dt><dd>${fmtClock(a.timeLimit)}</dd><dt>Ring closes</dt><dd>${fmtClock(a.suddenDeath.start)} → ${fmtClock(a.suddenDeath.end)}</dd>${a.mods && a.mods.grip !== 1 ? `<dt>Grip</dt><dd>×${a.mods.grip}</dd>` : ''}${a.events?.length ? `<dt>Arena events</dt><dd>${eventSummary(a.events)}</dd>` : ''}</dl>
-      ${hz ? `<div class="sub-h">Hazards</div><ul class="hz">${hz}</ul>` : ''}
-      ${a.notes?.length ? `<ul class="news">${a.notes.slice(1, 4).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-      <div class="sub-h">Lineup</div>
+      ${hz ? `<div class="sub-h">Hazards on the map</div><ul class="hz hz-key">${hz}</ul>` : ''}
+      <div class="sub-h">Lineup <small>condition coming in</small></div>
       <ul class="lineup">${s.lineup.map((l, i) => `<li class="rv" style="--tc:${esc(tcolor(l.team))};--d:${(0.4 + i * 0.15).toFixed(2)}s">${chip(l.team)}<span class="nm">${esc(l.bot)}</span><span class="hb"><i style="width:${pct(l.health)}"></i></span><em>${pct(l.health)}</em></li>`).join('')}</ul>
+      <div class="sub-h">Reading the battle</div>
+      <ul class="bi-read"><li><b>Bars</b> hull (green), energy (blue), heat (orange); squares are parts: dim = damaged, crossed = lost</li><li><b>≥ 4.2</b> points banked so far, counting the worst place still possible</li><li><b>⇄ KOR</b> mutual truce · <b>→ KOR</b> one-way truce: the plan refuses to attack KOR</li></ul>
     </div></div>`;
   const canvas = root.querySelector('canvas') as HTMLCanvasElement;
-  const draw = () => renderArenaPreview(canvas, a, v ?? { floor: '#23272e', line: '#f5b301', glow: '#ff8a1f' }, s.lineup.map((l) => ({ color: tcolor(l.team), label: l.team })));
+  const draw = () => renderArenaPreview(canvas, a, v ?? { floor: '#23272e', line: '#f5b301', glow: '#ff8a1f' }, s.lineup.map((l) => ({ color: tcolor(l.team), label: l.team })), true);
   requestAnimationFrame(draw);
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => draw()) : null;
   ro?.observe(canvas.parentElement!);
-  return { el: root, hold: 9, destroy: () => ro?.disconnect() };
+  return { el: root, hold: 16, destroy: () => ro?.disconnect() };
 }
 
 // ───────── battle ─────────
@@ -770,7 +789,7 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
     ${why ? `<p class="why rv" style="--d:.3s">${esc(why)}</p>` : ''}
     ${booth}${clauseHtml}
     <div class="res-grid">
-      <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th class="c-bot">Bot</th><th class="c-fate">Fate</th><th class="r">Place</th><th class="r">KOs</th><th class="r">Damage</th><th class="r">Bounty</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody></table>${legend}`)}
+      <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th class="c-bot">Bot</th><th class="c-fate">Fate</th><th class="r"><span class="l">Place</span><span class="s">PL</span></th><th class="r">KOs</th><th class="r"><span class="l">Damage</span><span class="s">DMG</span></th><th class="r"><span class="l">Bounty</span><span class="s">BTY</span></th><th class="r"><span class="l">Total</span><span class="s">PTS</span></th></tr></thead><tbody>${rows}</tbody></table>${legend}`)}
         ${awards}${deals}${pacts}</div>
       <div>${section('Damage matrix', matrix)}${s.standings?.length ? section('Season standings', standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined })) : ''}</div>
     </div>`;

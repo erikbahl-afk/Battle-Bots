@@ -37,6 +37,8 @@ export interface DamageOpts {
   /** Bypass plates and shields entirely (ring burn, internal fires). */
   direct?: boolean;
   projectile?: boolean;
+  /** Arena hazard: scaled by HAZARD_SCALE instead of DMG_SCALE. */
+  hazard?: boolean;
 }
 
 const ENV = -1;
@@ -234,7 +236,7 @@ export class Sim {
   /** Apply damage to a bot. Returns effective damage dealt (hull + plate + component). */
   damage(target: Bot, dmg: Dmg, o: DamageOpts): number {
     if (!target.alive) return 0;
-    let scale: number = C.DMG_SCALE;
+    let scale: number = o.hazard ? C.HAZARD_SCALE : C.DMG_SCALE;
     const attacker = o.from >= 0 ? this.bots[o.from] : null;
     if (attacker && attacker.overcharge > 0) scale *= 1.3;
     if (target.has('flipped')) scale *= C.TOP_FLIPPED_BONUS;
@@ -1099,6 +1101,8 @@ export class Sim {
     return 'off';
   }
 
+  private hazCycle(h: HazardDef): number { return h.period ? Math.floor((this.hazClock + (h.phase ?? 0)) / h.period) : 0; }
+
   private updateHazards(dt: number) {
     this.hazClock += dt * (this.glob.surge > 0 ? 2 : 1);
     for (const h of this.arena.hazards) {
@@ -1123,21 +1127,23 @@ export class Sim {
             }
             break;
           case 'flame_vent':
-            if (st === 'on' && inside && !air) this.damage(b, scaleDmg(h.dmg ?? { thermal: 30 }, dt), { from: credit, facing: 'bottom', src: 'flame vent', heat: (h.power ?? 25) * dt });
+            if (st === 'on' && inside && !air) this.damage(b, scaleDmg(h.dmg ?? { thermal: 30 }, dt), { from: credit, facing: 'bottom', src: 'flame vent', hazard: true, heat: (h.power ?? 25) * dt });
             if (edgeOn) this.ignite(h.shape.x, h.shape.y, 1.5, ENV);
             break;
           case 'crusher':
-            if (edgeOn && inside && !air) {
-              this.damage(b, h.dmg ?? { kinetic: 90 }, { from: credit, facing: 'top', src: 'crusher', burst: true });
+            // the press hits whatever is under it at any moment of the down-stroke, once per stroke
+            if (st === 'on' && inside && !air && (edgeOn || C.CRUSH_WHOLE_STROKE) && b.crushedAt !== this.hazCycle(h)) {
+              b.crushedAt = this.hazCycle(h);
+              this.damage(b, h.dmg ?? { kinetic: 90 }, { from: credit, facing: 'top', src: 'crusher', burst: true, hazard: true });
               this.applyStatus(b, 'stun', 0.6, 1, credit);
             }
             break;
           case 'saw_slot':
-            if (st === 'on' && inside && !air && !hover) this.damage(b, scaleDmg(h.dmg ?? { pierce: 28 }, dt), { from: credit, facing: 'bottom', src: 'floor saws' });
+            if (st === 'on' && inside && !air && !hover) this.damage(b, scaleDmg(h.dmg ?? { pierce: 28 }, dt), { from: credit, facing: 'bottom', src: 'floor saws', hazard: true });
             break;
           case 'shock_plate':
             if (st === 'on' && inside && !air && !hover) {
-              this.damage(b, scaleDmg(h.dmg ?? { electric: 14 }, dt), { from: credit, facing: 'bottom', src: 'shock plate' });
+              this.damage(b, scaleDmg(h.dmg ?? { electric: 14 }, dt), { from: credit, facing: 'bottom', src: 'shock plate', hazard: true });
               b.energy = Math.max(0, b.energy - (h.power ?? 20) * dt * (b.mod('hardener') ? 0.5 : 1));
             }
             break;
@@ -1174,7 +1180,7 @@ export class Sim {
             break;
           case 'spike_wall':
             if (!air && Sim.inShape(h.shape, b.x, b.y, b.radius * 0.8)) {
-              this.damage(b, scaleDmg(h.dmg ?? { pierce: 25 }, dt), { from: credit, facing: b.facingOf(h.shape.x, h.shape.y), src: 'spike wall' });
+              this.damage(b, scaleDmg(h.dmg ?? { pierce: 25 }, dt), { from: credit, facing: b.facingOf(h.shape.x, h.shape.y), src: 'spike wall', hazard: true });
             }
             break;
         }

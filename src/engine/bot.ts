@@ -134,6 +134,7 @@ export class Bot {
   /** Last time this bot dealt damage (passivity clock). */
   lastDealtT = 0;
   passiveNoted = false;
+  crushedAt = -1;
   campTrail: number[] = []; campAcc = 0; campT = 0; campNoted = false;
   lastFoughtWith = -1;
   immobileT = 0;

@@ -268,7 +268,14 @@ export function drawArena(c: C2D, arena: ArenaDef, pal: Palette, t: number, stat
   c.restore();
 }
 
-export function renderArenaPreview(canvas: HTMLCanvasElement, arena: ArenaDef, pal: Palette, spawns: { color: string; label: string }[]) {
+/** Hazard kinds in first-seen order, for numbered map markers keyed to a legend. */
+export function hazardKey(arena: ArenaDef): string[] {
+  const out: string[] = [];
+  for (const h of arena.hazards ?? []) if (!out.includes(h.kind)) out.push(h.kind);
+  return out;
+}
+
+export function renderArenaPreview(canvas: HTMLCanvasElement, arena: ArenaDef, pal: Palette, spawns: { color: string; label: string }[], markers = false) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), w = canvas.clientWidth || 640, h = canvas.clientHeight || 400;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   const c = canvas.getContext('2d');
@@ -286,6 +293,15 @@ export function renderArenaPreview(canvas: HTMLCanvasElement, arena: ArenaDef, p
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.font = '700 11px "Barlow Condensed", "Arial Narrow", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   (arena.spawns ?? []).forEach((sp, i) => { const who = spawns[i]; if (!who) return; c.fillStyle = '#0a0c0f'; c.fillText(who.label, ox + sp.x * S, oy + sp.y * S + 0.5); });
+  if (!markers) return;
+  // numbered markers on each hazard, keyed to the legend beside the map
+  const key = hazardKey(arena);
+  c.font = '800 13px "Barlow Condensed", "Arial Narrow", sans-serif';
+  for (const h of arena.hazards ?? []) {
+    const n = key.indexOf(h.kind) + 1, x = ox + h.shape.x * S, y = oy + h.shape.y * S;
+    c.beginPath(); c.arc(x, y, 10, 0, TAU); c.fillStyle = '#f5b301'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#0a0c0f'; c.stroke();
+    c.fillStyle = '#0a0c0f'; c.fillText(String(n), x, y + 0.5);
+  }
 }
 
 // ───────────────────────── battle view ─────────────────────────
