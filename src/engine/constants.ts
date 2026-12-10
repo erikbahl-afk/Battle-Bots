@@ -31,6 +31,8 @@ export const C = {
   RAM_STAGGER_DMG: 40, // a ram-weapon hit at least this hard rattles the victim's controller
   RAM_STAGGER_DUR: 0.6,
   RAM_PUNT: 5, // extra shove (N·s) per point of ram-weapon damage: rams punt their victims
+  RAM_BACKOFF: 2.0, // max seconds a ram bot reverses for another run-up
+  RAM_RUNUP: 3.0, // metres of gap it wants before charging again
   RAM_PAIR_CD: 0.3, // seconds before the same pair can damage each other by collision again
   WALL_DMG_SCALE: 0.8,
   PUSH_CREDIT_WINDOW: 5, // seconds a shove/hit earns credit for hazard and pit damage
@@ -49,6 +51,8 @@ export const C = {
   PLATE_FIT_WEAR: true,
   PLATE_WEAR_MIN: 0.3,
   PLATE_WEAR_MAX: 2,
+  REACTIVE_STALL: 0.15, // a reactive tile blast leaves the attacker's spinners at this share of their spin
+  REACTIVE_JAM: 2.0, // ... and puts its hammers/flippers on at least this cooldown
   LIFTED_BONUS: 1.4, // extra damage taken while propped up on a wedge or held by a lifter
   TOP_FLIPPED_BONUS: 1.25, // extra damage taken while flipped
 
@@ -94,5 +98,10 @@ export const C = {
   // 1 + OT_RAMP × seconds since the ring started closing, up to OT_MAX. Viewers see it as "damage climbing".
   OT_RAMP: 0.2,
   OT_MAX: 8,
+  // Passivity: a bot that has dealt no damage for PASSIVE_GRACE s takes 1 + PASSIVE_RAMP × extra seconds more
+  // damage (up to PASSIVE_MAX) until it lands a hit. Hiding is allowed; hiding for free is not.
+  PASSIVE_GRACE: 25,
+  PASSIVE_RAMP: 0.05,
+  PASSIVE_MAX: 3,
   SD_NO_RECHARGE: true, // during sudden death repair modules, repair pads and shield regeneration stop
 } as const;

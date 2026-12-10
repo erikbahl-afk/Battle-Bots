@@ -131,7 +131,7 @@ export const ARCHETYPES: Archetype[] = [
   },
   {
     id: 'sniper', plan: 'Cannon on a pro controller: long shots from cover.',
-    build: { name: 'Long Division', chassis: 'ch_lancer', drive: 'dr_2wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_pro', sensor: 'sn_lidar', armor: { front: 'ar_steel' }, mounts: { front: ['wp_cannon'] }, bays: ['md_ammo'] },
+    build: { name: 'Long Division', chassis: 'ch_lancer', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_pro', sensor: 'sn_lidar', armor: { front: 'ar_steel' }, mounts: { front: ['wp_cannon'] }, bays: ['md_ammo'] },
     tactics: T('Stand-off', [
       { if: 'ammo < 0.05', do: { move: 'evade' }, label: 'Dry: evade' },
       { if: 'dist(nearest) < 6', do: { move: 'kite', target: 'nearest', range: 12 }, label: 'Make space' },
@@ -140,7 +140,7 @@ export const ARCHETYPES: Archetype[] = [
   },
   {
     id: 'trapper', plan: 'Mines and oil behind, nails in front: make them chase.',
-    build: { name: 'Welcome Mat', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', sensor: 'sn_cam', armor: { rear: 'ar_steel' }, mounts: { front: ['wp_nailgun'], rear: ['wp_mines'], left: ['wp_oil'] }, bays: [] },
+    build: { name: 'Welcome Mat', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', sensor: 'sn_cam', armor: { rear: 'ar_steel' }, mounts: { front: ['wp_nailgun'], rear: ['wp_mines'], left: ['wp_oil'] }, bays: ['md_ammo'] },
     tactics: T('Come and get me', [
       { if: 'dist(nearest) < 6', do: { move: 'evade' }, label: 'Lead them through the mines' },
       { if: 'true', do: { move: 'kite', target: 'nearest', range: 11 }, label: 'Bait with nails' },
@@ -190,7 +190,7 @@ export const ARCHETYPES: Archetype[] = [
   },
   {
     id: 'shell', plan: 'Full-body shell spinner: everything that touches it gets hit.',
-    build: { name: 'Beyblade', chassis: 'ch_saucer', drive: 'dr_4wd', motor: 'mo_torque', power: 'pw_lipo', controller: 'ct_club', armor: { top: 'ar_steel' }, mounts: { top: ['wp_shell'] }, bays: ['md_gyro', 'md_battery'] },
+    build: { name: 'Beyblade', chassis: 'ch_saucer', drive: 'dr_4wd', motor: 'mo_torque', power: 'pw_lipo', controller: 'ct_club', armor: { top: 'ar_steel', front: 'ar_ar500' }, mounts: { top: ['wp_shell'] }, bays: ['md_gyro', 'md_battery'] },
     tactics: T('Let it rip', [
       { if: 'spin(wp_shell) < 0.5 && dist(nearest) < 4', do: { move: 'evade' }, label: 'Spin back up' },
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Bump into everyone' },
@@ -208,7 +208,7 @@ export const ARCHETYPES: Archetype[] = [
   },
   {
     id: 'emp', plan: 'EMP brawler: black everything out, then axe it.',
-    build: { name: 'Lights Out', chassis: 'ch_bastion', drive: 'dr_4wd', motor: 'mo_twin', power: 'pw_fusion', controller: 'ct_mil', armor: { front: 'ar_ar500', left: 'ar_faraday', right: 'ar_faraday' }, mounts: { front: ['wp_axe'], top: ['wp_emp'] }, bays: ['md_hardener', 'md_battery'] },
+    build: { name: 'Lights Out', chassis: 'ch_bastion', drive: 'dr_4wd', motor: 'mo_twin', power: 'pw_fusion', controller: 'ct_mil', armor: { front: 'ar_ar500', left: 'ar_ar500', right: 'ar_ar500' }, mounts: { front: ['wp_axe'], top: ['wp_emp'] }, bays: ['md_hardener', 'md_battery'] },
     tactics: T('Blackout', [
       { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Axe the stunned' },
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Close and pulse' },
@@ -223,10 +223,26 @@ export const ARCHETYPES: Archetype[] = [
   },
   {
     id: 'harpoon', plan: 'Harpoon and drill: reel them in, bore through.',
-    build: { name: 'Fish Story', chassis: 'ch_lancer', drive: 'dr_tracks', motor: 'mo_torque', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_ar500' }, mounts: { front: ['wp_drill'], top: ['wp_net'], rear: ['wp_harpoon'] }, bays: ['md_anchor'] },
+    build: { name: 'Fish Story', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_ar500', left: 'ar_steel', right: 'ar_steel' }, mounts: { front: ['wp_drill'], top: ['wp_harpoon'] }, bays: ['md_downforce', 'md_ammo'] },
     tactics: T('Catch of the day', [
       { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Drill the netted' },
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Drill nearest' },
+    ]),
+  },
+  // ───────── degenerate-strategy probes (window 3): passivity must not outscore fighting ─────────
+  {
+    id: 'turtle', plan: 'Plate on every face, a token saw, sit in a corner and only bite what touches it.',
+    build: { name: 'Shellshock', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushed', power: 'pw_lead', controller: 'ct_hobby', armor: { front: 'ar_steel', left: 'ar_steel', right: 'ar_steel', rear: 'ar_steel', top: 'ar_steel', bottom: 'ar_steel' }, mounts: { front: ['wp_saw'] }, bays: [] },
+    tactics: T('Hunker down', [
+      { if: 'dist(nearest) < 2.5', do: { move: 'charge', target: 'nearest' }, label: 'Bite back' },
+      { if: 'true', do: { move: 'hold', to: 'corner' }, label: 'Hold the corner' },
+    ]),
+  },
+  {
+    id: 'runner', plan: 'Fastest thing in the arena: never engage, outlast everyone.',
+    build: { name: 'Road Runner', chassis: 'ch_wasp', drive: 'dr_2wd', motor: 'mo_race', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_foam' }, mounts: { front: ['wp_nailgun'] }, bays: [] },
+    tactics: T('Beep beep', [
+      { if: 'true', do: { move: 'evade' }, label: 'Keep away' },
     ]),
   },
   // ───────── high (added in the balance window 3 pass so the top tier is a real test) ─────────

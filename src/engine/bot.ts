@@ -131,6 +131,9 @@ export class Bot {
   lastPushT = -99;
   recentDmg: { t: number; amt: number; by: number }[] = [];
   lastFoughtT = -99;
+  /** Last time this bot dealt damage (passivity clock). */
+  lastDealtT = 0;
+  passiveNoted = false;
   lastFoughtWith = -1;
   immobileT = 0;
   outsideT = 0;

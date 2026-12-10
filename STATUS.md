@@ -12,6 +12,11 @@ Three parallel streams, each keeping its own resume notes:
 | Viewer (battle playback on real replays, scene player, polish) | `viewer/**`, `seasons/_fixture/**` | `viewer/NOTES.md` |
 | Balance (counters, late-season fight length, dead parts, degenerate strategies) | `src/engine/**`, `src/data/catalog.ts`, `src/lab/**`, `tests/engine.test.ts` | `src/lab/NOTES.md` |
 
+Published preview (private page): https://claude.ai/artifact/Fu9mzqd4WDqXu1ahc9fq9r — artifact slug
+`78a8068b-956f-4706-b988-3cb982dd6c91`. Built with `node viewer/build.mjs --season seasons/<id>` and published from a copy of
+`viewer/dist` (index.html, app.js, app.css, season/show.json, season/replays/*.json). To update: `get_artifact` for the live
+version, then `publish_files` with `slug` + `base_version` (mode replace when the replay set changes).
+
 Owner decisions since the first session:
 
 - Contracts: escrowed conditional payments attached to the pre-battle message (`spare` / `damage` / `kill` conditions) and bonded pacts.

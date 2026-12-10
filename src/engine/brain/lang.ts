@@ -114,21 +114,23 @@ export const MOVES: Record<ManeuverKind, string> = {
 
 export const MOVES_NEED_TARGET: ManeuverKind[] = ['charge', 'flank', 'orbit', 'kite', 'shove', 'stalk'];
 
+const has = (o: object, k: unknown): boolean => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 export function isTeam(s: string): boolean { return (TEAM_IDS as string[]).includes(s); }
 export function isVar(name: string): boolean {
-  if (name in VARS) return true;
+  if (has(VARS, name)) return true;
   if (name.startsWith('m.') && /^m\.[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return true;
   return /^armor\.(front|rear|left|right|top|bottom)$/.test(name);
 }
 export function isSelector(name: string): boolean {
-  if (name in SELECTORS && name !== '<TEAM>') return true;
+  if (has(SELECTORS, name) && name !== '<TEAM>') return true;
   if (isTeam(name)) return true;
   return name.startsWith('team:') && isTeam(name.slice(5));
 }
 export function isLocation(name: string): boolean {
-  if (name in LOCATIONS) return true;
+  if (has(LOCATIONS, name)) return true;
   return name.startsWith('ally:') && isTeam(name.slice(5));
 }
+export { has as hasOwn };
 
 /** Markdown reference for the rulebook and briefings. */
 export function tacticsReference(): string {

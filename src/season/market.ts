@@ -109,8 +109,11 @@ export function rollStock(state: SeasonState, rng: Rng): void {
   rng.shuffle(t3);
   const nLots = Math.min(t3.length, Math.max(1, Math.round(PARTS.filter((p) => p.tier === 3).length * cfg.auction.lotFraction)));
   const general = t3.slice(0, nLots).sort(byCatalogOrder);
+  // With a production cap, a lot never offers more units than there are owner places left.
+  const unitsFor = (id: string, n: number) =>
+    cfg.auction.maxOwners > 0 ? Math.min(n, cfg.auction.maxOwners - owners(state, id).length) : n;
   const lots: AuctionLot[] = general.map((id) => ({
-    part: id, name: CATALOG[id].name, units: cfg.auction.unitsPerLot, reserve: marketPrice(state, id), bids: [],
+    part: id, name: CATALOG[id].name, units: unitsFor(id, cfg.auction.unitsPerLot), reserve: marketPrice(state, id), bids: [],
   }));
   if (cfg.auction.showcase && t3.length > nLots) {
     const id = t3[nLots];

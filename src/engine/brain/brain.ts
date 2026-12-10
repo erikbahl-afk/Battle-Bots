@@ -258,7 +258,7 @@ class Ctx implements ExprHost {
       case 'threats': return this.foes.filter((o) => sim.dist(b, o) < 8).length;
       case 'holding': return b.weapons.some((w) => w.holding >= 0) ? 1 : 0;
       default: {
-        if (name.startsWith('m.')) return b.mem[name.slice(2)] ?? 0;
+        if (name.startsWith('m.')) { const mv = b.mem[name.slice(2)]; return typeof mv === 'number' ? mv : 0; }
         if (name.startsWith('armor.')) {
           const ps = b.plates[name.slice(6) as 'front'];
           return ps && !ps.dead ? ps.hp / ps.maxHp : 0;
@@ -683,7 +683,8 @@ export function drive(sim: Sim, b: Bot, dt: number) {
       const st = b as any;
       if (st.backoffT > 0) {
         st.backoffT -= dt;
-        if (st.backoffT < 0.8 && b.speed < 0.4) st.backoffT = 0; // pinned: stop reversing into the wall
+        if (st.backoffT < C.RAM_BACKOFF - 0.4 && b.speed < 0.4) st.backoffT = 0; // pinned: stop reversing into the wall
+        if (d > contact + C.RAM_RUNUP) st.backoffT = 0; // enough room for a proper run-up
         const away = Math.atan2(b.y - o.y, b.x - o.x);
         if (b.d.dr.strafe) moveDir(b, away, it.speed, it.face, away + Math.PI);
         else { faceAngle(b, away + Math.PI, it.face === 'rear' ? 'rear' : 'front'); b.throttle = (it.face === 'rear' ? 1 : -1) * it.speed; }
@@ -691,7 +692,7 @@ export function drive(sim: Sim, b: Bot, dt: number) {
       }
       if (d < contact && b.speed < 1.2 && (st.rammer || !canHurt(b))) {
         st.leanT = (st.leanT ?? 0) + dt;
-        if (st.leanT > 0.3) { st.leanT = 0; st.backoffT = 1.2; }
+        if (st.leanT > 0.3) { st.leanT = 0; st.backoffT = C.RAM_BACKOFF; }
       } else st.leanT = 0;
       const sideOn = it.face === 'left' || it.face === 'right';
       if (sideOn && d < contact + 0.6) { faceAngle(b, Math.atan2(o.y - b.y, o.x - b.x), it.face); b.throttle = 0.15; pushing = true; break; }

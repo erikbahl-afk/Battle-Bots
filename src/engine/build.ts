@@ -15,12 +15,18 @@ export interface SlotInfo {
   facing?: Facing;
 }
 
+/** Own-property part lookup: ids like "constructor" or "__proto__", or non-string ids, are simply unknown. */
+export function lookup(catalog: Catalog, id: unknown): PartDef | undefined {
+  return typeof id === 'string' && Object.prototype.hasOwnProperty.call(catalog, id) ? catalog[id] : undefined;
+}
+const show = (id: unknown): string => (typeof id === 'string' ? id : (() => { try { return String(JSON.stringify(id)).slice(0, 40); } catch { return '?'; } })());
+
 /** Every fitted part with its slot key. Unknown ids and empty slots are skipped. */
 export function slotList(build: BotBuild, catalog: Catalog = CATALOG): SlotInfo[] {
   const out: SlotInfo[] = [];
   const push = (key: string, id: string | null | undefined, facing?: Facing) => {
     if (!id) return;
-    const def = catalog[id];
+    const def = lookup(catalog, id);
     if (def) out.push({ key, partId: id, def, facing });
   };
   push('hull', build.chassis);
@@ -31,10 +37,10 @@ export function slotList(build: BotBuild, catalog: Catalog = CATALOG): SlotInfo[
   push('sensor', build.sensor);
   for (const f of FACINGS) push(`armor.${f}`, build.armor?.[f], f);
   for (const f of MOUNT_FACINGS) {
-    const arr = build.mounts?.[f] ?? [];
-    arr.forEach((id, i) => push(`mount.${f}.${i}`, id, f));
+    const arr = build.mounts?.[f];
+    if (Array.isArray(arr)) arr.forEach((id, i) => push(`mount.${f}.${i}`, id, f));
   }
-  (build.bays ?? []).forEach((id, i) => push(`bay.${i}`, id));
+  if (Array.isArray(build.bays)) build.bays.forEach((id, i) => push(`bay.${i}`, id));
   return out;
 }
 
@@ -115,8 +121,8 @@ export function validateBuild(build: BotBuild, owned?: Record<string, number> | 
   const need = (field: 'chassis' | 'drive' | 'motor' | 'power' | 'controller', cat: string) => {
     const id = build[field];
     if (!id) { errs.push(`build.${field} is required`); return null; }
-    const def = catalog[id];
-    if (!def) { errs.push(`build.${field}: unknown part "${id}"`); return null; }
+    const def = lookup(catalog, id);
+    if (!def) { errs.push(`build.${field}: unknown part "${show(id)}"`); return null; }
     if (def.category !== cat) { errs.push(`build.${field}: "${id}" is a ${def.category}, not a ${cat}`); return null; }
     return def;
   };
@@ -126,8 +132,8 @@ export function validateBuild(build: BotBuild, owned?: Record<string, number> | 
   need('power', 'power');
   need('controller', 'controller');
   if (build.sensor) {
-    const def = catalog[build.sensor];
-    if (!def) errs.push(`build.sensor: unknown part "${build.sensor}"`);
+    const def = lookup(catalog, build.sensor);
+    if (!def) errs.push(`build.sensor: unknown part "${show(build.sensor)}"`);
     else if (def.category !== 'sensor') errs.push(`build.sensor: "${build.sensor}" is a ${def.category}, not a sensor`);
   }
 
@@ -135,8 +141,8 @@ export function validateBuild(build: BotBuild, owned?: Record<string, number> | 
     if (!FACINGS.includes(key as Facing)) { errs.push(`build.armor: unknown facing "${key}"`); continue; }
     const id = build.armor[key as Facing];
     if (!id) continue;
-    const def = catalog[id] as ArmorDef | undefined;
-    if (!def) { errs.push(`build.armor.${key}: unknown part "${id}"`); continue; }
+    const def = lookup(catalog, id) as ArmorDef | undefined;
+    if (!def) { errs.push(`build.armor.${key}: unknown part "${show(id)}"`); continue; }
     if (def.category !== 'armor') { errs.push(`build.armor.${key}: "${id}" is a ${def.category}, not armor`); continue; }
     if (def.facings && !def.facings.includes(key as Facing)) errs.push(`build.armor.${key}: "${id}" cannot be fitted to the ${key}`);
     if (ch && def.mass > ch.armorCap) errs.push(`build.armor.${key}: "${id}" (${def.mass} kg) exceeds this chassis' plate limit of ${ch.armorCap} kg`);
@@ -150,8 +156,8 @@ export function validateBuild(build: BotBuild, owned?: Record<string, number> | 
     arr.forEach((id, i) => {
       if (!id) return;
       if (ch && i >= points.length) { errs.push(`build.mounts.${key}[${i}]: chassis has only ${points.length} hardpoint(s) on the ${key}`); return; }
-      const def = catalog[id];
-      if (!def) { errs.push(`build.mounts.${key}[${i}]: unknown part "${id}"`); return; }
+      const def = lookup(catalog, id);
+      if (!def) { errs.push(`build.mounts.${key}[${i}]: unknown part "${show(id)}"`); return; }
       if (def.category === 'weapon') {
         const w = def as WeaponDef;
         if (ch && w.size > points[i]) errs.push(`build.mounts.${key}[${i}]: "${id}" is size ${w.size}, hardpoint takes size ${points[i]} or smaller`);
@@ -169,8 +175,8 @@ export function validateBuild(build: BotBuild, owned?: Record<string, number> | 
   else {
     if (ch && bays.length > ch.bays) errs.push(`build.bays: ${bays.length} modules but chassis has ${ch.bays} bay(s)`);
     bays.forEach((id, i) => {
-      const def = catalog[id];
-      if (!def) { errs.push(`build.bays[${i}]: unknown part "${id}"`); return; }
+      const def = lookup(catalog, id);
+      if (!def) { errs.push(`build.bays[${i}]: unknown part "${show(id)}"`); return; }
       if (def.category !== 'module') { errs.push(`build.bays[${i}]: "${id}" is a ${def.category}, not a module`); return; }
       if ((def as ModuleDef).slot === 'mount') errs.push(`build.bays[${i}]: "${id}" needs a hardpoint, not a bay`);
     });

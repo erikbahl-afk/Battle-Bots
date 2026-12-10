@@ -124,7 +124,7 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
 | `telemetry` | own battle report: L0 result only; L1 damage by source/type and rule usage; L2 + timeline and damage matrix; L3 + rivals' rule usage |
 | `machine_shop` | shop prices −8% per level; resale 50% → 60 / 70 / 80% |
 | `sponsorship` | stipend +80 / +160 / +260 per round |
-| `sim_lab` | not implemented yet (disabled in config): practice sims of tactic variants |
+| `sim_lab` | practice sims before each battle on the battle's arena against rivals' last fielded builds/tactics: L1 3 sims of the main tactics; L2 6 sims and 1 `variant`; L3 10 sims and 2 variants. The candidate with the best average points is fielded; the report appears in the next pit briefing |
 
 ### Pit rules
 
@@ -132,7 +132,9 @@ Pit points per battle break come from `pit_crew`. Each slot whose part changes v
 40 points (free before battle 1 of a round); swaps are paid first, an unaffordable set of swaps makes the build invalid.
 A part moved to another slot keeps its damage; a part taken from storage is fresh. Then 1 point restores 1 HP; reviving
 a destroyed part costs +30. Points not assigned in `repairs` are auto-spent hull → drive → motor → power → controller →
-sensor → weapons → modules → armour.
+sensor → weapons → modules → armour. After that the league tops up, for free, the hull and each core part (drive,
+motor, power, controller) to at least 25% HP (`pit.hullFloor`, `pit.coreFloor`), so a bot never starts a battle unable
+to move.
 
 ### Deals
 
@@ -178,7 +180,7 @@ Agents may read only their own briefing and `seasons/<id>/rulebook.md` (full rul
 
 // diplomacy
 { "tactics": { /* Tactics; truces may carry "onlyIfDeal": true */ },
-  "variants": [ /* extra Tactics, only with sim_lab (not implemented) */ ],
+  "variants": [ /* extra Tactics, only with sim_lab L2+ (1 at L2, 2 at L3) */ ],
   "deals": [{ "from": "USA", "accept": true }],
   "reactions": [{ "about": "USA", "stance": "accept|ignore|reject|deceive", "comment": "≤25 words" }],
   "notes": "…" }

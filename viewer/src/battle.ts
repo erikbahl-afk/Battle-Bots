@@ -1,7 +1,8 @@
 // Battle replay renderer: top-down canvas at 60 fps, interpolated between replay frames, plus the HUD.
 // World convention (same as the engine): metres, origin top-left, x right, y down, angle 0 = +x, positive = clockwise.
 import { BotFlag } from '../../src/shared/types';
-import type { ArenaDef, ChassisShape, HazardDef, ObstacleDef, Replay, ReplayBot, ReplayEvent, ReplayPart, Shape, TeamId } from '../../src/shared/types';
+import type { ArenaDef, ChassisShape, DealRecord, HazardDef, ObstacleDef, Replay, ReplayBot, ReplayEvent, ReplayPart, Shape, TeamId } from '../../src/shared/types';
+import { DEFAULT_DEAL_RULES, DealTracker, type DealRules } from './livedeals';
 import { flagImage, flagSvg } from './flags';
 
 type C2D = CanvasRenderingContext2D;
@@ -305,7 +306,12 @@ interface St {
   dealt: Record<string, number>;
   kills: Record<string, number>;
 }
-export interface BattleOpts { palette?: Palette | null; onEnd?: () => void; onPlayRequest?: () => void }
+export interface BattleOpts {
+  palette?: Palette | null; onEnd?: () => void; onPlayRequest?: () => void;
+  /** Deals in force for this battle (accepted in the diplomacy scene; settled copies preferred). */
+  deals?: DealRecord[];
+  dealRules?: DealRules;
+}
 const SIDE: Record<string, number> = { front: 0, left: -Math.PI / 2, right: Math.PI / 2, rear: Math.PI, top: 0 };
 const STATUS_TXT: Record<string, string> = { stun: 'STUNNED', slow: 'SLOWED', snare: 'SNARED', blind: 'BLINDED', jam: 'JAMMED', burn: 'ON FIRE', lifted: 'LIFTED', flipped: 'FLIPPED', oiled: 'OILED', overheat: 'OVERHEAT' };
 const FONT = '"Barlow Condensed", Bahnschrift, "Arial Narrow", sans-serif';
@@ -370,9 +376,13 @@ export class BattleView {
   private fired = new Map<string, number>();
   private phase = new Map<string, number>();
   private shake = 0;
-  private focus: { x: number; y: number; w0: number; dur: number } | null = null;
+  private focus: { x: number; y: number; w0: number; dur: number; amp: number } | null = null;
+  private lastBigHit = -99;
+  /** Last frame's world→screen transform (test hook). */
+  lastView = { S: 1, ox: 0, oy: 0, W: 0, H: 0, fz: 0 };
   private feed: { t: number; html: string }[] = [];
   private callouts: { t: number; dur: number; kick: string; text: string; col: string }[] = [];
+  private deals: DealTracker | null = null;
   private decals: { t: number; x: number; y: number; r: number; hot: boolean }[] = [];
   private arenaFx: { t: number; end: number; kind: string }[] = [];
   private finalDealt: Record<string, number> = {};
@@ -384,7 +394,7 @@ export class BattleView {
   debugCam: { x: number; y: number; zoom: number } | null = null;
   private wallDt = 0;
   private el: Record<string, HTMLElement> = {};
-  private panels: { root: HTMLElement; hull: HTMLElement; hullTxt: HTMLElement; en: HTMLElement; heat: HTMLElement; rule: HTMLElement; pts: HTMLElement; ko: HTMLElement; pips: HTMLElement[] }[] = [];
+  private panels: { root: HTMLElement; hull: HTMLElement; hullTxt: HTMLElement; en: HTMLElement; heat: HTMLElement; rule: HTMLElement; deals: HTMLElement; pts: HTMLElement; ko: HTMLElement; pips: HTMLElement[] }[] = [];
 
   constructor(host: HTMLElement, private replay: Replay, private opts: BattleOpts = {}) {
     const frames = replay.frames ?? [];
@@ -395,6 +405,9 @@ export class BattleView {
     this.meta.forEach((m, i) => (this.ti[m.team] = i));
     this.cur = this.meta.map(() => ({ x: 0, y: 0, a: 0, z: 0, hull: 0, energy: 0, heat: 0, flags: 0, rule: -1, shield: 0, row: [] }));
     this.pal = paletteFor(replay.arena?.theme ?? '', opts.palette);
+    if (opts.deals?.some((d) => d.status === 'accepted') && replay.result) {
+      this.deals = new DealTracker(opts.deals, replay.result, this.events, opts.dealRules ?? DEFAULT_DEAL_RULES, (t) => this.meta[this.ti[t]]?.color ?? '#fff');
+    }
     this.index();
     this.root = document.createElement('div');
     this.root.className = 'bt';
@@ -414,7 +427,7 @@ export class BattleView {
     this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), time: q('.bt-time'), scrub: q('.bt-scrub input') };
     this.root.querySelectorAll<HTMLElement>('.tp').forEach((p) => {
       const g = (s: string) => p.querySelector(s) as HTMLElement;
-      this.panels.push({ root: p, hull: g('.hull i'), hullTxt: g('.hull span'), en: g('.en i'), heat: g('.heat i'), rule: g('.tp-rule'), pts: g('.tp-pts'), ko: g('.tp-ko'), pips: [...p.querySelectorAll<HTMLElement>('.pip')] });
+      this.panels.push({ root: p, hull: g('.hull i'), hullTxt: g('.hull span'), en: g('.en i'), heat: g('.heat i'), rule: g('.tp-rule'), deals: g('.tp-deals'), pts: g('.tp-pts'), ko: g('.tp-ko'), pips: [...p.querySelectorAll<HTMLElement>('.pip')] });
     });
     this.el.big.addEventListener('click', () => (this.opts.onPlayRequest ? this.opts.onPlayRequest() : this.play()));
     this.canvas.addEventListener('click', () => { this.focus = null; });
@@ -476,7 +489,8 @@ export class BattleView {
         case 'truce': {
           const kick = e.state === 'betrayed' ? 'BETRAYAL' : e.state === 'retaliated' ? 'RETALIATION' : 'TRUCE OVER';
           const text = e.state === 'betrayed' ? `${e.a} turns on ${e.b}` : e.state === 'retaliated' ? `${e.a} hits back at ${e.b}` : `${e.a} and ${e.b} are enemies again`;
-          this.callouts.push({ t: e.t, dur: 3.6, kick, text, col: e.state === 'broken' ? '#c9d1da' : '#ff3b30' });
+          // a deal pact between the same pair gets its own (money) callout from the deal tracker
+          if (!this.deals?.pactPairs.has([e.a, e.b].sort().join('|'))) this.callouts.push({ t: e.t, dur: 3.6, kick, text, col: e.state === 'broken' ? '#c9d1da' : '#ff3b30' });
           this.feed.push({ t: e.t, html: `${chip(e.a)} / ${chip(e.b)} truce ${esc(e.state)}` });
           break;
         }
@@ -484,6 +498,7 @@ export class BattleView {
       }
     }
     const win = this.replay.result?.placements?.[0];
+    if (this.deals) this.callouts.push(...this.deals.callouts);
     if (win) this.callouts.push({ t: this.duration - 0.02, dur: 999, kick: 'BATTLE OVER', text: `${name(win)} · ${win} wins`, col: this.meta[this.ti[win]]?.color ?? '#fff' });
     this.callouts.sort((a, b) => a.t - b.t);
   }
@@ -531,13 +546,15 @@ export class BattleView {
         const now = performance.now(), cur = this.nums.get(e.to);
         if (cur && now - cur.w < 700) { cur.v += e.dmg; cur.w = now; } else this.nums.set(e.to, { v: e.dmg, w: now, w0: now });
         if (e.dmg >= 25) this.shake = Math.min(0.5, this.shake + e.dmg / 220);
+        // a brief, light push-in on the biggest hits (at most one every 8 s of battle time; KOs take priority)
+        if (e.dmg >= 45 && !this.focus && e.t - this.lastBigHit > 8) { this.lastBigHit = e.t; this.focus = { x: e.x, y: e.y, w0: now, dur: 1100 / Math.max(1, this.speed * 0.6), amp: 0.45 }; }
         break;
       }
       case 'ko': {
         const col = this.meta[this.ti[e.team]]?.color ?? '#fff';
         this.burst(e.x, e.y, 26, col, 3, 6, 1.4, 0.16); this.burst(e.x, e.y, 18, '#ffb347', 4, 4, 0.8, 0.22); this.burst(e.x, e.y, 10, '#666', 2, 1.5, 2, 0.5);
         this.ring(e.x, e.y, 2.6, '#ffffff', 0.6); this.shake = 0.7;
-        this.focus = { x: e.x, y: e.y, w0: performance.now(), dur: 2200 / Math.max(1, this.speed * 0.6) };
+        this.focus = { x: e.x, y: e.y, w0: performance.now(), dur: 2200 / Math.max(1, this.speed * 0.6), amp: 1 };
         break;
       }
       case 'part': if (e.state === 'destroyed') { const s = at(e.team); if (s) this.burst(s.x, s.y, 7, '#aab3bd', 3, 4, 0.9, 0.09); } break;
@@ -606,7 +623,7 @@ export class BattleView {
     let slow = 1, fz = 0;
     if (this.focus) {
       const k = (now - this.focus.w0) / this.focus.dur;
-      if (k >= 1) this.focus = null; else { fz = Math.sin(Math.PI * k); slow = lerp(1, 0.22, fz); }
+      if (k >= 1) this.focus = null; else { fz = Math.sin(Math.PI * k) * this.focus.amp; slow = lerp(1, 0.22, fz); }
     }
     if (this.playing) {
       const nt = Math.min(this.duration, this.t + dt * this.speed * slow);
@@ -631,7 +648,7 @@ export class BattleView {
     let tx = A.width / 2, ty = A.height / 2, ts = fit;
     if (n > 0 && this.t > 1.5) {
       const m = 4.5, bw = Math.max(x1 - x0 + m * 2, 15), bh = Math.max(y1 - y0 + m * 2, 15 * 0.6);
-      ts = clamp(Math.min((W - pad * 2) / bw, (H - pad * 2) / bh), fit, fit * 2.6);
+      ts = clamp(Math.min((W - pad * 2) / bw, (H - pad * 2) / bh), fit, fit * 2.2);
       const vw = (W - pad * 2) / ts, vh = (H - pad * 2) / ts;
       tx = clamp((x0 + x1) / 2, Math.min(A.width / 2, vw / 2 - 0.6), Math.max(A.width / 2, A.width - vw / 2 + 0.6));
       ty = clamp((y0 + y1) / 2, Math.min(A.height / 2, vh / 2 - 0.6), Math.max(A.height / 2, A.height - vh / 2 + 0.6));
@@ -642,6 +659,15 @@ export class BattleView {
     else {
       const k = 1 - Math.exp(-this.wallDt * 1.4);
       c.x = lerp(c.x, tx, k); c.y = lerp(c.y, ty, k); c.s = lerp(c.s, ts, k);
+    }
+    // hard rule: the easing may lag, but every live bot stays in frame (2 m margin for the body and its name tag)
+    if (n > 0) {
+      const m = 2.2;
+      const bw = x1 - x0 + m * 2, bh = y1 - y0 + m * 2;
+      c.s = Math.max(Math.min(c.s, (W - pad * 2) / bw, (H - pad * 2) / bh), fit * 0.98);
+      const vw = (W - pad * 2) / c.s, vh = (H - pad * 2) / c.s;
+      if (bw <= vw) c.x = clamp(c.x, x1 + m - vw / 2, x0 - m + vw / 2);
+      if (bh <= vh) c.y = clamp(c.y, y1 + m - vh / 2, y0 - m + vh / 2);
     }
     return c;
   }
@@ -658,6 +684,7 @@ export class BattleView {
     this.shake *= 0.88;
     const shx = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0), shy = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0);
     const ox = W / 2 - cx * S + shx, oy = H / 2 - cy * S + shy;
+    this.lastView = { S, ox, oy, W, H, fz };
     c.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy);
     c.lineCap = 'butt'; c.lineJoin = 'miter';
     drawArena(c, A, this.pal, t, (h) => (this.hazEvents.has(h.id) ? this.st.haz[h.id] ?? hazStateAt(h, t) : hazStateAt(h, t)));
@@ -948,6 +975,7 @@ export class BattleView {
       <div class="tp-bar en"><i></i></div><div class="tp-bar heat"><i></i></div>
       <div class="tp-pips">${pips}</div>
       <div class="tp-rule"></div>
+      <div class="tp-deals"></div>
       <div class="tp-ko" hidden></div>
     </div>`;
   }
@@ -979,6 +1007,7 @@ export class BattleView {
       const label = s.rule >= 0 ? m.bot.rules?.[s.rule]?.label ?? this.st.rule[m.team] ?? `Rule ${s.rule + 1}` : 'Idle';
       const rule = `${label}${target ? ` → ${target}` : ''}`;
       if (el.rule.textContent !== rule) el.rule.textContent = rule;
+      if (this.deals) { const dl = this.deals.lines(m.team as TeamId, t); if (el.deals.dataset.v !== dl) { el.deals.dataset.v = dl; el.deals.innerHTML = dl; } }
       el.root.classList.toggle('out', !!ko);
       if (ko) { const place = (res?.placements?.indexOf(m.team) ?? -1) + 1; el.ko.hidden = false; el.ko.textContent = `${place ? `${ordinal(place)} · ` : ''}${CAUSE[ko.cause] ?? 'OUT'} ${fmt(ko.t)}${ko.by ? ` · by ${ko.by}` : ''}`; } else el.ko.hidden = true;
     }

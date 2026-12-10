@@ -1,9 +1,9 @@
 import { CATALOG } from '../../data/catalog';
 import type { BotBuild, Catalog, ControllerDef, ModuleDef, Tactics, WeaponDef } from '../../shared/types';
-import { slotList } from '../build';
+import { lookup, slotList } from '../build';
 import { checkExpr, parseExpr } from './expr';
 import type { ExprSymbols, Node } from './expr';
-import { FUNCS, MOVES, MOVES_NEED_TARGET, isLocation, isSelector, isTeam, isVar, tacticsReference } from './lang';
+import { FUNCS, MOVES, MOVES_NEED_TARGET, hasOwn, isLocation, isSelector, isTeam, isVar, tacticsReference } from './lang';
 
 export { tacticsReference };
 
@@ -19,7 +19,7 @@ function symbols(partIds: Set<string>): ExprSymbols {
   return {
     isVar,
     checkCall(name: string, args: Node[]): string | null {
-      const f = FUNCS[name];
+      const f = hasOwn(FUNCS, name) ? FUNCS[name] : undefined;
       if (!f) return `unknown function "${name}"`;
       if (args.length !== f.args.length) return `${name}() takes ${f.args.length} argument(s), got ${args.length}`;
       for (let i = 0; i < args.length; i++) {
@@ -63,9 +63,10 @@ export function validateTactics(t: Tactics, build: BotBuild, catalog: Catalog = 
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!t || typeof t !== 'object') return { errors: ['tactics must be an object'], warnings };
+  if (!build || typeof build !== 'object') return { errors: ['build must be an object'], warnings };
   const slots = slotList(build, catalog);
   const partIds = new Set(slots.map((s) => s.partId));
-  const ct = catalog[build.controller] as ControllerDef | undefined;
+  const ct = lookup(catalog, build.controller) as ControllerDef | undefined;
   const maxRules = ct?.maxRules ?? 5;
   if (!Array.isArray(t.rules) || t.rules.length === 0) errors.push('tactics.rules must be a non-empty array');
   else {
@@ -76,7 +77,7 @@ export function validateTactics(t: Tactics, build: BotBuild, catalog: Catalog = 
       for (const e of checkCondition(r.if, partIds)) errors.push(`${at}.if: ${e}`);
       const d = r.do;
       if (!d || typeof d !== 'object') { errors.push(`${at}.do is required`); return; }
-      if (!(d.move in MOVES)) { errors.push(`${at}.do.move: unknown move "${d.move}" (valid: ${Object.keys(MOVES).join(', ')})`); return; }
+      if (!hasOwn(MOVES, d.move)) { errors.push(`${at}.do.move: unknown move "${typeof d.move === 'string' ? d.move : JSON.stringify(d.move)}" (valid: ${Object.keys(MOVES).join(', ')})`); return; }
       if (d.target !== undefined && (typeof d.target !== 'string' || !isSelector(d.target))) errors.push(`${at}.do.target: unknown selector "${d.target}"`);
       if (d.to !== undefined && (typeof d.to !== 'string' || !isLocation(d.to))) errors.push(`${at}.do.to: unknown location "${d.to}"`);
       if (d.range !== undefined && (typeof d.range !== 'number' || d.range < 0 || d.range > 60)) errors.push(`${at}.do.range must be a number between 0 and 60`);
@@ -107,7 +108,7 @@ export function validateTactics(t: Tactics, build: BotBuild, catalog: Catalog = 
   if (t.modules !== undefined) {
     if (typeof t.modules !== 'object' || t.modules === null) errors.push('tactics.modules must be an object');
     else for (const [id, cond] of Object.entries(t.modules)) {
-      const def = catalog[id];
+      const def = lookup(catalog, id);
       if (!def) { errors.push(`modules: unknown part "${id}"`); continue; }
       if (!partIds.has(id)) { warnings.push(`modules: "${id}" is not fitted to this build; its trigger is ignored`); continue; }
       const triggerable = (def.category === 'module' && (def as ModuleDef).active) || (def.category === 'weapon' && ['deployer', 'emp'].includes((def as WeaponDef).kind));

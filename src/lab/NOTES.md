@@ -43,8 +43,44 @@ Round 6 arenas: same (95 s at 0.12). Budget median 53 → 52 s (p90 85 → 76), 
 - high: bar 11.6 (53% wins) / plasma 8.5 / inferno 8.2 / railgun 7.7 / forklift 7.5 / artillery 6.5 / emp 6.5 / catapult 5.4 / reaper 4.6 / lancer 4.5.
   Count-outs in high are drive kills (4WD/foam wheels destroyed), not stuck bots.
 
-## Counter matrix (in progress)
-(see below as experiments finish)
+## Engine/behaviour changes after priority 1 (in order, each measured)
+1. **Plate fit wear** (`PLATE_FIT_WEAR`): a plate wore by exactly the amount it blocked, so every plate absorbed its
+   HP whatever the damage type and "counter armour" only changed crit odds (prodder vs rubber fronts: −3%, flamer vs
+   ceramic: −3%). Now wear per blocked point = clamp(2·(1−resist), 0.3, 2): a matched plate soaks far more of its
+   type. Result: prodder vs rubber −20%, flamer vs ceramic −13%; budget length unchanged (53 s).
+2. **Pit guard** (brain): a bot that would coast over a pit edge within its stopping distance brakes. Self-inflicted
+   pit deaths (no credit) were 19 of 106 nailer entries (kiting backwards into pits) → 4. Budget pit fates 14% → 10%.
+   Orbit now follows the nav path (turret was orbiting into pits).
+3. **Flipped counts toward count-out; unaided self-right takes 4.5 s × U(0.6, 2.4)** — the classic flipper win.
+   A flipped bot without srimech/invertible chassis is counted out ~1/3 of the time. Counter: srimech (90 cr),
+   invertible chassis, gyro. Flipper bot also rebuilt (4WD instead of foam wheels it lost in 42/89 battles,
+   brushless motor, side steel, ammo rack instead of a srimech that an invertible doorstop cannot use).
+   Flipper 4.5 → 11.0 pts in the mid pool; counter test below.
+4. Tesla coil arcs to every hostile in reach (its description already said so), drain 14 → 28/s, stutter 0.2 → 0.4/s.
+   Niche: crowd control and stalling energy-fed weapons (spinners idle on energy, lasers, shields). 4.0 → 5.0 pts.
+5. Twin turret 7 → 11 pierce per round: it did less damage per second than the 120 cr nail gun at 2.5× the price;
+   the 360° traverse is its identity, not lower output. 4.3 → 7.7 pts.
+6. Ram bots back off until they have a 3 m run-up (max 2 s) instead of a fixed 1.2 s reverse (`RAM_RUNUP`,
+   `RAM_BACKOFF`). bruiser 7.5 → 8.9 pts; the wasp rammer stays at 3.3.
+Archetype fixes (instruments, not parts): harpoon rebuilt on a brawler with the harpoon on TOP (it was on the rear
+mount, firing backwards while it charged forwards) 1.7 → 6.2–6.7 pts; shell given front AR500 (lost its controller
+in 36/81 battles) 4.3 → 5.5–6.6; emp side plates faraday → AR500 (drive killed through 0.15-kinetic mesh, 52/150
+count-outs); sniper 2WD → 4WD; trapper gets an ammo rack.
+
+## Counter matrix (fixed six-bot fields, 150 battles per cell, target's avg points)
+| family (target) | counter applied to all 5 rivals | without | with | swing |
+|---|---|---|---|---|
+| top attack (hammer) | top steel plate (50 cr) | 7.1 | 5.3 | −25% |
+| flipper (flipper) | srimech | 7.9 | 4.6 | −42% (before the flip rule the flipper was dead either way: 3.1 / 2.6) |
+| electric contact (prodder) | rubber front | 7.5 | 6.0 | −20% (−3% before plate fit wear) |
+| flamer (flamer) | ceramic front | 6.2 | 5.4 | −13% (−3% before) |
+| ram (bruiser) | spiked rear | 5.2 | 4.2 | −19% |
+| clamp (crusher) | spiked front | 8.2 | 6.9 | −16% |
+| spinner (disc) | reactive front | 7.6 / 7.0 | 6.4 / 7.0 | −16% then 0% (noise) — weak |
+| beam (laser) | mirror front | 8.0 | 9.3 | +16%: mirror replaced AR500 on the rivals and the reflection lands on the laser's own buckler |
+| kiter (sniper) | mirror front | 4.6 | 4.7 | none |
+| traps (trapper) | lidar sensor | 4.2 | 4.1 | none (trapper too weak to measure) |
+| EMP (emp) | milspec controllers | 4.1 | 4.2 | none (emp dead at the time; re-test after its rebuild) |
 
 ## Next
 2. Counter matrix (fixed fields). 3. Revive dead archetypes. 4. turtle/runner. 5. spot checks.

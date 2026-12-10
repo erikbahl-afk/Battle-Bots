@@ -163,16 +163,20 @@ export function updateWeapons(sim: Sim, b: Bot, dt: number) {
         }
         w.firing = false;
         if (!online || fire === 'none') break;
-        const tg = pick(sim, b, w, false, def.arc, true);
-        if (!tg || !spend(b, (def.energy ?? 0) * dt)) break;
+        const first = pick(sim, b, w, false, def.arc, true);
+        if (!first || !spend(b, (def.energy ?? 0) * dt)) break;
         w.firing = true;
-        w.aim = wrapAngle(Math.atan2(tg.y - b.y, tg.x - b.x) - b.angle);
-        sim.damage(tg, scaleDmg(def.dmg ?? {}, dt * perf), { from: b.idx, facing: tg.facingOf(b.x, b.y), src: def.name, x: tg.x, y: tg.y });
-        if (def.drain) tg.energy = Math.max(0, tg.energy - def.drain * dt * (tg.mod('hardener') ? tg.mod('hardener')!.def.p.drainCut : 1));
-        for (const s of def.statuses ?? []) if (sim.rng.chance((s.power ?? 1) * dt)) sim.applyStatus(tg, s.kind, s.dur, 1, b.idx);
-        if (sim.record && sim.step_ % 3 === 0) {
-          const m = mountWorld(b, w);
-          sim.ev({ t: sim.rt, e: 'beam', team: b.team, slot: w.part.key, x1: r2(m.x), y1: r2(m.y), x2: r2(tg.x), y2: r2(tg.y), kind: 'arc' });
+        w.aim = wrapAngle(Math.atan2(first.y - b.y, first.x - b.x) - b.angle);
+        // the coil arcs to every hostile in reach at once: a crowd-control weapon
+        for (const tg of sim.bots) {
+          if (tg !== first && (tg === b || !tg.alive || !valid(sim, b, w, tg, false, def.arc, true))) continue;
+          sim.damage(tg, scaleDmg(def.dmg ?? {}, dt * perf), { from: b.idx, facing: tg.facingOf(b.x, b.y), src: def.name, x: tg.x, y: tg.y });
+          if (def.drain) tg.energy = Math.max(0, tg.energy - def.drain * dt * (tg.mod('hardener') ? tg.mod('hardener')!.def.p.drainCut : 1));
+          for (const s of def.statuses ?? []) if (sim.rng.chance((s.power ?? 1) * dt)) sim.applyStatus(tg, s.kind, s.dur, 1, b.idx);
+          if (sim.record && sim.step_ % 3 === 0) {
+            const m = mountWorld(b, w);
+            sim.ev({ t: sim.rt, e: 'beam', team: b.team, slot: w.part.key, x1: r2(m.x), y1: r2(m.y), x2: r2(tg.x), y2: r2(tg.y), kind: 'arc' });
+          }
         }
         break;
       }

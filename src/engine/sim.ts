@@ -239,7 +239,7 @@ export class Sim {
     if (attacker && attacker.overcharge > 0) scale *= 1.3;
     if (target.has('flipped')) scale *= C.TOP_FLIPPED_BONUS;
     if (target.has('lifted')) scale *= C.LIFTED_BONUS;
-    scale *= this.otMult;
+    scale *= this.otMult * this.passiveMult(target);
     let raw = 0;
     const d: Record<DamageType, number> = { kinetic: 0, pierce: 0, thermal: 0, electric: 0 };
     for (const ty of DAMAGE_TYPES) { d[ty] = (dmg[ty] ?? 0) * scale; raw += d[ty]; }
@@ -317,6 +317,11 @@ export class Sim {
           ps.charges = (ps.charges ?? plate.def.reactive.charges) - 1;
           this.damage(attacker, plate.def.reactive.dmg, { from: target.idx, facing: attacker.facingOf(target.x, target.y), src: 'reactive armour', burst: true, x: attacker.x, y: attacker.y });
           this.push(attacker, attacker.x - target.x, attacker.y - target.y, plate.def.reactive.knockback, target.idx);
+          // the blast stalls the weapon that set it off: spinners lose their spin, strikers their rhythm
+          for (const w of attacker.weapons) {
+            if (w.def.spin) w.spin *= C.REACTIVE_STALL;
+            else if (w.def.kind === 'hammer' || w.def.kind === 'flipper' || w.def.kind === 'saw') w.cooldown = Math.max(w.cooldown, C.REACTIVE_JAM);
+          }
           this.ev({ t: this.rt, e: 'boom', x: o.x ?? target.x, y: o.y ?? target.y, r: 1.2, kind: 'reactive' });
         }
         if (o.melee && plate.def.thorns) {
@@ -357,6 +362,14 @@ export class Sim {
     return effective;
   }
 
+  /** Passivity: a bot that has not dealt damage for PASSIVE_GRACE s takes progressively more. */
+  passiveMult(b: Bot): number {
+    const idle = this.t - b.lastDealtT - C.PASSIVE_GRACE;
+    if (idle <= 0) return 1;
+    if (!b.passiveNoted) { b.passiveNoted = true; this.note(`${b.team} is warned for passivity: it takes extra damage until it lands a hit`); }
+    return Math.min(C.PASSIVE_MAX, 1 + C.PASSIVE_RAMP * idle);
+  }
+
   private credit(from: number, target: Bot, effective: number, o: DamageOpts, type: DamageType) {
     if (effective <= 0) return;
     let by = from;
@@ -369,6 +382,7 @@ export class Sim {
     if (by >= 0) {
       const a = this.bots[by];
       a.stats.damageDealt += effective;
+      if (effective >= 1) { a.lastDealtT = this.t; a.passiveNoted = false; }
       a.stats.bySource[o.src] = (a.stats.bySource[o.src] ?? 0) + effective;
       target.lastHitBy = by;
       target.lastHitT = this.t;

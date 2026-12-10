@@ -9,6 +9,7 @@ import { VENUES, generateArena } from '../../src/arena/generator';
 import { CATALOG } from '../../src/data/catalog';
 import { DEFAULT_RULES, buildStats, runBattle, slotList, validateBuild, validateTactics } from '../../src/engine/index';
 import { ARCH } from '../../src/lab/archetypes';
+import { hitsFromEvents, settleDeal } from '../../src/season/deals';
 import { TEAM_LIST } from '../../src/shared/teams';
 import { TEAM_IDS } from '../../src/shared/types';
 import type {
@@ -39,7 +40,7 @@ const PLANS: Record<number, Record<TeamId, TeamPlan>> = {
     JPN: { arch: 'nailer', name: 'Hachi' },
     GER: { arch: 'hammer', name: 'Der Richter', b2: (b) => { b.armor.rear = 'ar_foam'; } },
     USA: { arch: 'flamer', name: 'Liberty Grill' },
-    FRA: { arch: 'prodder', name: 'La Fourchette' },
+    FRA: { arch: 'prodder', name: 'La Fourchette', tweak: (b) => { b.mounts.left = ['wp_saw']; } },
     BRA: { arch: 'saw', name: 'Serra Brava' },
   },
   2: {
@@ -310,14 +311,14 @@ async function main() {
         const o = runBattle({ id, seed, arena, entrants, rules: { ...DEFAULT_RULES, multiplier }, record: true });
         if (!o.replay) throw new Error('no replay');
         out = { result: o.result, replay: o.replay };
-        if (!script.needBetrayal || o.result.pacts.some((p) => p.outcome === 'betrayed' && p.by === script.needBetrayal)) break;
+        if (!script.needBetrayal || script.deals.some((d) => d.offer.kind === 'pact' && settle(d, o.result, o.replay!).brokenBy === script.needBetrayal)) break;
         if (k === 39) console.warn(`  ${id}: no betrayal found after 40 seeds`);
       }
       const { result, replay } = out!;
       writeFileSync(path.join(OUT, 'replays', `${id}.json`), JSON.stringify(replay));
 
       // Deals: status for the diplomacy scene, settled copies for the results scene.
-      const settled: DealRecord[] = script.deals.map((d) => settle(d, result));
+      const settled: DealRecord[] = script.deals.map((d) => settle(d, result, replay));
       const pending: DealRecord[] = script.deals.map((d) => ({ id: d.id, from: d.from, to: d.to, offer: d.offer, status: d.status }));
       for (const d of settled) if (d.transfer) { roundDeals[d.transfer.from] -= d.transfer.amount; roundDeals[d.transfer.to] += d.transfer.amount; }
       scenes.push({ type: 'diplomacy', round, battle, messages: script.messages, deals: pending, reactions: script.reactions, plans: TEAM_IDS.map((t) => planCard(t, fielded[t].tactics)) });
@@ -534,32 +535,14 @@ function diplomacyScript(round: number, battle: number): Script {
   };
 }
 
-const TOLERANCE = 20;
-function settle(d: ScriptDeal, r: BattleResult): DealRecord {
+// Settle exactly as the season layer does (src/season/deals.ts, config: tolerance 30, only while 3+ bots remain).
+const SETTLE = { tolerance: 30, minBots: 3 };
+function settle(d: ScriptDeal, r: BattleResult, replay: Replay): DealRecord {
   const base: DealRecord = { id: d.id, from: d.from, to: d.to, offer: d.offer, status: d.status };
   if (d.status !== 'accepted') {
     return { ...base, note: d.status === 'declined' ? `${d.to} turned the offer down.` : `${d.from} could not cover the ${d.offer.amount} cr escrow: deal void.` };
   }
-  if (d.offer.kind === 'pact') {
-    const ab = r.damage[d.from]?.[d.to] ?? 0, ba = r.damage[d.to]?.[d.from] ?? 0;
-    const pact = r.pacts.find((p) => (p.a === d.from && p.b === d.to) || (p.a === d.to && p.b === d.from));
-    let by: TeamId | null = pact?.outcome === 'betrayed' ? pact.by ?? null : null;
-    if (!by && (ab > TOLERANCE || ba > TOLERANCE)) by = ab >= ba ? d.from : d.to;
-    if (by) {
-      const victim = by === d.from ? d.to : d.from;
-      return { ...base, outcome: 'broken', brokenBy: by, transfer: { from: by, to: victim, amount: d.offer.amount }, note: `${by} struck first: its ${d.offer.amount} cr bond goes to ${victim}.` };
-    }
-    return { ...base, outcome: 'honored', transfer: null, note: `Pact honoured: both bonds returned.` };
-  }
-  const c = d.offer.condition!;
-  let ok = false;
-  let why = '';
-  if (c.type === 'spare') { const dmg = r.damage[d.to]?.[d.from] ?? 0; ok = dmg <= TOLERANCE; why = `${d.to} dealt ${Math.round(dmg)} damage to ${d.from}`; }
-  if (c.type === 'damage') { const dmg = r.damage[d.to]?.[c.target] ?? 0; ok = dmg >= c.min; why = `${d.to} dealt ${Math.round(dmg)} of ${c.min} damage to ${c.target}`; }
-  if (c.type === 'kill') { const e = r.eliminations.find((x) => x.team === c.target); ok = e?.by === d.to && e.cause !== 'survived'; why = ok ? `${d.to} finished ${c.target}` : `${d.to} did not finish ${c.target}`; }
-  return ok
-    ? { ...base, outcome: 'paid', transfer: { from: d.from, to: d.to, amount: d.offer.amount }, note: `${why}: ${d.offer.amount} cr paid.` }
-    : { ...base, outcome: 'refunded', transfer: null, note: `${why}: escrow refunded to ${d.from}.` };
+  return settleDeal(base, r, hitsFromEvents(replay.events), SETTLE);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

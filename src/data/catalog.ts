@@ -221,8 +221,8 @@ weapon('wp_prod', 'Shock prod', {
   desc: 'Contact zap: brief stun and energy drain. Electric damage ignores most plating.',
 });
 weapon('wp_tesla', 'Tesla coil', {
-  cost: 240, mass: 9, hp: 60, tier: 2, kind: 'tesla', size: 2, arc: 2.0, range: 3.2, dmg: { electric: 16 }, energy: 7, drain: 14, statuses: [{ kind: 'stun', dur: 0.4, power: 0.2 }],
-  desc: 'Arcs to anything within 3 m: steady electric damage, energy drain, random stutters.',
+  cost: 240, mass: 9, hp: 60, tier: 2, kind: 'tesla', size: 2, arc: 2.0, range: 3.2, dmg: { electric: 16 }, energy: 7, drain: 28, statuses: [{ kind: 'stun', dur: 0.4, power: 0.4 }],
+  desc: 'Arcs to every bot within 3 m at once: electric damage, heavy energy drain (stalls spinners and beams), random stutters.',
 });
 weapon('wp_flamer', 'Flamethrower', {
   cost: 180, mass: 10, hp: 70, tier: 1, core: true, kind: 'flamer', size: 2, arc: 0.7, range: 4.5, dmg: { thermal: 20 }, heatDmg: 14, ammo: 14, heat: 2,
@@ -254,7 +254,7 @@ weapon('wp_cannon', 'Pneumatic cannon', {
   desc: 'Heavy slug with real knockback: shoves targets off line or toward hazards.',
 });
 weapon('wp_turret', 'Twin auto-turret', {
-  cost: 300, mass: 13, hp: 80, tier: 2, kind: 'gun', size: 2, facings: ['top'], arc: 6.283, range: 20, dmg: { pierce: 7 }, cooldown: 0.3, ammo: 120,
+  cost: 300, mass: 13, hp: 80, tier: 2, kind: 'gun', size: 2, facings: ['top'], arc: 6.283, range: 20, dmg: { pierce: 11 }, cooldown: 0.3, ammo: 120,
   proj: { speed: 28, life: 0.8, spread: 0.04, look: 'nail' }, turret: { traverse: 6.283, slew: 3 },
   desc: 'Swivels 360°: shoots while you drive in any direction.',
 });

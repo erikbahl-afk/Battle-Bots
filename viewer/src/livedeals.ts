@@ -1,0 +1,144 @@
+// Live deal tracking for the battle view: which agreements each team is under, progress measured from hit events,
+// and the lower-third moments when a deal is fulfilled, voided or a pact is broken.
+// Uses the season layer's own helpers (src/season/deals.ts) so the timing agrees with the settlement.
+import { DEFAULT_CONFIG } from '../../src/season/config';
+import { crowdEndTime, hitsFromEvents, pairSeries } from '../../src/season/deals';
+import type { BattleResult, DealRecord, ReplayEvent, TeamId } from '../../src/shared/types';
+import { esc } from './util';
+
+export interface DealRules { tolerance: number; minBots: number }
+export const DEFAULT_DEAL_RULES: DealRules = { tolerance: DEFAULT_CONFIG.deals.tolerance, minBots: DEFAULT_CONFIG.deals.minBots };
+
+export interface DealCallout { t: number; dur: number; kick: string; text: string; col: string }
+type State = 'live' | 'done' | 'failed' | 'closed';
+
+interface Tracked {
+  rec: DealRecord;
+  /** Cumulative series that drives the progress number (per side for pacts). */
+  series: { t: number; cum: number }[];
+  series2?: { t: number; cum: number }[];
+  /** Moment the deal resolves (Infinity = only at the end), and how. */
+  tRes: number;
+  res: State;
+  /** For pacts / spare deals: when the "3+ bots" window closes. */
+  tEnd: number;
+  target?: TeamId;
+  goal?: number;
+  betrayer?: TeamId;
+}
+
+const at = (s: { t: number; cum: number }[], t: number) => {
+  let v = 0;
+  for (const p of s) { if (p.t > t) break; v = p.cum; }
+  return v;
+};
+const firstOver = (s: { t: number; cum: number }[], v: number, strict = true) => {
+  for (const p of s) if (strict ? p.cum > v : p.cum >= v) return p.t;
+  return Infinity;
+};
+
+export class DealTracker {
+  readonly deals: Tracked[] = [];
+  readonly callouts: DealCallout[] = [];
+  /** Pairs under a deal pact (engine truce callouts for them are redundant). */
+  readonly pactPairs = new Set<string>();
+
+  constructor(recs: DealRecord[], result: BattleResult, events: ReplayEvent[], private rules: DealRules, private color: (t: string) => string) {
+    const hits = hitsFromEvents(events);
+    const tEnd = crowdEndTime(result, rules.minBots);
+    const dur = result.duration;
+    const endT = (x: number) => (Number.isFinite(x) ? Math.min(x + 1.8, dur - 4) : dur - 4);
+    const tol = rules.tolerance;
+    for (const rec of recs) {
+      if (rec.status !== 'accepted') continue;
+      const { from, to, offer } = rec;
+      const amt = offer.amount;
+      if (offer.kind === 'pact') {
+        this.pactPairs.add([from, to].sort().join('|'));
+        const ab = pairSeries(result, hits, from, to, tEnd), ba = pairSeries(result, hits, to, from, tEnd);
+        const tab = firstOver(ab, tol), tba = firstOver(ba, tol);
+        let betrayer: TeamId | undefined = rec.outcome === 'broken' ? rec.brokenBy : rec.outcome === 'honored' ? undefined : Number.isFinite(Math.min(tab, tba)) ? (tab <= tba ? from : to) : undefined;
+        const tb = betrayer === from ? tab : betrayer === to ? tba : Infinity;
+        const tr: Tracked = { rec, series: ab, series2: ba, tEnd, tRes: betrayer ? tb : endT(tEnd), res: betrayer ? 'failed' : 'done', betrayer };
+        this.deals.push(tr);
+        if (betrayer && Number.isFinite(tb)) {
+          const victim = betrayer === from ? to : from;
+          this.callouts.push({ t: tb, dur: 4.6, kick: 'BETRAYAL', text: `${betrayer} breaks its pact with ${victim} and forfeits its ${amt} cr bond`, col: '#ff3b30' });
+        } else if (!betrayer) {
+          this.callouts.push({ t: tr.tRes, dur: 4, kick: 'PACT KEPT', text: `${from} and ${to} kept the peace: both ${amt} cr bonds go back`, col: '#35d07f' });
+        }
+        continue;
+      }
+      const c = offer.condition ?? { type: 'spare' as const };
+      if (c.type === 'spare') {
+        const s = pairSeries(result, hits, to, from, tEnd);
+        const tx = firstOver(s, tol);
+        const ok = rec.outcome ? rec.outcome === 'paid' : !Number.isFinite(tx);
+        const tr: Tracked = { rec, series: s, tEnd, tRes: ok ? endT(tEnd) : tx, res: ok ? 'done' : 'failed' };
+        this.deals.push(tr);
+        if (!ok && Number.isFinite(tx)) this.callouts.push({ t: tx, dur: 4.4, kick: 'DEAL OFF', text: `${to} hits ${from} despite being paid to spare it: ${from} keeps its ${amt} cr`, col: '#ff7a45' });
+        else if (ok) this.callouts.push({ t: tr.tRes, dur: 4, kick: 'DEAL KEPT', text: `${to} spared ${from}: ${from} owes ${to} ${amt} cr`, col: '#35d07f' });
+      } else if (c.type === 'damage') {
+        const s = pairSeries(result, hits, to, c.target, Infinity);
+        const total = result.damage?.[to]?.[c.target] ?? 0;
+        const ok = rec.outcome ? rec.outcome === 'paid' : total >= c.min;
+        let tx = firstOver(s, c.min, false);
+        if (ok && !Number.isFinite(tx)) tx = dur - 4;
+        const tr: Tracked = { rec, series: s, tEnd: Infinity, tRes: ok ? tx : Infinity, res: ok ? 'done' : 'failed', target: c.target, goal: c.min };
+        this.deals.push(tr);
+        if (ok) this.callouts.push({ t: tx, dur: 4.4, kick: 'DEAL DONE', text: `${to} has dealt ${c.min} to ${c.target}: ${from} owes ${amt} cr`, col: '#35d07f' });
+      } else if (c.type === 'kill') {
+        const ko = events.find((e): e is Extract<ReplayEvent, { e: 'ko' }> => e.e === 'ko' && e.team === c.target);
+        const ok = rec.outcome ? rec.outcome === 'paid' : !!ko && ko.by === to;
+        const tr: Tracked = { rec, series: [], tEnd: Infinity, tRes: ko ? ko.t : Infinity, res: ok ? 'done' : 'failed', target: c.target };
+        this.deals.push(tr);
+        if (ko && ok) this.callouts.push({ t: ko.t + 0.05, dur: 4.4, kick: 'CONTRACT FULFILLED', text: `${to} finished ${c.target}: ${from} owes ${amt} cr`, col: '#35d07f' });
+        else if (ko) this.callouts.push({ t: ko.t + 0.05, dur: 4.4, kick: 'CONTRACT VOID', text: `${c.target} fell to ${ko.by ?? 'the arena'}, not ${to}: ${from} keeps its ${amt} cr`, col: '#c9d1da' });
+      }
+    }
+  }
+
+  /** HUD lines for one team at time t. */
+  lines(team: TeamId, t: number): string {
+    const out: string[] = [];
+    const tol = this.rules.tolerance;
+    const col = (x: string) => `<b style="color:${esc(this.color(x))}">${esc(x)}</b>`;
+    for (const d of this.deals) {
+      const { from, to, offer } = d.rec;
+      if (team !== from && team !== to) continue;
+      const state: State = t >= d.tRes ? d.res : 'live';
+      const amt = `${offer.amount} cr`;
+      let txt = '', prog = '', frac = -1, risk = false;
+      if (offer.kind === 'pact') {
+        const other = team === from ? to : from;
+        const mine = team === from ? d.series : d.series2!;
+        const dealt = Math.round(at(mine, Math.min(t, d.tEnd)));
+        txt = `PACT with ${col(other)} · ${amt} bond`;
+        if (state === 'failed') prog = d.betrayer === team ? 'BROKE IT' : 'BETRAYED';
+        else if (state === 'done' || t > d.tEnd) prog = 'kept';
+        else { prog = `hit ${dealt}/${tol}`; frac = dealt / tol; risk = true; }
+      } else {
+        const c = offer.condition ?? { type: 'spare' as const };
+        if (c.type === 'spare') {
+          const dealt = Math.round(at(d.series, Math.min(t, d.tEnd)));
+          txt = team === from ? `PAYING ${col(to)} ${amt} to be spared` : `${col(from)} pays ${amt} to be spared`;
+          if (state === 'failed') prog = 'off';
+          else if (state === 'done' || t > d.tEnd) prog = 'kept';
+          else { prog = `hit ${dealt}/${tol}`; frac = dealt / tol; risk = true; }
+        } else if (c.type === 'damage') {
+          const dealt = Math.min(Math.round(at(d.series, t)), c.min);
+          txt = team === to ? `${col(from)} pays ${amt} to hit ${col(c.target)}` : `PAYING ${col(to)} ${amt} to hit ${col(c.target)}`;
+          if (state === 'done') prog = 'done';
+          else { prog = `${dealt}/${c.min}`; frac = dealt / c.min; }
+        } else {
+          txt = team === to ? `BOUNTY ${amt} from ${col(from)}: finish ${col(c.target)}` : `BOUNTY on ${col(c.target)} for ${col(to)} · ${amt}`;
+          prog = state === 'done' ? 'done' : state === 'failed' ? 'void' : '';
+        }
+      }
+      const cls = state === 'live' ? (risk && frac >= 0.5 ? 'warn' : '') : state === 'done' ? 'ok' : 'bad';
+      const bar = frac >= 0 && state === 'live' ? `<i class="dl-bar"><i style="width:${Math.min(100, frac * 100).toFixed(0)}%"></i></i>` : '';
+      out.push(`<div class="tp-deal ${offer.kind} ${cls}"><span class="dl-t">${txt}</span>${prog ? `<em>${prog}</em>` : ''}${bar}</div>`);
+    }
+    return out.join('');
+  }
+}
