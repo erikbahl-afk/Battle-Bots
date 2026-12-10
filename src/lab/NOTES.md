@@ -227,3 +227,10 @@ bruiser): 51% wins, 14.9 pts, 60 of 77 wins under 45 s, field median 40 s. Mid p
 - Rubber/Faraday counter not re-measured.
 Rulebook addition: a bot that has just recovered from a stun cannot be stunned again for 2 s. Stuns from prods,
 coils, rams and crushers all follow this rule.
+- APPLIED tesla arc split (`TESLA_FULL_TARGETS` 2; per-target damage × min(1, 2/n); highlight "X's tesla arc
+  splits across n bots"; desc updated): field 49% / 14.4 pts (53 of 73 wins under 45 s) — no measurable change,
+  more than two bots are rarely inside 3.2 m at once. Mid: gridshock 30% / 11.1, tesla archetype 5.2 pts
+  (one-on-one damage unchanged by construction). Target (≤35% in the field) NOT met; the damage 16 → 12 option
+  measured 37%.
+Rulebook addition: a tesla coil deals full damage to one or two bots in reach; with more in reach, the same total
+is shared equally among them.

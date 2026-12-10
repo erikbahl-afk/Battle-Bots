@@ -167,10 +167,13 @@ export function updateWeapons(sim: Sim, b: Bot, dt: number) {
         if (!first || !spend(b, (def.energy ?? 0) * dt)) break;
         w.firing = true;
         w.aim = wrapAngle(Math.atan2(first.y - b.y, first.x - b.x) - b.angle);
-        // the coil arcs to every hostile in reach at once: a crowd-control weapon
-        for (const tg of sim.bots) {
-          if (tg !== first && (tg === b || !tg.alive || !valid(sim, b, w, tg, false, def.arc, true))) continue;
-          sim.damage(tg, scaleDmg(def.dmg ?? {}, dt * perf), { from: b.idx, facing: tg.facingOf(b.x, b.y), src: def.name, x: tg.x, y: tg.y });
+        // the coil arcs to every hostile in reach at once: a crowd-control weapon. Full damage on up to
+        // TESLA_FULL_TARGETS bots; beyond that the same total is shared equally across the crowd.
+        const arcs = sim.bots.filter((tg) => tg === first || (tg !== b && tg.alive && valid(sim, b, w, tg, false, def.arc, true)));
+        const share = Math.min(1, C.TESLA_FULL_TARGETS / arcs.length);
+        if (share < 1 && !w.splitNoted) { w.splitNoted = true; sim.note(`${b.team}'s tesla arc splits across ${arcs.length} bots: each takes less`); }
+        for (const tg of arcs) {
+          sim.damage(tg, scaleDmg(def.dmg ?? {}, dt * perf * share), { from: b.idx, facing: tg.facingOf(b.x, b.y), src: def.name, x: tg.x, y: tg.y });
           if (def.drain) tg.energy = Math.max(0, tg.energy - def.drain * dt * (tg.mod('hardener') ? tg.mod('hardener')!.def.p.drainCut : 1));
           for (const s of def.statuses ?? []) if (sim.rng.chance((s.power ?? 1) * dt)) sim.applyStatus(tg, s.kind, s.dur, 1, b.idx);
           if (sim.record && sim.step_ % 3 === 0) {

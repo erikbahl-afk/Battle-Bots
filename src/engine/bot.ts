@@ -23,6 +23,8 @@ export interface WeaponState {
   facing: MountFacing;
   /** Mount direction in the bot's local frame (rad). */
   dir: number;
+  /** Highlight for a split tesla arc already written. */
+  splitNoted?: boolean;
   /** Mount position in the local frame. */
   lx: number;
   ly: number;

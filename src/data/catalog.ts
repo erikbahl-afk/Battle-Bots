@@ -222,7 +222,7 @@ weapon('wp_prod', 'Shock prod', {
 });
 weapon('wp_tesla', 'Tesla coil', {
   cost: 240, mass: 9, hp: 60, tier: 2, kind: 'tesla', size: 2, arc: 2.0, range: 3.2, dmg: { electric: 16 }, energy: 7, drain: 28, statuses: [{ kind: 'stun', dur: 0.4, power: 0.4 }],
-  desc: 'Arcs to every bot within 3 m at once: electric damage, heavy energy drain (stalls spinners and beams), random stutters.',
+  desc: 'Arcs to every bot within 3 m at once: electric damage (full on one or two bots, shared across a bigger crowd), heavy energy drain (stalls spinners and beams), random stutters.',
 });
 weapon('wp_flamer', 'Flamethrower', {
   cost: 180, mass: 10, hp: 70, tier: 1, core: true, kind: 'flamer', size: 2, arc: 0.7, range: 4.5, dmg: { thermal: 20 }, heatDmg: 14, ammo: 14, heat: 2,
