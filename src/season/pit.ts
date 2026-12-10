@@ -2,8 +2,11 @@
 import { CATALOG } from '../data/catalog';
 import { slotList, starterBuild } from '../engine/index';
 import type { BotBuild, BotCondition, ChassisDef, PartCategory, TeamId } from '../shared/types';
+import { councilPitMult, councilSwapFree } from './council';
 import { marketPrice } from './market';
 import type { SeasonState } from './state';
+import { sponsorOf } from './sponsors';
+import { PITCREW_MULT } from './goals';
 
 export interface PitPlan {
   points: number;
@@ -26,7 +29,10 @@ export interface PitPlan {
 const AUTO_ORDER: (string | PartCategory)[] = ['hull', 'drive', 'motor', 'power', 'controller', 'sensor', 'weapon', 'module', 'armor'];
 
 export function pitPoints(state: SeasonState, team: TeamId): number {
-  return state.config.pitCrewPoints[state.teams[team].basecamp.pit_crew ?? 0] ?? state.config.pit.basePoints;
+  const base = state.config.pitCrewPoints[state.teams[team].basecamp.pit_crew ?? 0] ?? state.config.pit.basePoints;
+  // Sponsor perk "Pit Crew Contract" (sponsors v2): +30% pit points.
+  const pts = sponsorOf(state, team)?.perk?.id === 'pitcrew' ? Math.round(base * PITCREW_MULT) : base;
+  return Math.round(pts * councilPitMult(state)); // council motion "Lean pit"
 }
 
 /** Plan the pit stop for `build`. Errors only for unaffordable swaps (the build itself is validated elsewhere). */
@@ -77,7 +83,11 @@ export function planPit(state: SeasonState, team: TeamId, build: BotBuild, repai
     list.splice(bi, 1);
     if (!list.length) delete bench[id];
   }
-  if (keepBench) for (const o of oldSlots) if (!o.used && o.hp < (CATALOG[o.id]?.hp ?? 0)) (bench[o.id] ??= []).push(o.hp);
+  // Units of the last bot the team no longer owns (traded away, loan returned): not benched, and removing them is free.
+  const gone: Record<string, number> = {};
+  for (const [id, n] of Object.entries(prevCount)) if (n > (s.inventory[id] ?? 0)) gone[id] = n - (s.inventory[id] ?? 0);
+  const goneBench = { ...gone };
+  if (keepBench) for (const o of oldSlots) if (!o.used && o.hp < (CATALOG[o.id]?.hp ?? 0)) { if ((goneBench[o.id] ?? 0) > 0) { goneBench[o.id]--; continue; } (bench[o.id] ??= []).push(o.hp); }
   const newAt = new Map(newSlots.map((n) => [n.key, n.partId]));
   const keys = new Set([...oldAt.keys(), ...newAt.keys()]);
   for (const k of keys) {
@@ -85,8 +95,11 @@ export function planPit(state: SeasonState, team: TeamId, build: BotBuild, repai
     const to = newAt.get(k) ?? null;
     if (from !== to) swaps.push({ slot: k, from, to });
   }
-  const swapCost = swaps.length * cfg.pit.swapCost;
-  if (swapCost > points) errors.push(`part swaps cost ${swapCost} pit points (${swaps.length} changed slot(s) × ${cfg.pit.swapCost}) but you have ${points}: change fewer slots`);
+  let forced = 0;
+  for (const sw of swaps) if (sw.from && (gone[sw.from] ?? 0) > 0) { gone[sw.from]--; forced++; }
+  const unit = councilSwapFree(state) ? 0 : cfg.pit.swapCost; // council motion "Open garage"
+  const swapCost = (swaps.length - forced) * unit;
+  if (swapCost > points) errors.push(`part swaps cost ${swapCost} pit points (${swaps.length - forced} changed slot(s) × ${unit}${forced ? `; ${forced} forced by parts you no longer own are free` : ''}) but you have ${points}: change fewer slots`);
 
   // League safety rule: minimum starting hull.
   const hullMax = CATALOG[build.chassis]?.hp ?? 1;

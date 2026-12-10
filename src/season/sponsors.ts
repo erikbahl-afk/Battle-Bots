@@ -4,6 +4,8 @@ import { CATALOG, PARTS } from '../data/catalog';
 import { Rng, hashStr } from '../shared/rng';
 import type { PartDef, SponsorInfo, TeamId, WeaponDef } from '../shared/types';
 import type { SeasonState } from './state';
+import { GOALS, allPerks } from './goals';
+import type { HitLite } from './deals';
 
 export interface Family {
   id: string;
@@ -65,6 +67,7 @@ function candidates(min: number, max: number): PartDef[] {
 
 /** Generate the sponsor packages for a season (deterministic from the seed and the catalog). */
 export function generateSponsors(state: SeasonState, n: number): SponsorInfo[] {
+  if (state.config.sponsorDraft?.perks) return generateSponsorsV2(state, n);
   const cfg = state.config.sponsorDraft!;
   const rng = new Rng(hashStr(`${state.seed}:sponsors`));
   let cands = candidates(cfg.partMin, cfg.partMax);
@@ -111,6 +114,51 @@ export function generateSponsors(state: SeasonState, n: number): SponsorInfo[] {
   return out;
 }
 
+/**
+ * Sponsors v2: free signature part (distinct, spread over part families) + one unique perk + one unique style goal.
+ * No discount. Deterministic from the seed and the catalog.
+ */
+function generateSponsorsV2(state: SeasonState, n: number): SponsorInfo[] {
+  const cfg = state.config.sponsorDraft!;
+  const rng = new Rng(hashStr(`${state.seed}:sponsors`));
+  let cands = candidates(cfg.partMin, cfg.partMax);
+  for (let widen = 20; cands.length < n && widen <= 400; widen += 20) cands = candidates(cfg.partMin - widen, cfg.partMax + widen);
+  const names = rng.shuffle(PREFIX.flatMap((p) => SUFFIX.map((s) => `${p} ${s}`)));
+  const perks = rng.shuffle(allPerks());
+  const goals = rng.shuffle(Object.keys(GOALS));
+  // Signature parts: one per family first (so packages point different ways), then any distinct part.
+  const parts: PartDef[] = [];
+  const famsUsed = new Set<string>();
+  for (const p of rng.shuffle([...cands])) if (parts.length < n && !famsUsed.has(familyOf(p.id) ?? p.id)) { parts.push(p); famsUsed.add(familyOf(p.id) ?? p.id); }
+  for (const p of rng.shuffle([...cands])) if (parts.length < n && !parts.includes(p)) parts.push(p);
+  const m = Math.min(n, parts.length, perks.length, goals.length);
+  const usedNames = new Set<string>();
+  const out: SponsorInfo[] = [];
+  for (let i = 0; i < m; i++) {
+    const name = names.find((x) => !usedNames.has(x.split(' ')[0])) ?? `Sponsor ${i + 1}`;
+    usedNames.add(name.split(' ')[0]);
+    const perk = perks[i];
+    const goal = GOALS[goals[i]];
+    const bonus = cfg.clauseBonus ?? 0;
+    out.push({
+      id: `sp_${name.split(' ')[0].toLowerCase()}`,
+      name,
+      blurb: `${name}: free ${parts[i].name}; ${perk.name} — ${perk.desc}${bonus ? ` Pays ${bonus} cr for each battle in which you ${goal.desc}.` : ''}`,
+      part: parts[i].id,
+      discount: 0,
+      perk: { id: perk.id, name: perk.name, desc: perk.desc, mods: { ...perk.mods } },
+      ...(bonus ? { clause: { id: goal.id, desc: goal.desc, bonus } } : {}),
+    });
+  }
+  return out;
+}
+
+/** Engine stat mods from the team's sponsor perk (undefined when none or empty). */
+export function sponsorMods(state: SeasonState, team: TeamId): import('../shared/types').BotMods | undefined {
+  const mods = sponsorOf(state, team)?.perk?.mods;
+  return mods && Object.keys(mods).length ? { ...mods } : undefined;
+}
+
 export function sponsorOf(state: SeasonState, team: TeamId): SponsorInfo | null {
   const id = state.teams[team].sponsor;
   if (!id || !state.draft) return null;
@@ -120,14 +168,14 @@ export function sponsorOf(state: SeasonState, team: TeamId): SponsorInfo | null 
 /** Sponsor discount on a part for a team (0 when none). */
 export function sponsorDiscount(state: SeasonState, team: TeamId, id: string): number {
   const sp = sponsorOf(state, team);
-  if (!sp) return 0;
+  if (!sp || !sp.family || !sp.discount) return 0;
   return familyOf(id) === sp.family ? sp.discount : 0;
 }
 
 /** One line per team: who is sponsored by whom (empty before the draft). */
 export function sponsorLines(state: SeasonState, label: (t: TeamId) => string): string[] {
   if (!state.draft?.picks.length) return [];
-  return state.draft.picks.map((p) => `- ${label(p.team)}: **${p.sponsor.name}** — free ${CATALOG[p.sponsor.part]?.name ?? p.sponsor.part}, −${Math.round(p.sponsor.discount * 100)}% on ${p.sponsor.familyLabel}${p.sponsor.clause ? `; clause: ${p.sponsor.clause.bonus} cr per battle to ${p.sponsor.clause.desc}` : ''}`);
+  return state.draft.picks.map((p) => `- ${label(p.team)}: **${p.sponsor.name}** — free ${CATALOG[p.sponsor.part]?.name ?? p.sponsor.part}${p.sponsor.perk ? `; perk **${p.sponsor.perk.name}** (${p.sponsor.perk.desc.replace(/\.$/, '')})` : ''}${p.sponsor.discount && p.sponsor.familyLabel ? `, −${Math.round(p.sponsor.discount * 100)}% on ${p.sponsor.familyLabel}` : ''}${p.sponsor.clause ? `; ${p.sponsor.perk ? 'goal' : 'clause'}: ${p.sponsor.clause.bonus} cr per battle to ${p.sponsor.clause.desc}` : ''}`);
 }
 
 // ───────────── sponsor clauses (per-battle bonus, computed exactly from the battle result) ─────────────
@@ -206,16 +254,22 @@ export function clauseFor(family: string, bonus: number): SponsorInfo['clause'] 
 }
 
 /** Sponsor clause payouts for one battle: [{team, sponsor, desc, bonus}] for every team whose clause was met. */
-export function judgeClauses(state: SeasonState, result: import('../shared/types').BattleResult): { team: TeamId; sponsor: string; desc: string; bonus: number }[] {
+export function judgeClauses(state: SeasonState, result: import('../shared/types').BattleResult, ctx: { ranksBefore?: Partial<Record<TeamId, number>>; hits?: HitLite[] } = {}): { team: TeamId; sponsor: string; desc: string; bonus: number }[] {
   const out: { team: TeamId; sponsor: string; desc: string; bonus: number }[] = [];
   for (const p of state.draft?.picks ?? []) {
     const c = p.sponsor.clause;
     if (!c || !c.bonus) continue;
+    if (p.sponsor.perk) {
+      // v2 style goal
+      const g = GOALS[c.id];
+      if (g && g.met({ team: p.team, result, ranksBefore: ctx.ranksBefore ?? {}, hits: ctx.hits ?? [] })) out.push({ team: p.team, sponsor: p.sponsor.name, desc: c.desc, bonus: c.bonus });
+      continue;
+    }
     const def = CLAUSES[c.id];
     const build = state.teams[p.team].build;
     if (!def || !build) continue;
     const hullMax = CATALOG[build.chassis]?.hp ?? 1;
-    if (def.met({ team: p.team, result, hullMax, family: p.sponsor.family })) out.push({ team: p.team, sponsor: p.sponsor.name, desc: c.desc, bonus: c.bonus });
+    if (def.met({ team: p.team, result, hullMax, family: p.sponsor.family ?? '' })) out.push({ team: p.team, sponsor: p.sponsor.name, desc: c.desc, bonus: c.bonus });
   }
   return out;
 }

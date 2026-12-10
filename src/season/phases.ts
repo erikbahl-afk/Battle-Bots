@@ -4,6 +4,7 @@
 // with one decision per team (missing/invalid → fallback).
 import { VENUES, generateArena } from '../arena/generator';
 import { CATALOG } from '../data/catalog';
+import { C as ENGINE_C } from '../engine/constants';
 import { DEFAULT_RULES, DEFAULT_TACTICS, buildStats, runBattle, starterBuild, validateBuild, validateTactics } from '../engine/index';
 import { TEAMS, TEAM_LIST } from '../shared/teams';
 import { TEAM_IDS } from '../shared/types';
@@ -20,8 +21,11 @@ import type { Bid } from './market';
 import { buildChanges, planPit } from './pit';
 import { draftEnabled, fallbackDraft, initDraft, resolveDraft, waitingTeams } from './draft';
 import type { DraftDecision } from './draft';
+import { activeInfo, councilEngine, councilRules, councilStipend, countVotes, deferVoteDeal, isVoteDeal, lobbying, openBallot, tableMotions } from './council';
+import { acceptProblem, isPartDeal, returnLoans, settlePartDeal } from './trades';
 import { runSimLab } from './simlab';
-import { judgeClauses } from './sponsors';
+import { judgeClauses, sponsorMods, sponsorOf } from './sponsors';
+import { GOALS } from './goals';
 import { applyMatch, standingsLeaders } from './match';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
@@ -201,8 +205,12 @@ function roundIntro(state: SeasonState): void {
     s.battleCondition = null;
     if (s.benched) s.benched = {};
   }
+  openBallot(state);
+  tableMotions(state);
+  const tabled = lobbying(state);
   state.scenes.push({
     type: 'round_intro', round: r, rounds: cfg.rounds,
+    ...(tabled ? { council: { forRound: tabled.forRound, motions: { A: tabled.A, B: tabled.B } } } : {}),
     venue: state.round.venue ? venueTheme(state.round.venue) : null,
     ...(state.round.venuePicker ? { venueOptions: state.round.venueOptions.map(venueTheme), venuePicker: state.round.venuePicker } : {}),
     multiplier: roundMultiplier(cfg, r), market: state.round.marketNotes, standings: st,
@@ -223,11 +231,11 @@ function seasonIntroScene(state: SeasonState): Scene {
     blurb: `Six national teams, ${cfg.rounds} rounds of ${cfg.battlesPerRound} six-bot free-for-alls. Each team is run by an AI principal who buys the parts, designs the bot, writes its battle program and negotiates with rivals. Nobody pilots live.`,
     teams: TEAM_LIST,
     rules: [
-      `Placement ${DEFAULT_RULES.placement.join('/')} points, ${DEFAULT_RULES.killPoints} per finishing blow, a ${DEFAULT_RULES.damagePool}-point damage pool, bounty +${DEFAULT_RULES.bounty.join('/+')} for finishing the leader/runner-up.`,
+      `Placement ${DEFAULT_RULES.placement.join('/')} points, ${DEFAULT_RULES.killPoints} per finishing blow, a ${DEFAULT_RULES.damagePool}-point damage pool, bounty +${DEFAULT_RULES.bounty.join('/+')} for finishing the leader/runner-up, +${ENGINE_C.FIRST_BLOOD} for the first knockout.`,
       `Points are multiplied by 1 + ${cfg.roundMultiplierStep} × (round − 1): late rounds matter more.`,
       `Start: ${cfg.economy.startFunds} cr and no parts. Each round pays ${prizeRate(cfg)} cr per point (${cfg.economy.mode} mode) plus a ${cfg.economy.stipend} cr stipend.`,
       'Tier-3 parts are sold only by sealed-bid auction, at most one unit per team per round.',
-      ...(cfg.sponsorDraft?.enabled ? [`Before round 1 every team drafts a season sponsor: a free signature part and ${Math.round(cfg.sponsorDraft.discount * 100)}% off one family of parts all season.`] : []),
+      ...(cfg.sponsorDraft?.enabled ? [`Before round 1 every team drafts a season sponsor: a free signature part and ${cfg.sponsorDraft.perks ? 'a unique perk and style goal' : `${Math.round(cfg.sponsorDraft.discount * 100)}% off one family of parts all season`}.`] : []),
       'Damage carries over between the battles of a round; everything is repaired between rounds.',
       'One 10-word message per battle, optionally carrying a deal: a conditional payment or a pact with bonds, settled by the league.',
     ],
@@ -301,6 +309,8 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
     pickedBy = state.round.venuePicker;
     state.round.venue = plans[pickedBy].venue ?? state.round.venueOptions[0];
   }
+  // League council: count the votes (public from now on) and settle vote payments.
+  const council = countVotes(state, Object.fromEntries(TEAM_IDS.map((t) => [t, decisions[t].council])));
   for (const t of TEAM_IDS) {
     const s = state.teams[t];
     for (const id of ensureFieldable(state, t)) cards[t].bought.push({ id, name: `${CATALOG[id].name} (league issue)`, price: marketPrice(state, id), via: 'shop' });
@@ -310,7 +320,7 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
   }
   state.scenes.push({
     type: 'workshop', round: r, cards: TEAM_IDS.map((t) => cards[t]), auctions: state.round.lots,
-    venue: venueTheme(state.round.venue), venuePickedBy: pickedBy,
+    venue: venueTheme(state.round.venue), venuePickedBy: pickedBy, ...(council ? { council } : {}),
   });
   state.cursor = { phase: 'battle_intro', round: r, battle: 1 };
 }
@@ -328,6 +338,7 @@ function battleIntro(state: SeasonState): void {
       const hullMax = s.lastBuild ? CATALOG[s.lastBuild.chassis]?.hp ?? 1 : 1;
       return { team: t, bot: s.lastBuild?.name ?? 'Unrevealed', health: s.condition ? r2((s.condition.hull ?? hullMax) / hullMax) : 1 };
     }),
+    ...(activeInfo(state) ? { rule: activeInfo(state) } : {}),
   });
   state.cursor = { ...c, phase: 'pit' };
 }
@@ -385,7 +396,7 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
     const sender = state.teams[deal.from];
     if (ans?.accept) {
       const need = recipientEscrow(deal.offer);
-      if (need > dealBudget(state, deal.to)) {
+      if (need > dealBudget(state, deal.to) || acceptProblem(state, deal)) {
         deal.status = 'void';
         sender.reserved -= senderEscrow(deal.offer);
       } else {
@@ -463,13 +474,16 @@ function fight(state: SeasonState, hooks: RunHooks): void {
   const leaders = standingsLeaders(state); // standings when the deals were offered (league match)
   const entrants: Entrant[] = TEAM_IDS.map((t) => {
     const s = state.teams[t];
-    return { team: t, build: s.build!, tactics: s.tactics!, condition: s.battleCondition ?? undefined, ...(ranks[t] ? { rank: ranks[t] } : {}) };
+    const mods = sponsorMods(state, t);
+    return { team: t, build: s.build!, tactics: s.tactics!, condition: s.battleCondition ?? undefined, ...(ranks[t] ? { rank: ranks[t] } : {}), ...(mods ? { mods } : {}) };
   });
   const accepted = state.battle.deals.filter((d) => d.status === 'accepted');
-  const record = state.replays || accepted.length > 0;
+  // Hit events are needed to settle deals and to judge time-based sponsor goals.
+  const record = state.replays || accepted.length > 0 || TEAM_IDS.some((t) => GOALS[sponsorOf(state, t)?.clause?.id ?? '']?.needsHits && !!sponsorOf(state, t)?.perk);
   const { result, replay } = runBattle({
     id: key, seed: phaseSeed(state, `${key}-battle`), arena: state.battle.arena!, entrants,
-    rules: { ...DEFAULT_RULES, multiplier: roundMultiplier(cfg, c.round) }, record,
+    rules: councilRules(state, { ...DEFAULT_RULES, multiplier: roundMultiplier(cfg, c.round) }), record,
+    ...(councilEngine(state) ? { council: councilEngine(state) } : {}),
   });
   if (replay && state.replays) hooks.onReplay?.(key, replay);
 
@@ -501,6 +515,8 @@ function fight(state: SeasonState, hooks: RunHooks): void {
   const matchUsed: Partial<Record<TeamId, number>> = {};
   for (const d of state.battle.deals) {
     if (d.status !== 'accepted') { state.dealLog.push({ ...d }); continue; }
+    if (isVoteDeal(d)) { deferVoteDeal(state, d); continue; } // settled at the council count (escrow stays reserved)
+    if (isPartDeal(d)) { const pd = settlePartDeal(state, d); settled.push(pd); state.dealLog.push(pd); state.round.deals.push(pd); continue; } // no league match
     let out = settleDeal(d, result, hits, { tolerance: cfg.deals.tolerance, minBots: cfg.deals.minBots, pactVictimShare: cfg.deals.pactVictimShare, spareProRata: cfg.deals.spareProRata, damageProRata: cfg.deals.damageProRata });
     state.teams[d.from].reserved -= senderEscrow(d.offer);
     state.teams[d.to].reserved -= recipientEscrow(d.offer);
@@ -520,7 +536,8 @@ function fight(state: SeasonState, hooks: RunHooks): void {
     state.round.deals.push(out);
   }
   for (const t of TEAM_IDS) state.teams[t].reserved = Math.max(0, Math.round(state.teams[t].reserved));
-  const clauses = judgeClauses(state, result);
+  if (returnLoans(state, key).length) for (const t of TEAM_IDS) ensureFieldable(state, t);
+  const clauses = judgeClauses(state, result, { ranksBefore: ranks, hits });
   for (const c of clauses) {
     state.round.clauses ??= {};
     state.round.clauses[c.team] = (state.round.clauses[c.team] ?? 0) + c.bonus;
@@ -578,7 +595,8 @@ function roundResults(state: SeasonState): void {
     const bonus = winner === t ? state.round.challenge?.bonus ?? 0 : 0;
     const showboat = Math.round(state.round.showboat[t] ?? 0);
     const clause = Math.round(state.round.clauses?.[t] ?? 0);
-    const income = prize[t] + stipend + bonus + showboat + clause;
+    const councilBonus = councilStipend(state, t);
+    const income = prize[t] + stipend + bonus + showboat + clause + councilBonus;
     let upkeep = 0;
     if (cfg.upkeepRate > 0 && s.lastBuild) {
       const value = slotIds(s.lastBuild).reduce((a, id) => a + marketPrice(state, id), 0);
@@ -599,7 +617,7 @@ function roundResults(state: SeasonState): void {
     s.roundScores.push(scores[t]);
     payouts[t] = {
       prize: prize[t], stipend, bonus, upkeep, deals, total: income - upkeep - loan + deals,
-      ...(showboat ? { showboat } : {}), ...(loan ? { loan } : {}), ...(clause ? { clause } : {}), ...(debt ? { dealCredit: debt } : {}),
+      ...(showboat ? { showboat } : {}), ...(loan ? { loan } : {}), ...(clause ? { clause } : {}), ...(councilBonus ? { council: councilBonus } : {}), ...(debt ? { dealCredit: debt } : {}),
     };
   }
   state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined });

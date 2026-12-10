@@ -130,8 +130,12 @@ export function draftBriefing(state: SeasonState, team: TeamId): string {
     '## What this is',
     `Before the first workshop each team signs **one season sponsor**. ${draft.sponsors.length} packages are on the table for ${draft.order.length} teams. Teams pick one at a time in a random order; you see what is already taken. Each package gives:`,
     `- a free **signature part** (yours from now on, usable from battle 1${state.config.economy.resaleCapOfPaid !== undefined ? '; free parts have no resale value' : ''}),`,
-    `- **−${Math.round(dc.discount * 100)}% on one part family in the shop, all season** (shop stock and private offers; not auctions). It does not stack with the private-offer discount: you get the larger of the two.`,
-    ...(dc.clauseBonus ? [`- a **per-battle clause**: the sponsor pays ${dc.clauseBonus} cr (with the round payout) for every battle in which you meet its condition. Each sponsor rewards a different style, so it is worth picking one that matches the bot you want to build.`] : []),
+    ...(dc.perks
+      ? ['- a **unique perk** for the whole season: a stat bonus your bot carries into every battle (faster, tougher plates, quicker reloads…), or extra pit points. No two packages share a perk.']
+      : [`- **−${Math.round(dc.discount * 100)}% on one part family in the shop, all season** (shop stock and private offers; not auctions). It does not stack with the private-offer discount: you get the larger of the two.`]),
+    ...(dc.clauseBonus ? [dc.perks
+      ? `- a **style goal**: the sponsor pays ${dc.clauseBonus} cr (with the round payout) for every battle in which you meet it. Goals reward aggression and moving around the board, never a particular part; no two packages share a goal.`
+      : `- a **per-battle clause**: the sponsor pays ${dc.clauseBonus} cr (with the round payout) for every battle in which you meet its condition. Each sponsor rewards a different style, so it is worth picking one that matches the bot you want to build.`] : []),
     `Later picks get a cash sweetener of ${dc.sweetener} cr per position (pick 1: 0 cr, pick ${draft.order.length}: ${pickBonus(state, draft.order.length)} cr). **You pick ${ordinal(myOrder)}: +${pickBonus(state, myOrder)} cr.**`,
     'Sponsors are public: every briefing shows every team\'s sponsor. Six teams reading the same shop tend to build the same bot, and identical bots split the same points: a sponsor that pushes you away from the crowd is worth more than its list price.',
     '',
@@ -139,13 +143,13 @@ export function draftBriefing(state: SeasonState, team: TeamId): string {
     draft.order.map((t, i) => `${i + 1}. ${NAME(t)}${t === team ? ' **(you)**' : ''}`).join('  '),
     '',
     '## Packages',
-    '| id | sponsor | signature part (free) | list | discount family | per-battle clause | status |',
+    `| id | sponsor | signature part (free) | list | ${dc.perks ? 'perk' : 'discount family'} | ${dc.perks ? 'style goal' : 'per-battle clause'} | status |`,
     '|---|---|---|---|---|---|---|',
   ];
   for (const sp of draft.sponsors) {
     const p = draft.picks.find((x) => x.sponsor.id === sp.id);
     const part = CATALOG[sp.part];
-    out.push(`| \`${sp.id}\` | ${sp.name} | ${part?.name ?? sp.part} (\`${sp.part}\`) | ${part?.cost ?? '?'} cr | −${Math.round(sp.discount * 100)}% ${sp.familyLabel} | ${sp.clause ? `${sp.clause.bonus} cr each battle you ${sp.clause.desc}` : '—'} | ${p ? `taken by ${p.team}${p.comment ? ` (rival words): ${rivalQuote(p.comment, 300)}` : ''}` : '**available**'} |`);
+    out.push(`| \`${sp.id}\` | ${sp.name} | ${part?.name ?? sp.part} (\`${sp.part}\`) | ${part?.cost ?? '?'} cr | ${sp.perk ? `**${sp.perk.name}**: ${sp.perk.desc}` : `−${Math.round(sp.discount * 100)}% ${sp.familyLabel ?? ''}`} | ${sp.clause ? `${sp.clause.bonus} cr each battle you ${sp.clause.desc}` : '—'} | ${p ? `taken by ${p.team}${p.comment ? ` (rival words): ${rivalQuote(p.comment, 300)}` : ''}` : '**available**'} |`);
   }
   out.push('');
   for (const sp of draft.sponsors) out.push(`- ${sp.blurb}`);
@@ -158,9 +162,15 @@ export function draftBriefing(state: SeasonState, team: TeamId): string {
   out.push('## Round 1');
   out.push(`- Venue: **${v?.name ?? state.round.venue ?? 'unknown'}**${v ? ` — ${v.blurb} Typical hazards: ${Object.keys(v.hazards ?? {}).join(', ')}.` : ''}`);
   out.push(`- You start with ${Math.round(state.teams[team].funds)} cr and no parts (plus your signature part and sweetener after this pick).`);
-  out.push('- Round-1 shop preview (list prices before any discount; the family column shows which sponsor discount would apply):');
-  out.push('| id | name | price | family |', '|---|---|---|---|');
-  for (const id of state.round.stock) out.push(`| \`${id}\` | ${CATALOG[id]?.name ?? id} | ${marketPrice(state, id)} cr | ${familyOf(id) ? familyLabel(familyOf(id)!) : '—'} |`);
+  if (dc.perks) {
+    out.push('- Round-1 shop preview (list prices):');
+    out.push('| id | name | price |', '|---|---|---|');
+    for (const id of state.round.stock) out.push(`| \`${id}\` | ${CATALOG[id]?.name ?? id} | ${marketPrice(state, id)} cr |`);
+  } else {
+    out.push('- Round-1 shop preview (list prices before any discount; the family column shows which sponsor discount would apply):');
+    out.push('| id | name | price | family |', '|---|---|---|---|');
+    for (const id of state.round.stock) out.push(`| \`${id}\` | ${CATALOG[id]?.name ?? id} | ${marketPrice(state, id)} cr | ${familyOf(id) ? familyLabel(familyOf(id)!) : '—'} |`);
+  }
   out.push('Private offers (4 discounted parts only you can buy) and tier-3 auctions are revealed in the workshop briefing.');
   out.push('');
   out.push('## Decision schema');

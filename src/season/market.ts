@@ -86,7 +86,8 @@ export function isAuctionPart(id: string): boolean {
 
 /** Teams owning at least one unit of a part. */
 export function owners(state: SeasonState, id: string): TeamId[] {
-  return TEAM_IDS.filter((t) => (state.teams[t].inventory[id] ?? 0) > 0);
+  // Borrowed units (part loans) do not make a team an owner.
+  return TEAM_IDS.filter((t) => (state.teams[t].inventory[id] ?? 0) - (state.teams[t].borrowed?.[id] ?? 0) > 0);
 }
 
 /**

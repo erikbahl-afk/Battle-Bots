@@ -411,7 +411,8 @@ export class BattleView {
   /** Last frame's world→screen transform (test hook). */
   lastView = { S: 1, ox: 0, oy: 0, W: 0, H: 0, fz: 0 };
   private feed: { t: number; html: string }[] = [];
-  private callouts: { t: number; dur: number; kick: string; text: string; col: string }[] = [];
+  private callouts: { t: number; dur: number; kick: string; text: string; col: string; ic?: string }[] = [];
+  private fb: { team: string; t: number } | null = null;
   private deals: DealTracker | null = null;
   private decals: { t: number; x: number; y: number; r: number; hot: boolean }[] = [];
   private arenaFx: { t: number; end: number; kind: string }[] = [];
@@ -431,7 +432,7 @@ export class BattleView {
   debugCam: { x: number; y: number; zoom: number } | null = null;
   private wallDt = 0;
   private el: Record<string, HTMLElement> = {};
-  private panels: { root: HTMLElement; hull: HTMLElement; hullTxt: HTMLElement; en: HTMLElement; heat: HTMLElement; rule: HTMLElement; deals: HTMLElement; truce: HTMLElement; pts: HTMLElement; ko: HTMLElement; pips: HTMLElement[] }[] = [];
+  private panels: { fb: HTMLElement; root: HTMLElement; hull: HTMLElement; hullTxt: HTMLElement; en: HTMLElement; heat: HTMLElement; rule: HTMLElement; deals: HTMLElement; truce: HTMLElement; pts: HTMLElement; ko: HTMLElement; pips: HTMLElement[] }[] = [];
 
   constructor(host: HTMLElement, private replay: Replay, private opts: BattleOpts = {}) {
     const frames = replay.frames ?? [];
@@ -472,7 +473,7 @@ export class BattleView {
     this.el.winner.innerHTML = this.winnerHtml();
     this.root.querySelectorAll<HTMLElement>('.tp').forEach((p) => {
       const g = (s: string) => p.querySelector(s) as HTMLElement;
-      this.panels.push({ root: p, hull: g('.hull i'), hullTxt: g('.hull span'), en: g('.en i'), heat: g('.heat i'), rule: g('.tp-rule'), deals: g('.tp-deals'), truce: g('.tp-truce'), pts: g('.tp-pts'), ko: g('.tp-ko'), pips: [...p.querySelectorAll<HTMLElement>('.pip')] });
+      this.panels.push({ root: p, hull: g('.hull i'), hullTxt: g('.hull span'), en: g('.en i'), heat: g('.heat i'), rule: g('.tp-rule'), deals: g('.tp-deals'), truce: g('.tp-truce'), pts: g('.tp-pts'), fb: g('.tp-fb'), ko: g('.tp-ko'), pips: [...p.querySelectorAll<HTMLElement>('.pip')] });
     });
     // "Play battle" plays this battle only; it does not switch on show-wide autoplay
     this.el.big.addEventListener('click', () => (this.opts.onPlayRequest ? this.opts.onPlayRequest() : this.play()));
@@ -627,6 +628,14 @@ export class BattleView {
     // placement points by finishing rank (rank 1 = winner), read from the result itself
     const pl = res?.placements ?? [];
     this.placePts = pl.map((t) => res?.points?.[t]?.placement ?? 0);
+    // first knockout (credited): knife banner + a knife on that team's panel from then on
+    const fbTeam = res?.firstBlood;
+    const fko = this.events.find((e): e is Extract<ReplayEvent, { e: 'ko' }> => e.e === 'ko' && !!e.by && (fbTeam === undefined || e.by === fbTeam));
+    if (fko?.by && fbTeam !== null) {
+      this.fb = { team: fko.by, t: fko.t };
+      const bonus = res?.points?.[fko.by]?.first;
+      this.callouts.push({ t: fko.t + 1.0, dur: 3.6, kick: 'FIRST KO', text: `${fko.by} draws first blood${bonus ? ` · +${bonus.toFixed(1)} pts` : ''}`, col: '#ff5a4a', ic: 'knife' });
+    }
     const targets = this.opts.bounty ?? [];
     for (const e of this.events) {
       const tg = e.e === 'ko' ? targets.find((x) => x.team === e.team) : undefined;
@@ -653,8 +662,8 @@ export class BattleView {
     const { mutual, mine, theirs } = this.trucesAt(team, t);
     const c = (x: string) => `<b style="color:${esc(this.meta[this.ti[x]]?.color ?? '#fff')}">${esc(x)}</b>`;
     const out: string[] = [];
-    if (mutual.length) out.push(`<span class="tc-m" title="Both plans refuse to attack each other">⇄ TRUCE ${mutual.map(c).join(' ')} <i>mutual</i></span>`);
-    if (mine.length) out.push(`<span class="tc-o" title="This plan refuses to attack them; they made no such promise">→ TRUCE ${mine.map(c).join(' ')} <i>one-way</i></span>`);
+    if (mutual.length) out.push(`<span class="tc-m" title="Truce, mutual: both plans refuse to attack each other">${icon('peace', 'Truce')}⇄ ${mutual.map(c).join(' ')}</span>`);
+    if (mine.length) out.push(`<span class="tc-o" title="Truce, one-way: this plan refuses to attack them">${icon('peace', 'Truce')}→ ${mine.map(c).join(' ')}</span>`);
     if (theirs.length) out.push(`<span class="tc-i" title="Their plan refuses to attack this bot">← ${theirs.map(c).join(' ')} <i>won't attack</i></span>`);
     return out.join('');
   }
@@ -818,13 +827,18 @@ export class BattleView {
   /** Broadcast camera: frames the bots still fighting, eased; never zooms out past the whole arena. */
   private camera(W: number, H: number, pad: number) {
     const A = this.replay.arena;
-    const fit = Math.min((W - pad * 2) / (A.width + 1.2), (H - pad * 2) / (A.height + 1.2));
+    const fitC = Math.min((W - pad * 2) / (A.width + 1.2), (H - pad * 2) / (A.height + 1.2));
+    // a tall (phone portrait) view would leave empty bands above and below the arena: the follow camera may zoom
+    // towards "cover" there, and only drops back to the whole-arena shot when the bots spread out
+    const cover = Math.max((W - pad * 2) / (A.width + 1.2), (H - pad * 2) / (A.height + 1.2));
+    const tall = H / W > (A.height / A.width) * 1.25;
+    const fit = tall ? Math.min(cover, fitC * 1.8) : fitC;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
     for (const s of this.cur) {
       if (!(s.flags & BotFlag.alive)) continue;
       n++; x0 = Math.min(x0, s.x); y0 = Math.min(y0, s.y); x1 = Math.max(x1, s.x); y1 = Math.max(y1, s.y);
     }
-    let tx = A.width / 2, ty = A.height / 2, ts = fit;
+    let tx = A.width / 2, ty = A.height / 2, ts = this.t > 1.5 ? fit : fitC;
     if (n > 0 && this.t > 1.5) {
       const m = 4.5, bw = Math.max(x1 - x0 + m * 2, 15), bh = Math.max(y1 - y0 + m * 2, 15 * 0.6);
       ts = clamp(Math.min((W - pad * 2) / bw, (H - pad * 2) / bh), fit, fit * 2.2);
@@ -833,7 +847,7 @@ export class BattleView {
       ty = clamp((y0 + y1) / 2, Math.min(A.height / 2, vh / 2 - 0.6), Math.max(A.height / 2, A.height - vh / 2 + 0.6));
     }
     const c = this.cam;
-    if (this.debugCam) { const d = this.debugCam; c.x = d.x; c.y = d.y; c.s = fit * d.zoom; return c; }
+    if (this.debugCam) { const d = this.debugCam; c.x = d.x; c.y = d.y; c.s = fitC * d.zoom; return c; }
     if (!c.s || this.camSnap) { c.x = tx; c.y = ty; c.s = ts; this.camSnap = false; }
     else {
       const k = 1 - Math.exp(-this.wallDt * 1.4);
@@ -843,7 +857,7 @@ export class BattleView {
     if (n > 0) {
       const m = 2.2;
       const bw = x1 - x0 + m * 2, bh = y1 - y0 + m * 2;
-      c.s = Math.max(Math.min(c.s, (W - pad * 2) / bw, (H - pad * 2) / bh), fit * 0.98);
+      c.s = Math.max(Math.min(c.s, (W - pad * 2) / bw, (H - pad * 2) / bh), fitC * 0.98);
       const vw = (W - pad * 2) / c.s, vh = (H - pad * 2) / c.s;
       if (bw <= vw) c.x = clamp(c.x, x1 + m - vw / 2, x0 - m + vw / 2);
       if (bh <= vh) c.y = clamp(c.y, y1 + m - vh / 2, y0 - m + vh / 2);
@@ -940,6 +954,7 @@ export class BattleView {
       }
       c.restore();
     }
+    const minor = this.minorBots();
     const wall = performance.now();
     const dmgLabels: { x: number; y: number; txt: string; size: number; alpha: number }[] = [];
     const tagRects: { x0: number; x1: number; y0: number; y1: number }[] = [];
@@ -948,13 +963,13 @@ export class BattleView {
       const m = this.meta[i], s = this.cur[i], alive = (s.flags & 1) !== 0;
       const sx = ox + s.x * S, sy = oy + (s.y - s.z * 0.3) * S, top = sy - m.r * S - 11;
       if (!alive && this.st.ko[m.team]?.cause === 'pit') continue;
-      c.globalAlpha = alive ? (s.flags & BotFlag.cloaked ? 0.4 : 1) : 0.4;
+      c.globalAlpha = alive ? (s.flags & BotFlag.cloaked ? 0.4 : minor.has(i) ? 0.5 : 1) : 0.4;
       tagRects.push({ x0: sx - 22, x1: sx + 24, y0: top - 7, y1: top + 11 });
       const img = flagImage(m.team);
       if (img.complete && img.naturalWidth) { c.drawImage(img, sx - 21, top - 5, 15, 10); c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1; c.strokeRect(sx - 21.5, top - 5.5, 16, 11); }
       c.font = `700 12px ${FONT}`; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(m.team, sx + 8, top + 0.5); c.fillStyle = alive ? '#fff' : '#9aa4b1'; c.fillText(m.team, sx + 8, top + 0.5);
       if (alive) { const fr = clamp(s.hull / (m.bot.maxHull || 1), 0, 1); c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(sx - 17, top + 7, 34, 3); c.fillStyle = fr > 0.5 ? '#3ddc84' : fr > 0.25 ? '#f5b301' : '#ff4d4d'; c.fillRect(sx - 17, top + 7, 34 * fr, 3); }
-      if (alive && this.truces.length) {
+      if (alive && this.truces.length && !minor.has(i)) {
         const tr = this.trucesAt(m.team, t), bits = [...tr.mutual.map((x) => `⇄${x}`), ...tr.mine.map((x) => `→${x}`)];
         if (bits.length) {
           const txt = bits.join(' ');
@@ -968,6 +983,7 @@ export class BattleView {
       if (num) {
         const age = (wall - num.w) / 1000;
         if (age > 1.1) this.nums.delete(m.team);
+        else if (minor.has(i) && num.v < 15) { /* the side fight keeps only its big numbers */ }
         else {
           const rise = Math.min(1.1, (wall - num.w0) / 1000) * 14; // bounded: the number stays beside its victim
           const size = Math.round(clamp(13 + num.v / 7, 13, 28));
@@ -1201,7 +1217,7 @@ export class BattleView {
   private panelHtml(m: Meta, i: number): string {
     const pips = m.pips.map((p) => `<i class="pip k-${esc(p.category)}" title="${esc(p.name)}"></i>`).join('');
     return `<div class="tp" style="--tc:${esc(m.color)};--ta:${esc(m.accent)};grid-column:${i < 3 ? 1 : 3};grid-row:${(i % 3) + 1}">
-      <div class="tp-head">${flagSvg(m.team)}<b>${esc(m.team)}</b><span class="tp-name">${esc(m.bot.name)}</span><span class="tp-pts">0.0</span></div>
+      <div class="tp-head">${flagSvg(m.team)}<b>${esc(m.team)}</b><span class="tp-name">${esc(m.bot.name)}</span><span class="tp-fb" hidden>${icon('knife', 'First knockout')}</span><span class="tp-pts">0.0</span></div>
       <div class="tp-bar hull"><i></i><span></span></div>
       <div class="tp-bar en"><i></i></div><div class="tp-bar heat"><i></i></div>
       <div class="tp-pips">${pips}</div>
@@ -1226,6 +1242,8 @@ export class BattleView {
       el.heat.style.transform = `scaleX(${clamp(s.heat / 100, 0, 1).toFixed(3)})`;
       const bk = this.banked(m.team), ptxt = `${bk.atLeast ? '≥' : ''}${bk.v.toFixed(1)}`;
       if (el.pts.textContent !== ptxt) el.pts.textContent = ptxt;
+      const fbOn = !!this.fb && this.fb.team === m.team && t >= this.fb.t;
+      if (el.fb.hidden === fbOn) el.fb.hidden = !fbOn;
       const tl = this.truceLine(m.team as TeamId, t);
       if (el.truce.dataset.v !== tl) { el.truce.dataset.v = tl; el.truce.innerHTML = tl; }
       m.pips.forEach((p, j) => { const cls = `pip k-${p.category}${parts[p.slot] ? ` ${parts[p.slot]}` : ''}`; if (el.pips[j] && el.pips[j].className !== cls) el.pips[j].className = cls; });
@@ -1247,7 +1265,7 @@ export class BattleView {
     let co: (typeof this.callouts)[number] | null = null;
     for (const x of this.callouts) { if (x.t > t) break; if (t - x.t < x.dur) co = x; }
     this.el.callout.hidden = !co;
-    if (co && this.el.coText.textContent !== co.text) { this.el.coKick.textContent = co.kick; this.el.coText.textContent = co.text; this.el.callout.style.setProperty('--cc', co.col); }
+    if (co && this.el.coText.textContent !== co.text) { this.el.coKick.innerHTML = `${co.ic ? icon(co.ic) : ''}${esc(co.kick)}`; this.el.coText.textContent = co.text; this.el.callout.style.setProperty('--cc', co.col); }
     this.el.time.textContent = fmt(t);
     if (document.activeElement !== this.el.scrub || this.playing) (this.el.scrub as HTMLInputElement).value = String(t);
     this.el.big.hidden = this.playing || t > 0.05;
@@ -1269,6 +1287,27 @@ export class BattleView {
     const ck = this.el.clock.parentElement as HTMLElement;
     this.clockRect = { ...box(ck), x0: ck.offsetLeft - ck.offsetWidth / 2 - 4, x1: ck.offsetLeft + ck.offsetWidth / 2 + 4 }; // centred with translateX(-50%)
     this.feedRect = box(this.el.feed);
+  }
+
+  /** With two fights far apart, the smaller group (fewer bots, else less recent damage) is "minor": dimmer tags, fewer numbers. */
+  private minorBots(): Set<number> {
+    const live = this.cur.map((s, i) => ({ s, i })).filter((x) => x.s.flags & BotFlag.alive);
+    if (live.length < 3) return new Set();
+    const groups: number[][] = [];
+    const seen = new Set<number>();
+    for (const a of live) {
+      if (seen.has(a.i)) continue;
+      const g = [a.i]; seen.add(a.i);
+      for (let k = 0; k < g.length; k++) {
+        const p = this.cur[g[k]];
+        for (const b of live) if (!seen.has(b.i) && Math.hypot(this.cur[b.i].x - p.x, this.cur[b.i].y - p.y) < 9) { seen.add(b.i); g.push(b.i); }
+      }
+      groups.push(g);
+    }
+    if (groups.length < 2) return new Set();
+    groups.sort((a, b) => b.length - a.length);
+    if (groups[0].length === groups[1].length) return new Set(); // two even fights: keep both
+    return new Set(groups.slice(1).flat());
   }
 
   private inCluster(t: number) { return this.clusters.find((c) => t >= c.t0 && t <= c.t1) ?? null; }

@@ -1,5 +1,6 @@
 // Deals: conditional payments and pacts attached to pre-battle messages, settled after the battle.
 // Pure functions over a BattleResult and the replay's hit events, so they can be tested on synthetic data.
+import { describePartOffer, partRecipientEscrow, partSenderEscrow } from './trades';
 import type { BattleResult, DealOffer, DealRecord, ReplayEvent, TeamId } from '../shared/types';
 
 export interface HitLite {
@@ -147,18 +148,22 @@ export function settleDeal(rec: DealRecord, result: BattleResult, hits: HitLite[
 
 /** Credits a team must reserve for an offer it sends (payment amount or pact bond). */
 export function senderEscrow(offer: DealOffer): number {
+  if (offer.kind === 'trade' || offer.kind === 'loan') return partSenderEscrow(offer);
   return Math.max(0, Math.round(offer.amount));
 }
 
 /** Credits the recipient must cover to accept (pact bond only). */
 export function recipientEscrow(offer: DealOffer): number {
+  if (offer.kind === 'trade' || offer.kind === 'loan') return partRecipientEscrow(offer);
   return offer.kind === 'pact' ? Math.max(0, Math.round(offer.amount)) : 0;
 }
 
 export function describeOffer(offer: DealOffer): string {
+  if (offer.kind === 'trade' || offer.kind === 'loan') return describePartOffer(offer);
   if (offer.kind === 'pact') return `pact, ${offer.amount} cr bond each`;
   const c = offer.condition ?? { type: 'spare' };
   if (c.type === 'spare') return `${offer.amount} cr if you spare me`;
   if (c.type === 'damage') return `${offer.amount} cr for ${c.min}+ damage to ${c.target}`;
+  if (c.type === 'vote') return `${offer.amount} cr for a vote for motion ${c.motion}`;
   return `${offer.amount} cr for finishing ${c.target}`;
 }

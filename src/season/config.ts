@@ -159,6 +159,27 @@ export interface SeasonConfig {
     sweetener: number;
     /** Per-battle sponsor clause bonus (cr; 0 or undefined = no clauses). */
     clauseBonus?: number;
+    /**
+     * Sponsors v2 (round 3): packages carry a unique perk (engine stat mods from src/data/perks.ts, or a league perk)
+     * and a style goal instead of a family discount (set `discount` 0). Undefined = v1 (older seasons).
+     */
+    perks?: boolean;
+  };
+
+  /** League council (optional: absent in seasons created before it = no council). */
+  council?: {
+    enabled: boolean;
+    /** Solidarity fund motion: stipend bonus for each of the two lowest-ranked teams (cr). */
+    solidarity: number;
+    /** Motion ids that may be tabled (default: the whole pool in council.ts). */
+    pool?: string[];
+  };
+
+  /** Part trades and loans between teams (optional: absent = off). */
+  trades?: {
+    enabled: boolean;
+    /** Part units a team may send out (trades given + loans lent) per round. */
+    maxPartsOut: number;
   };
 
   sponsor: {
@@ -199,7 +220,9 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 0, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true, damageProRata: true, match: { payment: 0.5, pact: 0.25, capPerBattle: 50 } },
   upkeepRate: 0,
   venueDraft: true,
-  sponsorDraft: { enabled: true, extra: 2, discount: 0.2, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50 },
+  sponsorDraft: { enabled: true, extra: 2, discount: 0, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50, perks: true },
+  council: { enabled: true, solidarity: 200 },
+  trades: { enabled: true, maxPartsOut: 2 },
   sponsor: { bonus: 150 },
   messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {

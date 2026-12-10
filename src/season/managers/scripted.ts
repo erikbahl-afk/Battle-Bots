@@ -1,5 +1,7 @@
 // Scripted team principals: simple, distinct personalities built on the archetype ladders.
 // They exist for dry runs, economy sims and as a fallback. Plausible beats clever.
+import { lobbying, scriptedPreference, scriptedVote } from '../council';
+import { acceptProblem, partRecipientEscrow, scriptedPartOffer } from '../trades';
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_TACTICS, buildStats, slotList, validateBuild, validateTactics } from '../../engine/index';
 import { ARCH } from '../../lab/archetypes';
@@ -237,7 +239,8 @@ export function scriptedWorkshop(state: SeasonState, team: TeamId): WorkshopDeci
     ? `${rng.pick(p.lines.statement)} Next up: ${target.build.name}.`
     : rng.pick(p.lines.statement);
   const lesson = state.cursor.round >= 2 ? scriptedLesson(state, team) : undefined;
-  return { buy, sell, upgrades, ...(venue ? { venue } : {}), statement, ...(lesson ? { lesson } : {}), notes: `Ladder target: ${target?.id ?? 'complete'}.` };
+  const council = scriptedVote(state, team);
+  return { buy, sell, upgrades, ...(venue ? { venue } : {}), ...(council ? { council } : {}), statement, ...(lesson ? { lesson } : {}), notes: `Ladder target: ${target?.id ?? 'complete'}.` };
 }
 
 function inStock(state: SeasonState, team: TeamId, id: string): boolean {
@@ -381,6 +384,17 @@ function makeMessage(state: SeasonState, team: TeamId, rng: Rng): PitDecision['m
     const offer: DealOffer = { kind: 'payment', amount: amt(kill ? 120 : 80, kill ? 220 : 160), condition: kill ? { type: 'kill', target: leader } : { type: 'damage', target: leader, min: 120 } };
     if (offer.amount > 0) return { to: gun, text: rng.pick(p.lines.hire).replace('the leader', TEAMS[leader].country), deal: offer };
   }
+  // League council lobbying and part trades/loans (sometimes), so sims exercise them.
+  const lobby = lobbying(state);
+  if (lobby && avail >= 200 && rng.chance(0.15)) {
+    const motion = scriptedPreference(state, team, lobby);
+    const offer: DealOffer = { kind: 'payment', amount: amt(60, 150), condition: { type: 'vote', motion } };
+    if (offer.amount >= (state.config.deals.minAmount ?? 1)) return { to: rng.pick(others.filter((t) => t !== leader)), text: `Vote ${motion} at the council. We pay.`, deal: offer };
+  }
+  if (rng.chance(0.15)) {
+    const po = scriptedPartOffer(state, team, (xs) => rng.pick(xs), (x) => rng.chance(x), avail);
+    if (po) return { to: po.to, text: po.deal.kind === 'loan' ? 'Borrow this for your next fight.' : 'Spare part for sale, fair price.', deal: po.deal };
+  }
   return { to: rng.chance(0.5) ? leader : rng.pick(others), text: rng.pick(p.lines.taunt), deal: null };
 }
 
@@ -410,6 +424,13 @@ export function scriptedDiplomacy(state: SeasonState, team: TeamId): DiplomacyDe
         const treacherous = rng.chance(p.betray);
         truces.push(treacherous ? { with: d.from, onlyIfDeal: true, until: `time > ${rng.int(25, 50)}` } : { with: d.from, onlyIfDeal: true, until: 'hostiles <= 1' });
         reactions.push({ about: d.from, stance: treacherous ? 'deceive' : 'accept', comment: treacherous ? 'Their bond will look good in our account.' : 'A fair bond. We hold our fire.' });
+      }
+    } else if (d.offer.kind === 'trade' || d.offer.kind === 'loan') {
+      const cost = partRecipientEscrow(d.offer);
+      accept = cost <= availLeft * 0.5 && !acceptProblem(state, d) && rng.chance(0.5);
+      if (accept) {
+        availLeft -= cost;
+        reactions.push({ about: d.from, stance: 'accept', comment: d.offer.kind === 'loan' ? 'We will take the loan.' : 'Deal on the parts.' });
       }
     } else {
       accept = rng.chance(p.acceptPayment);
@@ -444,14 +465,14 @@ function sameWeapons(a: BotBuild, b: BotBuild): boolean {
 
 // ───────────── finale ─────────────
 
-/** A plain public lesson from the team's last result. */
+/** A public lesson: what the team changes or keeps next, and why (not a recap). */
 function scriptedLesson(state: SeasonState, team: TeamId): string | undefined {
   const r = state.teams[team].results[state.teams[team].results.length - 1];
   if (!r) return undefined;
-  if (r.place === 1) return `${r.bot} won it: the plan works, so we change as little as possible.`;
-  if (r.cause !== 'survived' && r.by) return `${r.by} took us out (${r.cause}). We need to see them coming sooner.`;
-  if (r.dealt < r.taken) return `We took ${Math.round(r.taken)} and gave ${Math.round(r.dealt)}. We have to hit harder or hide better.`;
-  return `Place ${r.place} with ${r.points} points. The damage is there; the finishing is not.`;
+  if (r.place === 1) return 'We keep the same bot and plan: it wins, and changing it now would only give rivals something new to read.';
+  if (r.cause !== 'survived' && r.by) return `We keep our weapons but stop drifting into open ground: we watch ${r.by} first and only commit once it is busy.`;
+  if (r.dealt < r.taken) return 'We change the plan from trading hits to picking fights with damaged bots, because we lose straight exchanges.';
+  return 'We keep the damage plan but add a finishing rule: switch to the weakest bot once it drops below a third of its hull.';
 }
 
 /** Sponsor draft: the package closest to the team's ladder (signature part it will use, discount on what it buys). */

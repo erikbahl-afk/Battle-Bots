@@ -5,6 +5,7 @@ import { DEFAULT_CONFIG } from '../../src/season/config';
 import { crowdEndTime, hitsFromEvents, pairSeries } from '../../src/season/deals';
 import type { BattleResult, DealRecord, ReplayEvent, TeamId } from '../../src/shared/types';
 import { esc } from './util';
+import { icon } from './icons';
 
 export interface DealRules { tolerance: number; minBots: number }
 export const DEFAULT_DEAL_RULES: DealRules = { tolerance: DEFAULT_CONFIG.deals.tolerance, minBots: DEFAULT_CONFIG.deals.minBots };
@@ -51,6 +52,8 @@ export class DealTracker {
     const tol = rules.tolerance;
     for (const rec of recs) {
       if (rec.status !== 'accepted') continue;
+      // trades, loans and vote-buying settle outside the battle: nothing to track live
+      if (rec.offer.kind === 'trade' || rec.offer.kind === 'loan' || rec.offer.condition?.type === 'vote') continue;
       const { from, to, offer } = rec;
       const amt = offer.amount;
       if (offer.kind === 'pact') {
@@ -113,25 +116,25 @@ export class DealTracker {
         const other = team === from ? to : from;
         const mine = team === from ? d.series : d.series2!;
         const dealt = Math.round(at(mine, Math.min(t, d.tEnd)));
-        txt = `PACT with ${col(other)} · ${amt} bond held by the league`;
+        txt = `${icon('handshake', 'Pact: both bonds held by the league')}${col(other)} · ${amt} bond`;
         if (state === 'failed') { short = d.betrayer === team ? 'BROKE IT' : 'BETRAYED'; words = d.betrayer === team ? `broke the pact: bond forfeited` : `${col(other)} broke the pact`; }
         else if (state === 'done' || t > d.tEnd) { short = 'kept'; words = 'kept: bonds go back'; }
-        else { short = `${dealt}/${tol}`; words = `has hit ${col(other)} for ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
+        else { short = `${dealt}/${tol}`; words = `hit ${col(other)} ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
       } else {
         const c = offer.condition ?? { type: 'spare' as const };
         if (c.type === 'spare') {
           const dealt = Math.round(at(d.series, Math.min(t, d.tEnd)));
-          txt = team === from ? `PAYMENT: pays ${col(to)} ${amt} to be spared` : `PAYMENT: ${col(from)} pays ${amt} to be spared`;
+          txt = `${icon('coin', 'Payment held by the league')}${team === from ? `→${col(to)}` : `←${col(from)}`} ${amt} · spare`;
           if (state === 'failed') { short = 'off'; words = `${col(to)} hit ${col(from)}: no payment`; }
           else if (state === 'done' || t > d.tEnd) { short = 'kept'; words = `${col(to)} kept off: paid`; }
-          else { short = `${dealt}/${tol}`; words = `${col(to)} has hit ${col(from)} for ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
+          else { short = `${dealt}/${tol}`; words = `${col(to)} hit ${col(from)} ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
         } else if (c.type === 'damage') {
           const dealt = Math.min(Math.round(at(d.series, t)), c.min);
-          txt = team === to ? `PAYMENT: ${col(from)} pays ${amt} to hit ${col(c.target)}` : `PAYMENT: pays ${col(to)} ${amt} to hit ${col(c.target)}`;
+          txt = `${icon('coin', 'Payment held by the league')}${team === to ? `←${col(from)}` : `→${col(to)}`} ${amt} · hit ${col(c.target)}`;
           if (state === 'done') { short = 'done'; words = `${col(to)} dealt the ${c.min}: paid`; }
-          else { short = `${dealt}/${c.min}`; words = `${col(to)} has dealt ${dealt} of ${c.min} to ${col(c.target)}`; frac = dealt / c.min; }
-        } else {
-          txt = team === to ? `PAYMENT: ${amt} from ${col(from)} to finish ${col(c.target)}` : `PAYMENT: ${amt} to ${col(to)} to finish ${col(c.target)}`;
+          else { short = `${dealt}/${c.min}`; words = `${dealt} of ${c.min} dealt`; frac = dealt / c.min; }
+        } else if (c.type === 'kill') {
+          txt = `${icon('coin', 'Payment held by the league')}${team === to ? `←${col(from)}` : `→${col(to)}`} ${amt} · ${icon('skull', 'finish')}${col(c.target)}`;
           short = state === 'done' ? 'done' : state === 'failed' ? 'void' : '';
           words = state === 'done' ? `${col(to)} finished ${col(c.target)}: paid` : state === 'failed' ? `${col(c.target)} fell to someone else: no payment` : '';
         }

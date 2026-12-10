@@ -794,7 +794,9 @@ export type DealCondition =
   /** The recipient must deal at least `min` effective damage to `target`. */
   | { type: 'damage'; target: TeamId; min: number }
   /** The recipient must land the finishing blow on `target`. */
-  | { type: 'kill'; target: TeamId };
+  | { type: 'kill'; target: TeamId }
+  /** League council: the recipient must vote for `motion` when the votes are counted (settled then, not after the battle). */
+  | { type: 'vote'; motion: 'A' | 'B' };
 
 export interface DealOffer {
   /**
@@ -802,10 +804,18 @@ export interface DealOffer {
    * pact    — both sides escrow `amount` as a bond; whoever first damages the other (beyond tolerance, while 3+ bots
    *           remain) forfeits their bond to the victim; otherwise both bonds are returned.
    */
-  kind: 'payment' | 'pact';
+  kind: 'payment' | 'pact' | 'trade' | 'loan';
+  /** payment/pact: credits. trade: cash moving with the parts (0 allowed; `payer` says who pays). loan: the fee the borrower (recipient) pays. */
   amount: number;
   /** payment only. */
   condition?: DealCondition;
+  /** trade only: part ids (one entry per unit) the sender gives / wants from the recipient. */
+  give?: string[];
+  want?: string[];
+  /** trade only: who pays `amount` (default "sender"). */
+  payer?: 'sender' | 'recipient';
+  /** loan only: the part the sender lends for the recipient's next battle. */
+  part?: string;
 }
 
 export interface DealRecord {
@@ -826,10 +836,40 @@ export interface DealRecord {
   note?: string;
   /** Broken pacts (seasons with `deals.pactVictimShare` < 1): part of the forfeited bond taken by the league as a fine, paid by `brokenBy`. */
   fine?: number;
+  /** Trades and loans: the part units that changed hands at settlement (a completed trade or loan has outcome "paid"). */
+  parts?: { id: string; from: TeamId; to: TeamId }[];
+  /** Loans: the battle after which the part goes back to the lender (e.g. "R2B1"). */
+  returnsAfter?: string;
   /** League match (seasons with `deals.match`): total credits the league added on top of this deal. */
   match?: number;
   /** League match per receiving team (a kept pact can pay both sides). */
   matchTo?: Partial<Record<TeamId, number>>;
+}
+
+/** A league council motion: a rule change for one round's battles, voted on in that round's workshop. */
+export interface CouncilMotion {
+  id: string;
+  title: string;
+  /** One sentence: what changes. */
+  text: string;
+  /** "battle" = changes the battle rules / scoring; "season" = changes pit, payouts or the market. */
+  scope: 'battle' | 'season';
+}
+
+/** The council vote, counted at the workshop of the round the motion applies to (public once counted). */
+export interface CouncilVote {
+  /** Round whose battles the winning motion applies to. */
+  round: number;
+  motions: { A: CouncilMotion; B: CouncilMotion };
+  /** Each team's vote; missing = abstained. */
+  votes: Partial<Record<TeamId, 'A' | 'B'>>;
+  tally: { A: number; B: number };
+  result: 'A' | 'B';
+  /** majority; tiebreak = decided by the lowest-ranked team that voted; default = nobody voted (motion A). */
+  how: 'majority' | 'tiebreak' | 'default';
+  tieBreaker?: TeamId;
+  /** Vote-buying payments settled at the count. */
+  deals?: DealRecord[];
 }
 
 export interface DiploMessage {
@@ -929,6 +969,8 @@ export interface RoundPayout {
   loan?: number;
   /** Sponsor clause money earned in this round's battles (included in total). */
   clause?: number;
+  /** League council solidarity-fund bonus (included in total). */
+  council?: number;
   /** Deal credit used this round and covered by this payout (informational: it was already deducted when the deal settled). */
   dealCredit?: number;
 }
@@ -948,14 +990,16 @@ export interface SponsorInfo {
   blurb: string;
   /** Signature part id, given free to the team that picks the package. */
   part: string;
-  /** Part family the discount applies to (e.g. "spinners"). */
-  family: string;
-  /** Human label of the family (e.g. "spinner weapons"). */
-  familyLabel: string;
-  /** Season-long shop discount on that family (0.2 = −20%). */
+  /** Part family the discount applies to (e.g. "spinners"). Sponsors v1 only (older seasons). */
+  family?: string;
+  /** Human label of the family (e.g. "spinner weapons"). Sponsors v1 only. */
+  familyLabel?: string;
+  /** Season-long shop discount on that family (0.2 = −20%); 0 in sponsors v2 (no discount). */
   discount: number;
-  /** Per-battle sponsor clause: paid (with the round payout) for each battle the condition is met. */
+  /** Per-battle sponsor clause (v1) / style goal (v2): paid (with the round payout) for each battle the condition is met. */
   clause?: { id: string; desc: string; bonus: number };
+  /** Sponsors v2: the package's unique perk. `mods` are engine stat multipliers (empty for league-level perks such as extra pit points). */
+  perk?: { id: string; name: string; desc: string; mods: BotMods };
 }
 
 export interface DraftPick {
@@ -973,14 +1017,17 @@ export type Scene =
   /** Pre-season sponsor draft (after the round-1 intro, before the round-1 workshop). Always round 1, battle 0. */
   | { type: 'draft'; round: number; battle: number; picks: DraftPick[]; unpicked: SponsorInfo[] }
   /** `venue` is null while the venue draft is pending: then `venueOptions` and `venuePicker` are set. */
-  | { type: 'round_intro'; round: number; rounds: number; venue: VenueTheme | null; venueOptions?: VenueTheme[]; venuePicker?: TeamId; multiplier: number; market: MarketNote[]; standings: StandingRow[]; news: string[]; challenge?: SponsorChallenge }
-  | { type: 'workshop'; round: number; cards: WorkshopCard[]; auctions: AuctionLot[]; venue: VenueTheme; venuePickedBy?: TeamId | null }
-  | { type: 'battle_intro'; round: number; battle: number; arena: ArenaDef; lineup: { team: TeamId; bot: string; health: number }[] }
+  /** `council`: the two motions tabled this round for round `forRound` (voted in that round's workshop). */
+  | { type: 'round_intro'; round: number; rounds: number; venue: VenueTheme | null; venueOptions?: VenueTheme[]; venuePicker?: TeamId; multiplier: number; market: MarketNote[]; standings: StandingRow[]; news: string[]; challenge?: SponsorChallenge; council?: { forRound: number; motions: { A: CouncilMotion; B: CouncilMotion } } }
+  /** `council`: the vote counted in this workshop (its winning motion applies to this round's battles). */
+  | { type: 'workshop'; round: number; cards: WorkshopCard[]; auctions: AuctionLot[]; venue: VenueTheme; venuePickedBy?: TeamId | null; council?: CouncilVote }
+  /** `rule`: the council motion in force for this battle. */
+  | { type: 'battle_intro'; round: number; battle: number; arena: ArenaDef; lineup: { team: TeamId; bot: string; health: number }[]; rule?: CouncilMotion }
   | { type: 'pit'; round: number; battle: number; cards: PitCard[] }
   /** `deals` here carry status only; the settled copies are in the following battle_results scene. */
   | { type: 'diplomacy'; round: number; battle: number; messages: DiploMessage[]; deals: DealRecord[]; reactions: DiploReaction[]; plans: PlanCard[] }
   | { type: 'battle'; round: number; battle: number; title: string; replay: string }
-  | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; deals: DealRecord[]; standings: StandingRow[]; commentary?: string[]; clauses?: { team: TeamId; sponsor: string; desc: string; bonus: number }[] }
+  | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; deals: DealRecord[]; standings: StandingRow[]; commentary?: string[]; clauses?: { team: TeamId; sponsor: string; desc: string; bonus: number }[]; calls?: { t: number; text: string }[] }
   | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, RoundPayout>; standings: StandingRow[]; challenge?: SponsorChallenge }
   /** `purse`: championship purse (seasons with `economy.purseCrPerPoint`): banked credits converted to season points, already included in `standings`. */
   | { type: 'season_finale'; standings: StandingRow[]; awards: { title: string; team: TeamId; text: string }[]; reflections: { team: TeamId; text: string }[]; purse?: { team: TeamId; credits: number; points: number }[] };

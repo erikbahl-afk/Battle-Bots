@@ -67,6 +67,7 @@ export function incomingOffer(state: SeasonState, offer: DealOffer, from: TeamId
   const c = offer.condition ?? { type: 'spare' as const };
   if (c.type === 'spare') return `PAYMENT ${offer.amount} cr. **You must:** deal at most ${L.tol} damage to ${from} while ${L.minBots}+ bots remain. **You earn:** ${offer.amount} cr${L.proRata ? ' (pro-rated if you are knocked out early)' : ''}${matchNote(state, offer.amount, from, team)}. **You risk:** no money (nothing is escrowed from you); only the damage points you give up on ${from}.`;
   if (c.type === 'damage') return `PAYMENT ${offer.amount} cr. **You must:** deal ${c.min} damage to ${c.target}. **You earn:** ${offer.amount} cr at ${c.min} damage${L.damageProRata ? `, pro rata below it (half the damage = half the money)` : ' (nothing below it)'}${matchNote(state, offer.amount, from, team)}. **You risk:** no money; ${c.target} may hit back, and ${from} gains from it.`;
+  if (c.type === 'vote') return `PAYMENT ${offer.amount} cr. **You must:** vote for motion ${c.motion} when the council votes are counted. **You earn:** ${offer.amount} cr if you do (settled at the count). **You risk:** no money.`;
   return `PAYMENT ${offer.amount} cr. **You must:** land the finishing blow on ${c.target}. **You earn:** ${offer.amount} cr if you do (plus the normal kill points)${matchNote(state, offer.amount, from, team)}. **You risk:** no money; chasing one target can cost you position.`;
 }
 

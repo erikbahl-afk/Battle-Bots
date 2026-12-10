@@ -29,7 +29,7 @@ export interface SimRecord {
   upgradeSpend: Record<string, number>;
   /** Number of teams owning each tier-3 part at season end (parts owned by nobody omitted). */
   t3owners: Record<string, number>;
-  deals: { offered: number; accepted: number; paid: number; broken: number; honored: number; volume: number };
+  deals: { offered: number; accepted: number; paid: number; broken: number; honored: number; volume: number; match?: number; matchMaxTeamBattle?: number };
   fallbacks: number;
   topKit: number;
   ms: number;
@@ -91,6 +91,8 @@ function record(state: SeasonState, seed: number, ranks: Record<string, number>[
       offered: d.length, accepted: d.filter((x) => x.status === 'accepted').length, paid: d.filter((x) => x.outcome === 'paid').length,
       broken: d.filter((x) => x.outcome === 'broken').length, honored: d.filter((x) => x.outcome === 'honored').length,
       volume: d.reduce((a, x) => a + (x.transfer?.amount ?? 0), 0),
+      match: d.reduce((a, x) => a + (x.match ?? 0), 0),
+      matchMaxTeamBattle: (() => { const per: Record<string, number> = {}; for (const x of d) for (const [t, v] of Object.entries(x.matchTo ?? {})) { const k = `${x.id.split('-')[0]}|${t}`; per[k] = (per[k] ?? 0) + (v ?? 0); } return Math.max(0, ...Object.values(per)); })(),
     },
     fallbacks: TEAM_IDS.reduce((a, t) => a + state.teams[t].fallbacks.length, 0), topKit, ms,
     pay: payTotals(state),
@@ -183,7 +185,7 @@ export function aggregate(recs: SimRecord[]): string {
     out.push(`- scarcity: median team's lifetime parts spending = ${f2(mean(medSpendShare) * 100)}% of the top kit (target 55–65%)`);
     out.push(`- tier-3: max teams owning one tier-3 part: mean ${f2(mean(t3max))} (target ≤2); parts owned by >2 teams per season: mean ${f2(mean(t3over2))}`);
     out.push(`- lifetime income, final leader ÷ last: median ${f2(median(incomeRatio))}, mean ${f2(mean(incomeRatio))} (target ≤1.8 in merit)`);
-    out.push(`- deals per season: offered ${f2(mean(rs.map((r) => r.deals.offered)))}, accepted ${f2(mean(rs.map((r) => r.deals.accepted)))}, paid ${f2(mean(rs.map((r) => r.deals.paid)))}, pacts honoured ${f2(mean(rs.map((r) => r.deals.honored)))}, broken ${f2(mean(rs.map((r) => r.deals.broken)))}, volume ${f2(mean(rs.map((r) => r.deals.volume)))} cr`);
+    out.push(`- deals per season: offered ${f2(mean(rs.map((r) => r.deals.offered)))}, accepted ${f2(mean(rs.map((r) => r.deals.accepted)))}, paid ${f2(mean(rs.map((r) => r.deals.paid)))}, pacts honoured ${f2(mean(rs.map((r) => r.deals.honored)))}, broken ${f2(mean(rs.map((r) => r.deals.broken)))}, volume ${f2(mean(rs.map((r) => r.deals.volume)))} cr; league match ${f2(mean(rs.map((r) => r.deals.match ?? 0)))} cr per season (${f2(mean(rs.map((r) => r.deals.match ?? 0)) / 6)} per team), most one team got in one battle ${Math.max(0, ...rs.map((r) => r.deals.matchMaxTeamBattle ?? 0))} cr`);
     const withPay = rs.filter((r) => r.pay);
     if (withPay.length) {
       const per = (f: (r: SimRecord) => Record<string, number>) => mean(withPay.flatMap((r) => Object.values(f(r))));

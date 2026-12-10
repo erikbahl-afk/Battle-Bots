@@ -10,6 +10,8 @@ import { checkDraft } from './draft';
 import type { DraftDecision } from './draft';
 import { dropPaid, isAuctionPart, isPart, sellPrice, shopPrice } from './market';
 import { leagueIssueNeed } from './pit';
+import { checkVote, checkVoteCondition, councilOn } from './council';
+import { checkPartOffer, ownInventory, tradesOn } from './trades';
 import { cleanLine, limitText } from './safetext';
 import { planPit } from './pit';
 import type { PitPlan } from './pit';
@@ -26,6 +28,8 @@ export interface WorkshopDecision {
   statement: string;
   /** Public lesson from last round (round 2+), ≤25 words. */
   lesson?: string;
+  /** League council vote (rounds with a ballot); missing = abstain. */
+  council?: 'A' | 'B';
   notes: string;
 }
 
@@ -128,7 +132,7 @@ export function planWorkshop(state: SeasonState, team: TeamId, d: WorkshopDecisi
   const s = state.teams[team];
   const warnings: string[] = [];
   let funds = available(state, team);
-  const inv: Record<string, number> = { ...s.inventory };
+  const inv: Record<string, number> = ownInventory(state, team); // borrowed parts cannot be sold
   const paid: Record<string, number[]> = Object.fromEntries(Object.entries(s.paid ?? {}).map(([k, v]) => [k, [...v]]));
   const sells: WorkshopPlan['sells'] = [];
   for (const id of d.sell ?? []) {
@@ -240,6 +244,7 @@ export function checkWorkshop(state: SeasonState, team: TeamId, raw: unknown): C
     venue: raw.venue,
     statement: clipWords(raw.statement, cfg.messages.statementWords, 'statement', warnings),
     ...lessonOf(state, team, raw.lesson, warnings),
+    ...(councilOn(state) ? { council: checkVote(state, raw.council, warnings) } : {}),
     notes: clipChars(raw.notes, cfg.messages.notesChars, 'notes', warnings),
   };
   for (const k of ['buy', 'sell', 'upgrades'] as const) if (raw[k] !== undefined && !Array.isArray(raw[k])) warnings.push(`${k} must be an array; ignored`);
@@ -302,7 +307,8 @@ export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checke
 export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: unknown, warnings: string[]): DealOffer | null {
   const cfg = state.config;
   if (!isObj(raw)) { warnings.push('message.deal must be an object or null; deal dropped'); return null; }
-  if (raw.kind !== 'payment' && raw.kind !== 'pact') { warnings.push('message.deal.kind must be "payment" or "pact"; deal dropped'); return null; }
+  if (raw.kind === 'trade' || raw.kind === 'loan') return checkPartOffer(state, team, to, raw, warnings, dealBudget(state, team));
+  if (raw.kind !== 'payment' && raw.kind !== 'pact') { warnings.push(`message.deal.kind must be "payment" or "pact"${tradesOn(state) ? ', "trade" or "loan"' : ''}; deal dropped`); return null; }
   const amount = Math.floor(Number(raw.amount));
   const minAmount = cfg.deals.minAmount ?? 1;
   if (!Number.isFinite(amount) || amount < minAmount) { warnings.push(`message.deal.amount must be a whole number of credits, at least ${minAmount}; deal dropped`); return null; }
@@ -325,7 +331,11 @@ export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: un
       if (!Number.isFinite(min) || min < minDamage) { warnings.push(`message.deal.condition.min must be at least ${minDamage} damage points; deal dropped`); return null; }
       cond = { type: 'damage', target: c.target, min };
     } else cond = { type: 'kill', target: c.target };
-  } else { warnings.push('message.deal.condition.type must be "spare", "damage" or "kill"; deal dropped'); return null; }
+  } else if (c.type === 'vote' && councilOn(state)) {
+    const v = checkVoteCondition(state, c, warnings);
+    if (!v) return null;
+    cond = v;
+  } else { warnings.push(`message.deal.condition.type must be "spare", "damage", "kill"${councilOn(state) ? ' or "vote"' : ''}; deal dropped`); return null; }
   return { kind: 'payment', amount, condition: cond };
 }
 

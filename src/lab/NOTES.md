@@ -234,3 +234,20 @@ coils, rams and crushers all follow this rule.
   measured 37%.
 Rulebook addition: a tesla coil deals full damage to one or two bots in reach; with more in reach, the same total
 is shared equally among them.
+
+## Season 1 engine additions (see src/engine/CONTRACT.md)
+- E1 `Entrant.mods` stat multipliers (clamped 0.5–1.5), recorded in `Replay.bots[i].mods`.
+- E2 first knockout: `BattleResult.firstBlood`, `points[t].first` = `FIRST_BLOOD` 2 × multiplier, highlight
+  "X draws first blood". Placement gate and kill split stay off (owner's ruling).
+- E3 `BattleResult.distance`: metres driven under own power (not lifted/airborne/flipped/stunned).
+- E6 `BattleConfig.council` per-battle overrides (hazardScale, suddenDeathStart, firstBlood, leaderBounty,
+  plateWear, passiveGrace), clamped, recorded in `Replay.council`.
+- Lab: `run.ts --perk id[+id]` puts sponsor perks on the slot-0 bot; paired comparison against the same seeds
+  without (`slot0.mjs` in the scratchpad: Δ avg points of the slot-0 bot).
+
+## Perks (E4, mid pool, slot-0 bot with vs without, same seeds)
+First pass, 150 battles, provisional magnitudes (Δ avg points ± s.e.): overdrive 1.12 +0.11 ± 0.65,
+plateworks 1.2 +0.06 ± 0.06, ironframe 1.12 +0.72 ± 0.29, deepcells 1.25 +0.03 ± 0.03, gyro 0.5 +0.07 ± 0.13,
+insurance 0.5 +0.21 ± 0.21, quickdraw 0.88 +0.24 ± 0.51, bulldozer 1.25 +0.72 ± 0.61.
+Small perks change a battle's whole trajectory (chaotic), so the paired error is large; perks that only act in
+some situations (plates breaking, energy running dry, flips, hazards) leave most battles identical.

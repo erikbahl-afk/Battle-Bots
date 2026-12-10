@@ -12,6 +12,7 @@ import type { Entrant } from '../shared/types';
 import { ARCH, ARCHETYPES } from './archetypes';
 import { C } from '../engine/constants';
 import { CATALOG } from '../data/catalog';
+import { combinePerks } from '../data/perks';
 
 interface Row { id: string; place: number; pts: number; dealt: number; taken: number; cause: string; alive: number; kills: number; by?: string | null; lost?: string[]; src?: Record<string, number> }
 interface Rec { seed: number; theme: string; dur: number; rows: Row[]; ms: number; hz?: Record<string, number> }
@@ -62,6 +63,9 @@ export function runOne(seed: number, ids: string[], theme?: string, round = 1, r
   while (picks.length < 6) picks.push(rng.pick(ids));
   const th = theme ?? VENUES[rng.int(0, VENUES.length - 1)].key;
   const entrants: Entrant[] = picks.map((id, i) => ({ team: TEAM_IDS[i], build: ARCH[id].build, tactics: ARCH[id].tactics }));
+  // --perk id[+id]: the bot in slot 0 carries these sponsor perks (paired A/B against a run without)
+  const perk = arg('perk');
+  if (perk) entrants[0].mods = combinePerks(perk.split('+'));
   const arena = generateArena({ theme: th, seed, entrants: 6, round });
   const t0 = performance.now();
   const haz = process.argv.includes('--haz');

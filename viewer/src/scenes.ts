@@ -1,6 +1,6 @@
 // Scene renderers: one function per Scene type, each returning a SceneView the player can drive.
 import type {
-  AuctionLot, BattleResult, BotBuild, DealOffer, DealRecord, DiploMessage, DiploReaction, DraftPick, PitCard, PlanCard, Replay, RoundPayout,
+  AuctionLot, BattleResult, BotBuild, CouncilMotion, DealOffer, DealRecord, DiploMessage, DiploReaction, DraftPick, PitCard, PlanCard, Replay, RoundPayout,
   Scene, Show, SponsorInfo, StandingRow, TeamId, VenueTheme, WorkshopCard,
 } from '../../src/shared/types';
 import { familyOf } from '../../src/season/sponsors';
@@ -73,8 +73,13 @@ const rv = (i: number, step = 0.12, base = 0.1) => `rv" style="--d:${(base + i *
 
 /** The team's season sponsor (seasons with a sponsor draft only). */
 const sponsorOf = (show: Show, t: TeamId): SponsorInfo | undefined => show.sponsors?.[t];
-const sponsorTag = (show: Show, t: TeamId, cls = '') => { const sp = sponsorOf(show, t); return sp ? `<span class="spons ${cls}" title="${esc(sp.name)}: ${esc(offLabelText(sp))}">${esc(sp.name)}</span>` : ''; };
-const offLabelText = (sp: SponsorInfo) => `−${Math.round(sp.discount * 100)}% on ${sp.familyLabel} all season`;
+const sponsorTag = (show: Show, t: TeamId, cls = '') => {
+  const sp = sponsorOf(show, t);
+  if (!sp) return '';
+  const pk = perkOf(sp);
+  return `<span class="spons ${cls}" title="${esc(sp.name)}${pk ? `: ${esc(pk.name)} — ${esc(pk.desc)}` : sp.discount ? `: ${esc(offLabelText(sp))}` : ''}">${pk ? `${icon('tag', 'Sponsor perk')}${esc(pk.name)}` : esc(sp.name)}</span>`;
+};
+const offLabelText = (sp: SponsorInfo) => (sp.discount ? `−${Math.round(sp.discount * 100)}% on ${sp.familyLabel} all season` : '');
 
 function partsLookup(show: Show): PartLookup {
   return (id) => {
@@ -109,6 +114,8 @@ export function dealWords(from: TeamId, to: TeamId, d: DealOffer | null | undefi
   if (!c) return pay;
   if (c.type === 'spare') return `${pay} to leave ${from} alone`;
   if (c.type === 'damage') return `${pay} to deal ${c.min}+ damage to ${c.target}`;
+  if (c.type === 'vote') return `${pay} to vote for motion ${c.motion}`;
+  if (d.kind === 'trade' || d.kind === 'loan') return dealShort(null, { from, to, offer: d });
   return `${pay} to finish off ${c.target}`;
 }
 
@@ -163,6 +170,11 @@ function sponsorTagline(sp: SponsorInfo): string {
   t = t.replace(/\s*Free\s.*$/s, '').trim();
   return t ? t[0].toUpperCase() + t.slice(1) : '';
 }
+/** The package's headline perk (`SponsorInfo.perk`, read by name). */
+export function perkOf(sp: SponsorInfo | undefined): { id: string; name: string; desc: string } | undefined {
+  const p = (sp as unknown as { perk?: { id?: string; name?: string; desc?: string } } | undefined)?.perk;
+  return p && p.name ? { id: p.id ?? '', name: p.name, desc: p.desc ?? '' } : undefined;
+}
 const offLabel = (sp: SponsorInfo) => `−${Math.round(sp.discount * 100)}% on ${esc(sp.familyLabel)} all season`;
 
 function draft(s: Extract<Scene, { type: 'draft' }>, show: Show): SceneView {
@@ -177,15 +189,16 @@ function draft(s: Extract<Scene, { type: 'draft' }>, show: Show): SceneView {
         <header><span class="pick-no">${p.order}</span>${flagSvg(t.id)}<b>${esc(t.id)}</b><i class="pick-arrow">signs</i>${p.bonus ? `<span class="sweet">+${cr(p.bonus)}</span>` : ''}</header>
         <h3>${esc(sp.name)}</h3>
         <p class="tagline">${esc(sponsorTagline(sp))}</p>
-        <div class="perks"><div class="perk part">${partGlyphSvg(sp.part, lookup)}<span><small>FREE PART</small>${esc(partName(show, sp.part))}</span></div><div class="perk off"><b>−${Math.round(sp.discount * 100)}%</b><span>on ${esc(sp.familyLabel)} <small>ALL SEASON</small></span></div>${sp.clause ? `<div class="perk clause"><b>+${esc(cr(sp.clause.bonus))}</b><span><small>BONUS EACH BATTLE TO</small>${esc(sp.clause.desc)}</span></div>` : ''}</div>
+        ${perkOf(sp) ? `<div class="perk-head" title="${esc(perkOf(sp)!.desc)}">${icon('tag', 'Sponsor perk')}<div><b>${esc(perkOf(sp)!.name)}</b><span>${esc(perkOf(sp)!.desc)}</span></div></div>` : ''}
+        <div class="perks"><div class="perk part">${partGlyphSvg(sp.part, lookup)}<span><small>FREE PART</small>${esc(partName(show, sp.part))}</span></div>${sp.discount ? `<div class="perk off"><b>−${Math.round(sp.discount * 100)}%</b><span>on ${esc(sp.familyLabel)} <small>ALL SEASON</small></span></div>` : ''}${sp.clause ? `<div class="perk clause"><b>+${esc(cr(sp.clause.bonus))}</b><span><small>GOAL · EACH BATTLE</small>${esc(sp.clause.desc)}</span></div>` : ''}</div>
         ${p.comment ? `<blockquote class="pick-q">“${esc(p.comment)}”</blockquote>` : ''}
       </div>
     </article>`;
   };
   const unpicked = s.unpicked?.length
-    ? `<div class="unpicked"><span class="sub-h">Left on the table</span>${s.unpicked.map((sp) => `<div class="left-pkg">${partGlyphSvg(sp.part, lookup)}<b>${esc(sp.name)}</b><span>${esc(partName(show, sp.part))} · ${offLabel(sp)}</span></div>`).join('')}</div>`
+    ? `<div class="unpicked"><span class="sub-h">Left on the table</span>${s.unpicked.map((sp) => `<div class="left-pkg">${partGlyphSvg(sp.part, lookup)}<b>${esc(sp.name)}</b><span>${perkOf(sp) ? `${esc(perkOf(sp)!.name)} · ` : ''}${esc(partName(show, sp.part))}${sp.discount ? ` · ${offLabel(sp)}` : ''}</span></div>`).join('')}</div>`
     : '';
-  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">PRE-SEASON</span><h1>Sponsor draft</h1><p class="sc-sub">One season sponsor per team: a free signature part and a shop discount on one part family. Later picks get a cash sweetener.</p></header>
+  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">PRE-SEASON</span><h1>Sponsor draft</h1><p class="sc-sub">One sponsor per team for the season. Later picks get cash.</p></header>
     <div class="picks">${picks.map(card).join('')}</div>${unpicked}`;
   const els = [...root.querySelectorAll<HTMLElement>('.pick')];
   const left = root.querySelector<HTMLElement>('.unpicked');
@@ -232,7 +245,7 @@ function roundIntro(s: Extract<Scene, { type: 'round_intro' }>, show: Show): Sce
     <div class="cols3">
       ${section('Standings', standingsTable(s.standings, { funds: true, compact: true }))}
       ${section('Market', market)}
-      <div>${s.challenge ? section('Sponsor challenge', `<div class="challenge"><b>${esc(s.challenge.title)}</b><p>${esc(s.challenge.desc)}</p><span class="bonus">+${cr(s.challenge.bonus)}</span></div>`) : ''}
+      <div>${councilBlock(s, show)}${s.challenge ? section('Sponsor challenge', `<div class="challenge"><b>${esc(s.challenge.title)}</b><p>${esc(s.challenge.desc)}</p><span class="bonus">+${cr(s.challenge.bonus)}</span></div>`) : ''}
       ${s.news?.length ? section('Paddock news', `<ul class="news">${s.news.map((n, i) => `<li class="${rv(i, 0.3, 1)}">${esc(n)}</li>`).join('')}</ul>`) : ''}</div>
     </div>
     ${s.standings.some((r) => r.history?.length) ? section('The season so far', standingsChart(s.standings, { battlesPerRound: show.meta?.battlesPerRound, width: 1150, height: 210 })) : ''}`;
@@ -263,7 +276,7 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
     const kitLine = kit.length ? `<li class="kit-line"><span class="nm">+ standard kit · ${kit.length} item${kit.length > 1 ? 's' : ''}</span><span class="pr">${cr(kit.reduce((a, b) => a + b.price, 0))}</span></li>` : '';
     const lesson = (c as { lesson?: string }).lesson?.trim();
     const bought = c.bought.length
-      ? `<ul class="buys">${own.slice(0, own.length > 5 ? 4 : 5).map((b) => `<li class="${(buyers.get(b.id)?.size ?? 0) === 1 && s.cards.length > 2 ? 'only ' : ''}via-${b.via}"><span class="nm">${(buyers.get(b.id)?.size ?? 0) === 1 && s.cards.length > 2 ? '<i class="tag only-tag" title="No other team bought this">ONLY THEM</i> ' : ''}${esc(b.name)}${b.n > 1 ? ` ×${b.n}` : ''}${sp && b.via !== 'auction' && familyOf(b.id) === sp.family ? ` <i class="tag spons-off" title="Sponsor discount (${esc(sp.name)}): shop and private offers, not auctions">−${Math.round(sp.discount * 100)}% SPONSOR</i>` : ''}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}${own.length > 5 ? `<li class="kit-line more-line"><span class="nm">+ ${own.length - 4} more parts</span><span class="pr">${cr(own.slice(4).reduce((x, y) => x + y.price, 0))}</span></li>` : ''}${kitLine}</ul>`
+      ? `<ul class="buys">${own.slice(0, own.length > 5 ? 4 : 5).map((b) => `<li class="${(buyers.get(b.id)?.size ?? 0) === 1 && s.cards.length > 2 ? 'only ' : ''}via-${b.via}"><span class="nm">${(buyers.get(b.id)?.size ?? 0) === 1 && s.cards.length > 2 ? '<i class="tag only-tag" title="No other team bought this">ONLY THEM</i> ' : ''}${esc(b.name)}${b.n > 1 ? ` ×${b.n}` : ''}${sp && sp.discount && b.via !== 'auction' && familyOf(b.id) === sp.family ? ` <i class="tag spons-off" title="Sponsor discount (${esc(sp.name)}): shop and private offers, not auctions">−${Math.round(sp.discount * 100)}% SPONSOR</i>` : ''}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}${own.length > 5 ? `<li class="kit-line more-line"><span class="nm">+ ${own.length - 4} more parts</span><span class="pr">${cr(own.slice(4).reduce((x, y) => x + y.price, 0))}</span></li>` : ''}${kitLine}</ul>`
       : '<p class="note">Bought nothing.</p>';
     const sold = c.sold.length ? `<div class="sub-h">Sold</div><ul class="buys sold">${c.sold.map((b) => `<li><span class="nm">${esc(b.name)}</span><span class="pr">+${cr(b.price)}</span></li>`).join('')}</ul>` : '';
     const ups = c.upgrades.length ? `<div class="sub-h">Base camp upgrades</div><ul class="buys ups">${c.upgrades.map((u) => `<li><span class="nm">${esc(u.name)} → level ${u.level}</span><span class="pr">${cr(u.price)}</span></li>`).join('')}</ul>` : '';
@@ -298,7 +311,7 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
   };
   const picked = s.venuePickedBy ? `<span class="picked">picked by ${chip(s.venuePickedBy)}</span>` : '';
   // no scene header (the top bar names the scene): six cards should fit one 720p screen
-  root.innerHTML = `${kitRow}
+  root.innerHTML = `${councilBlock(s, show)}${kitRow}
     <div class="camps">${s.cards.map(card).join('')}</div>
     <div class="ws-top">${venueCard(s.venue, picked)}${auctionHouse()}</div>`;
   return { el: root, extraHold: 3 };
@@ -397,7 +410,8 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     const df = planDiff(p, previousPlan(show, dipIdx, t));
     if (df.first) return '';
     const n = df.added.size + df.changed.size + df.dropped.length;
-    return `<p class="pit-plan${n ? ' has' : ''}"><b>PLAN</b>${n ? `${[df.added.size ? `<span class="pp-new">${df.added.size} new</span>` : '', df.changed.size ? `<span class="pp-chg">${df.changed.size} changed</span>` : '', df.dropped.length ? `<span class="pp-drop">${df.dropped.length} dropped</span>` : ''].filter(Boolean).join(' · ')} rule${n === 1 ? '' : 's'}` : 'same as last battle'}</p>`;
+    const tip = n ? `Battle plan vs last battle: ${df.added.size} new, ${df.changed.size} changed, ${df.dropped.length} dropped rules` : 'Same battle plan as last battle';
+    return `<p class="pit-plan${n ? ' has' : ''}" title="${tip}">${icon('plan', tip)}${n ? `${df.added.size ? `<span class="pp-new">+${df.added.size}</span>` : ''}${df.changed.size ? `<span class="pp-chg">~${df.changed.size}</span>` : ''}${df.dropped.length ? `<span class="pp-drop">−${df.dropped.length}</span>` : ''}` : '<span>same</span>'}</p>`;
   };
   let changed = 0, lessons = 0;
   const card = (c: PitCard, i: number) => {
@@ -418,8 +432,8 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     const fixedPts = (c.repairs ?? []).reduce((a, r) => a + r.points, 0);
     const condRows = damaged.length
       ? `<ul class="cond">${damaged.slice(0, NCOND).map(({ k, b0, a0 }) => `<li><span class="nm">${esc(slotName(c, show, k))}</span><span class="cbar"><i class="b" style="width:${pct(b0)}"></i><i class="a" style="left:${pct(b0)};width:${pct(Math.max(0, a0 - b0))}"></i></span><em class="${a0 < 0.4 ? 'bad' : a0 < 0.75 ? 'mid' : ''}">${pct(a0)}</em></li>`).join('')}${damaged.length > NCOND ? `<li class="more">+${damaged.length - NCOND} more worn part${damaged.length - NCOND > 1 ? 's' : ''}</li>` : ''}</ul>`
-      : `<p class="note ok">${debut ? 'Fresh off the bench.' : fixedPts ? 'Fully repaired.' : 'Wear: no damage carried in.'}</p>`;
-    const repairs = fixedPts ? `<span class="rep" title="Pit points spent on repairs">${fixedPts} pts repaired</span>` : '';
+      : debut || !fixedPts ? '' : `<p class="note ok">${icon('wrench', 'Repairs')} fully repaired</p>`;
+    const repairs = fixedPts ? `<span class="rep" title="Pit points spent on repairs">${icon('wrench', 'Pit points spent on repairs')}${fixedPts}</span>` : '';
     const adds = chips.filter((x) => x.cls === 'add'), rems = chips.filter((x) => x.cls === 'rem'), mods = chips.filter((x) => x.cls === 'mod');
     const NCH = rems.length ? 2 : 3;
     const chg = debut
@@ -443,7 +457,7 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
       ${lesson ? `<p class="lesson"><b>WHAT WE LEARNED</b>${esc(lesson)}</p>` : ''}
       ${leadQuote(c.statement)}
       <div class="pit-body">
-        <div class="pit-left"><div class="pit-bp">${bpSvg}<ul class="bp-key">${bpKey.filter((k) => k.wpn).map((k) => `<li class="${k.isNew ? 'new' : ''}${k.cond !== undefined && k.cond < 0.75 ? ' worn' : ''}"><small>${esc(k.where.toUpperCase())}</small>${k.isNew ? '<b>+</b>' : ''}${esc(k.text)}</li>`).join('')}</ul>${badge}${sponsorTag(show, c.team, 'bp-spons')}</div>${kstats}${linLeft ? lin : ''}</div>
+        <div class="pit-left"><div class="pit-bp">${bpSvg}<ul class="bp-key">${bpKey.filter((k) => k.wpn).slice(0, 4).map((k) => `<li class="${k.isNew ? 'new' : ''}${k.cond !== undefined && k.cond < 0.75 ? ' worn' : ''}"><small>${esc(k.where.toUpperCase())}</small>${k.isNew ? '<b>+</b>' : ''}${esc(k.text)}</li>`).join('')}</ul>${badge}${sponsorTag(show, c.team, 'bp-spons')}</div>${kstats}${linLeft ? lin : ''}</div>
         <div class="pit-info">${chg}${planLine(c.team)}${damaged.length || fixedPts ? `<div class="sub-h" title="Condition of parts after repairs">Wear ${repairs}</div>` : ''}${condRows}${linLeft ? '' : lin}</div>
       </div>
     </article>`;
@@ -496,7 +510,7 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>, show: Show, idx: nu
     if (!s.plans?.length) return '';
     const ab = !!planOf(a)?.truces?.includes(b), ba = !!planOf(b)?.truces?.includes(a);
     const txt = ab && ba ? `${esc(a)} ⇄ ${esc(b)} mutual truce` : ab ? `${esc(a)} → ${esc(b)} one-way truce` : ba ? `${esc(b)} → ${esc(a)} one-way truce` : 'no truce in either plan';
-    return `<span class="tx-plan${ab || ba ? ' on' : ''}" title="What the battle plans actually say">PLANS: ${txt}</span>`;
+    return `<span class="tx-plan${ab || ba ? ' on' : ''}" title="What the battle plans actually say">${icon('plan', 'What the battle plans actually say')} ${txt}</span>`;
   };
   const used = new Set<DiploReaction>();
   const dealFor = (m: DiploMessage): DealRecord | undefined => s.deals.find((d) => d.from === m.from && d.to === m.to);
@@ -515,7 +529,7 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>, show: Show, idx: nu
     return `<article class="tx rv" style="--d:${t0.toFixed(2)}s;--tc:${esc(tcolor(m.from))};--tc2:${esc(tcolor(m.to))}">
       <header><span class="tx-lbl">TRANSMISSION</span>${chip(m.from)}<i class="tx-arrow">▶</i>${chip(m.to)}</header>
       <p class="tx-text">“${esc(m.text)}”</p>
-      ${m.deal ? `<div class="tx-deal ${m.deal.kind}"><i class="tag">${m.deal.kind === 'pact' ? 'PACT' : 'PAYMENT'}</i><span>${esc(dealWords(m.from, m.to, m.deal))}</span>${status}</div>` : `<div class="tx-promise"><i class="tag">PROMISE</i><span>words only, nothing enforces it</span>${truceTruth(m.from, m.to)}</div>`}
+      ${m.deal ? `<div class="tx-deal ${m.deal.kind}">${dealIcon(m.deal.kind)}<span>${esc(dealShort(show, { from: m.from, to: m.to, offer: m.deal }))}</span>${status}</div>` : `<div class="tx-promise">${icon('speech', 'Promise: words only, nothing enforces it')}<span>words only</span>${truceTruth(m.from, m.to)}</div>`}
       ${m.deal ? `<div class="tx-truth">${truceTruth(m.from, m.to)}</div>` : ''}
       ${r ? reaction(r, t0 + 0.4) : ''}
     </article>`;
@@ -542,7 +556,7 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>, show: Show, idx: nu
       <ol class="full" hidden>${p.rules.map((r, j) => rule(r, j, true)).join('')}</ol>
     </article>`;
   };
-  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">R${s.round} · BATTLE ${s.battle} · DIPLOMACY</span><h1>Intercepted transmissions</h1><p class="sc-sub"><b>PROMISE</b> = words only · <b>TRUCE</b> = a battle plan refuses to attack (→ one-way, ⇄ mutual) · <b>PAYMENT</b> / <b>PACT</b> = money held by the league until the battle settles it.</p></header>
+  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">R${s.round} · BATTLE ${s.battle} · DIPLOMACY</span><h1>Intercepted transmissions</h1><p class="sc-sub key-row">${icon('speech')} promise (words only) · ${icon('peace')} truce in a plan (→ one-way, ⇄ mutual) · ${icon('coin')} payment · ${icon('handshake')} pact · ${icon('swap')} trade · ${icon('hourglass')} loan</p></header>
     <div class="dip-grid">
       <div class="dip-tx">${msgs ? `<div class="txs">${msgs}</div>` : '<p class="note">Radio silence: nobody sent a message before this battle.</p>'}${looseHtml}</div>
       ${s.plans?.length ? `<div class="dip-plans"><h2 class="blk-h">Battle plans <small>first true rule wins · click a plan for all rules</small></h2><div class="plans">${s.plans.map(plan).join('')}</div></div>` : ''}
@@ -582,8 +596,9 @@ const HAZARD_INFO: Record<string, [string, string]> = {
   spike_wall: ['Spike wall', 'hurts on contact'],
 };
 
-function battleIntro(s: Extract<Scene, { type: 'battle_intro' }>): SceneView {
+function battleIntro(s: Extract<Scene, { type: 'battle_intro' }>, show: Show, idx: number): SceneView {
   const root = el('section', 'scene sc-bintro');
+  const rule = councilRuleAt(show, idx);
   const a = s.arena;
   const v = venueByKey(a.theme);
   const counts = new Map<string, number>();
@@ -593,7 +608,7 @@ function battleIntro(s: Extract<Scene, { type: 'battle_intro' }>): SceneView {
   root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle}`, a.name, v ? esc(v.name) : '')}
     <div class="bi-grid"><div class="bi-map"><canvas></canvas></div>
     <div class="bi-side">
-      <dl class="facts"><dt>Floor</dt><dd>${a.width} × ${a.height} m</dd><dt>Time limit</dt><dd>${fmtClock(a.timeLimit)}</dd><dt>Ring closes</dt><dd>${fmtClock(a.suddenDeath.start)} → ${fmtClock(a.suddenDeath.end)}</dd>${a.mods && a.mods.grip !== 1 ? `<dt>Grip</dt><dd>×${a.mods.grip}</dd>` : ''}${a.events?.length ? `<dt>Arena events</dt><dd>${eventSummary(a.events)}</dd>` : ''}</dl>
+      <dl class="facts">${rule ? `<dt>${icon('ballot')} Council</dt><dd>${esc(rule)}</dd>` : ''}<dt>Floor</dt><dd>${a.width} × ${a.height} m</dd><dt>Time limit</dt><dd>${fmtClock(a.timeLimit)}</dd><dt>Ring closes</dt><dd>${fmtClock(a.suddenDeath.start)} → ${fmtClock(a.suddenDeath.end)}</dd>${a.mods && a.mods.grip !== 1 ? `<dt>Grip</dt><dd>×${a.mods.grip}</dd>` : ''}${a.events?.length ? `<dt>Arena events</dt><dd>${eventSummary(a.events)}</dd>` : ''}</dl>
       ${hz ? `<div class="sub-h">Hazards on the map</div><ul class="hz hz-key">${hz}</ul>` : ''}
       <div class="sub-h">Lineup <small>condition coming in</small></div>
       <ul class="lineup">${s.lineup.map((l, i) => `<li class="rv" style="--tc:${esc(tcolor(l.team))};--d:${(0.4 + i * 0.15).toFixed(2)}s">${chip(l.team)}<span class="nm">${esc(l.bot)}</span><span class="hb"><i style="width:${pct(l.health)}"></i></span><em>${pct(l.health)}</em></li>`).join('')}</ul>
@@ -703,6 +718,44 @@ function finaleWhy(s: Extract<Scene, { type: 'season_finale' }>, show: Show): st
   return `${lead}, built on ${c.wins} win${c.wins === 1 ? '' : 's'} and ${c.kills} knockout${c.kills === 1 ? '' : 's'} against ${country(r2.team)}'s ${r2.wins} and ${r2.kills}.`;
 }
 
+/** League-council overrides in words ("Hazards ×1.5 · Ring at 0:50"). */
+export function councilWords(c: Record<string, unknown> | undefined | null): string {
+  if (!c) return '';
+  const n = (k: string) => (typeof c[k] === 'number' ? (c[k] as number) : undefined);
+  const out: string[] = [];
+  if (n('hazardScale') !== undefined && n('hazardScale') !== 1) out.push(`Hazards ×${n('hazardScale')}`);
+  if (n('suddenDeathStart') !== undefined) out.push(`Ring from ${fmtClock(n('suddenDeathStart')!)}`);
+  if (n('firstBlood') !== undefined && n('firstBlood') !== 2) out.push(`First KO +${n('firstBlood')}`);
+  if (n('leaderBounty') !== undefined && n('leaderBounty') !== 1) out.push(`Leader bounty ×${n('leaderBounty')}`);
+  if (n('plateWear') !== undefined && n('plateWear') !== 1) out.push(`Plate wear ×${n('plateWear')}`);
+  if (n('passiveGrace') !== undefined && n('passiveGrace') !== 15) out.push(`Camping clock ${n('passiveGrace')} s`);
+  return out.join(' · ');
+}
+/** The council rule in force for the battle at scene idx: the battle intro's motion, else the result's overrides. */
+function councilRuleAt(show: Show, idx: number): string | undefined {
+  const sc = show.scenes[idx] as { round?: number; battle?: number };
+  const bi = show.scenes.find((x): x is Extract<Scene, { type: 'battle_intro' }> => x.type === 'battle_intro' && x.round === sc.round && x.battle === sc.battle);
+  if (bi?.rule) return bi.rule.title;
+  const res = show.scenes.find((x): x is Extract<Scene, { type: 'battle_results' }> => x.type === 'battle_results' && x.round === sc.round && x.battle === sc.battle);
+  return councilWords((res?.result as unknown as { council?: Record<string, unknown> } | undefined)?.council) || undefined;
+}
+/** Council motions (round intro) or the counted vote (workshop). */
+function councilBlock(scene: Scene, show: Show): string {
+  const mcard = (k: 'A' | 'B', m: CouncilMotion, win?: boolean, n?: number) => `<div class="motion${win === undefined ? '' : win ? ' won' : ' lost'}"><b class="mk">${k}</b><div><b>${esc(m.title)}</b><p>${esc(m.text)}</p></div>${n !== undefined ? `<span class="tally">${n}</span>` : ''}</div>`;
+  if (scene.type === 'round_intro' && scene.council) {
+    const c = scene.council;
+    return section(`League council · vote for round ${c.forRound}`, `<div class="council">${icon('ballot')}${mcard('A', c.motions.A)}${mcard('B', c.motions.B)}</div>`);
+  }
+  if (scene.type === 'workshop' && scene.council) {
+    const v = scene.council;
+    const who = (k: 'A' | 'B') => (Object.entries(v.votes) as [TeamId, 'A' | 'B'][]).filter(([, x]) => x === k).map(([t]) => `<i style="--tc:${esc(tcolor(t))}">${esc(t)}</i>`).join('');
+    const how = v.how === 'tiebreak' ? `tie broken by ${esc(v.tieBreaker ?? '')}` : v.how === 'default' ? 'nobody voted' : 'majority';
+    const bought = v.deals?.filter((d) => d.status === 'accepted').length ? `<ul class="deals compact">${v.deals.filter((d) => d.status === 'accepted').map((d, i) => settlement(show, d, i, 0.4)).join('')}</ul>` : '';
+    return section(`League council · round ${v.round} rule`, `<div class="council vote">${mcard('A', v.motions.A, v.result === 'A', v.tally.A)}<span class="votes">${who('A')}</span>${mcard('B', v.motions.B, v.result === 'B', v.tally.B)}<span class="votes">${who('B')}</span></div><p class="cv-how">${icon('ballot')} Motion ${v.result} passes · ${how}</p>${bought}`);
+  }
+  return '';
+}
+
 function battleScene(s: Extract<Scene, { type: 'battle' }>, ctx: SceneCtx, idx: number): SceneView {
   const root = el('section', 'scene scene-battle', '<div class="loading">Loading replay…</div>');
   let view: BattleView | null = null;
@@ -761,15 +814,15 @@ export function dealShort(show: Show | null, d: { from: TeamId; to: TeamId; offe
   const amt = typeof o.amount === 'number' && o.amount ? cr(o.amount) : '';
   if (o.kind === 'pact') return `${d.from} ⇄ ${d.to} pact · ${amt} bond each`;
   if ((o.kind as string) === 'trade') {
-    const give = pn(o.give ?? o.part ?? o.offerPart), get = pn(o.get ?? o.want ?? o.forPart);
+    const names = (v: unknown) => (Array.isArray(v) ? v.map(pn).join(' + ') : pn(v));
+    const give = names(o.give), get = names(o.want);
     return `${d.from} ${give ? `gives ${give}` : 'trades'}${get ? ` for ${get}` : ''}${amt ? ` + ${amt}` : ''} · ${d.to}`;
   }
   if ((o.kind as string) === 'loan') {
-    const part = pn(o.part ?? o.give), n = typeof o.battles === 'number' ? o.battles : typeof o.duration === 'number' ? o.duration : 0;
-    return `${d.from} lends ${part || 'a part'} to ${d.to}${n ? ` for ${n} battle${n > 1 ? 's' : ''}` : ''}${amt ? ` · ${amt}` : ''}`;
+    return `${d.from} lends ${pn(o.part) || 'a part'} to ${d.to} for a battle${amt ? ` · ${amt} fee` : ''}`;
   }
   const c = o.condition;
-  const what = !c ? '' : c.type === 'spare' ? `to spare ${d.from}` : c.type === 'damage' ? `for ${c.min}+ dmg on ${c.target}` : `to finish ${c.target}`;
+  const what = !c ? '' : c.type === 'spare' ? `to spare ${d.from}` : c.type === 'damage' ? `for ${c.min}+ dmg on ${c.target}` : c.type === 'kill' ? `to finish ${c.target}` : c.type === 'vote' ? `to vote for motion ${c.motion}` : '';
   return `${d.from} pays ${d.to} ${amt} ${what}`.trim();
 }
 /** League match on a deal (`match`, read by name): number of credits or {amount}. */
@@ -899,7 +952,7 @@ export function renderScene(s: Scene, i: number, ctx: SceneCtx): SceneView {
     case 'round_intro': return roundIntro(s, ctx.show);
     case 'draft': return draft(s, ctx.show);
     case 'workshop': return workshop(s, ctx.show);
-    case 'battle_intro': return battleIntro(s);
+    case 'battle_intro': return battleIntro(s, ctx.show, i);
     case 'pit': return pit(s, ctx.show, i);
     case 'diplomacy': return diplomacy(s, ctx.show, i);
     case 'battle': return battleScene(s, ctx, i);

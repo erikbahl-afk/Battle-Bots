@@ -11,13 +11,13 @@ export interface PerkDef {
 }
 
 export const PERKS: PerkDef[] = [
-  { id: 'overdrive', name: 'Overdrive', desc: 'Your bot is 12% faster and accelerates 12% harder.', mods: { speed: 1.12, accel: 1.12 } },
-  { id: 'plateworks', name: 'Plateworks', desc: 'Every armour plate on your bot has 20% more HP.', mods: { armourHp: 1.2 } },
+  { id: 'overdrive', name: 'Overdrive', desc: 'Your bot is 15% faster and accelerates 15% harder.', mods: { speed: 1.15, accel: 1.15 } },
+  { id: 'plateworks', name: 'Plateworks', desc: 'Every armour plate on your bot has 40% more HP.', mods: { armourHp: 1.4 } },
   { id: 'ironframe', name: 'Iron Frame', desc: 'Your bot\'s hull has 12% more HP.', mods: { hull: 1.12 } },
-  { id: 'deepcells', name: 'Deep Cells', desc: 'Your bot\'s battery holds 25% more energy.', mods: { energy: 1.25 } },
+  { id: 'deepcells', name: 'Deep Cells', desc: 'Your bot\'s battery holds 50% more energy (energy-hungry weapons and modules run longer).', mods: { energy: 1.5 } },
   { id: 'gyro', name: 'Gyro Rig', desc: 'Your bot rights itself in half the time after being flipped.', mods: { rightTime: 0.5 } },
   { id: 'insurance', name: 'Hazard Insurance', desc: 'Arena hazards deal half damage to your bot.', mods: { hazardDamage: 0.5 } },
-  { id: 'quickdraw', name: 'Quickdraw', desc: 'Your weapons reload 12% faster.', mods: { weaponCooldown: 0.88 } },
+  { id: 'quickdraw', name: 'Quickdraw', desc: 'Your weapons reload 15% faster.', mods: { weaponCooldown: 0.85 } },
   { id: 'bulldozer', name: 'Bulldozer', desc: 'Your bot pushes 25% harder in shoving matches.', mods: { push: 1.25 } },
 ];
 
