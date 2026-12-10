@@ -244,6 +244,15 @@ export const ARCHETYPES: Archetype[] = [
     ]),
   },
   {
+    id: 'gridshock', plan: 'Rehearsal build (The Grid): tesla on top, two shock prods, charge and zap the pack.',
+    build: { name: 'The Grid', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_rubber' }, mounts: { top: ['wp_tesla'], front: ['wp_prod'], left: ['wp_prod'] }, bays: ['md_srimech', 'md_hardener'] },
+    tactics: T('Grid', [
+      { if: 'sd == 1 && ring_dist < 1.5', do: { move: 'goto', to: 'center' }, label: 'Stay in ring' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Finish the helpless' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Charge nearest' },
+    ]),
+  },
+  {
     id: 'sawhammer', plan: 'Rehearsal build (Gavel Proto): brawler, saw in front, hammer on top.',
     build: { name: 'Gavel Proto', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', armor: { front: 'ar_steel', top: 'ar_foam' }, mounts: { front: ['wp_saw'], top: ['wp_hammer'] }, bays: [] },
     tactics: T('Gavel Protocol', [
