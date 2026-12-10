@@ -181,3 +181,36 @@ An agent was launched at about 91% of the five-hour window without a fresh usage
 to 93-94%; the owner flagged it. Rule since then: poll `rate_limit_event` immediately before launching
 anything, count the orchestrator's own long replies (a long reply plus a long tool input cost about 5% of
 a window), stop at 88%, never pass the owner's hard limit of 95%.
+
+## Season 1 complete (2026-12-10 02:46 PST) and published
+
+- Run: id `s1`, seed 2026, 6 rounds x 2 battles, six Opus principals at medium effort, Haiku clerk, Opus booth,
+  frozen snapshot at commit 286b85c (`/home/user/bb-run`). Three workflow stages (12 + 15 + 10 phases), 244 agent
+  runs, about 18.8M tokens, 0 errors, 0 repaired or forced decisions. Cost: about 44% of a five-hour window
+  (about 1.45% per six-team phase, 2.4 minutes per phase).
+- Final table: FRA 161.8, USA 154.6, GER 148.8, BRA 125.5, KOR 125.4, JPN 114.3. France led from round 2, was
+  97.9 to 75.0 clear after round 3, and was reeled in to a 7-point win. Battle lengths 40 to 86 s.
+- Checks: `check-show` OK (81 scenes); viewer sweep of all 81 scenes at 1280x720 and 390x844 with no console
+  errors; audit of all three stages found no sealed-file reads and no source reads (every flagged line is a
+  `mkdir -p` of the decisions folder or a `sed` on the team's own decision file; the 31 "listing" lines were not
+  reviewed one by one).
+- Published: artifact version `1796899674-6609` (16 files, 12 replays), same private link as before.
+- What the new mechanics did: paid "hit them" contracts became the main diplomacy (the field paid USA to hit the
+  leader; USA earned +500 and +343 cr from deals in rounds 3 and 4); pro-rata payouts and the league match both
+  fired often; all five council votes split (three 3-3 ties decided by the last-placed team; KOR bought a USA
+  vote); pacts were mostly broken by accident in the opening scrum (area weapons, rams) and fell out of use;
+  27 part offers (17 sales, 10 loans) but only 2-3 completed, mostly because sellers asked at or above shop price.
+- Rehearsal reh3 before it (Sonnet, 2x2) found: no part offers and a 6-0 council vote; fixed with a separate
+  part-deal slot, borrow and buy requests, a parts-market block in the pit briefing and opposed council ballots.
+
+### Candidates for the next window (not started)
+1. Part deals: few completions. Ideas: warn or block asking prices above shop price, show the incoming offer next
+   to shop and buy-back price, let the league match part of a loan fee between non-leaders.
+2. Pacts break by accident: count only damage from attacks aimed at the partner, or scale the tolerance with the
+   number of bots alive, or void the pact (no forfeit) when the first breach is area damage.
+3. Stacked "hit them" contracts: several payers pay the same hitter for the same damage. Works as a market; owner
+   may want a cap.
+4. Viewer: diplomacy scenes run long now (up to about 1100 px of scroll at 1280x720 with part-offer rows);
+   collapse declined part offers; round intro and workshop also scroll. Critic pass on Season 1.
+5. Season 2 with the same six teams carrying their Season 1 notes, plus bounties and grudge matches (deferred by
+   the owner to Season 2), then README and final publish before 14:00 PST.
