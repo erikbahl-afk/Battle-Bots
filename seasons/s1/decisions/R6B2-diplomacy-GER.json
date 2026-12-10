@@ -1,0 +1,60 @@
+{
+  "tactics": {
+    "name": "Langer Arm",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","speed":0.7,"fire":"all"},"label":"Stay in the ring"},
+      {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, laser on"},
+      {"if":"near(hazard) < 1.6 && sd == 0 && threats <= 1","do":{"move":"goto","to":"spawn","speed":0.8,"fire":"all"},"label":"Off the press line"},
+      {"if":"has(helpless) && dist(helpless) < 6 && threats <= 1","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Bore the helpless"},
+      {"if":"has(prey) && hull(prey) < 0.25 && dist(prey) < 6 && threats <= 1","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish prey"},
+      {"if":"alive(FRA) && dist(FRA) < 6","do":{"move":"kite","target":"FRA","range":10,"fire":"all"},"label":"Out of coil reach"},
+      {"if":"threats >= 2","do":{"move":"kite","target":"nearest","range":10,"fire":"all"},"label":"Too crowded"},
+      {"if":"alive(FRA) && los(FRA) && dist(FRA) < 15","do":{"move":"kite","target":"FRA","range":10,"fire":"all"},"label":"Laser on the leader"},
+      {"if":"has(engaged) && dist(engaged) < 14","do":{"move":"kite","target":"engaged","range":9,"fire":"all"},"label":"Cut into a fight"},
+      {"if":"alive(FRA)","do":{"move":"stalk","target":"FRA","range":10,"fire":"all"},"label":"Shadow FRA"},
+      {"if":"true","do":{"move":"kite","target":"weakest","range":10,"fire":"all"},"label":"Laser the weakest"}
+    ],
+    "truces": [{"with":"KOR","until":"hostiles <= 2 || dmg_from(KOR) > 0.04","onlyIfDeal":true}],
+    "modules": {"wp_caltrops":"dist(nearest) < 6 && angle(nearest) > 2"}
+  },
+  "variants": [
+    {
+      "name": "Langer Arm, spaeter Bohrer",
+      "rules": [
+        {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","speed":0.7,"fire":"all"},"label":"Stay in the ring"},
+        {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, laser on"},
+        {"if":"near(hazard) < 1.6 && sd == 0 && threats <= 1","do":{"move":"goto","to":"spawn","speed":0.8,"fire":"all"},"label":"Off the press line"},
+        {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Bore the helpless"},
+        {"if":"has(prey) && hull(prey) < 0.35 && dist(prey) < 8 && threats <= 1","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish prey"},
+        {"if":"time < 45 && alive(FRA) && dist(FRA) < 6","do":{"move":"kite","target":"FRA","range":10,"fire":"all"},"label":"Out of coil reach"},
+        {"if":"time < 45 && threats >= 2","do":{"move":"kite","target":"nearest","range":10,"fire":"all"},"label":"Too crowded"},
+        {"if":"time >= 45 && hull > 0.5 && alive(FRA) && hull(FRA) < 0.5 && dist(FRA) < 10","do":{"move":"flank","target":"FRA","side":"left","fire":"all"},"label":"Drill FRA flank late"},
+        {"if":"alive(FRA) && dist(FRA) < 15","do":{"move":"kite","target":"FRA","range":10,"fire":"all"},"label":"Laser on the leader"},
+        {"if":"has(engaged) && dist(engaged) < 14","do":{"move":"kite","target":"engaged","range":9,"fire":"all"},"label":"Cut into a fight"},
+        {"if":"true","do":{"move":"kite","target":"weakest","range":10,"fire":"all"},"label":"Laser the weakest"}
+      ],
+      "truces": [{"with":"KOR","until":"hostiles <= 2 || dmg_from(KOR) > 0.04","onlyIfDeal":true}],
+      "modules": {"wp_caltrops":"dist(nearest) < 6 && angle(nearest) > 2"}
+    },
+    {
+      "name": "Deckung",
+      "rules": [
+        {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","speed":0.7,"fire":"all"},"label":"Stay in the ring"},
+        {"if":"hull < 0.35 && hostiles >= 3","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Into cover"},
+        {"if":"near(hazard) < 1.6 && sd == 0 && threats <= 1","do":{"move":"goto","to":"spawn","speed":0.8,"fire":"all"},"label":"Off the press line"},
+        {"if":"has(helpless) && dist(helpless) < 6 && threats <= 1","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Bore the helpless"},
+        {"if":"has(prey) && hull(prey) < 0.25 && dist(prey) < 6 && threats <= 1","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish prey"},
+        {"if":"threats >= 1 && dist(nearest) < 5","do":{"move":"kite","target":"nearest","range":11,"fire":"all"},"label":"Keep the gap"},
+        {"if":"time < 25 && hostiles >= 4","do":{"move":"kite","target":"farthest","range":13,"fire":"all"},"label":"Long range opener"},
+        {"if":"alive(FRA) && dist(FRA) < 15","do":{"move":"kite","target":"FRA","range":11,"fire":"all"},"label":"Laser on the leader"},
+        {"if":"has(engaged)","do":{"move":"kite","target":"engaged","range":10,"fire":"all"},"label":"Cut into a fight"},
+        {"if":"true","do":{"move":"kite","target":"weakest","range":11,"fire":"all"},"label":"Laser the weakest"}
+      ],
+      "truces": [{"with":"KOR","until":"hostiles <= 2 || dmg_from(KOR) > 0.04","onlyIfDeal":true}],
+      "modules": {"wp_caltrops":"dist(nearest) < 6 && angle(nearest) > 2"}
+    }
+  ],
+  "deals": [],
+  "reactions": [],
+  "notes": "R1-R3: broke FRA pact R1 (never again); aggressive openers = scrum = death; patient cover+flank wins; entering weak = bad result.\nR4: brushless, titanium x2, surge. B1 2nd 26.7 3 kills dealt 1077. B2 2nd (USA broke truce). Round 41.69.\nR5: laser+caltrops+foam. B1 1st 27.34, dealt 1321 (sim pick 'Bohrer zuerst' laser opener then flank-drill). B2 3rd 11.3, entered hull 239, KO by USA 51 s. Round 38.64.\nR6 WORKSHOP: pit_crew L3 + sim_lab L3 + 3rd titanium. Council GRINDER (damage pool doubled) -> steady damage is king.\nR6B1: 6th, 2.26 pts, KO by FRA at 21 s (dealt 289, took 615). Cause: rule 'flank FRA if dist<12' after 12 s drove us into FRA drill+tesla (coil 3.2 m). Sim: 'Bohrer zuerst III' 5.35 = 'Presswerk' 5.35 > 'Fliessband' 4.44. KOR delivered our 140 cr FRA contract (238 dmg). KOR struck first in our R6B1 truce (exploited).\nR6B2 PIT: no build change; all 500 pit pts on repairs. 7 cr. Offered KOR foam for 80 cr; messaged KOR to target FRA.\nR6B2 DIPLO: no messages. Pure range plan: laser (16 m turret) kites at 10 m, never inside coil reach of FRA, drill only helpless/prey<25%. Sim variants: main 'Langer Arm' (kite FRA at 10), v1 'Langer Arm, spaeter Bohrer' (late left-flank drill on wounded FRA after 45 s), v2 'Deckung' (11-13 m, retreat to cover). Need ~20 pts over FRA.\nLESSON for any future season: laser is our scoring weapon under Grinder; melee commitments vs drill/tesla doorstops lose. Range + discipline.\nVOICE: German engineering - precise, disciplined, relentless. Short dry lines, occasional German word. Cool, respectful. We keep our word; contracts are invoices.\nRIVALS: USA broke truce R4B2 but delivers paid dmg contracts; hunts us; never trust a truce. KOR delivers paid contracts (R5B2, R6B1) but exploits truces (FRA, BRA R5B2; GER R6B1). FRA leader, hostile, KO'd us R2B1,R3B1,R6B1; drill+tesla+rear shock prod. JPN paid honestly R4B2; hover saucer, ceramic vs laser. BRA takes spare-money and hits anyway; forks+caltrops+disc. Never show faraday rear to forks/discs."
+}

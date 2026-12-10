@@ -1,0 +1,25 @@
+{
+  "tactics": {
+    "name": "Bohrprotokoll",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Service interval"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Bore the stranded"},
+      {"if":"has(edge) && dist(edge) < 5 && hazard_dist(edge) < 3","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Into the sump"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"shove","target":"engaged","to":"wall","fire":"all"},"label":"Pin the busy one"},
+      {"if":"has(attacker) && dist(attacker) < 6","do":{"move":"shove","target":"attacker","to":"wall","fire":"all"},"label":"Answer the hit"},
+      {"if":"true","do":{"move":"shove","target":"nearest","to":"wall","fire":"all"},"label":"Wall and drill"}
+    ],
+    "truces": [{"with":"FRA","onlyIfDeal":true,"until":"hostiles <= 1"}],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"JPN","accept":false,"part":false},
+    {"from":"BRA","accept":false,"part":false}
+  ],
+  "reactions": [
+    {"about":"JPN","stance":"ignore","comment":"Respectfully noted. Our bond is already committed this battle. Ask again next battle; Germany answers precisely."},
+    {"about":"BRA","stance":"ignore","comment":"Budget is spoken for today. Neighbours later, perhaps. Keep your hammer away from our drill."}
+  ],
+  "notes": "R1B1-DIPLO: Could NOT accept JPN (30 bond) or BRA (25 bond) pacts - deal budget only 13 cr (25 escrowed for FRA offer). Declined both politely, left door open for R1B2. Tactics 'Bohrprotokoll' (7 rules): ring safety -> retreat <30% hull -> charge helpless -> shove edge bot into hazard -> shove engaged bot to wall -> shove attacker to wall -> default shove nearest to wall, fire all (drill 30 pierce/s AP70% needs nose contact, arc 34; hammer top 31/2.6s). Doorstop = low wedge body, so wall pins (45/s) should count. Truce FRA onlyIfDeal until hostiles<=1.\n\nBOT 'Bohrmeister' = ch_doorstop + dr_4wd + mo_torque + pw_lipo + ct_club (8 rules, 0.3 s), wp_drill FRONT, wp_hammer TOP, md_repair (3 HP/s up to 150), ar_steel FRONT, ar_faraday TOP. 122 kg, hull 300, 4.1 m/s, push 1136 N. No sensor (hull() of rivals reads 1). Funds 38 (13 free).\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short dry lines; we bore through armour. Respectful but cool.\n\nGOAL: sponsor 50 cr for TOP TWO -> survive with hull AND steady damage. Word Is Bond 150 cr: need pacts with several DIFFERENT partners put to test. R1B2: offer/accept pacts with JPN and BRA (both asked us) once budget allows; FRA result pending.\n\nCOUNCIL: no vote field this phase. A (first blood) favours BRA; B (open garage) favours bench spares. Lean B / oppose A unless BRA becomes ally (BRA asked us to vote A - possible vote trade).\n\nCHECK AFTER BATTLE: did wall-pin shoving work with doorstop? Did drill land (needs alignment)? Did we die to KOR early charge or pit shove? If drill rarely contacts, consider charge instead of shove.\n\nFIELD: USA disc + Deep Cells, wants pit/count-out kills. JPN harpoon+speed, nails, caltrops. FRA tesla + 12% hull, keeps distance. KOR plow+chain flail, charges first 20 s. BRA tracks wedge + hammer + mines, wants first KO.\n\nNEXT WORKSHOPS: sim_lab or telemetry; AR500 plate; md_battery; sn_cam.\n\nRIVAL TRACK RECORD: FRA - our 25 cr pact offer pending. JPN offered 30 pact (we couldn't afford). BRA offered 25 pact + asked vote A (couldn't afford). No breaches known yet."
+}

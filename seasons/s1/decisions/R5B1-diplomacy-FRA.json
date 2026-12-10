@@ -1,0 +1,23 @@
+{
+  "tactics": {
+    "name": "Orage du Colisee",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","speed":0.7,"fire":"all"},"label":"Into the safe ring"},
+      {"if":"near(pit) < 2.2 && threats >= 1","do":{"move":"retreat","to":"far","fire":"all"},"label":"No grave in the sand"},
+      {"if":"has(KOR) && dist(KOR) < 5 && facing_me(KOR)","do":{"move":"retreat","target":"KOR","to":"far","fire":"all"},"label":"Never meet the plow"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, sparks flying"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Strike the fallen"},
+      {"if":"has(prey) && hull(prey) < 0.3","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"hit > 0.12 && has(attacker) && dist(attacker) < 3.5","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer the blow"},
+      {"if":"time < 22 && hostiles >= 4","do":{"move":"hold","to":"cover","fire":"all"},"label":"Wait behind the pillar"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Strike the busy one"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"An open back"},
+      {"if":"true","do":{"move":"stalk","target":"weakest","range":3,"fire":"all"},"label":"Shadow the weak"}
+    ],
+    "truces": [{"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R5B1-DIPLOMACY done. Plan 'Orage du Colisee' (11 rules): ring safety, pit avoidance <2.2 m, retreat from KOR plow front, retreat at hull<0.3 vs 2+, finish helpless/prey<0.3 (sponsor needs 2 finishing blows), answer attacker within tesla range, hold cover first 22 s, then flank engaged/exposed rears, default stalk weakest at 3 m (tesla range). Truce USA onlyIfDeal (100 cr spare offer pending). No messages received this battle.\nR5 THREATS: GER Bohrmeister V drill + cutting laser roof (thermal; our composite top 50% thermal) + caltrops stern -> do not chase GER rear. KOR Iron Wall Juggernaut 680 hull plow+flail+axe+tesla, push 2400 -> never front, stay off walls/spikes (hazard surge doubles hazards). BRA Carrinho forks+disc+mines, push 1985. USA Bell forks+oil+disc. JPN Kaze-5 saucer nailgun+turret, foam - tesla food. Colosseum: pits ring the centre pad; spike walls N/S; vents corners; sudden death from 75 s shrinks to centre (pit + pad inside).\nCHECK NEXT: did USA accept spare deal? Did 'hold cover' opening keep us alive past 30 s? Sim report.\nStandings before R5: FRA 120.26, GER 97.26, BRA 86, USA 67.21, JPN 53.98, KOR 45.6.\nPrevious notes (carry):\nLESSONS: diving into scrums kills us (R2B1, R4B1). Patience + camera + finishing weak bots = kills (R3B1 win 3 kills, R3B2 2 kills). Tesla hits all within 3 m so truces hard. Paying rivals for hits returns almost nothing - stop. Spare payments refunded if broken = cheap insurance. As leader we get no league match; rivals pay USA/GER to hit us every battle (GER, JPN, BRA, USA all did in R4). Money worth nothing at season end except tie-break - spend on upgrades/repairs. R4B2: out at 30 s to KOR despite 624 dmg dealt - must disengage from KOR earlier.\nCOUNCIL: vote against leader-bounty motions while we lead. R6 options A Grinder (damage pool x2) vs B Headhunter (kills x2): we prefer B (we lead kills 12). KOR pays USA for B votes.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA bounty-hunter for hire, exploited truce R2B1, hit us 440 R4B1, betrayed GER truce R4B2. BRA broke spare deal R3B1, pitted us R3B2, broke KOR deal R4B1 - never trust. GER pays others vs us every battle, broke pact R1, killed us R4B1. KOR breaks truces, killed us R4B2, keeps spare deal w/ GER. JPN pays to hit us (R4B2 paid GER), count-out us R2B2."
+}

@@ -1,0 +1,17 @@
+{
+  "calls": [
+    {"t": 18.2, "text": "Iron Wall Final draws first blood! France are OUT, the league leaders gone first!"},
+    {"t": 27.3, "text": "Korea turn on America! The truce is torn up and Brazil are OUT!"},
+    {"t": 32.7, "text": "Liberty Bell V shrugs off the stun! The Americans are back in it!"},
+    {"t": 38.7, "text": "Liberty Bell V makes Korea pay! South Korea are OUT, the truce breaker goes down!"},
+    {"t": 48.4, "text": "Kaze-6 Fujin turns the turret on Bohrmeister! Germany are OUT!"},
+    {"t": 52.7, "text": "Kaze-6 Fujin loses the hover skirt! It's Japan and the USA, one on one!"},
+    {"t": 57.2, "text": "Kaze-6 Fujin finishes Liberty Bell V! USA are OUT! Japan win it!"}
+  ],
+  "wrap": [
+    "Japan came in bottom of the table and walk out the last bot standing: Kaze-6 Fujin's twin turret did the heavy lifting, most of it into Germany.",
+    "Korea tore up the American truce to take Brazil, and paid for it: Liberty Bell V has now finished South Korea in back-to-back battles.",
+    "Germany said they would stop opening in the scrum and work from cover. They survived the scrum, all right, then got warned for passivity and picked apart by Japan.",
+    "France still top the table, but America are closing, and the leaders have been knocked out in consecutive battles. Next time out, that crown is up for grabs."
+  ]
+}

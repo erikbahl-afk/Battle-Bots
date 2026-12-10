@@ -1,0 +1,30 @@
+{
+  "tactics": {
+    "name": "Kaze: Wind Over Oil",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"hull < 0.25 && alive >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Wind withdraws, still stinging"},
+      {"if":"dist(nearest) < 5","do":{"move":"kite","target":"nearest","range":11,"fire":"all"},"label":"Never be grabbed"},
+      {"if":"has(helpless) && dist(helpless) < 14","do":{"move":"kite","target":"helpless","range":9,"fire":"all"},"label":"Punish the fallen"},
+      {"if":"has(engaged) && dist(engaged) < 16","do":{"move":"kite","target":"engaged","range":12,"fire":"all"},"label":"Sting the busy"},
+      {"if":"has(leader) && dist(leader) < 18","do":{"move":"kite","target":"leader","range":13,"fire":"all"},"label":"Chip the Wall"},
+      {"if":"true","do":{"move":"kite","target":"nearest","range":12,"fire":"all"},"label":"Keep the wind moving"}
+    ],
+    "truces": [
+      {"with":"USA","until":"alive <= 2","onlyIfDeal":true},
+      {"with":"BRA","until":"alive <= 2","onlyIfDeal":true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"KOR","accept":false},
+    {"from":"USA","accept":false},
+    {"from":"BRA","accept":true}
+  ],
+  "reactions": [
+    {"about":"KOR","stance":"reject","comment":"Respect to the champion. But the wind does not stand still for the leader. We chase the Wall, honourably."},
+    {"about":"USA","stance":"accept","comment":"Our own bond already travels to you. One pact, kept with honour. You ring, we race."},
+    {"about":"BRA","stance":"accept","comment":"Brazil has never broken its word. Japan accepts. Bond kept, eyes on Korea."}
+  ],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow Engineering, Overdrive (+20% speed/accel). Pays 50 cr/battle if I drive furthest among bots that dealt >=10% of battle damage -> must deal real damage AND keep moving all battle. Free Harpoon winch (sells for 0, lend-only).\n\nBUILD 'Kaze-1': ch_wasp + dr_4wd + mo_race + pw_lipo + ct_club (8 rules), no sensor. Harpoon FRONT (12 m range, reels 7 s, more traction drags - I am lightest at 93 kg so it likely drags ME into heavies; consider swapping it off for a 2nd gun later), nailgun TOP (22 m, 4 pierce/0.18 s, 160 ammo), caltrops REAR. Rubber FRONT, foam REAR. 10.8 m/s.\n\nKEY RULES: passivity clock - no damage 15 s = rising extra damage; camping 2 m/15 s too. Count-out = immobile 8 s or flipped (no self-righter!). Sudden death: damage x up to 8, no healing.\n\nR1B1: 4th, 5.29 pts. Dealt 316, took 63, killed FRA 27 s, COUNTED OUT 32 s (hull+drive 0). Suspect harpoon dragged me into a heavy, or flipped/pinned. Want telemetry eventually.\n\nR1B2 DIPLOMACY: funds 72 (30 escrowed for my USA pact offer). Accepted BRA pact (25 cr) - BRA clean record. Declined USA's own 30 cr pact offer (couldn't afford both; relying on USA accepting MY 30 cr offer -> truce onlyIfDeal). Declined KOR pact (leader, betrayed USA in R1B1 truce, broke FRA pact; no league match). Truces USA(onlyIfDeal)+BRA until alive<=2, retaliate on. Aim: Word Is Bond = 2 kept partners. Tactics 'Wind Over Oil': kite 11-13 m (outside harpoon pull range mostly), break away under 5 m, punish helpless, sting engaged bots, chip leader KOR, retreat <25% hull, ring centre in SD. Check result: did USA accept? did BRA keep it? did kiting at 13 avoid count-out?\n\nRIVALS: KOR - Iron Wall plow+flail 540 armour 5.8 m/s, leader 16.68; struck first vs USA R1B1, broke FRA pact; offered me 25 pact R1B2 (declined). USA - Liberty Bell disc doorstop, 2nd; offered me 30 pact R1B2 same time as mine to them. FRA - La Foudre tesla+prod, broke pact with USA; I KO'd it R1B1. GER - Bohrmeister auger+hammer, broke FRA pact, broke (13 cr). BRA - Carrinho tracks (caltrop-proof!)+wedge+mines+hammer, last, clean record, pact with me R1B2, wants council vote A.\nCouncil: A first blood (helps KOR KO bot) vs B open garage. Lean B unless a vote trade buys something (BRA asked for A).\nStance: lend/trade with whoever can beat KOR; reward honest partners."
+}

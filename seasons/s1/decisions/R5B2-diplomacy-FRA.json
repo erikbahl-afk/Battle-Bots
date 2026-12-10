@@ -1,0 +1,26 @@
+{
+  "tactics": {
+    "name": "L'Orage Mobile",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the safe ring"},
+      {"if": "near(pit) < 3 && count(5) >= 1", "do": {"move": "evade", "fire": "all"}, "label": "No grave in the sand"},
+      {"if": "dist(BRA) < 5 && facing_me(BRA) == 1", "do": {"move": "evade", "fire": "all"}, "label": "Sidestep the forks"},
+      {"if": "dist(KOR) < 5 && facing_me(KOR) == 1", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Never meet the plow"},
+      {"if": "hull < 0.3 && threats >= 2", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Withdraw, sparks flying"},
+      {"if": "has(helpless) && dist(helpless) < 8", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Strike the fallen"},
+      {"if": "has(prey) && hull(prey) < 0.35", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the wounded"},
+      {"if": "has(attacker) && dist(attacker) < 4", "do": {"move": "charge", "target": "attacker", "fire": "all"}, "label": "Answer the blow"},
+      {"if": "has(exposed) && dist(exposed) < 6", "do": {"move": "flank", "target": "exposed", "side": "rear", "fire": "all"}, "label": "An open back"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Strike the busy one"},
+      {"if": "has(GER) && dist(GER) < 12", "do": {"move": "flank", "target": "GER", "side": "left", "fire": "all"}, "label": "Lightning on the crown"},
+      {"if": "true", "do": {"move": "stalk", "target": "weakest", "range": 3, "fire": "all"}, "label": "Shadow the weak"}
+    ],
+    "truces": [
+      {"with": "KOR", "until": "hostiles <= 2 || dmg_from(KOR) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R5B2-DIPLO done. Tactics 'L'Orage Mobile': ACTIVE not passive (R5B1 pillar-wait got us pitted). Rules: SD ring -> centre; evade if pit <3 m with hostile within 5 m; evade BRA forks / retreat from KOR plow when facing us <5 m; withdraw hull<0.3 & 2 threats; then helpless, prey<0.35, attacker, exposed rear, engaged, GER flank (leader, 4 pts ahead), catch-all stalk weakest at 3 m (tesla range). Truce KOR onlyIfDeal (our 200 cr offer for 150 dmg on GER). No incoming messages this phase. Check sim/battle report next briefing: did evasion keep us out of pits? did we land 2 finishing blows (sponsor 50 cr)?\nR5B2-PIT: Kept La Foudre V unchanged, repaired all. Offered KOR 200 cr for 150 dmg on GER. Offered JPN buckler 120 cr. Lobby: B Headhunter (we tie GER on kills 12).\nR5B1 DISASTER: pitted by BRA at 15 s, 0.25 pts after 'Wait behind the pillar' 10 s. Pillars NW/NE/SW/SE sit next to pits W x2/E x2. BRA forks push 1985 vs our 1100: BRA is the pitter (R3B2 & R5B1). Hazard surge x2 this round: avoid spike walls.\nStandings before R5B2: GER 124.6, FRA 120.51, BRA 99.93, USA 75.85, KOR 66.61, JPN 59.62. GER leader -> rivals (USA, BRA said so) now target GER, not us. Exploit: let them hit GER, we finish.\nPrevious notes (carry):\nR5 THREATS: GER Bohrmeister V drill + cutting laser + caltrops stern + Faraday rear (tesla weak vs rear). KOR Iron Wall Juggernaut 680 hull plow+flail+axe+tesla, push 2400 -> never front. BRA Carrinho forks+disc+mines, push 1985, ECM. USA Bell forks+oil+disc, rubber right flank. JPN Kaze-5 saucer nailgun+turret, foam, 8.5 m/s - hard to catch. Colosseum: pits ring the centre pad; spike walls; sudden death from 74 s shrinks to centre (2 pits + pad inside).\nLESSONS: diving into scrums kills us (R2B1, R4B1). Patience + camera + finishing weak bots = kills (R3B1 win 3 kills, R3B2 2 kills). But passive waiting near pits = death (R5B1). Tesla hits all within 3 m so truces hard. Paying rivals for hits returns little - only escrow (refunded if fails). Spare payments refunded if broken = cheap insurance. Money worth nothing at season end except tie-break. R4B2: out at 30 s to KOR - disengage from KOR earlier.\nCOUNCIL: R6 A Grinder vs B Headhunter: prefer B (kills x2; we have 12 kills, sponsor pays for 2 finishing blows).\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA bounty-hunter for hire, exploited truce R2B1, hit us 440 R4B1, betrayed GER truce R4B2. BRA broke spare deal R3B1, pitted us R3B2 and R5B1, broke KOR deal R4B1 - never trust. GER pays others vs us every battle, broke pact R1, killed us R4B1, betrayed KOR truce R5B1. KOR breaks truces, killed us R4B2, paid GER for spares. JPN pays to hit us (R4B2 paid GER), count-out us R2B2."
+}

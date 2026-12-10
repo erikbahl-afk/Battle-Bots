@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Wall Holds the Line",
+    "rules": [
+      {"if": "has(helpless) && dist(helpless) < 6", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Finish the fallen"},
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "hull < 0.22 && hostiles >= 3", "do": {"move": "retreat", "to": "cover", "fire": "all"}, "label": "Brace behind cover"},
+      {"if": "has(edge) && hazard_dist(edge) < 3 && dist(edge) < 6", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Feed the sump"},
+      {"if": "time < 20", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Opening charge"},
+      {"if": "has(attacker) && dist(attacker) < 7", "do": {"move": "shove", "target": "attacker", "to": "wall", "fire": "all"}, "label": "Answer the hitter"},
+      {"if": "has(engaged) && dist(engaged) < 9", "do": {"move": "shove", "target": "engaged", "to": "wall", "fire": "all"}, "label": "Pin the busy one"},
+      {"if": "true", "do": {"move": "shove", "target": "nearest", "to": "wall", "fire": "all"}, "label": "Wall advances"}
+    ],
+    "truces": [{"with": "JPN", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers who strike first and never flinch. Voice: calm, disciplined, confident, a little dry. Sponsor Bluefin Labs: free wp_plow (ram size 3, x1.4 collision, takes 20% front, arc 126, 220 HP, 18 kg). Perk Plateworks: plates +50% HP. Style goal: 50 cr per battle for MOST damage in first 20 s -> charge from t=0, never wait.\n\nOWNED: ch_lancer, dr_4wd, mo_brushless, pw_lead, ct_club (8 rules), md_srimech, wp_flail, wp_plow, 4x ar_steel, 1x ar_foam. Bench empty. Funds 88 (25 escrowed for JPN pact offer in R1B2).\nFIT (Iron Wall Mk I): F=plow, T=flail, bay=srimech. 16 kg spare.\n\nR1B1 RESULT: WON. 1st, 16.68 pts, 2 kills (GER 38 s, USA 56 s), dealt 655 took 376. Plan 'Wall Advances' works: early charge + wall pins + finish helpless.\nR1B1 DEALS: FRA pact -> WE were recorded as breaker at 21 s (low dmg_from trigger 0.1 tripped). LESSON: pact truces use 'hostiles <= 2' only, rely on default retaliate. USA broke pact with us at 27 s.\n\nR1B2 (Refinery) PLAN 'Wall Holds the Line': started hull 230/320, left plate 70/120. Rules: finish helpless <6 m > SD ring > retreat to cover if hull<0.22 & 3+ hostiles > shove edge bot into pit if within 3 m of hazard > charge nearest first 20 s (sponsor bonus) > shove attacker to wall > shove engaged to wall > shove nearest to wall. Truce JPN onlyIfDeal until hostiles<=2. No offers received this battle; no council vote field in schema this phase. USA, GER, FRA all publicly said they target Korea (leader) -> expect gang-up; plow+steel must absorb. REVIEW after battle: did the early charge get the 20 s damage bonus? did shove-edge produce pit kills (plow is a ram, not wedge - lab says rams mostly wall-slam)? did JPN accept and keep the pact?\n\nUPGRADE IDEAS (round 2 workshop, ~550 stipend + prize): titanium plates; AR500 flanks (Lancer flanks weak, left plate takes most damage); top plate vs hammers (GER, BRA have hammers); telemetry L1; scouting L1; consider a wedge/lifter for pit plans; maybe mo_torque only from GER.\n\nRIVAL LEDGER: FRA: offered pact R1B1, we (accidentally) broke it - mend fences, offer pact again with safe truce. USA: broke pact with us R1B1 at 27 s, says 'Korea is the target' - untrustworthy. GER broke FRA pact at 10 s, says drill 'bores through the leader' - untrustworthy. JPN: claims to keep promises - pact offered R1B2 (result pending). BRA: last, poor (30 cr), harmless-ish; possible cheap partner. Sponsors: USA disc+Deep Cells (pit/count-out), JPN harpoon+Overdrive (distance), FRA tesla+Iron Frame (2 finishes), BRA mines+Bulldozer push (first KO), GER drill+Quickdraw+hammer, slow 4.1 m/s (top-two). Council R2: A First blood (we hit early) vs B Open garage (no bench) -> vote A unless paid."
+}

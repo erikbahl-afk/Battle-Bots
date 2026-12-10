@@ -1,0 +1,161 @@
+{
+ "tactics": {
+  "name": "Geduld und Bohrer V",
+  "rules": [
+   {
+    "if": "hull < 0.33 && enemies >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all",
+     "face": "front"
+    },
+    "label": "Rueckzug: save the hull"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 6",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Punish the helpless"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Finish the wounded"
+   },
+   {
+    "if": "sd == 1 && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Ring discipline"
+   },
+   {
+    "if": "has(attacker) && dist(attacker) < 4",
+    "do": {
+     "move": "charge",
+     "target": "attacker",
+     "face": "front",
+     "fire": "all"
+    },
+    "label": "Answer the attacker nose-first"
+   },
+   {
+    "if": "time < 16 && hostiles >= 4",
+    "do": {
+     "move": "hold",
+     "to": "cover",
+     "fire": "all"
+    },
+    "label": "Geduld: wait in cover"
+   },
+   {
+    "if": "has(FRA) && fighting(FRA) && dist(FRA) < 12",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Drill France while busy"
+   },
+   {
+    "if": "has(BRA) && fighting(BRA) && dist(BRA) < 8",
+    "do": {
+     "move": "flank",
+     "target": "BRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Drill Brazil while busy"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Feed on a fight"
+   },
+   {
+    "if": "has(FRA) && time >= 16",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Hunt France"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "flank",
+     "target": "weakest",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Hunt the weakest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.05",
+    "retaliate": true
+   },
+   {
+    "with": "USA",
+    "until": "hostiles <= 2",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "JPN",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "USA",
+   "accept": true,
+   "part": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "accept",
+   "comment": "Agreed. The Wall stands while it keeps its plow off us. Touch us and the contract ends. Pünktlich and exact."
+  },
+  {
+   "about": "JPN",
+   "stance": "accept",
+   "comment": "Accepted. The drill already knows the way to La Foudre. Japan's money is welcome; Japan's turret should stay behind us."
+  },
+  {
+   "about": "USA",
+   "stance": "accept",
+   "comment": "Contract five. Same address: France. Liberty and Bohrmeister, the most reliable invoice in this league."
+  }
+ ],
+ "notes": "R1: B1 3rd (KO by KOR; we broke FRA pact - never again). B2 1st 20.67, 3 kills, patient cover+flank.\nR2: B1 6th 0.89 (KO by FRA 18 s; aggressive opener = scrum = death). B2 1st 17.19 with 'Geduld und Bohrer II' (cover until 16 s, ring discipline, retreat far hull<0.3, finish prey<0.35, answer attacker<4 m). Patient plan = 1st; aggressive opener = early KO.\nR3: bought sim_lab L1, ar_composite. B1 3rd 9.28, B2 5th 2.18 (KO BRA 19 s, entered weak). Paid USA 120 x2 for FRA dmg: delivered.\nR4 WORKSHOP: brushless, titanium x2, surge protector; mo_torque on bench. Council voted A. Solidarity fund (JPN/KOR +200).\nR4B1: Bohrmeister IV + GuB IV = 2nd, 26.7 pts, 3 KILLS (KOR, FRA, BRA), dealt 1077 took 859, KO by JPN 86 s. BEST BATTLE. FRA+BRA kills count for Giant Killer. Sims underrate this plan (predicted 6.27). USA delivered 440 on FRA for our 130.\nR4B2: entered hull 215/300, front 56/170. Offered USA 130 for 150 on FRA again; offered to sell mo_torque to USA 150. ACCEPTED all 3 offers (no escrow): KOR 50+25 to spare them (truce until hostiles<=2 or KOR hits >5%); JPN 90+45 and USA 120+50 each for 150 dmg on FRA. Plan GuB V (11 rules): retreat far hull<0.33, helpless, prey<0.35, ring, attacker<4 nose-first, cover <16 s, flank FRA/BRA when busy, engaged, hunt FRA, catch-all weakest. CHECK: KOR honoured? FRA bounties earned? sim report.\nPLAN: patient opener, hunt FRA/BRA when engaged/low. Never show faraday rear to BRA forks. Top-2 = 50 cr sponsor.\nR5 WORKSHOP IDEAS: telemetry L1 (300); pit crew L2 (500) - B2 always entered weak; re-AR500 front; anti-JPN answer (ranged or tougher sides).\nVOICE: German engineering - precise, disciplined, relentless. Short dry lines, occasional German word. Cool, respectful. We keep our word; contracts are invoices.\nCOUNCIL: FRA leads -> A. We lead -> B.\nRIVALS: USA pact-breaker but ALWAYS delivers paid dmg contracts; best hired gun vs FRA; now also pays us. KOR untrustworthy, buys B votes; Mk IV heavy plow+flail+coil, 520 hull. FRA hostile, pays others to hit us, betrayed BRA truce R3B1; drill+tesla, plays patient. JPN sometimes breaks pacts, pays for FRA dmg; Kaze-4 fast saucer killed us R4B1 - late threat. BRA close table rival, hires USA vs FRA, took spare-money from FRA (R3B1) and KOR (R4B1) and hit anyway; killed us R3B2."
+}

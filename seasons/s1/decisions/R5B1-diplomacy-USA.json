@@ -1,0 +1,190 @@
+{
+ "tactics": {
+  "name": "Liberty Toll: Colosseum",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back inside the ring"
+   },
+   {
+    "if": "hull < 0.25 && hostiles >= 3 && !sd",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Lick wounds"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 8",
+    "do": {
+     "move": "shove",
+     "target": "helpless",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Toll the helpless into the pit"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 4 && facing_me(FRA) && !fighting(FRA)",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Slip the drill"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 12 && hazard_dist(FRA) < 4 && !facing_me(FRA)",
+    "do": {
+     "move": "shove",
+     "target": "FRA",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Crown to the spikes"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 14 && (fighting(FRA) || behind(FRA))",
+    "do": {
+     "move": "shove",
+     "target": "FRA",
+     "to": "wall",
+     "fire": "all"
+    },
+    "label": "Pin the busy crown"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 10",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Hunt the crown's back"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 8 && hazard_dist(edge) < 3",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Edge bot over the brink"
+   },
+   {
+    "if": "time < 8 && hostiles >= 4",
+    "do": {
+     "move": "stalk",
+     "target": "engaged",
+     "range": 5,
+     "fire": "all"
+    },
+    "label": "Read the opening"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "shove",
+     "target": "engaged",
+     "to": "wall",
+     "fire": "all"
+    },
+    "label": "Crash the party"
+   },
+   {
+    "if": "has(exposed) && dist(exposed) < 8",
+    "do": {
+     "move": "shove",
+     "target": "exposed",
+     "to": "wall",
+     "fire": "all"
+    },
+    "label": "Open back to the wall"
+   },
+   {
+    "if": "sd",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "pit",
+     "fire": "all"
+    },
+    "label": "Last circle, last pit"
+   },
+   {
+    "if": "alive(FRA)",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Find the crown"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "wall",
+     "fire": "all"
+    },
+    "label": "Pin the nearest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "GER",
+    "until": "alive <= 2",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_oil": "count(5) >= 1 && angle(nearest) > 2"
+  }
+ },
+ "deals": [
+  {
+   "from": "GER",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "BRA",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "FRA",
+   "accept": false,
+   "part": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "GER",
+   "stance": "accept",
+   "comment": "Invoice accepted. The Bell rings for France, Germany pays the ringer. Full Power."
+  },
+  {
+   "about": "BRA",
+   "stance": "accept",
+   "comment": "Brazil always pays. La Foudre gets rung twice tonight."
+  },
+  {
+   "about": "FRA",
+   "stance": "reject",
+   "comment": "Fourth time asking, fourth time no. Team USA is not for sale. The crown comes to the wall."
+  }
+ ],
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, punchy. Our word is bond. Style: low-slung spinner-shover: disc hits, forks lift, oil slicks, shove/PIN bots into walls & hazards (Halcyon: 50 cr per pit/count-out finish). Brand: 'the Bell tolls for the crown' - league's paid FRA hunter.\n\nR5B1 DIPLOMACY: Accepted GER 150 cr + BRA 100 cr (each +50 league match) for 150 dmg to FRA - stacking contracts on the leader. Rejected FRA hush money (100) for the 4th time. Our offer to GER (150 for 150 to FRA) pending; truce GER onlyIfDeal until alive<=2 (do NOT strike GER while it holds - R4B2 betrayal mark). Tactics 'Liberty Toll': ring rule, retreat <25%, helpless->pits, slip FRA drill <4 m, shove FRA to spikes/walls when busy/turned, edge bots->hazards, crash fights, SD->final pit, pin nearest. Oil when bot behind (buckler not triggerable). Next: check FRA contracts paid, pit kills.\n\nR5B1 PIT (Colosseum: 6 pits N/centre x4/S around central repair pad, spike walls N & S 24 pierce/s DOUBLED by Hazard surge, flame vents NW/NE/SW/SE 29/s doubled, pillars at spawns; SD from 75 s to 4.2 m centre circle w/ 1 pit + pad by 113 s): kept Liberty Bell IV unchanged. Funds 1004 (150 escrow).\n\nR5 WORKSHOP: Bought pit_crew L3. Voted B (hazard surge). Sold Mild steel to KOR 40.\n\nR4B2 RESULT: 1st, 24.42 pts, 2 KILLS (KOR 48 s, GER 56 s). Dealt 1010: wall pin 741, disc 208. Took 663: electric 233, pierce 128. Waiting while others clash then finishing = works.\nR4B1: 6th, out 32 s to FRA - opening brawl near FRA = death.\n\nLESSONS: FRA finished us 5 times - never nose-to-nose within 3 m; pin her when busy/turned. Finish low-HP bots; wall pins are our best weapon. Electric is our biggest damage taken (teslas FRA/KOR). KOR now pushes 2281 N+ vs our 1100 - don't shove-war KOR head-on.\n\nCOUNCIL: B in R3/R4/R5. R6 choice: A Grinder (damage pool x2) vs B Headhunter (kills x2). FRA lobbies B (she lands finishers) -> lean A to deny the leader and reward our big damage totals; sell vote to highest bidder otherwise.\n\nSTANDINGS pre-R5B1: FRA 120.26, GER 97.26, BRA 86, USA 67.21, JPN 53.98, KOR 45.6. Mult x1.6 R5, ~x1.75 R6.\n\nDEALS HISTORY: R1B1 KOR pact broken by KOR; FRA broke pact R1B1. R1B2 JPN honored. R2B1 we broke JPN pacts (-40). R2B2 lent Ti to KOR (+60, returned). BRA paid 34/35, 60, 90, 120. GER paid 120,120,130. JPN paid 120. KOR paid 25+50 for B votes, 40 for Mild steel. Our 80 to GER refunded R3B2; paid GER 104/120 R4B2. Paid BRA 33/100 R4B1. Reliable payers: GER, BRA, JPN, KOR. FRA keeps offering hush money (rejected R3, R4, R4B2, R5B1). KOR broke BRA spare deal.\n\nRIVAL BUILDS (R5 announced): FRA 'La Foudre V' drill+tesla, Ti both flanks, shock prod at stern (don't sit on her rear too long either). GER 'Bohrmeister V' drill + cutting laser roof (16 m) + caltrops stern. BRA 'Carrinho V' forks+mines, Undercutter disc roof, jammer. KOR 'Iron Wall' Juggernaut 680 hull, plow, axe+coil roof, nanites. JPN 'Kaze-5' saucer nail gun+auto-turret, AR500 nose, 9.1 m/s."
+}

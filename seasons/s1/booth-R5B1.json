@@ -1,0 +1,17 @@
+{
+  "calls": [
+    {"t": 15.0, "text": "Carrinho V shoves La Foudre into the pit! France are OUT, Brazil draw first blood!"},
+    {"t": 20.3, "text": "Iron Wall Juggernaut flattens Carrinho V! Brazil are OUT, South Korea on the board!"},
+    {"t": 40.7, "text": "Bohrmeister drops Kaze-5, Iron Wall axes Liberty Bell! Japan AND USA are OUT!"},
+    {"t": 45.6, "text": "Bohrmeister V turns on its partner! Germany BETRAY South Korea! That truce is dead!"},
+    {"t": 65.3, "text": "Iron Wall is coming apart! Surge protector gone, aux battery gone!"},
+    {"t": 75.0, "text": "Sudden death! Overtime damage climbing, and Iron Wall is hanging on by bolts!"},
+    {"t": 81.3, "text": "Bohrmeister V finishes Iron Wall! South Korea are OUT! Germany are the last bot standing!"}
+  ],
+  "wrap": [
+    "Germany banked a paid truce while the field thinned, then turned on South Korea once the cash was safe. Cold, calculated, and it won the battle.",
+    "That cutting laser was Germany's stated lesson: damage from range, every second. It did most of the work tonight, and Bohrmeister V takes them top of the table.",
+    "South Korea promised to strike early and outlast. They won the early damage race, then got stripped part by part. The outlasting never came.",
+    "Korea keep paying Germany, and Germany keep knocking Korea out. Next battle, nobody shakes Germany's hand, and France sit right behind them in the standings."
+  ]
+}

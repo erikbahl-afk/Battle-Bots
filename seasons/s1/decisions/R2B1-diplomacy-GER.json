@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Hammerwerk",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Ring discipline"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Bore the helpless"},
+      {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Nanites work"},
+      {"if":"time < 12 && hostiles >= 4 && count(4) == 0","do":{"move":"hold","to":"cover","fire":"all"},"label":"Geduld"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"has(attacker) && dist(attacker) < 3.5 && hull > 0.45","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer in kind"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Open back"},
+      {"if":"has(engaged) && dist(engaged) < 11","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Join their fight"},
+      {"if":"hostiles >= 4 && time < 30","do":{"move":"stalk","target":"nearest","range":4,"fire":"all"},"label":"Shadow and wait"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Bohrer"}
+    ],
+    "truces": [{"with":"JPN","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R1 SUMMARY: R1B1 3rd 5.36 (KO by KOR 38 s, dealt 332 took 656; we broke FRA pact at 10 s - never again). R1B2 1st 20.67, 3 kills (JPN 11 s, BRA 56 s, USA 63 s), first blood. 'Geduld und Bohrer' plan WORKED: hold cover first 14 s to dodge KOR early plow, then flank engaged/exposed bots, drill at contact, retreat at hull<0.3 for nanites. Lead table 26.03 after R1; KOR 18.81, FRA 18.33, USA 16.17, BRA 6.49, JPN 6.17.\n\nR2 WORKSHOP: sold ct_club; bought ct_pro, ar_ar500, md_gyro, sn_cam, 2x ar_foam. pit_crew L1. Council B (Open garage now in force). 178 cr left (30 escrowed for JPN bond).\n\nR2B1-PIT (Foundry, x1.15): fielded 'Bohrmeister II' = doorstop, 4wd, torque, lipo, ct_pro, sn_cam; F drill, T hammer; armour F ar500, T faraday, Rr steel, L/R foam; bays repair+gyro. Bench EMPTY. Sent JPN pact 30 cr.\n\nR2B1-DIPLOMACY: no messages received. Plan 'Hammerwerk' (10 rules): 1 ring discipline (sd && ring_dist<2 -> centre), 2 charge helpless <7 m, 3 hull<0.3 retreat FAR (not 'repair' = centre crusher), 4 hold cover first 12 s unless someone within 4 m, 5 finish prey hull<0.35, 6 answer attacker <3.5 m if hull>0.45, 7 flank exposed <6, 8 flank engaged <11, 9 stalk nearest 4 m while 4+ hostiles & t<30, 10 flank weakest rear. Truce JPN onlyIfDeal until hostiles<=2. CHECK after battle: did JPN accept? did it hold? did retreat-to-far keep us alive? crusher hits on our faraday roof?\n\nFOUNDRY HAZARDS: crushers N/centre/S slam 81 kin to TOP (faraday weak vs kinetic); flame vents NW/W/E/SE 29 dmg/s; sudden death 74 s -> 4.7 m centre ring by 112 s (contains centre crusher + 2 blocks).\n\nTHREAT PICTURE R2: everyone says they are roofed against hammers. KOR openly 'moves toward the leader' (us) - plow charge bell-to-bell. USA hunts the leader, wedge+disc. FRA tesla+drill, nanites. BRA sticky wheels + forks to lift doorstops into flames. JPN pneumatic cannon, kiting. Expect focus fire on GER: survival and top-two (sponsor 50 cr) > kills.\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short dry lines; we bore through armour. Respectful but cool. We keep our word now.\n\nCOUNCIL R3 lobby: A soft plates (hurts armour-heavy KOR wall; our drill is AP) vs B early overtime. Lean A.\n\nIDEAS: telemetry upgrade to learn damage sources; ar_spiked front vs rammers; titanium/hardened roof vs crushers; scouting if funds allow; pact with BRA too (clean record).\n\nRIVAL TRACK RECORD: R1B1 all four pacts broke (USA broke KOR; GER broke FRA; FRA broke USA; KOR broke FRA + struck first in truce). R1B2: JPN-USA honoured, BRA-JPN honoured, FRA paid USA pro rata. JPN and BRA clean - best pact partners. USA hostile to leader. KOR untrustworthy (two breaks)."
+}

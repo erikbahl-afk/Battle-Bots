@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Breakwater",
+    "rules": [
+      {"if": "hull < 0.22 && hostiles >= 2", "do": {"move": "retreat", "to": "far", "face": "front", "fire": "all"}, "label": "Wall falls back"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Punish the fallen"},
+      {"if": "count(5) >= 3 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "face": "front", "fire": "all"}, "label": "Refuse the scrum"},
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Inside the ring"},
+      {"if": "has(engaged) && dist(engaged) < 11", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Hit the busy one"},
+      {"if": "has(exposed) && dist(exposed) < 7", "do": {"move": "charge", "target": "exposed", "fire": "all"}, "label": "Open back"},
+      {"if": "time < 6", "do": {"move": "stalk", "target": "nearest", "range": 5, "face": "front"}, "label": "Measure the field"},
+      {"if": "true", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Plow the weak"}
+    ],
+    "truces": [{"with": "USA", "until": "hostiles <= 2 || dmg_from(USA) > 0.05", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR3 WORKSHOP: sold lancer, bought ch_bastion 336, WON mo_twin. mo_brushless spare (offered to GER R3B2 pit for 130). 2nd ar_foam now on top (titanium returned to USA after R3B1).\nVENUE refinery (R3B2 Octane Works): pits N/W/E, flame vents N/W/centre/E, oil centre/SW/SE, slick grip 0.83. SD from 80 s to centre r5 by 118 s.\nCOUNCIL: vote B (solidarity: bottom two +200 cr) - we are last. R3B2 pit: offered USA 50 cr payment for vote B (truce onlyIfDeal with USA, ends if they hit us >5%).\nJPN md_repair loan request (R3B1) - not delivered/not shown; assume declined.\nPLOW FACT: wp_plow is a RAM (x1.4 collision, takes 20% frontal), NOT a wedge/lifter - shove-to-hazard plans won't pit anyone; use charges/flank.\n\nR3B2 BOT 'Iron Wall Mk III': hull 340/520 start, left plate 0 (exposed left side). Tactics 'Breakwater': stalk first 6 s, refuse 3+ crowd within 5 m, third-party engaged bots (flank any side), charge exposed/helpless, then prey; ring discipline in SD; retreat at hull<22%. Goal: survive past 20 s while still landing early damage for sponsor.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th 2.13. R2B1 5th 1.86. R2B2 4th 3.93. R3B1 6th 0.78 - KO by BRA at 20 s, took 943, dealt 243. Standings after R3B1: FRA 76.45, GER 53.39, BRA 45.59, USA 34.53, JPN 29.17, KOR 25.38 (last).\nLESSONS: Lancer too fragile. Damage contracts on rivals rarely pay (we did 6 dmg to FRA for JPN contract). Charging early into a crowd got us focused and KO'd at 20 s - avoid opening scrum; hull HP is what matters, plates get bypassed. Consider telemetry upgrade to learn damage sources (check R3B2 result of Breakwater vs R3B1 charge). Free contracts fine to accept.\n\nRIVALS: FRA leader, rich, drill+tesla, AR500 face, composite roof, nanites; struck first in BRA truce R3B1; KO'd JPN, GER, USA in R3B1. GER 2nd, slow drill+hammer, wins late; paid USA 120 for FRA dmg (honest). BRA KO machine, forks+hammer+mines, twin motor, KO'd us R2B1 and R3B1, broke truces, near broke (9 cr). USA broke pacts at 2 s twice - never trust USA pacts; cash deals honest (lent titanium); hit FRA for 431 R3B1. JPN cannon kiter, nanites/foam, funds anti-FRA contracts (paid us pro rata). Nobody messaged us R3B2.\nNEXT: R4 workshop - sell brushless if GER declined; fix the early-death problem (more hull, repair left plate); keep pressure on FRA with others; consider funding USA (best FRA damage dealer) to hit FRA."
+}

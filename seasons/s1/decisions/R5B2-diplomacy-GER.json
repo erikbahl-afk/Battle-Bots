@@ -1,0 +1,240 @@
+{
+ "tactics": {
+  "name": "Bohrer zuerst II",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "speed": 0.7,
+     "fire": "all"
+    },
+    "label": "Stay in the ring"
+   },
+   {
+    "if": "hull < 0.3 && hostiles >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Withdraw, laser on"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 7",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Bore the helpless"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Finish prey"
+   },
+   {
+    "if": "hull < 0.55 && threats == 0 && near(repair) < 6 && (sd || hostiles <= 3)",
+    "do": {
+     "move": "hold",
+     "to": "repair",
+     "fire": "all"
+    },
+    "label": "Pit stop on the pad"
+   },
+   {
+    "if": "time < 12 && hostiles >= 4",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Opening: laser only"
+   },
+   {
+    "if": "has(attacker) && dist(attacker) < 3.5 && hull > 0.45",
+    "do": {
+     "move": "charge",
+     "target": "attacker",
+     "face": "front",
+     "fire": "all"
+    },
+    "label": "Nose to nose"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 12",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "left",
+     "fire": "all"
+    },
+    "label": "Drill FRA flank, not the prod"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Feed on a fight"
+   },
+   {
+    "if": "alive(FRA)",
+    "do": {
+     "move": "stalk",
+     "target": "FRA",
+     "range": 9,
+     "fire": "all"
+    },
+    "label": "Find FRA"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "weakest",
+     "range": 7,
+     "fire": "all"
+    },
+    "label": "Laser the weakest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.04",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_caltrops": "dist(nearest) < 6 && angle(nearest) > 2"
+  }
+ },
+ "variants": [
+  {
+   "name": "Jagd auf Paris",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "speed": 0.7,
+      "fire": "all"
+     },
+     "label": "Stay in the ring"
+    },
+    {
+     "if": "hull < 0.3 && hostiles >= 3",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Withdraw, laser on"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 7",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Bore the helpless"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Finish prey"
+    },
+    {
+     "if": "has(attacker) && dist(attacker) < 3.5 && hull > 0.45",
+     "do": {
+      "move": "charge",
+      "target": "attacker",
+      "face": "front",
+      "fire": "all"
+     },
+     "label": "Nose to nose"
+    },
+    {
+     "if": "threats >= 2 && hull < 0.6",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Too crowded"
+    },
+    {
+     "if": "alive(FRA) && dist(FRA) < 7 && time > 10",
+     "do": {
+      "move": "flank",
+      "target": "FRA",
+      "side": "right",
+      "fire": "all"
+     },
+     "label": "Drill FRA"
+    },
+    {
+     "if": "alive(FRA)",
+     "do": {
+      "move": "stalk",
+      "target": "FRA",
+      "range": 8,
+      "fire": "all"
+     },
+     "label": "Laser on FRA"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 10",
+     "do": {
+      "move": "flank",
+      "target": "engaged",
+      "side": "rear",
+      "fire": "all"
+     },
+     "label": "Feed on a fight"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "target": "weakest",
+      "range": 7,
+      "fire": "all"
+     },
+     "label": "Laser the weakest"
+    }
+   ],
+   "truces": [
+    {
+     "with": "KOR",
+     "until": "hostiles <= 2 || dmg_from(KOR) > 0.04",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {
+    "wp_caltrops": "dist(nearest) < 6 && angle(nearest) > 2"
+   }
+  }
+ ],
+ "deals": [],
+ "reactions": [],
+ "notes": "R1-R3: broke FRA pact R1 (never again); aggressive openers = scrum = death; patient cover+flank wins; entering weak = bad result.\nR4: brushless, titanium x2, surge. B1 2nd 26.7, 3 KILLS, dealt 1077. KO by JPN 86 s. B2 2nd 14.99 (KO by USA 56 s, USA BROKE our truce). KOR paid 50 spare-money and we honoured (7 dmg). JPN+USA paid us pro rata for 131 dmg on FRA. Round 41.69.\nR5 WORKSHOP: sold hammer, steel, mo_torque. Bought cutting laser (16 m turret beam 18/s), caltrops, foam. pit_crew L2 + sim_lab L2. Council A.\nR5B1: 1st! 27.34 pts, 2 kills (JPN 40 s, KOR 81 s), dealt 1321 (BEST EVER), took 713. Sim lab picked 'Bohrer zuerst' (laser opener then flank-drill) avg 9.2 vs 'Laserlineal' kite 4.15 -> kite plan is weak, drill-flank works. KOR paid 25 spare; league logged GER as betrayer in KOR truce (ending truce then hitting = flag). FRA died 15 s to BRA pit. Now LEADER 124.6 vs FRA 120.51, BRA 99.93. As leader our deals get no league match.\nR5B2 PIT: entered hull 99, front AR500 destroyed, sensor destroyed, foam bottom 11. Same build. Repairs -> hull 239/300, front 130, bottom foam 11. Offered KOR 200 cr for 150 dmg on FRA. Bottom foam weak: AVOID saw slots W/E and undercutter discs (USA, BRA).\nR5B2 DIPLO: no messages received. Main 'Bohrer zuerst II' = R5B1 winner + repair-pad pit stop (hull<0.55, no threats, late) + answer attacker<3.5 m + flank FRA from LEFT side (avoid rear shock prod). Variant 'Jagd auf Paris': laser-stalk FRA at 8 m, drill only when <7 m after 10 s. KOR truce only if KOR accepted our 200 cr FRA contract. CHECK sim report: which won.\nPLAN: keep the crown. FRA is the only real threat (4 pts). Top-2 = 50 cr sponsor. Demolition Derby 150 cr - we likely lead round damage.\nR6 IDEAS: spend everything (money worthless at end); telemetry irrelevant. Points x1.75 in R6. Defend lead vs FRA/BRA: hire hitters on FRA (USA always delivers; KOR hungry). Fix bottom armour (foam 11) and front AR500.\nVOICE: German engineering - precise, disciplined, relentless. Short dry lines, occasional German word. Cool, respectful. We keep our word; contracts are invoices.\nCOUNCIL: we deal steady damage AND kills; A (Grinder, damage pool x2) suits our 1000+ dmg style. Prefer A while our damage leads; B only if kills lag.\nRIVALS: USA broke truce R4B2 but ALWAYS delivers paid dmg contracts and pays; publicly says 'Bell tolls for Germany' - expect USA to hunt us; hire, never trust a truce. KOR paid spare money twice; Juggernaut 680 hull plow+axe+coil+nanites, pushes into pits - keep away from pits near KOR; may resent R5B1 betrayal flag. FRA close 2nd, hostile, pays others to hit us, betrayed BRA R3B1; drill+tesla+rear shock prod (don't drill from behind into prod). JPN paid us honestly R4B2; fast saucer nailgun+turret, AR500 nose, says it stays far from our drill. BRA 3rd, takes spare-money and hits anyway; forks+mines+undercutter disc, pit-pusher (pitted FRA 15 s); pays anyone to hit us. Never show faraday rear to forks."
+}

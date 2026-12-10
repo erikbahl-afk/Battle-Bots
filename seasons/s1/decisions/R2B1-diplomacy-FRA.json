@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Orage de Forge",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"hull < 0.28 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Nanites, breathe"},
+      {"if":"has(helpless) && dist(helpless) < 9","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Coup de grace"},
+      {"if":"has(engaged) && dist(engaged) < 8","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third party strike"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Open back"},
+      {"if":"has(leader) && dist(leader) < 12 && time > 8","do":{"move":"flank","target":"leader","side":"rear","fire":"all"},"label":"Hunt the leader"},
+      {"if":"has(attacker)","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer the blow"},
+      {"if":"true","do":{"move":"flank","target":"nearest","side":"any","fire":"all"},"label":"Close in"}
+    ],
+    "truces": [{"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [{"from":"KOR","accept":false,"part":false}],
+  "reactions": [{"about":"KOR","stance":"reject","comment":"The coil does not ask passports. A pact we cannot keep is a lie; France prefers honest lightning. Hunt Germany anyway, we will meet there."}],
+  "notes": "R2B1-DIPLO (Foundry, x1.15). Funds 231 (60 escrowed for USA paid-hit offer vs GER 150 dmg; result after battle). Bot 'La Foudre II': Doorstop, 4wd, brushless, lipo, club(8 rules); front wp_drill, top wp_tesla; armour front rubber, rear steel, L/R titanium, top foam; bays battery + repair. Hull 300 (+12% Iron Frame), armour 560.\nDECISION: declined KOR pact (40 bond) - coil arcs anyone within 3 m so pacts break (we broke USA's R1B1 that way); KOR also broke pacts with us and USA in R1. Truce USA onlyIfDeal (if they accepted the GER contract).\nPLAN 'Orage de Forge': 1 SD go center; 2 retreat far hull<0.28 & 2+ threats; 3 charge helpless <9m (finishing blows: sponsor 50cr for 2+, Headhunter 150cr); 4 flank engaged <8m (third-party); 5 flank exposed rear <6m; 6 flank leader (GER) rear <12m after 8s; 7 charge attacker; 8 flank nearest. No sensor -> hull(x) reads 1, cannot target low-hull rivals; consider sensor L2 later for finishing.\nCHECK after battle: survival past 60s? kills count? did USA deliver on GER? Did 'engaged' third-party give finishing blows?\nFOUNDRY: flame vents NW/W/E/SE (29/s thermal, rubber nose weak to fire), crushers N/centre/S 8.5 s, SD 74 s to centre.\nR1 RECAP: R1B1 5th (first blood BRA, KO'd by JPN 27s). R1B2 3rd 11.78 (killed KOR 18s, KO'd by BRA 61s). Total 18.33, 3rd.\nCOUNCIL R3 lobby: lean B (early overtime, favours durable big hull - Iron Frame + nanites); A soft plates hurts our 560 armour, barely hurts GER.\nIDEAS LATER: telemetry L1 (300), sensor for hull reads, ct_pro (12 rules).\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest about what the coil does. Line: 'Come close, and the lights go out.'\nRIVALS: GER leader 26.03, Bohrmeister II (drill+hammer, now armoured flanks, gyro, sensor 12m), slow, broke pact with us R1B1 - main target. KOR Iron Wall Mk II plow+flail, claims insulated tail+roof; broke pacts with us AND USA; R2B1 offered pact vs GER - declined. USA Liberty Bell II wedge+top disc, titanium roof, lidar; partially delivered KOR paid hit (114/150); hired vs GER R2B1. JPN Kaze-2 fast, pneumatic cannon, roofed; kept pacts with USA/BRA. BRA Carrinho II forks+racing wheels, pushes into flames; killed us R1B2; kept pact with JPN."
+}

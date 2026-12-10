@@ -1,0 +1,15 @@
+{
+  "buy": [
+    {"part": "ch_saucer", "qty": 1},
+    {"part": "wp_turret", "qty": 1},
+    {"part": "md_ammo", "qty": 1},
+    {"part": "ar_titanium", "qty": 1},
+    {"part": "sn_lidar", "qty": 1}
+  ],
+  "sell": ["wp_cannon", "wp_caltrops"],
+  "upgrades": [],
+  "council": "B",
+  "statement": "The wind changes its shape, not its nature. Kaze-4 turns on a new axis: a swivelling storm that strikes while it runs. We keep our distance, and our word.",
+  "lesson": "We change to a 360-degree turret on a Saucer: Kaze can now fire while fleeing melee bots instead of turning to aim.",
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> orbit (distance) + real damage. Free Harpoon (sells 0; lend-only option).\n\nRESULTS: R1 6.17 (4th 5.29, 6th 0.88); R2 21.16 (2nd 8.67, 2nd 12.49 - orbit at range worked); R3 5.39 (R3B1 5th ko FRA: orbit too close, took 498 from drill/tesla; R3B2 4th, pit by BRA at 32 s, dealt only 154: cannon 89, nails 35). Score 32.72, 5th before R4.\nLESSONS: stay >9 m from FRA/GER/BRA melee. Kaze-3 damage too low: fixed-arc guns force me to face targets, which kills the kite. BRA shoves/forks into pits: watch pit edges, BRA has mines (lidar spots at 8 m).\n\nR4 WORKSHOP: built KAZE-4 concept. Bought Saucer (258), Twin auto-turret (258, 11 pierce /0.3 s, 20 m, 360 deg), Ammo rack (69, +60% ammo -> ~192 rounds), Titanium (226), Lidar (154). Sold cannon + caltrops. Planned bot: ch_saucer, dr_4wd, mo_race, pw_lipo, ct_club, sn_lidar; mounts top: wp_turret, front: wp_nailgun; armour front ar_titanium, rear ar_rubber (or foam), left/right/top/bottom ar_foam; bays md_repair, md_ammo. ~93 kg of 118 payload. Still own ch_wasp, harpoon spare.\nTACTICS IDEA: turret fires in any direction, so drive AWAY from closest melee bot while shooting; orbit at 13-16 m; ring rule first; retreat if hull<0.35; target weakest in range for kills (Giant Killer: kills on FRA/BRA/GER/USA pay 150 cr; FRA bounty).\nCOUNCIL R4: voted B (Solidarity: +200 cr to bottom two = JPN+KOR). Last council KOR/GER/FRA voted B.\n\nRIVALS: FRA - LEADER 97.9, funds 2019, La Foudre III Doorstop drill+tesla 3.2 m, AR500/Ti/composite, nanites; killed me R3B1. Never within 9 m. Broke own truce with BRA R3B1. GER - 3rd 55.57, slow Bohrmeister auger+hammer 3.5 m/s; killed me R1B2/R2B2; pays contracts in full. BRA - 2nd 74.97, Carrinho forks/mines/hammer 6.9 m/s, pitted me R3B2, struck first in truce with me R2B1. No pacts. USA - 41.22, Liberty Bell wedge+disc, broke pact R2B1 but pays contracts; hit FRA for 431 & 176 (my 120 cr contract paid off R3B2). KOR - last, Iron Wall Bastion plow+flail, weak hitter.\nTrust order: KOR (payments) > GER (payments) > USA (payments) > FRA > BRA.\nStance: chase FRA from range; league-enforced payment deals only; hiring USA vs FRA works."
+}

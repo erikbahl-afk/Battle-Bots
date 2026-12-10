@@ -1,0 +1,83 @@
+{
+ "build": {
+  "name": "Liberty Bell II",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": "sn_lidar",
+  "armor": {
+   "front": "ar_ar500",
+   "top": "ar_titanium",
+   "left": "ar_steel",
+   "right": "ar_rubber"
+  },
+  "mounts": {
+   "front": [
+    "wp_wedge"
+   ],
+   "top": [
+    "wp_disc"
+   ]
+  },
+  "bays": []
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 170
+  },
+  {
+   "slot": "drive",
+   "points": 30
+  },
+  {
+   "slot": "power",
+   "points": 17
+  },
+  {
+   "slot": "motor",
+   "points": 5
+  },
+  {
+   "slot": "controller",
+   "points": 2
+  },
+  {
+   "slot": "sensor",
+   "points": 9
+  },
+  {
+   "slot": "armor.front",
+   "points": 17
+  }
+ ],
+ "message": {
+  "to": "KOR",
+  "text": "Brazil leads now. Plow them into the flames. Vote A.",
+  "deal": {
+   "kind": "payment",
+   "amount": 25,
+   "condition": {
+    "type": "damage",
+    "target": "BRA",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": {
+  "to": "KOR",
+  "kind": "trade",
+  "give": [
+   "ct_club"
+  ],
+  "want": [],
+  "amount": 120,
+  "payer": "recipient"
+ },
+ "partNote": "Spare brain, fair price. Keep the Wall thinking.",
+ "statement": "Same Liberty Bell, patched hull, fresh legs. Brazil is running away with it, so we are paying the Wall to chase it. The disc still spins. Full Power.",
+ "lesson": "We keep the disc-and-wedge but stop meeting Brazil's forks nose-on: we flank, hit its bare sides, and shove it toward the crushers.",
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, short punchy lines, sporting, never whiny. Our word is bond. Style: low-slung spinner-shover: disc hits, wedge lifts, shove damaged/edge bots into pits/hazards (Halcyon: 50 cr per pit/count-out finish; hazards count). Bot: 'Liberty Bell II' (Doorstop, 4wd, brushless, lipo, neural 20 rules, lidar; wedge front, disc top; AR500 front, Ti top, steel left, rubber right, no rear).\n\nR2B1 RESULT: 3rd, 5.87 pts, KO by BRA at 40 s; dealt 331 took 509. 0 kills AGAIN (3 battles, 0 kills) - finishing is our big failure. Our truce with JPN broke at 2 s (both pacts, -40 bond, ledger says USA struck first) - the truce rule or an auto-attack rule hit JPN immediately: in next tactics make the truce rule the HIGHEST priority and exclude truce targets from every attack/shove rule. Also 'exploited' FRA truce. Rebuild trust with JPN. GER damage contract: only 27/150 (GER died 18 s). Hazard shoves: no finishes observed.\n\nR2B2 PIT: kept same build (no cash, open garage but nothing better owned). Repairs: hull +170 (->245), drive +30, power full, motor/controller/sensor full, front +17. Message to KOR: 25 cr for 150 dmg to BRA (leader, unmatched) + lobby vote A. PartDeal: offered ct_club to KOR for 120 cr (we need cash; bench spare). Plan for tactics: flank BRA (forks/AR500 front; Faraday left, NO right/rear plate -> hit its right/rear with disc), avoid nose-on with forks; finish low-hull bots for Headhunter; ring safety in SD from 76 s (final circle has 1 vent at centre - avoid it).\nCOUNCIL R3: lean A (soft plates) - hurts KOR/FRA armour walls, BRA has thin armour anyway; our disc is a hard hitter.\n\nSTANDINGS before R2B2: BRA 32.3 (funds 38), FRA 31.59 (221), GER 26.92 (178), USA 22.04 (35), KOR 20.67 (269), JPN 14.84 (202). R1 scores 16.17.\nDEALS HISTORY: R1B1 KOR pact -> we broke per ledger (incident log says KOR struck first). FRA broke pact with us R1B1. R1B2: JPN pact honored (+7), FRA paid 30/40 for KOR dmg. R2B1: we broke JPN pacts at 2 s (-40), FRA paid 10/60 for GER dmg. BRA betrayed JPN truce R2B1 (struck first). JPN broke BRA pact. Partners: FRA pays contracts; JPN was reliable but we burned them; BRA backstabs.\n\nFUTURE: pit_crew L1 owned. Telemetry L1 when cash allows (we lack damage sources). Consider buying lifter/flipper or tracks if finishes keep failing; md_hardener (KOR) vs FRA tesla.\n\nRIVALS: BRA Lumen 'Carrinho II' LEADER: racing wheels, Ti forks (gets under doorstops, carried us), mine layer rear, pneumatic hammer, AR500 front, Faraday left, foam top, no right/rear plate, 300 armour; killed 4 in R2B1 incl. us; wants first KO. FRA Saltmarsh 'La Foudre II' drill+tesla, rubber front, Ti flanks, nanites, rich (221). GER Corvid 'Bohrmeister II' auger+hammer, slow 3.6 m/s, gyro vs wedges, Faraday top, died first R2B1. KOR Bluefin 'Iron Wall Mk II' plow+flail, AR500 flanks, charges at bell, rich (269). JPN Tallow 'Kaze-2' fast 10.5 m/s pneumatic cannon+nail gun+caltrops, light armour, kiter."
+}

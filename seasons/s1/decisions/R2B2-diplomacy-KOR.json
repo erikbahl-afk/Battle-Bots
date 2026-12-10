@@ -1,0 +1,144 @@
+{
+ "tactics": {
+  "name": "Foundry Wall",
+  "rules": [
+   {
+    "if": "sd == 1 && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Hold the ring"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 6",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Punish the fallen"
+   },
+   {
+    "if": "hull < 0.35 && count(6) >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "face": "front",
+     "fire": "all"
+    },
+    "label": "Wall steps back"
+   },
+   {
+    "if": "alive(BRA) && dist(BRA) < 10",
+    "do": {
+     "move": "shove",
+     "target": "BRA",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Plow the leader into fire"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 7 && hazard_dist(edge) < 3",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Feed the vents"
+   },
+   {
+    "if": "time < 20 && has(engaged) && dist(engaged) < 12",
+    "do": {
+     "move": "charge",
+     "target": "engaged",
+     "fire": "all"
+    },
+    "label": "Join the first fight"
+   },
+   {
+    "if": "time < 10 && dist(nearest) > 5",
+    "do": {
+     "move": "hold",
+     "to": "spawn"
+    },
+    "label": "Let them commit"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "wall",
+     "fire": "all"
+    },
+    "label": "Pin to the wall"
+   }
+  ],
+  "truces": [
+   {
+    "with": "JPN",
+    "until": "hostiles <= 2 || dmg_from(JPN) > 0.08",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "JPN",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "JPN",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "USA",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "USA",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "FRA",
+   "accept": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "JPN",
+   "stance": "accept",
+   "comment": "Japan pays, Korea pushes. The leader is the target; the contract only makes it official."
+  },
+  {
+   "about": "JPN",
+   "stance": "reject",
+   "comment": "A harpoon is not the Wall's way. We keep our credits and our plow."
+  },
+  {
+   "about": "USA",
+   "stance": "accept",
+   "comment": "Enforced money from a team that breaks pacts. The league holds the purse, so we accept."
+  },
+  {
+   "about": "USA",
+   "stance": "reject",
+   "comment": "We already own a club link. A hundred twenty credits for a spare brain is not a fair price."
+  },
+  {
+   "about": "FRA",
+   "stance": "accept",
+   "comment": "Old grudges aside, Brazil leads. Seventy credits to plow Ginga into the flames is fair work."
+  }
+ ],
+ "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, strike first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nOWNED: ch_lancer, dr_4wd, mo_brushless, pw_lead, ct_club(8 rules), md_srimech, md_hardener, wp_plow, wp_flail, ar_steel, 2x ar_ar500 (one destroyed R2B1), ar_rubber, 2x ar_foam. pit_crew L1. Funds 269 pre-R2B2 (140 escrow: 80 our JPN hire + 60 USA titanium loan ask).\n\nR2B2 BOT Iron Wall Mk II: F plow, T flail; F steel, L rubber, R AR500, REAR NONE, T foam 38/60, B foam. Hull 250/320. Arena Ingot Works (vents W/centre/E, crushers W/E hit TOP).\nR2B2 PLAN 'Foundry Wall': SD ring > punish helpless<6 > retreat hull<0.35 & 2+ within 6 > shove BRA to hazard <10 m > shove edge bot into vent > t<20 charge engaged <12 m (sponsor early dmg, third-party) > t<10 hold spawn (let others commit) > shove nearest to wall. Truce JPN onlyIfDeal until hostiles<=2 or JPN dmg>8%.\nDEALS R2B2: ACCEPTED all BRA-damage contracts: JPN 60 (+30 match), USA 25 (+12), FRA 70 (+35) -> each needs 150 dmg to BRA, pro rata. Our own offer JPN 80 cr for 150 dmg to BRA pending. DECLINED JPN harpoon loan (30 cr) and USA club-link trade (120 cr, we own one).\nCOUNCIL R3: vote B (Early overtime); A Soft plates guts Plateworks. (No vote field in R2B2 diplomacy schema.)\n\nRESULTS: R1B1 WON 16.68 (2 kills). R1B2 5th 2.13 KO 18 s FRA. R2B1 5th 1.86 KO 21 s BRA (dealt 186, took 672). After R2B1: 5th 20.67; BRA 32.3 (5 kills, 38 cr), FRA 31.59, GER 26.92, USA 22.04, JPN 14.84.\nLESSONS: t=0 charge into the middle got us focused and killed ~20 s twice. Join fights already happening. Meet BRA forks plow-first, never flank-on. Whole league is paying to hit BRA: everyone funds the anti-leader push; check whether it worked.\n\nUPGRADES R3 workshop: telemetry L1 (300), titanium top, rear plate (no rear armour now!), ct_pro/ct_mil, scouting L1.\n\nRIVALS: BRA leader, KO machine (killed 4 R2B1 incl us), struck first in JPN truce R2B1; broke (38 cr). Main target. FRA: we broke their R1B1 pact by accident; paid USA to hit us R1, KO'd us R1B2; now pays us 70 to hit BRA. Tesla+drill, Ti flanks, nanites. USA: broke our R1B1 pact and JPN pacts R2B1 at 2 s - never trust pacts; enforced cash deals ok; poor (35 cr); tried to sell us a club link for 120. GER: 3rd, broke FRA pact R1B1, drill+hammer, slow, gyro. JPN: kept R1 pacts, broke BRA pact R2B1; pays us 60 to hit BRA; offered harpoon loan twice (declined); cannon kiter. Pitch: 'Brazil leads, not Korea.'"
+}

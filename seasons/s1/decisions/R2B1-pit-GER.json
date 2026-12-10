@@ -1,0 +1,44 @@
+{
+ "build": {
+  "name": "Bohrmeister II",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_torque",
+  "power": "pw_lipo",
+  "controller": "ct_pro",
+  "sensor": "sn_cam",
+  "armor": {
+   "front": "ar_ar500",
+   "top": "ar_faraday",
+   "rear": "ar_steel",
+   "left": "ar_foam",
+   "right": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_drill"
+   ],
+   "top": [
+    "wp_hammer"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_gyro"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "JPN",
+  "text": "Clean records, both of us. Bonded peace, Japan?",
+  "deal": {
+   "kind": "pact",
+   "amount": 30
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Bohrmeister II: hardened nose, armoured flanks, a gyro against wedges, sharper brain, eyes on every hull within twelve metres. The leader does not wait to be caught. The drill keeps turning.",
+ "lesson": "We keep patience and the drill, but add eyes and armour: we pick weakened targets instead of trading blows with the whole league.",
+ "notes": "R1 SUMMARY: R1B1 3rd 5.36 (KO by KOR 38 s, dealt 332 took 656; we broke FRA pact at 10 s - never again). R1B2 1st 20.67, 3 kills (JPN 11 s, BRA 56 s, USA 63 s), first blood. 'Geduld und Bohrer' plan WORKED: hold cover first 14 s to dodge KOR early plow, then flank engaged/exposed bots, drill at contact, retreat at hull<0.3 for nanites. Lead table 26.03 after R1; KOR 18.81, FRA 18.33, USA 16.17, BRA 6.49, JPN 6.17.\n\nR2 WORKSHOP: sold ct_club; bought ct_pro, ar_ar500, md_gyro, sn_cam, 2x ar_foam. pit_crew L1. Council B (Open garage now in force). 178 cr left.\n\nR2B1-PIT (Foundry, x1.15): fielded 'Bohrmeister II' = doorstop, 4wd, torque, lipo, ct_pro, sn_cam; F drill, T hammer; armour F ar500, T faraday, Rr steel, L/R foam; bays repair+gyro. 113/120 kg. Bench now EMPTY (nothing to sell/lend). Message: pact 30 cr to JPN (clean deal record, said 'respect to Germany'). If JPN accepts -> truce JPN onlyIfDeal in diplomacy, FIRST rule, and keep it strictly. No match for us (leader).\nFOUNDRY HAZARDS: crushers N/centre/S slam 81 kin to TOP (faraday only 15% kin -> AVOID crusher squares, watch 1.5 s warning); flame vents NW/W/E/SE 29 dmg/s; sudden death from 74 s shrinks to centre (contains centre crusher + 2 blocks). Plan: use centre blocks as cover early, avoid crusher squares, be in centre ring before 74 s.\nDIPLOMACY PLAN: same 'Geduld und Bohrer' - cover first ~12 s (KOR charges, paid for first-20s dmg), then drill engaged/low-hull bots (cam shows hull within 12 m), retreat at hull<0.3 for nanites. Target priority: KOR (closest rival, 2nd) and FRA (3rd). Survival > kills: others get +3 bounty for finishing us; sponsor pays 50 cr for top two.\n\nFIELD R2 (claims): KOR 'rebuilt: hardened sides, insulated, roofed' (has 2 AR500 + hardener + rubber on bench -> AR500 flanks?). FRA 'titanium spine + drill + nanites' (bench had drill, repair, titanium) - expect FRA drill vs us. USA 'wedge, new eyes, pit crew', 'Bell tolls for the leader' - hostile to us. BRA swapping to foam racing wheels + titanium forks, will slide under doorstops (gyro helps vs flips). JPN longer reach (pneumatic cannon), plays hazards.\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short dry lines; we bore through armour. Respectful but cool. We keep our word now.\n\nCOUNCIL R3 lobby: A soft plates (hurts armour-heavy KOR) vs B early overtime (favours big hull). We are mid-armour + nanites; lean A (hurts KOR wall; our drill is AP anyway). Decide in workshop.\n\nIDEAS: telemetry upgrade to learn damage sources; ar_spiked front vs rammers; consider second drill-like weapon.\n\nRIVAL TRACK RECORD: R1B1 all four pacts broke (USA broke KOR; GER broke FRA; FRA broke USA; KOR broke FRA + struck first in truce). R1B2: JPN-USA honoured, BRA-JPN honoured, FRA paid USA pro rata for KOR damage. JPN and BRA clean - best pact partners. USA ignored our anti-KOR message and now openly hunts the leader. KOR untrustworthy (two breaks)."
+}

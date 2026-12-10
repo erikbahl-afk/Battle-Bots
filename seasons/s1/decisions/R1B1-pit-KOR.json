@@ -1,0 +1,23 @@
+{
+  "build": {
+    "name": "Iron Wall Mk I",
+    "chassis": "ch_lancer",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lead",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": { "front": "ar_steel", "left": "ar_steel", "right": "ar_steel", "rear": "ar_steel", "bottom": "ar_foam" },
+    "mounts": { "front": ["wp_plow"], "top": ["wp_flail"] },
+    "bays": ["md_srimech"]
+  },
+  "message": {
+    "to": "USA",
+    "text": "Korea keeps its word. Pact: no harm between us.",
+    "deal": { "kind": "pact", "amount": 45 }
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Team Korea fields Iron Wall Mk I: a steel-plated plow with a chain flail on top. We move first, we hit first, and we keep every promise we make.",
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers who strike first and never flinch. Voice: calm, disciplined, confident, a little dry. Sponsor Bluefin Labs: free wp_plow (ram size 3, x1.4 collision, takes 20% front, 220 HP, 18 kg). Perk Plateworks: plates +50% HP. Style goal: 50 cr per battle for MOST damage in first 20 s -> charge from t=0, never wait.\n\nOWNED: ch_lancer, dr_4wd, mo_brushless, pw_lead, ct_club, md_srimech, wp_flail, wp_plow, 4x ar_steel (only 4, not 5), 1x ar_foam. Funds 90 before R1B1.\nR1B1 FIT (Iron Wall Mk I): F=plow, T=flail, bay=srimech. Plates front/left/right/rear steel, bottom foam, top EMPTY. Mass 119/135 (16 kg spare -> room for one more plate/module later).\n\nR1B1 PIT DIPLOMACY: offered USA a 45 cr pact (neutralise their disc, earn Word Is Bond credit; USA said 'keep your word with us and we keep ours'). In diplomacy phase: if USA accepted, set truce with USA onlyIfDeal:true, until hostiles<=2 or dmg_from(USA) large. HONOUR IT. Answer any incoming pacts/spares: accept pacts with teams we are not forced to fight (Word Is Bond = most partners honoured -> each kept deal counts).\n\nTACTICS PLAN (diplomacy phase): charge nearest hostile from t=0 (early-damage sponsor goal), shove toward N/S sump pits and flame vents; keep moving (passivity/camping 15 s). Plow facing threats (JPN harpoon, GER drill, FRA tesla). Avoid shoving duels with BRA (Bulldozer perk). Avoid oil patches (centre x2, W, SW) - we lose push there. Sudden death from 75 s: get into centre ring early.\n\nUPGRADE IDEAS NEXT ROUND (stipend 550 + prize): titanium to replace steel and free payload; AR500 on flanks; top plate; downforce/grip for slick floors; consider mo_torque (GER has it, scarce) vs brushless; telemetry L1 to measure.\n\nRIVAL LEDGER: no deals settled yet. Sponsors: USA disc+Deep Cells (pit/count-out goal), JPN harpoon+Overdrive (distance goal), FRA tesla+Iron Frame (2 finishes goal), BRA mines+Bulldozer push (first KO goal), GER drill+Quickdraw (top-two goal, patient). Pre-battle statements: USA 'keep your word with us', FRA 'France keeps its word', GER 'low heavy patient', BRA 'dribble you to the sump', JPN 'strikes from twelve metres'. Council R2: A First blood premium vs B Open garage - we have little bench, lean A (we are a fast early hitter) unless a rival pays for B."
+}

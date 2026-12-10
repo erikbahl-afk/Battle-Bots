@@ -1,0 +1,17 @@
+{
+  "calls": [
+    {"t": 8.3, "text": "Iron Wall Mk I shrugs off the stun! Korea still standing in the opening scrap!"},
+    {"t": 11.5, "text": "Bohrmeister drills Kaze-1! Japan are OUT, and Germany draw first blood!"},
+    {"t": 17.7, "text": "La Foudre's coil fries Iron Wall! Korea are OUT!"},
+    {"t": 23.1, "text": "Bohrmeister shrugs off a stun, and that truce with the USA is already torn up!"},
+    {"t": 26.3, "text": "Carrinho warned for passivity! Brazil waiting, waiting, just like they promised!"},
+    {"t": 55.8, "text": "Bohrmeister batters Carrinho! Brazil are OUT! That's two for Germany!"},
+    {"t": 63.0, "text": "La Foudre's gone, now Liberty Bell falls! Bohrmeister stands alone! Germany win it!"}
+  ],
+  "wrap": [
+    "Germany said a stalled bot scores nothing and a moving one drills. Bohrmeister never stopped moving, and finished three bots to prove it.",
+    "Last time out, nobody could keep a promise. Today the pacts held, France and Germany let their American truces go, and Liberty Bell paid for it.",
+    "Brazil got the patient waiting game they planned, took a passivity warning for it, and still landed the blow that ended France's afternoon.",
+    "Korea knocked Germany out in the opener. Now Germany top the table with Korea right behind, and that rematch has a real edge to it."
+  ]
+}

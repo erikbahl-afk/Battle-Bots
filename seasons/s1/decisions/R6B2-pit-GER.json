@@ -1,0 +1,22 @@
+{
+  "build": {"name":"Bohrmeister VI","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_brushless","power":"pw_lipo","controller":"ct_pro","sensor":"sn_cam","armor":{"front":"ar_ar500","rear":"ar_faraday","left":"ar_titanium","right":"ar_titanium","top":"ar_composite","bottom":"ar_titanium"},"mounts":{"front":["wp_drill"],"top":["wp_laser"],"rear":["wp_caltrops"]},"bays":["md_repair","md_hardener"]},
+  "repairs": [
+    {"slot":"hull","points":225},
+    {"slot":"armor.top","points":96},
+    {"slot":"armor.left","points":58},
+    {"slot":"armor.front","points":34},
+    {"slot":"drive","points":32},
+    {"slot":"sensor","points":23},
+    {"slot":"armor.right","points":13},
+    {"slot":"controller","points":4},
+    {"slot":"armor.rear","points":4},
+    {"slot":"mount.front.0","points":4},
+    {"slot":"mount.rear.0","points":3}
+  ],
+  "message": {"to":"KOR","text":"France leads. Your coils, our laser. Same target again.","deal":null},
+  "partDeal": {"to":"KOR","kind":"trade","give":["ar_foam"],"want":[],"amount":80,"payer":"recipient"},
+  "partNote": "Spare foam for your belly. Fair price, German quality.",
+  "statement": "Bohrmeister VI returns fully restored: full hull, new roof for the presses. Same machine, sharper discipline. One battle, one target: the top two.",
+  "lesson": "We keep the build but stop opening in the scrum: laser from cover first, drill only on a busy, wounded target.",
+  "notes": "R1-R3: broke FRA pact R1 (never again); aggressive openers = scrum = death; patient cover+flank wins; entering weak = bad result.\nR4: brushless, titanium x2, surge. B1 2nd 26.7 3 kills dealt 1077. B2 2nd (USA broke truce). Round 41.69.\nR5: laser+caltrops+foam. B1 1st 27.34, dealt 1321 (sim pick 'Bohrer zuerst' laser opener then flank-drill). B2 3rd 11.3, entered hull 239, KO by USA 51 s. Round 38.64.\nR6 WORKSHOP: pit_crew L3 + sim_lab L3 + 3rd titanium. Council GRINDER (damage pool doubled) -> steady damage is king.\nR6B1: 6th, 2.26 pts, KO by FRA at 21 s (dealt 289, took 615). Opener got us caught early - too close too soon. Sim: 'Bohrer zuerst III' 5.35 avg = 'Presswerk' 5.35 > 'Fliessband' 4.44. KOR delivered our 140 cr FRA contract (238 dmg). KOR struck first in our R6B1 truce (exploited). Standings after R6B1: FRA 158.11, GER 138.16, USA 134.66, BRA 119.88.\nR6B2 PIT: no build change; spent all 500 pit pts repairing (hull 75->300, top composite full for crushers 96 kin top). 7 cr, no deal possible. Offered KOR foam for 80 cr. Message KOR to target FRA. Arena Tool and Die Hall: crushers x2 centre (top), saws W/E (bottom), turntables SW/SE, belts 2.9 m/s; surge ~1:25; sudden death 70 s -> centre r4.5 by 113 s.\nPLAN B2: need ~20 pts more than FRA - must win/2nd and beat FRA. Stay back early, laser from range behind barriers, avoid centre crushers until sudden death, drill wounded bots late. Top-two = +50 cr sponsor.\nVOICE: German engineering - precise, disciplined, relentless. Short dry lines, occasional German word. Cool, respectful. We keep our word; contracts are invoices.\nRIVALS: USA broke truce R4B2 but delivers paid dmg contracts; hunts us; never trust a truce. KOR delivers paid contracts (R5B2, R6B1) but exploits truces (FRA, BRA R5B2; GER R6B1). FRA leader, hostile, KO'd us R2B1,R3B1,R6B1; drill+tesla+rear shock prod. JPN paid honestly R4B2; hover saucer, ceramic vs laser. BRA takes spare-money and hits anyway; forks+caltrops+disc. Never show faraday rear to forks/discs."
+}

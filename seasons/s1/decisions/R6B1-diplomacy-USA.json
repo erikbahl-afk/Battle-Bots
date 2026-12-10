@@ -1,0 +1,359 @@
+{
+ "tactics": {
+  "name": "Liberty Bell: Tool and Die",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back inside the ring"
+   },
+   {
+    "if": "hull < 0.22 && hostiles >= 3 && !sd",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Lick wounds"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 8",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Toll the helpless"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 3.5 && facing_me(FRA) && !fighting(FRA)",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Slip the French drill"
+   },
+   {
+    "if": "alive(GER) && dist(GER) < 3.5 && facing_me(GER) && !fighting(GER) && hull < 0.6",
+    "do": {
+     "move": "flank",
+     "target": "GER",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Slip the German drill"
+   },
+   {
+    "if": "alive(KOR) && dist(KOR) < 4 && facing_me(KOR) && !truce(KOR)",
+    "do": {
+     "move": "flank",
+     "target": "KOR",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Dodge the Juggernaut"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 9 && hazard_dist(FRA) < 3 && !facing_me(FRA)",
+    "do": {
+     "move": "shove",
+     "target": "FRA",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Crown to the press"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 7 && hazard_dist(edge) < 2.5",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Belt them to the press"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.35",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Finish the wounded"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 10 && (fighting(FRA) || behind(FRA))",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Ring the French Bell"
+   },
+   {
+    "if": "time < 10 && count(6) == 0",
+    "do": {
+     "move": "hold",
+     "to": "spawn",
+     "fire": "all"
+    },
+    "label": "Read the opening"
+   },
+   {
+    "if": "has(exposed) && dist(exposed) < 7",
+    "do": {
+     "move": "charge",
+     "target": "exposed",
+     "fire": "all"
+    },
+    "label": "Hit them in the back"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 12 && dmg_to(FRA) < 0.5 && time > 20",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "left",
+     "fire": "all"
+    },
+    "label": "Hunt the crown"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "shove",
+     "target": "engaged",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Crash the party"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "wall",
+     "fire": "all"
+    },
+    "label": "Pin the nearest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.08",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {},
+  "variants": [
+   {
+    "name": "Liberty Bell: Crown Hunt",
+    "rules": [
+     {
+      "if": "sd && ring_dist < 1.5",
+      "do": {
+       "move": "goto",
+       "to": "center",
+       "fire": "all"
+      },
+      "label": "Back inside the ring"
+     },
+     {
+      "if": "hull < 0.22 && hostiles >= 3 && !sd",
+      "do": {
+       "move": "retreat",
+       "to": "far",
+       "fire": "all"
+      },
+      "label": "Lick wounds"
+     },
+     {
+      "if": "has(helpless) && dist(helpless) < 8",
+      "do": {
+       "move": "charge",
+       "target": "helpless",
+       "fire": "all"
+      },
+      "label": "Toll the helpless"
+     },
+     {
+      "if": "alive(FRA) && dist(FRA) < 3.5 && facing_me(FRA) && !fighting(FRA)",
+      "do": {
+       "move": "flank",
+       "target": "FRA",
+       "side": "any",
+       "fire": "all"
+      },
+      "label": "Slip the French drill"
+     },
+     {
+      "if": "alive(GER) && dist(GER) < 3.5 && facing_me(GER) && !fighting(GER) && hull < 0.6",
+      "do": {
+       "move": "flank",
+       "target": "GER",
+       "side": "any",
+       "fire": "all"
+      },
+      "label": "Slip the German drill"
+     },
+     {
+      "if": "alive(KOR) && dist(KOR) < 4 && facing_me(KOR) && !truce(KOR)",
+      "do": {
+       "move": "flank",
+       "target": "KOR",
+       "side": "any",
+       "fire": "all"
+      },
+      "label": "Dodge the Juggernaut"
+     },
+     {
+      "if": "alive(FRA) && dist(FRA) < 9 && hazard_dist(FRA) < 3 && !facing_me(FRA)",
+      "do": {
+       "move": "shove",
+       "target": "FRA",
+       "to": "hazard",
+       "fire": "all"
+      },
+      "label": "Crown to the press"
+     },
+     {
+      "if": "has(edge) && dist(edge) < 7 && hazard_dist(edge) < 2.5",
+      "do": {
+       "move": "shove",
+       "target": "edge",
+       "to": "hazard",
+       "fire": "all"
+      },
+      "label": "Belt them to the press"
+     },
+     {
+      "if": "has(prey) && hull(prey) < 0.35",
+      "do": {
+       "move": "charge",
+       "target": "prey",
+       "fire": "all"
+      },
+      "label": "Finish the wounded"
+     },
+     {
+      "if": "alive(FRA) && dist(FRA) < 14 && (fighting(FRA) || behind(FRA))",
+      "do": {
+       "move": "flank",
+       "target": "FRA",
+       "side": "rear",
+       "fire": "all"
+      },
+      "label": "Ring the French Bell"
+     },
+     {
+      "if": "has(exposed) && dist(exposed) < 7",
+      "do": {
+       "move": "charge",
+       "target": "exposed",
+       "fire": "all"
+      },
+      "label": "Hit them in the back"
+     },
+     {
+      "if": "alive(FRA) && dmg_to(FRA) < 0.6 && dist(FRA) < 18",
+      "do": {
+       "move": "flank",
+       "target": "FRA",
+       "side": "left",
+       "fire": "all"
+      },
+      "label": "Hunt the crown"
+     },
+     {
+      "if": "has(engaged) && dist(engaged) < 10",
+      "do": {
+       "move": "shove",
+       "target": "engaged",
+       "to": "hazard",
+       "fire": "all"
+      },
+      "label": "Crash the party"
+     },
+     {
+      "if": "true",
+      "do": {
+       "move": "shove",
+       "target": "nearest",
+       "to": "wall",
+       "fire": "all"
+      },
+      "label": "Pin the nearest"
+     }
+    ],
+    "truces": [
+     {
+      "with": "KOR",
+      "until": "hostiles <= 2 || dmg_from(KOR) > 0.08",
+      "onlyIfDeal": true
+     }
+    ],
+    "modules": {}
+   }
+  ]
+ },
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "BRA",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "BRA",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "JPN",
+   "accept": false,
+   "part": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "accept",
+   "comment": "The Bell tolls for the crown either way. Pay up when the French plates hit the floor."
+  },
+  {
+   "about": "JPN",
+   "stance": "reject",
+   "comment": "Generous, but every mount on the Bell is spoken for. No room for a winch."
+  },
+  {
+   "about": "FRA",
+   "stance": "reject",
+   "comment": "Nice try, France. Leaders get rung first. Full Power."
+  },
+  {
+   "about": "BRA",
+   "stance": "accept",
+   "comment": "Double contract on France, accepted. The Bell rings twice."
+  },
+  {
+   "about": "BRA",
+   "stance": "reject",
+   "comment": "Hammer trade declined, no free mount. The France bounty stands and the Bell delivers."
+  }
+ ],
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Style: low-slung Doorstop spinner-shover: disc hits, forks lift, oil slicks, shove/PIN bots into walls & hazards (Halcyon 50cr per pit/countout finish). Brand: 'the Bell tolls for the crown'.\n\nR6 WORKSHOP (final round, x1.75): bought 2x Ti (top/right). sim_lab L2, scouting L1. Voted Grinder.\nSTANDINGS pre-R6: FRA 142.6, GER 135.9, BRA 116.3, USA 97.9, KOR 68.3, JPN 62.8. Target: catch BRA (18 ahead). Bounty on FRA/GER.\n\nR6B1-DIPLOMACY: Accepted 2 FRA bounties (KOR 250, BRA 200; each +50 league match) = up to 550 cr for 150 dmg to FRA. Declined JPN harpoon loan (40cr) and BRA pneumatic hammer trade (110cr) - no free mount. FRA asked us to hit GER instead ('we won't interfere') - rejected. Our own offer to KOR: 300 cr for 150 dmg on BRA (truce KOR onlyIfDeal).\nTACTICS R6B1: main 'Tool and Die' (brief spawn hold <10s, flank FRA rear when busy, shove FRA/edge bots into crushers/saws, finish prey, pin nearest to wall) + variant 'Crown Hunt' (FRA focus from start). Sim lab picks best. Check report next briefing for which won and FRA damage dealt.\nSCOUTED R6B1: JPN 'Kaze-6 Fujin' hover skirt 10.1 m/s, nail gun + turret. BRA 'Carrinho VI' forks+caltrops+disc, 1960 N, 500 armour (foam top/rear - crusher prey).\n\nR5B2: 2nd 22.09, GER kill, disc 527 + spike wall 302: shove-to-hazard WORKS. R5B1: 3rd ko by KOR. R4B2: 1st wall pins. R4B1: 6th opening brawl near FRA = death.\nLESSONS: FRA finished us 5 times, KOR twice - never nose-to-nose within 3 m of drill/plow; pin when busy/turned. Hazards/walls best weapon. Must engage by mid-fight.\n\nDEALS HISTORY: KOR broke R1 pact, exploited FRA/BRA truces R5B2 but delivered GER's bounty on FRA; KOR keeps hiring us vs FRA. FRA broke pact R1B1; hush money rejected repeatedly. JPN honored R1B2, keeps offering parts. We broke JPN pacts R2B1, struck GER in R4B2 truce. GER broke KOR truce R5B1. Reliable payers: GER, BRA, JPN, KOR. BRA paid us 120 R4B2.\n\nBUILDS: FRA 'La Foudre' drill+tesla, prod stern, 780 armour, holds centre. GER 'Bohrmeister VI' drill+laser+caltrops, Ti belly. KOR 'Iron Wall' juggernaut plow/flail/axe/2 coils, 2400 N. \nB2 PLAN: money worthless after season -> spend everything on bounties/parts in B2 pit; keep hitting whoever leads.\n"
+}

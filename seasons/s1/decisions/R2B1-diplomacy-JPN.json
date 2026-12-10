@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "Kaze: Wind Through the Foundry",
+    "rules": [
+      {"if": "hull < 0.3 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Wind withdraws, still stinging"},
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Ride into the ring"},
+      {"if": "dist(nearest) < 6", "do": {"move": "kite", "target": "nearest", "range": 12, "fire": "all"}, "label": "Never be grabbed"},
+      {"if": "has(helpless) && dist(helpless) < 14", "do": {"move": "kite", "target": "helpless", "range": 9, "fire": "all"}, "label": "Punish the fallen"},
+      {"if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 18", "do": {"move": "kite", "target": "edge", "range": 12, "fire": "all"}, "label": "Slug them into the fire"},
+      {"if": "has(engaged) && dist(engaged) < 20", "do": {"move": "kite", "target": "engaged", "range": 13, "fire": "all"}, "label": "Sting the busy"},
+      {"if": "has(leader)", "do": {"move": "orbit", "target": "leader", "range": 14, "fire": "all"}, "label": "Circle the leader"},
+      {"if": "true", "do": {"move": "orbit", "target": "nearest", "range": 13, "fire": "all"}, "label": "Keep the wind moving"}
+    ],
+    "truces": [
+      {"with": "USA", "until": "hostiles <= 2", "onlyIfDeal": true},
+      {"with": "BRA", "until": "hostiles <= 2", "onlyIfDeal": true}
+    ],
+    "modules": {"wp_caltrops": "dist(nearest) < 7"}
+  },
+  "deals": [
+    {"from": "GER", "accept": false, "part": false},
+    {"from": "USA", "accept": true, "part": false},
+    {"from": "BRA", "accept": true, "part": false}
+  ],
+  "reactions": [
+    {"about": "GER", "stance": "reject", "comment": "The leader asks for peace. The wind does not bow to the summit; it wears it down."},
+    {"about": "USA", "stance": "accept", "comment": "Bell and wind, once more. Our word was kept; it will be kept again."},
+    {"about": "BRA", "stance": "accept", "comment": "Honour answered with honour. Amigos, the wind stands beside you."}
+  ],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow Engineering, Overdrive (+20% speed/accel). 50 cr/battle if I drive furthest among bots that dealt >=10% of battle damage -> deal real damage AND keep moving (orbit > kite for distance). Free Harpoon (sells 0, lend-only).\n\nR1 RESULTS: R1B1 4th 5.29 (killed FRA, counted out 32 s). R1B2 6th 0.88, KO'd by GER at 11 s (dealt 157 took 216: kin 76, pierce 83; my dmg: nails 80, harpoon 8, wall slam 29). Lesson: harpoon useless and drags me in; nails are real damage. Last place 6.17 after R1. Pacts with USA and BRA both HONORED in R1B2.\n\nR2 WORKSHOP: bought wp_cannon + spare ar_foam + telemetry L1. Venue FOUNDRY (35x23): NO PITS - 4 flame vents (NW,W,E,SE pillars), 3 crushers N/centre/S (81 kin to TOP), 2 centre blocks. SD 74 s -> 4.7 m centre ring by 112 s. Council in force R2: Open garage (free swaps).\nKaze-2 = wasp/4wd/race/lipo/club, FRONT cannon (30 kin/2 s, 28 m, knockback, 22 ammo), TOP nailgun (4 pierce/0.18 s, 22 m, 160 ammo), REAR caltrops (5). Armour front rubber, rear/top foam. Hull 230, 10.5 m/s.\n\nR2B1 DIPLOMACY: DECLINED GER pact (30) - leader is my target, won't tie my guns. ACCEPTED USA pact (40, also my own offer to them) and BRA pact (25); truces onlyIfDeal until hostiles<=2. Offered KOR harpoon loan for R2B2 (35 cr) last phase - check result.\nR2B1 TACTICS 'Wind Through the Foundry' (8 rules): retreat <30% hull; ring entry in SD; kite 12 if anyone <6 m; punish helpless; kite edge bots near hazards (cannon knockback into vents/crushers); sting engaged; orbit leader 14 m; catch-all orbit nearest 13. Caltrops when nearest <7 m. CHECK after battle: did orbiting keep me alive vs slow GER (4.1 m/s)? Did I earn sponsor distance bonus? Hazard credit?\n\nCOUNCIL R3 lobbying: lean A soft plates (hurts armour-heavy KOR/USA, helps hitters); B early overtime bad for my 230 hull.\n\nRIVALS: GER - Bohrmeister doorstop auger+hammer, slow, LEADER 26.03, broke FRA pact R1B1, killed me R1B2; offered me 30 cr pact R2B1 (declined). Prime target - chip from range, never melee. KOR - Iron Wall lancer plow+flail, heavy armour, 2nd, rich (269); struck first in truce vs USA, broke FRA pact. USA - Liberty Bell disc doorstop + wedge/lidar, poor (100), broke KOR pact R1B1 but KEPT pact with me R1B2; offered again R2B1 (accepted). FRA - La Foudre prod+tesla+drill+nanites (elec; rubber front blocks), broke USA pact R1B1. BRA - Carrinho now racing wheels (caltrops now hurt them - truce anyway) forks+wedge+mines+hammer, poor (25), kept pact R1B2; offered again R2B1 (accepted). Trust order: BRA, USA > KOR, FRA > GER.\nStance: lend/trade with whoever can beat GER; reward honest partners; bonded pacts only."
+}

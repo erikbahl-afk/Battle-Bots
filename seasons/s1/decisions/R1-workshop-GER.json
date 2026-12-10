@@ -1,0 +1,17 @@
+{
+  "buy": [
+    {"part": "ch_doorstop", "qty": 1},
+    {"part": "dr_4wd", "qty": 1},
+    {"part": "mo_torque", "qty": 1},
+    {"part": "pw_lipo", "qty": 1},
+    {"part": "ct_club", "qty": 1},
+    {"part": "md_repair", "qty": 1},
+    {"part": "wp_hammer", "qty": 1},
+    {"part": "ar_steel", "qty": 1},
+    {"part": "ar_faraday", "qty": 1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "Team Germany presents 'Bohrmeister': low, heavy, and patient. Push us and you meet the drill. Shove us and you meet the gearbox. Precision wins seasons.",
+  "notes": "R1 WORKSHOP (1400 cr): Built 'Bohrmeister' = ch_doorstop (300 HP, invertible, clearance 0.12 -> hard to wedge/flip, no srimech needed) + dr_4wd (grip 0.95) + mo_torque (private offer 160, 1900 N push, 4.5 m/s: wins shoving vs BRA Bulldozer/KOR plow, resists harpoon reels) + pw_lipo (140 en, +7/s; explodes 60 thermal if destroyed - keep rear protected) + ct_club (8 rules) + wp_drill FRONT (owned, AP 70%, 30 pierce/s) + wp_hammer TOP (31 kin on top armour every 2.6 s, Quickdraw -> faster) + md_repair (3 HP/s up to 150 = hull fraction for top-two at time limit) + ar_steel (put FRONT or rear) + ar_faraday (vs FRA tesla; put on side facing threats / top). Spent ~1362, ~38 left. Mass ~80/120 kg -> room for ~40 kg more later (AR500 18 kg, md_battery, sn_cam). Energy: drill 5/s + hammer ~2.3/s vs regen 7 -> roughly balanced; consider md_battery next.\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short confident lines; we bore through armour. Respectful but dry toward rivals. Bot name: Bohrmeister.\n\nGOAL: sponsor pays 50 cr for TOP TWO -> survive with high hull fraction AND deal steady damage (damage pool). Sponsor challenge R1 'Word Is Bond' (150 cr): most honoured deals with different partners -> in diplomacy offer cheap non-aggression pacts to several rivals (keep them all!), esp. those far from us early.\n\nTACTICS IDEAS for battle: don't sit passive (passivity clock 15 s). Avoid KOR's 0-20 s charge head-on unless we meet it nose-first (drill + torque). Target damaged bots / bots engaged with others; drill needs contact - pin them with push torque against walls. Stay off oil near sump pits at Refinery. Keep nose (drill + steel) toward enemies; slow turn so don't get flanked by fast JPN.\n\nFIELD SPONSORS: USA Halcyon (disc spinner, big battery, pays pit/count-out kills). JPN Tallow (harpoon, +20% speed, pays driving far). FRA Saltmarsh (Tesla coil drains energy - THREAT; +12% hull; pays 2+ finishing blows). KOR Bluefin (plow + 50% plate HP, pays most dmg first 20 s -> will charge early). BRA Lumen (pusher +40%, mines rear, pays first KO -> pit-shover).\n\nNEXT WORKSHOPS: consider sim_lab or telemetry upgrade once funds allow; AR500 plate; md_battery. Review what worked.\n\nRIVAL TRACK RECORD: none yet (no deals made)."
+}

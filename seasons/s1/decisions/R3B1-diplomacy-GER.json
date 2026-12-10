@@ -1,0 +1,122 @@
+{
+  "tactics": {
+    "name": "Geduld und Bohrer III",
+    "rules": [
+      {
+        "if": "sd && ring_dist < 1.5",
+        "do": {
+          "move": "goto",
+          "to": "center",
+          "fire": "all"
+        },
+        "label": "Ring discipline"
+      },
+      {
+        "if": "hull < 0.3 && enemies >= 3 && !sd",
+        "do": {
+          "move": "retreat",
+          "to": "far",
+          "fire": "all"
+        },
+        "label": "Withdraw for nanites"
+      },
+      {
+        "if": "has(helpless) && dist(helpless) < 7",
+        "do": {
+          "move": "charge",
+          "target": "helpless",
+          "fire": "all"
+        },
+        "label": "Punish the helpless"
+      },
+      {
+        "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+        "do": {
+          "move": "charge",
+          "target": "prey",
+          "fire": "all"
+        },
+        "label": "Finish the wounded"
+      },
+      {
+        "if": "has(attacker) && dist(attacker) < 4",
+        "do": {
+          "move": "charge",
+          "target": "attacker",
+          "fire": "all"
+        },
+        "label": "Answer the attacker"
+      },
+      {
+        "if": "time < 16 && hostiles >= 4",
+        "do": {
+          "move": "hold",
+          "to": "cover",
+          "fire": "all"
+        },
+        "label": "Wait behind the pipes"
+      },
+      {
+        "if": "alive(FRA) && fighting(FRA) && dist(FRA) < 11",
+        "do": {
+          "move": "flank",
+          "target": "FRA",
+          "side": "rear",
+          "fire": "all"
+        },
+        "label": "Bore into the leader's back"
+      },
+      {
+        "if": "has(engaged) && dist(engaged) < 10",
+        "do": {
+          "move": "flank",
+          "target": "engaged",
+          "side": "rear",
+          "fire": "all"
+        },
+        "label": "Feed on a fight"
+      },
+      {
+        "if": "has(exposed) && dist(exposed) < 6",
+        "do": {
+          "move": "flank",
+          "target": "exposed",
+          "side": "rear",
+          "fire": "all"
+        },
+        "label": "Take the open back"
+      },
+      {
+        "if": "sd || time > 70",
+        "do": {
+          "move": "guard",
+          "to": "center",
+          "range": 5,
+          "fire": "all"
+        },
+        "label": "Claim the final circle"
+      },
+      {
+        "if": "true",
+        "do": {
+          "move": "flank",
+          "target": "weakest",
+          "side": "rear",
+          "fire": "all"
+        },
+        "label": "Hunt the weak"
+      }
+    ],
+    "truces": [
+      {
+        "with": "USA",
+        "until": "hostiles <= 2",
+        "onlyIfDeal": true
+      }
+    ],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R1: B1 3rd 5.36 (KO by KOR; we broke FRA pact - never again). B2 1st 20.67, 3 kills with patient cover+flank plan.\n\nR2: B1 DISASTER 6th 0.89 (KO by FRA 18 s; FRA paid USA to hit us; early stalk rule = scrum = death vs FRA tesla+drill). B2 1st 17.19, 2 kills (KOR 38 s, JPN countout 40 s), survived, dealt 176 took 156. 'Geduld und Bohrer II' (cover until 16 s, ring discipline, retreat FAR at hull<0.3, finish prey hull<0.35, answer attacker<4 m) WORKED. Pattern: patient plan = 1st place; aggressive opener = early KO. Keep patience.\n\nR3 WORKSHOP: bought sim_lab L1 and WON ar_composite (312). Council voted B. Funds after: 491 (120 escrowed for USA contract).\n\nR3B1 (Refinery Manifold Yard, pits W/E, vents, oil N/centre/S, early overtime: SD from 78 s per briefing, final circle 4.7 m at centre w/ oil). Bohrmeister III (drill+hammer, AR500 front, composite rear, steel bottom, nanites+gyro, ct_pro 12 rules, value 2570). Tactics 'Geduld und Bohrer III' (11 rules): ring discipline first (sd && ring_dist<1.5 -> goto center), retreat far hull<0.3 (not in SD), punish helpless<7, finish prey<0.35, answer attacker<4, cover until 16 s, then flank FRA rear ONLY when FRA is fighting someone, flank engaged/exposed, guard centre from 70 s, catch-all flank weakest rear. Truce USA onlyIfDeal (our 120 cr for 150 dmg on FRA offer). No messages received this phase. NEXT: read sim report; did USA accept/deliver on FRA?\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short dry lines; we bore through armour. Respectful but cool. We keep our word.\n\nTARGET: FRA is the leader (50.42 vs our 44.11). FRA tesla coil + drill shreds us up close: approach FRA only when engaged, from rear. FRA R3 claims AR500 face, composite roof, sharper brain, level-2 sensor.\n\nCOUNCIL R4: A (bounty x3 on leader) helps us only while FRA leads; if WE lead after R3B1/B2 it paints a target on us -> then vote B. Decide at workshop based on standings.\n\nIDEAS: telemetry L1; sponsorship L1; md_hardener vs tesla (replace gyro); lend parts to whoever hits FRA; pro-rata FRA damage contracts are cheap-risk.\n\nRIVAL TRACK RECORD: R1B1 all pacts broke. R1B2 JPN-USA, BRA-JPN honoured. R2B1: USA broke JPN pact at 2 s (twice); JPN broke BRA pact; FRA hired USA vs GER. R2B2: KOR exploited truces with USA and FRA; USA exploited BRA truce; USA earned BRA's 35 cr (150 dmg on FRA) - USA delivers on paid damage contracts but breaks pacts. KOR borrowed USA titanium for R3B1. USA serial pact-breaker. KOR untrustworthy. FRA hostile to us, pays others to hit us. JPN ignored our offer, breaks pacts sometimes. BRA nearly broke (69 cr). R3B1: nobody messaged us. Rival R3 builds announced: KOR Bastion 520 hull 9 kW pusher (pit threat - avoid W/E pits); JPN Kaze-3 light cannon/nails + nanites; USA Liberty Bell III wedge+undercutter+nanites, wants pits; BRA Carrinho III forks+hammer+mines, 9 kW, milspec brain; FRA La Foudre III."
+}

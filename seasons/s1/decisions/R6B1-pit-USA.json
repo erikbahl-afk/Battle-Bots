@@ -1,0 +1,52 @@
+{
+ "build": {
+  "name": "Liberty Bell V",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": "sn_lidar",
+  "armor": {
+   "front": "ar_ar500",
+   "left": "ar_titanium",
+   "right": "ar_titanium",
+   "top": "ar_titanium",
+   "rear": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_forks"
+   ],
+   "top": [
+    "wp_disc"
+   ],
+   "rear": [
+    "wp_oil"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_buckler"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "KOR",
+  "text": "Brazil's next. Hit the studs, Bell pays. Full Power.",
+  "deal": {
+   "kind": "payment",
+   "amount": 300,
+   "condition": {
+    "type": "damage",
+    "target": "BRA",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Liberty Bell V: titanium roof against the presses, titanium ribs against the coils, same low wedge and disc. The factory floor is one long conveyor to the crushers, and the Bell rides it with you.",
+ "lesson": "We keep the wedge-and-disc shover but armour the roof for the crushers, and use the conveyors to deliver rivals into presses and saws.",
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Style: low-slung Doorstop spinner-shover: disc hits, forks lift, oil slicks, shove/PIN bots into walls & hazards (Halcyon 50cr per pit/countout finish). Brand: 'the Bell tolls for the crown'.\n\nR6 WORKSHOP (final round, x1.75): Funds 2107 -> bought 2x Titanium (560) to replace top foam and right rubber (+5 kg, payload ~119/120). Upgrades: sim_lab L2 (500), scouting L1 (300). ~747 left for repairs/deals. Voted A (Grinder) - we deal big damage, few kills; B favours GER/BRA finishers.\nPLAN: same tactic core as R5B2 (which scored 22 pts, GER kill): hold spawn early, avoid KOR plow and FRA/GER drill head-on, flank busy bots, shove edge bots into hazards/pits, finish prey <40%. Sponsor challenge 'Into the Abyss' 150 cr for most pit/hazard sends -> lean into hazard shoves.\nSTANDINGS pre-R6: FRA 142.6, GER 135.9, BRA 116.3, USA 97.9, KOR 68.3, JPN 62.8. Realistic target: catch BRA (18 behind) -> need ~2 strong battles. Bounty on FRA (+3) and GER (+1).\n\nR5B2: 2nd 22.09, GER kill, disc 527 + spike wall 302: shove-to-hazard WORKS.\nR5B1: 3rd, ko by KOR. R4B2: 1st 24.42 wall pins. R4B1: 6th opening brawl near FRA = death.\nLESSONS: FRA finished us 5 times, KOR twice - never nose-to-nose within 3 m of drill/plow; pin when busy/turned. Hazards/walls are our best weapon. Waiting then finishing works, but must engage by mid-fight.\n\nDEALS HISTORY: KOR broke R1 pact, exploited FRA/BRA truces R5B2 but DID deliver GER's 200 bounty on FRA. FRA broke pact R1B1; hush money rejected 4x. JPN honored R1B2. We broke JPN pacts R2B1 and struck GER in R4B2 truce (betrayal mark). GER broke KOR truce R5B1. Reliable payers: GER, BRA, JPN, KOR. R5 bounties on FRA/GER mostly refunded (nobody delivered except KOR on FRA).\n\nBUILDS: FRA 'La Foudre V' drill+tesla, prod stern, 780 armour. GER 'Bohrmeister V' drill+laser+caltrops, 710 armour. BRA 'Carrinho V' forks+mines+disc, ECM, 1985 N. KOR 'Iron Wall Juggernaut' 680 hull, plow/flail/axe/coil, 2400 N. JPN 'Kaze-5' saucer, nail gun + auto-turret, 8.5 m/s.\n\nR6B1-PIT (Assembly Line: crushers hit TOP 101 kin, saws W/E hit BOTTOM, conveyors 2.6 m/s, centre turntable, sudden death 77 s): fielded 'Liberty Bell V' as planned (Ti top/left/right, AR500 front, foam rear, 119/120 kg). Spare bench: 1 Ti(listed), 1 foam, rubber. Ti top chosen vs crushers + KOR axe. Deal: 300 cr to KOR for 150 dmg on BRA (BRA is the team we can catch, 18 pts ahead). Tactics for B1 set in diplomacy: use conveyors to ferry victims into crushers/saws, never stand on crusher squares at warning, stay off centre drills early, finish in last circle. Money worthless at season end -> spend all on deals in B2."
+}

@@ -1,0 +1,23 @@
+{
+  "build": {
+    "name": "Bohrmeister",
+    "chassis": "ch_doorstop",
+    "drive": "dr_4wd",
+    "motor": "mo_torque",
+    "power": "pw_lipo",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": { "front": "ar_steel", "top": "ar_faraday" },
+    "mounts": { "front": ["wp_drill"], "top": ["wp_hammer"] },
+    "bays": ["md_repair"]
+  },
+  "message": {
+    "to": "FRA",
+    "text": "Germany proposes a bonded pact. Precision, not sparks, between us.",
+    "deal": { "kind": "pact", "amount": 25 }
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Bohrmeister rolls out: low Doorstop wedge, Auger drill on the nose, hammer on top, torque to win every shove. German engineering does not chase sparks. It bores through.",
+  "notes": "R1B1-PIT (38 cr): Fielded 'Bohrmeister' = ch_doorstop + dr_4wd + mo_torque + pw_lipo + ct_club, wp_drill FRONT, wp_hammer TOP, md_repair bay, ar_steel FRONT, ar_faraday TOP (vs FRA tesla). Mass 80/120 kg. No sensor (only positions known) - consider sn_cam later. Offered FRA a 25 cr bonded pact (removes Tesla threat, counts toward 'Word Is Bond' 150 cr if both bots fight with 3+ left 15 s). MUST honour it in tactics: truce with FRA onlyIfDeal true. No part deal (no bench spares; every owned part is fitted). 13 cr free cash.\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short confident lines; we bore through armour. Respectful but dry. Bot name: Bohrmeister.\n\nGOAL: sponsor pays 50 cr for TOP TWO -> survive with high hull fraction AND deal steady damage. Word Is Bond: next battle (R1B2) offer a pact to a DIFFERENT partner (USA said 'keep your word with us' - good candidate; or BRA neighbour).\n\nCOUNCIL: A (first blood x2) favours BRA (first-KO sponsor) and fast knockers; B (open garage) favours teams with bench spares. We have no spares now; mild lean to oppose A unless BRA becomes our ally. Revisit once leader is known.\n\nTACTICS IDEAS: don't sit passive (15 s clock, camping clock). Refinery: pits N and S, flame vents at corners (NW/NE/SW/SE near spawns - move off spawn quickly), oil W/centre/SW, slick ~1:05, hazard surge ~0:40, sudden death from 75 s onto centre (final circle has oil). Avoid KOR's early charge unless nose-first. Target damaged/engaged bots; pin with torque against walls/block for drill contact (wall pin 45/s if lifted on wedge). Keep nose toward enemies; slow turn vs fast JPN. Stay away from pit edges when shovers (BRA/KOR/USA) are near.\n\nFIELD: USA disc spinner+big battery, pays pit/count-out kills. JPN harpoon 12 m reel + speed. FRA tesla coil (drain) + 12% hull. KOR plow + plate HP, charges first 20 s. BRA pusher + mines, wants first KO. Everyone says 'low wedge'.\n\nNEXT WORKSHOPS: sim_lab or telemetry; AR500 plate; md_battery; sn_cam.\n\nRIVAL TRACK RECORD: R1B1 offered FRA pact 25 (pending)."
+}

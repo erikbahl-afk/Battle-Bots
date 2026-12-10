@@ -5,5 +5,8 @@ viewer/dist/
 tmp/
 seasons/_fixture/
 
-# generated seasons (dry runs, fixtures); published seasons are added explicitly
+# generated seasons (dry runs, rehearsals, fixtures) stay local; the played seasons are kept
 seasons/*
+!seasons/s1/
+!seasons/s2/
+!seasons/s3/

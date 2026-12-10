@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Whirlwind Ring II",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Ride the shrinking ring"},
+      {"if":"dist(nearest) < 6","do":{"move":"kite","target":"nearest","range":12,"fire":"all"},"label":"Open the gap"},
+      {"if":"hull < 0.3 && enemies >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Wind falls back"},
+      {"if":"has(helpless) && dist(helpless) < 12","do":{"move":"orbit","target":"helpless","range":8,"fire":"all"},"label":"Strike the fallen"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"orbit","target":"prey","range":9,"fire":"all"},"label":"Finish the wounded"},
+      {"if":"has(engaged)","do":{"move":"orbit","target":"engaged","range":12,"fire":"all"},"label":"Sting the busy"},
+      {"if":"alive(FRA)","do":{"move":"orbit","target":"FRA","range":12,"fire":"all"},"label":"Circle the crown"},
+      {"if":"true","do":{"move":"orbit","target":"nearest","range":11,"fire":"all"},"label":"Keep the wind moving"}
+    ],
+    "truces": [{"with":"GER","until":"hostiles <= 3 || hull(GER) < 0.3","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [{"from":"BRA","accept":false,"part":true}],
+  "reactions": [{"about":"BRA","stance":"reject","comment":"A fine motor, Brazil, but the wind already blows. Our purse stays closed; Tsumuji flies as she is."}],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> orbit (distance) + real damage. Free Harpoon (sells 0; lend-only option).\n\nRESULTS: R1 6.17; R2 21.16 (orbit at range worked); R3 5.39 (R3B1 ko FRA: orbit too close; R3B2 pit by BRA, low dmg w/ fixed guns). R4B1 WIN: 1st, 20.58 pts, dealt 983 (turret 836, nails 131), took 593, killed GER at 86 s, survived. Score 53.3, 4th before R4B2 (FRA 109, BRA 82.8, GER 82.3, USA 42.8, KOR 29).\nLESSONS: Kaze-4 Tsumuji (360 turret + kite) is THE build - keep it. Stay >9 m from FRA/GER/BRA melee. Fixed-arc guns kill the kite. BRA pits/mines: watch edges. Long fights wear the foam heavily.\n\nR4B2 (Foundry Tapping Floor): fielded Kaze-4 Tsumuji, start hull 240/300, front Ti 43/140 (weak nose!), top foam 27/60 (crushers dangerous). Tactics 'Whirlwind Ring II': ring first; kite 12 m if anyone <6 m; retreat hull<0.3; orbit helpless 8 m; finish prey<35% at 9 m; sting engaged at 12 m; circle FRA 12 m; catch-all orbit nearest 11 m. Truce GER onlyIfDeal (until hostiles<=3 or GER hull<0.3). Giant Killer 150 cr = kills on FRA/BRA/GER.\nDEALS R4B2: declined BRA brushless motor for 120 cr (only 117 spendable; BRA untrustworthy; not needed). Pending: my offer GER 90 cr for 150 dmg to FRA - check result. Funds 207 (90 escrow).\nCOUNCIL R5 view: prefer A (No camping) - turret deals steady damage; B (hazard x2) favours heavy BRA/KOR, hurts my foam roof under crushers.\nNEXT PIT: priority repair front Ti nose, top foam, hull. Consider scouting upgrade if cash allows.\n\nRIVALS: FRA - LEADER 109, funds 1125, La Foudre IV drill+tesla, Ti flanks (left now foam), plays patient 'strike the fallen'; killed me R3B1; broke truce with BRA R3B1. GER - 3rd, Bohrmeister IV auger+hammer, Ti flanks, composite roof; killed me R1B2/R2B2, I killed it R4B1; pays contracts in full; hires USA vs FRA. BRA - 2nd, Carrinho IV forks/mines/hammer, pitted me R3B2, broke truce w/ me R2B1; takes money then hits (KOR R4B1); offered me brushless motor R4B2. USA - 5th, funds 680, Liberty Bell IV forks+disc+oil, hits FRA hard when paid; broke pact R2B1 but pays contracts. KOR - last, Iron Wall Mk IV plow+flail+coil, front plate replaced with foam; pays for B votes.\nTrust order: KOR > GER > USA (payments) > FRA > BRA.\nStance: chase FRA from range; league-enforced payment deals only."
+}

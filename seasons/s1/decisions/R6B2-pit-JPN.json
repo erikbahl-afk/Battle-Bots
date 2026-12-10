@@ -1,0 +1,15 @@
+{
+  "build": {"name":"Kaze-6 Fujin","chassis":"ch_saucer","drive":"dr_hover","motor":"mo_race","power":"pw_lipo","controller":"ct_pro","sensor":"sn_lidar","armor":{"front":"ar_ar500","rear":"ar_titanium","left":"ar_foam","right":"ar_ceramic","top":"ar_foam","bottom":"ar_foam"},"mounts":{"top":["wp_turret"],"front":["wp_nailgun"]},"bays":["md_repair","md_ammo","md_downforce"]},
+  "repairs": [
+    {"slot":"hull","points":225},
+    {"slot":"controller","points":26},
+    {"slot":"armor.top","points":90},
+    {"slot":"drive","points":9}
+  ],
+  "message": {"to":"USA","text":"The Bell rang true last battle. Ring it on Korea.","deal":{"kind":"payment","amount":134,"condition":{"type":"damage","target":"KOR","min":150}}},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Fujin returns unchanged. The turret did seven hundred damage; the wind does not change direction in the final battle. Full hull, a new roof against the presses, and every credit offered.",
+  "lesson": "We keep the turret and hover but leave the left flank bare to restore hull and roof: the presses and Korea's axe strike from above.",
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage. Free Harpoon (lend-only).\n\nRESULTS: R1 6.17; R2 21.16; R3 5.39; R4 21.26; R5 8.85; R6B1 3rd 14.25 pts (926 dmg: turret 714, nails 204; ko by KOR 46 s; took 806 incl. 123 electric). Before R6B2: 6th 77.08 (FRA 158.1, GER 138.2, USA 134.7, BRA 119.9, KOR 99.3).\n\nLESSONS: 360 turret + hover kite is THE build - best result of season with Fujin in R6B1 (sim 16.1 avg). Lost both foams (left, top) and controller; KOR coils/axe finished me - keep >9 m from KOR. Grinder council makes steady damage valuable.\n\nR6B2 pit: same build, no swaps. Repairs: hull 225 (full), controller 26, top foam revived 90, drive 9. Left foam left destroyed (no budget). Deal: 134 cr to USA for 150 dmg on KOR (passing KOR = 5th). No partDeal. R6B1 deals: BRA spare paid 94 (BRA kept it - 1 dmg). Harpoon loan to USA earlier.\n\nRIVALS: FRA leader, drill+tesla, killed me R3B1/R4B2. GER drill+laser+caltrops, pays contracts. USA forks+disc+oil, won R6B1, pays/earns contracts, rich. BRA forks+undercutter; kept spare deal R6B1. KOR Juggernaut coils+axe, killed me R6B1, exploits truces.\nTrust: GER > USA > BRA (kept R6B1) > KOR > FRA."
+}

@@ -1,0 +1,14 @@
+{
+  "buy": [
+    {"part": "wp_wedge", "qty": 1},
+    {"part": "sn_lidar", "qty": 1},
+    {"part": "ar_titanium", "qty": 1},
+    {"part": "ct_neural", "bid": 336}
+  ],
+  "sell": [],
+  "upgrades": ["pit_crew"],
+  "council": "B",
+  "statement": "Two silver medals taught us one thing: silver is for second place. Liberty Bell gets a wedge, new eyes and a pit crew. Germany, the Bell tolls for the leader. Full Power.",
+  "lesson": "We keep the disc but add a wedge and lidar: we hit, lift and push hurt bots into pits instead of trading blows until dropping.",
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, short punchy lines, sporting, never whiny. Our word is bond. Style: low-slung spinner-shover: disc hits, wedge lifts, shove damaged/edge bots into pits/hazards (Halcyon pays 50 cr per battle we finish a rival by pit or count-out). Bot: 'Liberty Bell'.\n\nR2 WORKSHOP BUYS: wp_wedge (72), sn_lidar (151, level-2 hull reads 24 m, spots BRA mines 8 m), ar_titanium (159, private offer) for REAR plate, pit_crew L1 (300, repairs between battles), bid 336 on ct_neural (20 rules, near-instant, but 0% EMP hardening: FRA tesla/prod risk; rubber stays on a side). If neural lost, keep ct_club (8 rules). Council vote B (open garage).\nINTENDED BUILD R2: Doorstop, 4wd, brushless, lipo, controller, lidar; FRONT wp_wedge, TOP wp_disc (disc is size 2, fits T[2]; check legality in battle phase - if disc can't go top, put disc front and wedge rear). Armour: front AR500, left steel, right rubber, rear titanium. Mass approx 98/120 payload.\nTACTICS IDEAS: retreat hull<0.22; wedge+shove bot with hull<0.35 near pit/hazard (sponsor cash); disc engaged bots from flank; avoid head-on with KOR plow late; target GER (leader bounty +3) when it is busy - GER slow 4.1 m/s, only front steel + faraday top, drill is front-only: flank it.\n\nR1: B1 2nd 8.2 pts (KO by KOR 56s, dealt 539); B2 2nd 7.97 (KO by GER 63s, dealt 353). 0 kills both - need finishes. Disc+AR500 front trades well; we die late to heavier bots.\nDEALS R1: B1 KOR pact -> ledger says we broke (lost 45 bond), incident log says KOR struck first. FRA broke pact with us B1. B2: JPN pact honored (+7 match), FRA paid 30/40 for KOR damage (+15 match). Good partners: JPN (kept word). FRA: broke once, paid once.\n\nFUTURE: telemetry L1 or sim_lab later; scouting maybe; consider tracks/torque for push if shoves fail.\n\nRIVALS: GER Corvid 'Bohrmeister' leader 26.03, auger+hammer, slow, front plate scrap, broke FRA pact R1. KOR Bluefin 'Iron Wall' Lancer plow+flail, 540 armour, wants early damage, broke FRA pact, disputes us; pacting JPN. FRA Saltmarsh 'La Foudre' prod+tesla (electric - rubber helps), says it funds hunt on leader. JPN Tallow 'Kaze-1' fast fragile kiter, kept pact with us - ally candidate. BRA Lumen 'Carrinho' tracks wedge+hammer+mines, wants first KO, kept pact w JPN."
+}

@@ -1,0 +1,23 @@
+{
+  "build": {
+    "name": "Carrinho",
+    "chassis": "ch_doorstop",
+    "drive": "dr_tracks",
+    "motor": "mo_brushless",
+    "power": "pw_lead",
+    "controller": "ct_club",
+    "sensor": "sn_cam",
+    "armor": { "front": "ar_ar500" },
+    "mounts": { "front": ["wp_wedge"], "top": ["wp_hammer"], "rear": ["wp_mines"] },
+    "bays": []
+  },
+  "message": {
+    "to": "GER",
+    "text": "Pact, Germany? Patient neighbours both win. Vote A with us.",
+    "deal": { "kind": "pact", "amount": 25 }
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Carrinho takes the pitch! Low wedge, tank tracks, Bulldozer push and a hammer from above. The sump pit is our goal mouth, and Brazil always goes for the first goal. Ginga!",
+  "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful, swaggering, football flair (dribble, the push, the goal = the pit). We win by shoving rivals into pits/hazards, not by out-spinning them.\n\nSPONSOR: Lumen Engineering. Perk Bulldozer +40% shove. Free Mine layer (rear/left/right, hits BOTTOM, 6 ammo, every 4 s). Goal: 50 cr per battle when WE land the FIRST knockout (+2 pts first blood from league).\n\nKEY RULES: pit/hazard deaths credit last bot that hit/shoved victim -> 2 pts per KO. Out when hull 0, pit, immobile 8 s. Placement 10/6/4/2/1/0, 10-pt dmg pool, bounty +3/+1 for finishing leader/runner-up, +2 first KO. Prize 18 cr/pt + 550 stipend. Max 1 auction unit/round; first-price sealed. Market +8%/unit bought, -6% if unbought. Damage carries across battles in a round; pit_crew repairs. Deals: pact kept = bond +25%; payment earned +50% match; leader deals never matched. Part deals: 2 units out per round; mines lend-only.\n\nR1 BUILD (R1B1 fielded): 'Carrinho' = Doorstop + tracks + brushless + lead-acid + club link + arena cam; AR500 front; hinged wedge front; pneumatic hammer top; mines rear. Mass 96/120 kg. Funds 30 cr (25 tied in GER pact bond).\nR1B1 arena: Refinery Distillate Gallery 36x25, pits N and S (r1.7), flame vents at 4 corners, oil W/centre/SW, slick floor grip 0.83. Hazard surge ~0:40, slick ~1:05, sudden death from 75 s onto centre.\nTACTIC PLAN R1: target selector 'edge' (hostile closest to pit), shove toward 'pit' early to grab first KO; hammer when in contact; drop mines when chased; avoid oil patches (tracks help). Truce with GER onlyIfDeal. Low clearance = hard to get under, so KOR plow / flippers struggle with us.\n\nDIPLOMACY R1B1: offered GER a 25 cr pact (Word Is Bond challenge: 150 cr for most honoured partners; pacts put to the test count). Lobbied GER to vote A (First blood premium: 4 pts first KO - suits our pit-push style and sponsor goal).\nCOUNCIL: favour A (first blood premium). B (open garage) helps rich teams with benches.\n\nFUTURE IDEAS: mo_twin (T3, 2400 N) at auction would massively boost push - save ~450 for a bid later. Consider sponsorship upgrade or sim_lab once funds allow. Lifter forks/flipper as alternative front. Seek more pacts each battle (different partners) for Word Is Bond.\n\nFIELD (sponsors/statements): USA Halcyon (disc + low wedge, big battery, goal pit/count-out finishes - direct rival for pit KOs, 'cross us and you go swimming'). JPN Tallow (harpoon from 12 m + speed; our tracks should win the tug). FRA Saltmarsh (tesla coil + wedge, +12% hull, energy drain - our pushing is non-energy; hammer is). KOR Bluefin (plow, steel all sides, +50% plates, wants early damage, 'at the pit's edge' - dangerous shover near pits). GER Corvid (drill, low heavy patient 'Bohrmeister', reload +20%, wants top two).\n\nRIVAL CONDUCT: none yet. GER offered pact R1B1 - check if accepted and kept.\n\nPLAN: be the different bot. Watch the leader; sell/lend parts to whoever can beat a runaway leader; trade council votes."
+}

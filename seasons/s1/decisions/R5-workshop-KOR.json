@@ -1,0 +1,15 @@
+{
+  "buy": [
+    {"part": "wp_axe", "qty": 1},
+    {"part": "pw_gen", "qty": 1},
+    {"part": "md_repair", "qty": 1},
+    {"part": "ch_juggernaut", "qty": 1, "bid": 470}
+  ],
+  "sell": ["pw_lead"],
+  "upgrades": [],
+  "venue": "colosseum",
+  "council": "B",
+  "statement": "The Wall grows taller. New iron, a heavier hand, the same patience. Colosseum, hazards doubled, a ring of pits around the pad. Bring your Doorstops; we bring the plow.",
+  "lesson": "We keep the plow and coil but add hull, regeneration and an overhead axe: the Wall dealt damage well but fell too early.",
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR5 WORKSHOP (last place, venue pick): picked COLOSSEUM (ring of pits round central repair pad, spike walls, flame vents, saw slots) + council B (hazard surge x2) = pusher arena; we out-push every Doorstop (2281 N vs 1100). Sold pw_lead. Bought wp_axe (327), pw_gen (200, 120 en +13/s fixes tesla+axe drain), md_repair (303). BID 470 on ch_juggernaut (680 hull, payload 260, T[3,2]). ~40 cr left.\nBUILD PLAN R5 PIT: if Juggernaut won: Juggernaut, 4wd, twin, gen, club; plow F, axe T(3), tesla T(2), flail L, srimech on Rr hardpoint; armour F foam, Rr AR500, L spiked, R mild steel (spare), T AR500, B steel; bays repair, hardener, battery, extinguisher. ~208 kg payload. If lost: Bastion, same minus axe (or tesla to R side, axe top), srimech to hardpoint, repair in bay.\nTACTICS IDEA: open with tesla+plow into the nearest pair early (sponsor 20 s dmg bonus + Demolition Derby 150), shove victims into the pit ring/spike walls, stay off the centre pad crowd when hull<30%.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2B1 5th. R2B2 4th. R3B1 6th. R3B2 6th. R4B1 5th 3.22 (KO GER 33 s). R4B2 3rd 16.55 (dealt 858, killed FRA, KO by USA 48 s). Pre-R5: FRA 120, GER 97, BRA 86, USA 67, JPN 54, KOR 45.6.\nLESSONS: Lancer too fragile. Coil+plow = best damage (858). Dying from ~600-1000 taken is the problem -> more hull/regeneration. Plow is a RAM. Damage contracts rarely pay us. Spare deal with GER worked (GER honest).\n\nRIVALS: FRA leader, Doorstop drill+tesla, 'strike the fallen' patience; broke BRA truce R3B1. Everyone pays bounties on FRA. BRA KO machine (forks+hammer+mines), ignored our 60 cr spare offer R4B1 (399 dmg to us): never pay BRA. GER Bohrmeister drill+hammer, honest, kept spare deal R4B2 (7 dmg), funds anti-FRA contracts. USA broke truces (2 s twice, betrayed GER R4B2) - never trust USA truces; cash/part deals honest (sold us steel). Liberty Bell forks+disc+oil, won R4B2. JPN Kaze saucer turret+nails, circles at range, pays pro rata honestly.\nNEXT: R6 final, last-place venue logic may change. Consider bounty on FRA (+3 for finishing leader)."
+}

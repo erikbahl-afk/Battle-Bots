@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Bohrmeister: Geduld und Bohrer",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "has(helpless) && dist(helpless) < 6", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Drill the helpless"},
+      {"if": "hull < 0.3 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Withdraw, nanites work"},
+      {"if": "time < 14 && hostiles >= 4 && count(5) == 0", "do": {"move": "hold", "to": "cover", "fire": "all"}, "label": "Let the plow pass"},
+      {"if": "has(exposed) && dist(exposed) < 5", "do": {"move": "flank", "target": "exposed", "side": "rear", "fire": "all"}, "label": "Bore the open back"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Join the fight from the side"},
+      {"if": "has(prey)", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the weak"},
+      {"if": "true", "do": {"move": "flank", "target": "nearest", "side": "any", "fire": "all"}, "label": "Grind forward"}
+    ],
+    "truces": [{"with": "USA", "until": "hostiles <= 2 || dmg_from(USA) > 0.05", "retaliate": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R1B1 RESULT: 3rd, 5.36 pts, dealt 332 took 656, KO'd by KOR at 38 s. Order KOR, USA, GER, JPN, FRA, BRA. Drill+hammer landed damage. We BROKE the FRA pact at 10 s (lost 25 bond) -> funds 13 cr. Lesson: truce must be target-specific and honoured, or do not sign.\n\nR1B2-PIT: kept build. Repairs: hull 180/300, drive 70, controller 28. Front ar_steel DESTROYED (0/120) - nose is bare this battle. Message to USA: 'Korea leads. Germany drills Korea first. Join us, America.' No reply.\n\nR1B2-DIPLOMACY: no offers received, no money for bonds. Plan 'Geduld und Bohrer' (patience and drill): sd->center; drill helpless; retreat far at hull<0.3 (repair nanites); first 14 s hold at cover if nobody within 5 m (dodge KOR's early plow, KOR is paid for first-20s damage); then flank exposed rear / flank engaged bots / charge prey / flank nearest. Unilateral truce with USA (until hostiles<=2 or USA hits us 5%), as goodwill for the anti-Korea pitch - check whether USA reciprocated (pact) and who honoured it.\n\nBOT 'Bohrmeister' = ch_doorstop + dr_4wd + mo_torque + pw_lipo + ct_club (8 rules, 0.3 s), wp_drill FRONT (30 pierce/s AP70, range 0.5), wp_hammer TOP, md_repair (3 HP/s up to 150), ar_steel FRONT, ar_faraday TOP. 122 kg, hull 300, 4.1 m/s, push 1136 N. No sensor.\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short dry lines; we bore through armour. Respectful but cool. We keep our word from now on - rebuilding reputation after the FRA break.\n\nGOAL: sponsor 50 cr for TOP TWO -> survival + late damage matter. Round 2 stipend resets money. Round 2 buys: telemetry, replace front plate (AR500), faster motor (4.1 m/s too slow vs KOR 5.8, JPN 10.8), maybe sn_cam sensor.\n\nCOUNCIL: A (first blood premium) favours BRA/KOR fast KO; B (open garage) favours bench spares. Lean B / oppose A. BRA wanted A - vote trade possible.\n\nANTI-LEADER: KOR leads (16.68). USA best placed to catch KOR - coalition with USA, lend/sell to USA when we have bench parts.\n\nRIVAL TRACK RECORD (R1B1): ALL four pacts broke. USA broke KOR pact (27 s). GER broke FRA pact (10 s). FRA broke USA pact (15 s). KOR broke FRA pact (21 s) and struck first in KOR-USA truce. JPN and BRA clean so far - best pact partners for Word Is Bond. KOR now courting JPN with a bonded pact.\n\nFIELD: USA Doorstop AR500 nose + Undercutter disc, Deep Cells. JPN Wasp 10.8 m/s harpoon+nails+caltrops. FRA Doorstop tesla+shock prod (our Faraday top helps). KOR Lancer all-steel 540 armour, plow + chain flail, charges early. BRA Doorstop tracks hinged wedge + hammer + mines."
+}

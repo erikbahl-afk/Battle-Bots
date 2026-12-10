@@ -1,0 +1,69 @@
+{
+ "build": {
+  "name": "Iron Wall Mk II",
+  "chassis": "ch_lancer",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lead",
+  "controller": "ct_club",
+  "sensor": null,
+  "armor": {
+   "front": "ar_steel",
+   "left": "ar_rubber",
+   "right": "ar_ar500",
+   "rear": null,
+   "top": "ar_foam",
+   "bottom": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_plow"
+   ],
+   "top": [
+    "wp_flail"
+   ]
+  },
+  "bays": [
+   "md_srimech",
+   "md_hardener"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 170
+  },
+  {
+   "slot": "drive",
+   "points": 50
+  },
+  {
+   "slot": "armor.top",
+   "points": 30
+  }
+ ],
+ "message": {
+  "to": "JPN",
+  "text": "Brazil leads. 80 credits for 150 damage. Wind meets wall.",
+  "deal": {
+   "kind": "payment",
+   "amount": 80,
+   "condition": {
+    "type": "damage",
+    "target": "BRA",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": {
+  "to": "USA",
+  "kind": "loan",
+  "part": "ar_titanium",
+  "amount": 60,
+  "borrow": true
+ },
+ "partNote": "Lend us your titanium roof for Round 3. Fair fee.",
+ "statement": "The left plate is scrap, so the rubber moves to the flank and the hull gets the pit crew's hours. Lighter, patched, unbowed. Brazil holds the table; the Wall walks toward the leader.",
+ "lesson": "We keep the opening charge but stop leading it alone: we hit whoever Brazil is fighting, dealing damage without becoming the first target.",
+ "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, strike first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nOWNED: ch_lancer, dr_4wd, mo_brushless, pw_lead, ct_club(8 rules), md_srimech, md_hardener, wp_plow, wp_flail, ar_steel, 2x ar_ar500 (one destroyed R2B1, benched R2B2), ar_rubber, 2x ar_foam. pit_crew L1. Funds 269 pre-R2B2 (80 escrow JPN hire, 60 escrow USA loan ask).\n\nR2B2 BOT Mk II patched: F plow, T flail; F steel 119, L rubber 84 (moved from rear, elec 85% vs FRA), R AR500 155, REAR NONE, T foam 38, B foam; ~114 kg. Hull 250/320, drive 79/110. Keep plow toward threats, never show tail.\nARENA Ingot Works 36x24: vents W x3, centre, E x3 (7 s, 30/s); crushers W/E (83 kin to TOP) - avoid, thin roof. SD 76 s -> centre r4.8 by 117 s (has a vent). Surge ~1:40.\nDIPLOMACY TODO R2B2: damaged -> not lone first charger. Rules: SD ring > punish helpless <6 m > t<20 charge 'engaged' (third party) else nearest > retreat face-front if hull<0.4 & 2+ within 6 m > shove edge into vent/crusher > shove leader BRA to wall <10 m > third-party pin > shove nearest to wall. Truce JPN onlyIfDeal until hostiles<=2. Accept bondable pacts JPN/FRA.\nDEALS: offered JPN 80 cr for 150 dmg to BRA. Asked USA to lend ar_titanium R3B1 for 60 (want it on TOP). FRA ignored our R2B1 pact.\nCOUNCIL R3: vote B (Early overtime); A Soft plates guts Plateworks.\n\nRESULTS: R1B1 WON 16.68 (2 kills). R1B2 5th 2.13 KO 18 s FRA. R2B1 5th 1.86 KO 21 s BRA (dealt 186, took 672). After R2B1: 5th 20.67; BRA 32.3 (5 kills, 38 cr), FRA 31.59, GER 26.92, USA 22.04, JPN 14.84.\nLESSONS: t=0 charge into the middle got us focused and killed ~20 s twice. Join fights already happening. Meet BRA forks plow-first, never flank-on.\n\nUPGRADES R3 workshop: telemetry L1 (300), titanium top, ct_pro/ct_mil, scouting L1, rear plate.\n\nRIVALS: BRA leader, KO machine (killed 4 R2B1 incl us), struck first in JPN truce R2B1; poor. Main target. FRA: we broke their R1B1 pact by accident; they paid USA to hit us, KO'd us R1B2, ignored our pact. Tesla+drill, Ti flanks, nanites. USA: broke our R1B1 pact and JPN pacts R2B1 at 2 s - never trust pacts; enforced loans ok; poor. GER: 3rd, broke FRA pact R1B1, drill+hammer, slow, gyro. JPN: kept R1 pacts, broke BRA pact R2B1; offered harpoon loan (declined); cannon kiter. Pitch: 'Brazil leads, not Korea.'"
+}

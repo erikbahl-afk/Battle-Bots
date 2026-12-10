@@ -1,0 +1,241 @@
+{
+ "tactics": {
+  "name": "La Chaîne de Montage",
+  "rules": [
+   {
+    "if": "sd == 1 && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Into the safe ring"
+   },
+   {
+    "if": "near(hazard) < 2.2 && count(6) >= 1",
+    "do": {
+     "move": "evade",
+     "fire": "all"
+    },
+    "label": "Not under the press"
+   },
+   {
+    "if": "dist(KOR) < 5 && facing_me(KOR) == 1",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Never meet the plow"
+   },
+   {
+    "if": "dist(BRA) < 4 && facing_me(BRA) == 1",
+    "do": {
+     "move": "evade",
+     "fire": "all"
+    },
+    "label": "Sidestep the forks"
+   },
+   {
+    "if": "hull < 0.3 && threats >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Withdraw, sparks flying"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 8",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Strike the fallen"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.35",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Finish the wounded"
+   },
+   {
+    "if": "has(attacker) && dist(attacker) < 4",
+    "do": {
+     "move": "charge",
+     "target": "attacker",
+     "fire": "all"
+    },
+    "label": "Answer the blow"
+   },
+   {
+    "if": "has(exposed) && dist(exposed) < 6",
+    "do": {
+     "move": "flank",
+     "target": "exposed",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "An open back"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Strike the busy one"
+   },
+   {
+    "if": "has(GER) && dist(GER) < 9 && fighting(GER) == 1",
+    "do": {
+     "move": "flank",
+     "target": "GER",
+     "side": "left",
+     "fire": "all"
+    },
+    "label": "Lightning on the crown"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "stalk",
+     "target": "weakest",
+     "range": 3,
+     "fire": "all"
+    },
+    "label": "Shadow the weak"
+   }
+  ],
+  "truces": [],
+  "modules": {}
+ },
+ "deals": [],
+ "reactions": [],
+ "notes": "R6B1-DIPLO done. Main tactics 'La Chaine de Montage' = R5B2 winner adapted to Assembly Line: pit rule -> evade if near(hazard)<2.2 with hostile within 6 (crushers hit our composite top 101, saws hit foam bottom); KOR plow retreat; BRA forks sidestep (<4 m); withdraw hull<0.3; helpless, prey<0.35, attacker, exposed rear, engaged, GER only when fighting, catch-all stalk weakest 3 m. Variant 'La Presse' (sim lab picks best): shove low edge bot into hazard (sponsor challenge Into the Abyss 150 cr) + catch-all flank weakest. Variants placed top-level 'variants' (validate OK). No messages, no deals (4 cr). No truces (nobody trustworthy).\nNEXT R6B2: check which tactic sim used and result; repair hull first then front/top. Final battle: maximise damage (Grinder x2) + kills; GER must not outscore us.\nR6B1-PIT (final round x1.75, Assembly Line: NO pits; crushers N/NE/SW/S hit TOP 101 kin, saws W/E hit BOTTOM, conveyors 2.6 m/s, turntable centre; final circle centre has 2 crushers+1 turntable+2 conveyors; surge ~0:40). Won md_jump at auction (bench, unused: payload full 120/120). Bench also: foam x1 spare, md_buckler. Build La Foudre VI (Doorstop,4wd,brushless,lipo,pro,cam; drill F, tesla T, prod Rr; AR500 F, Ti R/L/Rr, composite T, foam bottom; battery+repair). Council Grinder in force. Sent USA a no-cost nudge to attack GER.\nR6B1 FIELD: KOR Iron Wall Final (2 coils, plow 2400N, axe, flamer, AR500 top), JPN Kaze-6 hover 10.1 m/s nailgun+turret, GER Bohrmeister VI (drill+laser+caltrops, Ti bottom, Faraday rear), USA Liberty Bell V (forks+disc+oil, Ti top/sides, 20 rules), BRA Carrinho VI (forks 1960N+disc+caltrops, ECM).\nTABLE before R6: FRA 142.62, GER 135.9, BRA 116.28, USA 97.94, KOR 68.34, JPN 62.83. GER is the only title threat.\nLESSONS: diving into scrums kills us. Patience + camera + finishing weak bots = kills. Passive near pits/hazards = death. BRA forks = pitter. KOR plow 2400 N. Paying rivals returns little; escrow only. R5B2 win via 'Shadow the weak' 36 s.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA bounty-hunter, exploited truces, betrayed GER R4B2, paid by BRA to hit us. BRA broke deals repeatedly, pitted us R3B2/R5B1 - never trust. GER pays others vs us every battle (paid KOR 200 R5B2), broke pact R1, betrayed KOR truce R5B1. KOR breaks/exploits truces (exploited ours R5B2, hit us 163 for GER's money). JPN paid GER vs us R4B2, count-out us R2B2.",
+ "variants": [
+  {
+   "name": "La Presse",
+   "rules": [
+    {
+     "if": "sd == 1 && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Into the safe ring"
+    },
+    {
+     "if": "near(hazard) < 2.2 && count(6) >= 1",
+     "do": {
+      "move": "evade",
+      "fire": "all"
+     },
+     "label": "Not under the press"
+    },
+    {
+     "if": "dist(KOR) < 5 && facing_me(KOR) == 1",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Never meet the plow"
+    },
+    {
+     "if": "dist(BRA) < 4 && facing_me(BRA) == 1",
+     "do": {
+      "move": "evade",
+      "fire": "all"
+     },
+     "label": "Sidestep the forks"
+    },
+    {
+     "if": "hull < 0.3 && threats >= 2",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Withdraw, sparks flying"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 8",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Strike the fallen"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.35",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Finish the wounded"
+    },
+    {
+     "if": "has(attacker) && dist(attacker) < 4",
+     "do": {
+      "move": "charge",
+      "target": "attacker",
+      "fire": "all"
+     },
+     "label": "Answer the blow"
+    },
+    {
+     "if": "has(exposed) && dist(exposed) < 6",
+     "do": {
+      "move": "flank",
+      "target": "exposed",
+      "side": "rear",
+      "fire": "all"
+     },
+     "label": "An open back"
+    },
+    {
+     "if": "has(edge) && hazard_dist(edge) < 2 && dist(edge) < 6 && hull(edge) < 0.6",
+     "do": {
+      "move": "shove",
+      "target": "edge",
+      "to": "hazard",
+      "fire": "all"
+     },
+     "label": "Feed the press"
+    },
+    {
+     "if": "has(GER) && dist(GER) < 9 && fighting(GER) == 1",
+     "do": {
+      "move": "flank",
+      "target": "GER",
+      "side": "left",
+      "fire": "all"
+     },
+     "label": "Lightning on the crown"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "flank",
+      "target": "weakest",
+      "side": "any",
+      "fire": "all"
+     },
+     "label": "Hunt the weak"
+    }
+   ],
+   "truces": [],
+   "modules": {}
+  }
+ ]
+}

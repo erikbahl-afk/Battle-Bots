@@ -1,0 +1,19 @@
+{
+  "tactics": {
+    "name": "Wall Takes the Distracted",
+    "rules": [
+      {"if":"hull < 0.25 && hostiles >= 3","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Wall falls back"},
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Plow the fallen"},
+      {"if":"threats >= 3 && time > 8","do":{"move":"retreat","to":"cover","fire":"all"},"label":"No dogpile"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Hit the busy one"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Open back"},
+      {"if":"true","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Wall advances"}
+    ],
+    "truces": [{"with":"GER","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [{"from":"USA","accept":true,"part":true}],
+  "reactions": [{"about":"USA","stance":"accept","comment":"Steel at a fair price. A wall is only as good as its plates. We pay in cash, not in truces."}],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR4 WORKSHOP: picked FOUNDRY (flame vents, crushers 87 kin to TOP). Sold mo_brushless. Bought wp_tesla, md_battery, ar_steel, ar_spiked, md_extinguisher. Council voted B. Solidarity fund R4: bottom two +200 cr (we are bottom).\nR4B1: Mk IV 5th, out at 33 s KO by GER, dealt 547, took 997. BRA ignored our 60 cr spare offer (dealt 399 to us): stop paying BRA.\nR4B2 PIT: hull 340/520, top armour only 48/170 (crushers hit TOP: stay off crusher squares), front = spare ar_foam. Offered GER 50 cr spare (truce GER onlyIfDeal). Offered BRA spare foam 70 cr (result pending).\nR4B2 DIPLO: ACCEPTED USA trade: another ar_steel for 40 cr (arrives next pit). Plan 'Wall Takes the Distracted': third-party engaged bots, plow helpless, retreat to cover if 3+ within 8 m or hull<25%, ring discipline in SD.\nOWNED SPARE after R4B2: ar_steel x2 (one destroyed, repairs next round), maybe 1 ar_foam if BRA declines.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2B1 5th. R2B2 4th. R3B1 6th. R3B2 6th. R4B1 5th 3.22. Standings pre-R4B2: FRA 109, BRA 82.8, GER 82.3, JPN 53.3, USA 42.8, KOR 29.1.\nLESSONS: Lancer too fragile. Mk III died 17-20 s. Mk IV lasted 33 s, dealt 547: coil+plow is best damage yet, but dies too soon (took ~1000). Plow is a RAM. Damage contracts rarely pay us. R5 with fresh funds (stipend + solidarity 200): BUY TELEMETRY or more armour; use the 2 steel plates (right side rubber -> steel, front steel); consider dropping flail for weight/another plate; top armour matters vs crushers/hammers. Avoid open-centre brawls early.\n\nRIVALS: FRA leader (~1125 cr), drill+tesla, Ti flanks (left now foam), carbon top, foam bottom; plays patient 'strike the fallen'; broke BRA truce R3B1. BRA KO machine (forks+hammer+mines), ignores spare money, broke truces; do not pay BRA. GER Bohrmeister IV drill+hammer, honest payer, KO'd us R2B2+R4B1; funds anti-FRA contracts. USA broke pacts at 2 s twice - never trust USA truces; cash/part deals honest (vote money x2, sold us steel R4B2); 0 kills all season. JPN Kaze-4 saucer, turret+nails, ranged circling of hammers, won R4B1, pays pro rata honestly.\nNEXT: check GER spare result, BRA foam trade, USA steel arrival. R5 council: B preferred (heavy pushers)."
+}

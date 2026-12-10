@@ -1,0 +1,28 @@
+{
+  "tactics": {
+    "name": "Kaze: Wind over the Refinery",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Ride into the ring"},
+      {"if": "dist(nearest) < 4.5", "do": {"move": "kite", "target": "nearest", "range": 9, "fire": "all"}, "label": "No hands on the wind"},
+      {"if": "hull < 0.35 || drive < 0.5", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Save the wheels"},
+      {"if": "has(helpless) && dist(helpless) < 12", "do": {"move": "orbit", "target": "helpless", "range": 7, "fire": "all"}, "label": "Strike the fallen"},
+      {"if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 12", "do": {"move": "orbit", "target": "edge", "range": 8, "fire": "target"}, "label": "Wind toward the pit"},
+      {"if": "alive(FRA) && dist(FRA) < 16", "do": {"move": "orbit", "target": "FRA", "range": 10, "fire": "all"}, "label": "Circle the leader"},
+      {"if": "has(engaged)", "do": {"move": "orbit", "target": "engaged", "range": 10, "fire": "all"}, "label": "Sting the busy"},
+      {"if": "true", "do": {"move": "orbit", "target": "leader", "range": 11, "fire": "all"}, "label": "Keep the wind moving"}
+    ],
+    "truces": [
+      {"with": "KOR", "until": "hostiles <= 2 || dmg_from(KOR) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "KOR", "accept": false, "part": true},
+    {"from": "USA", "accept": true, "part": false}
+  ],
+  "reactions": [
+    {"about": "KOR", "stance": "reject", "comment": "The nanites keep Kaze's heart beating. Respectfully, the wind keeps its own medicine this round."},
+    {"about": "USA", "stance": "accept", "comment": "Our course already runs through France. The league holds the purse; Japan holds the line. Paid work, no pact."}
+  ],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> orbit (distance) + real damage. Free Harpoon (lend-only, sells 0).\n\nRESULTS: R1B1 4th 5.29; R1B2 6th 0.88; R2B1 2nd 8.67 (dealt 462, took 87, lost 4WD, counted out by BRA); R2B2 2nd 12.49 (dealt 345: cannon 159, nails 124, wall 41; took 181; lost 4WD AGAIN, countout by GER at 40 s; I counted out FRA at 39 s). Score 27.33, 4th before R3B1. LESSON: the weapons/orbit plan works (2nd twice); the 4WD drive is my weak point - both deaths were drive loss -> count-out.\n\nR3B1: Kaze-3 = Wasp 4WD race motor, cannon front (30 kin/2 s, 28 m, knockback), nailgun top (4 pierce/0.18 s, 22 m), caltrops rear, foam all round + rubber front, md_repair (3 HP/s, 150/battle). 112 kg, list 1860 (Moneyball challenge). Funds 459 (100 escrowed for KOR offer).\nARENA R3B1 Refinery 36x26: pits W/E, flame vents NE/W/SW/SE, oil N/centre/S. Early overtime: SD ~58 s. Rivals' melee ranges: tesla 3.2 m (FRA), hammer/flail 0.9 m -> anything >5 m keeps me safe.\nTACTICS R3B1 'Wind over the Refinery': ring rule first, kite to 9 m if anyone <4.5 m, retreat far if hull<0.35 or drive<0.5, orbit helpless 7 m, orbit edge-bot 8 m (cannon knockback toward pits), orbit FRA 10 m when within 16 m, orbit engaged 10 m, default orbit leader 11 m.\nDEALS R3B1: ACCEPTED USA 50 cr for 150 dmg to FRA (league-enforced, no risk, +25 match). DECLINED KOR nanite loan (45 cr; nanites = 150 HP/battle, I need them in R3B2). My offer to KOR (100 cr for 150 dmg to FRA) pending; onlyIfDeal truce with KOR included.\nCOUNCIL R4: favour A Bounty hunt (helps chasers vs FRA).\nNEXT (R3B2): check drive state; pit_crew L1 repairs drive first. Consider protecting drive (bottom armour?) and scouting if funds allow.\n\nRIVALS: FRA - LEADER 50.42, funds 364, La Foudre III drill+tesla (3.2 m), AR500 face now, Ti flanks, nanites; I counted it out R2B2. Bounty target. Never within 5 m. GER - 2nd 44.11, funds 491, slow Bohrmeister auger+hammer 3.6 m/s, nanites; killed me R1B2 and R2B2; broke FRA pact R1. Kite it. BRA - 3rd 33.3, poor 69, Carrinho forks/mines/hammer, bigger engine; struck first in truce with me R2B1. No pacts with BRA. USA - 24.95, Liberty Bell wedge+disc, wants pit kills; BROKE PACT WITH ME AT 2 s R2B1 - no pacts; paid contracts OK (they offered me 50 cr vs FRA R3B1, accepted). KOR - 24.6, Iron Wall plow+flail heavy (claims Bastion 520 hull), reliable payer, unreliable truce; asked to borrow my nanites R3B1 (declined).\nTrust order: KOR (payments only) > FRA > GER > BRA, USA.\nStance: chase leader FRA and runner-up GER from range for bounty; bonded/league-enforced deals only; hire hitters vs FRA."
+}

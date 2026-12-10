@@ -1,0 +1,43 @@
+{
+  "tactics": {
+    "name": "Le Dernier Orage",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the safe ring"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Strike the fallen"},
+      {"if":"has(prey) && hull(prey) < 0.3","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"hull < 0.35 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, sparks flying"},
+      {"if":"near(hazard) < 2.5 && threats >= 1","do":{"move":"evade","fire":"all"},"label":"Not under the press"},
+      {"if":"has(KOR) && dist(KOR) < 5 && facing_me(KOR)","do":{"move":"retreat","to":"far","fire":"all"},"label":"Never meet the plow"},
+      {"if":"threats >= 3 && time < 70","do":{"move":"evade","fire":"all"},"label":"No scrum for the leader"},
+      {"if":"has(engaged) && dist(engaged) < 8","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Strike the busy one"},
+      {"if":"has(exposed) && dist(exposed) < 5","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"An open back"},
+      {"if":"has(attacker) && hit > 0.04","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer the blow"},
+      {"if":"time < 18 && hostiles >= 4","do":{"move":"hold","to":"cover"},"label":"Let them open"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Shadow the weak"}
+    ],
+    "modules": {}
+  },
+  "variants": [
+    {
+      "name": "Foudre Sur la Chaine",
+      "rules": [
+        {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the safe ring"},
+        {"if":"has(helpless) && dist(helpless) < 8","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Strike the fallen"},
+        {"if":"has(prey) && hull(prey) < 0.4","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+        {"if":"hull < 0.3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw"},
+        {"if":"near(hazard) < 2.5 && threats >= 1","do":{"move":"evade","fire":"all"},"label":"Not under the press"},
+        {"if":"has(KOR) && dist(KOR) < 5 && facing_me(KOR)","do":{"move":"retreat","to":"far","fire":"all"},"label":"Never meet the plow"},
+        {"if":"has(threat) && dist(threat) < 3 && threats >= 2","do":{"move":"orbit","target":"threat","range":3,"fire":"all"},"label":"Sidestep the forks"},
+        {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Strike the busy one"},
+        {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"An open back"},
+        {"if":"has(attacker) && hit > 0.04","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer the blow"},
+        {"if":"has(GER) && dist(GER) < 9","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Hold the chaser back"},
+        {"if":"true","do":{"move":"stalk","target":"weakest","range":3,"fire":"all"},"label":"Shadow the weak"}
+      ],
+      "modules": {}
+    }
+  ],
+  "deals": [],
+  "reactions": [],
+  "notes": "R6B2-DIPLO done. Final battle, x1.75, Grinder council (damage pool doubled). No messages/offers; 4 cr so no deals. Tactics 'Le Dernier Orage' (patient: hold cover <18 s, evade 3+ threats before 70 s, avoid press/saws with hostiles near, retreat from KOR plow, flank engaged/exposed, finish helpless/prey <30% for sponsor 2-kill bonus, centre ring in sudden death). Variant 'Foudre Sur la Chaine' (more aggressive, stalk weakest, flank GER when near). Sim picks the better.\nR6B2-PIT done. Pit 500: swap left Ti(destroyed)->bench foam (40), hull 75->300 (225), right Ti +87, drive +71, front +55, sensor/bottom/top/ctrl small. Build La Foudre VII = VI with foam left. Bench: md_buckler, md_jump, Ti (destroyed). Message USA: nudge to hit GER.\nR6B1 RESULT: 4th 15.49, out 37 s ko by USA (KOR paid USA 250 to hit us, GER paid KOR 140 to hit us: we took 839). Killed GER 21 s (first blood).\nTABLE before R6B2: FRA 158.11, GER 138.16, USA 134.66, BRA 119.88, KOR 99.28, JPN 77.08. Lead ~20 over GER, 23.5 over USA. Everyone pays to hit the leader: survive early, hit late.\nLESSONS: diving into scrums kills us. Patience + camera + finishing weak bots = kills. Passive near hazards = death. Leader gets bounty contracts against it.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA bounty-hunter, took KOR money to kill us R6B1, betrayed KOR truce R6B1. BRA broke deals repeatedly, pitted us R3B2/R5B1 - never trust. GER pays others vs us every battle (KOR 200 R5B2, KOR 140 R6B1). KOR breaks/exploits truces, paid USA 250 vs us R6B1. JPN paid GER vs us R4B2, count-out us R2B2."
+}

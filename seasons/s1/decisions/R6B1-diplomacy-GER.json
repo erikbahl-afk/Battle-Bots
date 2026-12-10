@@ -1,0 +1,382 @@
+{
+ "tactics": {
+  "name": "Fliessband",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "speed": 0.7,
+     "fire": "all"
+    },
+    "label": "Stay in the ring"
+   },
+   {
+    "if": "hull < 0.3 && hostiles >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Withdraw, laser on"
+   },
+   {
+    "if": "near(hazard) < 1.6 && sd == 0 && threats <= 1",
+    "do": {
+     "move": "goto",
+     "to": "spawn",
+     "speed": 0.8,
+     "fire": "all"
+    },
+    "label": "Off the press line"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 7",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Bore the helpless"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Finish prey"
+   },
+   {
+    "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 5",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Feed the press"
+   },
+   {
+    "if": "time < 12 && hostiles >= 4",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Opening: laser only"
+   },
+   {
+    "if": "has(attacker) && dist(attacker) < 3.5 && hull > 0.45",
+    "do": {
+     "move": "charge",
+     "target": "attacker",
+     "face": "front",
+     "fire": "all"
+    },
+    "label": "Nose to nose"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 12",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "left",
+     "fire": "all"
+    },
+    "label": "Drill FRA flank, not the prod"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Feed on a fight"
+   },
+   {
+    "if": "alive(FRA)",
+    "do": {
+     "move": "stalk",
+     "target": "FRA",
+     "range": 8,
+     "fire": "all"
+    },
+    "label": "Laser on FRA"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "weakest",
+     "range": 7,
+     "fire": "all"
+    },
+    "label": "Laser the weakest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.04",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_caltrops": "dist(nearest) < 6 && angle(nearest) > 2"
+  }
+ },
+ "variants": [
+  {
+   "name": "Bohrer zuerst III",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "speed": 0.7,
+      "fire": "all"
+     },
+     "label": "Stay in the ring"
+    },
+    {
+     "if": "hull < 0.3 && hostiles >= 3",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Withdraw, laser on"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 7",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Bore the helpless"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Finish prey"
+    },
+    {
+     "if": "hull < 0.55 && threats == 0 && near(repair) < 6 && (sd || hostiles <= 3)",
+     "do": {
+      "move": "hold",
+      "to": "repair",
+      "fire": "all"
+     },
+     "label": "Pit stop on the pad"
+    },
+    {
+     "if": "time < 12 && hostiles >= 4",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Opening: laser only"
+    },
+    {
+     "if": "has(attacker) && dist(attacker) < 3.5 && hull > 0.45",
+     "do": {
+      "move": "charge",
+      "target": "attacker",
+      "face": "front",
+      "fire": "all"
+     },
+     "label": "Nose to nose"
+    },
+    {
+     "if": "alive(FRA) && dist(FRA) < 12",
+     "do": {
+      "move": "flank",
+      "target": "FRA",
+      "side": "left",
+      "fire": "all"
+     },
+     "label": "Drill FRA flank, not the prod"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 10",
+     "do": {
+      "move": "flank",
+      "target": "engaged",
+      "side": "rear",
+      "fire": "all"
+     },
+     "label": "Feed on a fight"
+    },
+    {
+     "if": "alive(FRA)",
+     "do": {
+      "move": "stalk",
+      "target": "FRA",
+      "range": 8,
+      "fire": "all"
+     },
+     "label": "Laser on FRA"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "target": "weakest",
+      "range": 7,
+      "fire": "all"
+     },
+     "label": "Laser the weakest"
+    }
+   ],
+   "truces": [
+    {
+     "with": "KOR",
+     "until": "hostiles <= 2 || dmg_from(KOR) > 0.04",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {
+    "wp_caltrops": "dist(nearest) < 6 && angle(nearest) > 2"
+   }
+  },
+  {
+   "name": "Presswerk",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "speed": 0.7,
+      "fire": "all"
+     },
+     "label": "Stay in the ring"
+    },
+    {
+     "if": "hull < 0.3 && hostiles >= 3",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Withdraw, laser on"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 7",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Bore the helpless"
+    },
+    {
+     "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 5",
+     "do": {
+      "move": "shove",
+      "target": "edge",
+      "to": "hazard",
+      "fire": "all"
+     },
+     "label": "Feed the press"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Finish prey"
+    },
+    {
+     "if": "threats >= 2 && hull < 0.6",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Too crowded"
+    },
+    {
+     "if": "has(attacker) && dist(attacker) < 3.5 && hull > 0.45",
+     "do": {
+      "move": "charge",
+      "target": "attacker",
+      "face": "front",
+      "fire": "all"
+     },
+     "label": "Nose to nose"
+    },
+    {
+     "if": "alive(FRA) && dist(FRA) < 12",
+     "do": {
+      "move": "flank",
+      "target": "FRA",
+      "side": "left",
+      "fire": "all"
+     },
+     "label": "Drill FRA flank, not the prod"
+    },
+    {
+     "if": "alive(FRA)",
+     "do": {
+      "move": "stalk",
+      "target": "FRA",
+      "range": 8,
+      "fire": "all"
+     },
+     "label": "Laser on FRA"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 10",
+     "do": {
+      "move": "flank",
+      "target": "engaged",
+      "side": "rear",
+      "fire": "all"
+     },
+     "label": "Feed on a fight"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "target": "weakest",
+      "range": 7,
+      "fire": "all"
+     },
+     "label": "Laser the weakest"
+    }
+   ],
+   "truces": [
+    {
+     "with": "KOR",
+     "until": "hostiles <= 2 || dmg_from(KOR) > 0.04",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {
+    "wp_caltrops": "dist(nearest) < 6 && angle(nearest) > 2"
+   }
+  }
+ ],
+ "deals": [],
+ "reactions": [],
+ "notes": "R1-R3: broke FRA pact R1 (never again); aggressive openers = scrum = death; patient cover+flank wins; entering weak = bad result.\nR4: brushless, titanium x2, surge. B1 2nd 26.7 3 kills dealt 1077. B2 2nd (USA broke truce). Round 41.69.\nR5: laser+caltrops+foam. B1 1st 27.34, dealt 1321 (sim pick 'Bohrer zuerst' laser opener then flank-drill). B2 3rd 11.3, entered hull 239, KO by USA 51 s. Round 38.64. FRA 142.62 leads, GER 135.9 (-6.7), BRA 116.28.\nR6 WORKSHOP: pit_crew L3 + sim_lab L3 + 3rd titanium. Council result: GRINDER (damage pool doubled = 20 pts x1.75) -> steady damage is king; laser uptime matters more than kills.\nR6B1 PIT: Bohrmeister VI = V with bottom titanium (118/120 kg). Arena Assembly Line: conveyors 2.6 m/s toward crushers (101 top kin), saw slots W/E (bottom pierce), turntable centre; hazard surge ~40 s; sudden death 77 s to centre r4.7. Offered KOR 140 cr for 150 dmg on FRA (140 escrowed, 7 spendable).\nR6B1 DIPLO: no messages received. Sim lab 3 variants: main 'Fliessband' (Bohrer zuerst + step off hazards + shove edge bot into press), v1 'Bohrer zuerst III' (proven R5 plan + repair pad), v2 'Presswerk' (shove-heavy, no opening kite). Check sim report next briefing to see which won; keep what scored.\nR6 PLAN: must outscore FRA by ~7 pts over 2 battles. Bounty +3 for finishing FRA. Laser at range constantly (Grinder), flank-drill FRA from LEFT, avoid its rear shock prod; keep off belts near crushers; caltrops/shoves near hazards for Into the Abyss. B2: repair with pit_crew L3, hire again (KOR) with whatever cash remains; top-two finish = +50 cr sponsor.\nVOICE: German engineering - precise, disciplined, relentless. Short dry lines, occasional German word. Cool, respectful. We keep our word; contracts are invoices.\nRIVALS: USA broke truce R4B2 but delivers paid dmg contracts (except R5B1: 0 on FRA); hunts us, KO'd us R4B2+R5B2; never trust a truce; R5B2 USA+FRA+BRA+JPN all paid KOR to hit us (KOR refused, hit FRA for our money). KOR paid spare money twice, delivered our FRA contract R5B2 (163 dmg); exploited truces with FRA+BRA R5B2; Juggernaut plow+axe+2 coils, AR500 nose now. FRA leader, hostile, pays others to hit us; drill+tesla+rear shock prod, holds centre. JPN paid honestly R4B2; now hover-skirt saucer, ceramic vs laser (laser weaker vs JPN). BRA takes spare-money and hits anyway; forks+caltrops+disc, pit-pusher, early aggression. Never show faraday rear to forks/discs."
+}

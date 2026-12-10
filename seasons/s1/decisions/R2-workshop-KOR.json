@@ -1,0 +1,14 @@
+{
+  "buy": [
+    {"part": "md_hardener", "qty": 1},
+    {"part": "ar_ar500", "qty": 2},
+    {"part": "ar_rubber", "qty": 1},
+    {"part": "ar_foam", "qty": 1}
+  ],
+  "sell": ["ar_steel", "ar_steel", "ar_steel"],
+  "upgrades": ["pit_crew"],
+  "council": "A",
+  "statement": "The Wall was breached once, at the flank, by lightning. We have rebuilt it: hardened sides, insulated, roofed. Korea still charges at the bell. Bring the whole league if you must.",
+  "lesson": "We keep the plow and opening charge, but harden flanks, roof and electrics and hire a pit crew: gang-ups drained us between battles.",
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers who strike first and never flinch. Voice: calm, disciplined, confident, a little dry. Sponsor Bluefin Labs: free wp_plow (ram size 3, x1.4 collision, takes 20% front). Perk Plateworks: plates +50% HP. Style goal: 50 cr per battle for MOST damage in first 20 s -> charge from t=0, never wait.\n\nR2 WORKSHOP BUYS: pit_crew L1 (250 pit pts per break - fixes the 'start B2 damaged' problem). md_hardener (bay 2, +40% stun resist, halves energy drain vs FRA tesla/prod). 2x AR500 on L/R flanks (Lancer flanks weak). Rubber bumper on REAR (elec 85%). Foam on TOP (vs GER/BRA hammers). Sold 3 steel. Kept 1 steel for front + foam bottom.\nPLANNED BOT 'Iron Wall Mk II': ch_lancer, dr_4wd, mo_brushless, pw_lead, ct_club; F=plow, T=flail; armour F steel, L ar500, R ar500, Rr rubber, T foam, B foam; bays srimech + hardener. Payload ~131/135. Leftover funds ~270 for deals/vote buys.\n\nRESULTS: R1B1 WON 1st 16.68 (2 kills GER, USA; dealt 655). R1B2 5th 2.13: started hull 230/320, KO'd at 18 s by FRA (electric ignores steel). Gang-up was real: FRA PAID USA to damage us (40 cr for 150 dmg; USA did 114).\nLESSONS: early charge works when fresh. Electric + gang-up kills us when damaged -> pit crew + insulation. Pact truces: use 'hostiles <= 2' only, no low dmg_from trigger (that made us the breaker R1B1). Consider retreat-to-wall rule when 2+ hostiles engage us.\n\nUPGRADE IDEAS LATER: telemetry L1 (need damage sources), ct_mil vs stuns, disc private offer (212, size 2) only if a size-2 slot frees up; scouting L1.\n\nRIVAL LEDGER: FRA: we accidentally broke their R1B1 pact; they then paid USA to hit us and KO'd us R1B2 - hostile, tesla build. Mend or punish. USA: broke pact with us R1B1, took FRA money to hit us, says 'Korea is the target' - untrustworthy. But USA kept a pact with JPN R1B2. GER: leader (26.03), broke FRA pact at 10 s, drill+hammer, slow 4.1 m/s, front plate scrapped - the team to catch; we want everyone pointed at GER now. JPN: kept pacts with USA and BRA R1B2 - reliable; last place, picks venue. BRA: kept pact with JPN - reliable, poor. Good partners: JPN, BRA. Pitch: 'GER is the leader, not Korea.' Council R2 voted A (first blood premium; we charge early)."
+}

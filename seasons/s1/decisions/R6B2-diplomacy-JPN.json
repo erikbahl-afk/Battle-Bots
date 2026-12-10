@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Kaze: Last Wind Over the Factory",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all", "speed": 1}, "label": "Ride the shrinking ring"},
+      {"if": "alive(KOR) && dist(KOR) < 7", "do": {"move": "kite", "target": "KOR", "range": 11, "fire": "all"}, "label": "No dance with the wall"},
+      {"if": "dist(nearest) < 4", "do": {"move": "kite", "target": "nearest", "range": 9, "fire": "all"}, "label": "Open the gap"},
+      {"if": "hull < 0.3 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Wind falls back"},
+      {"if": "has(helpless) && dist(helpless) < 10", "do": {"move": "orbit", "target": "helpless", "range": 6, "fire": "all"}, "label": "Strike the fallen"},
+      {"if": "near(crate) < 7 && threats == 0", "do": {"move": "goto", "to": "crate", "fire": "all"}, "label": "Catch the falling leaf"},
+      {"if": "has(prey) && hull(prey) < 0.35", "do": {"move": "orbit", "target": "prey", "range": 7, "fire": "all"}, "label": "Finish the wounded, carefully"},
+      {"if": "has(engaged) && dist(engaged) < 13", "do": {"move": "orbit", "target": "engaged", "range": 9, "fire": "all"}, "label": "Sting the busy"},
+      {"if": "hostiles <= 2", "do": {"move": "orbit", "target": "weakest", "range": 8, "fire": "all"}, "label": "Final duel circle"},
+      {"if": "true", "do": {"move": "orbit", "target": "leader", "range": 10, "fire": "all"}, "label": "Circle the crown"}
+    ],
+    "truces": [{"with": "USA", "until": "hostiles <= 2 || dmg_from(USA) > 0.05", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage. Free Harpoon (lend-only).\n\nRESULTS: R1 6.17; R2 21.16; R3 5.39; R4 21.26; R5 8.85; R6B1 3rd 14.25 pts (926 dmg: turret 714, nails 204; ko by KOR 46 s; took 806 incl. 123 electric). Before R6B2: 6th 77.08 (FRA 158.1, GER 138.2, USA 134.7, BRA 119.9, KOR 99.3).\n\nLESSONS: 360 turret + hover kite is THE build - best result of season with Fujin in R6B1. KOR coils/axe finished me - keep >9 m from KOR. Grinder council makes steady damage valuable. Orbit (constant motion) should also earn the Tallow distance bonus.\n\nR6B2 plan 'Last Wind Over the Factory': same Fujin (left armour gone). Orbit/kite at 8-10 m with fire all; hard escape from KOR inside 7 m; leader (FRA) as default orbit target; ring-ride in sudden death. Deal sent: 134 cr to USA for 150 dmg on KOR, truce with USA onlyIfDeal. No messages received.\n\nRIVALS: FRA leader, drill+tesla, killed me R3B1/R4B2. GER drill+laser+caltrops, pays contracts. USA forks+disc+oil, won R6B1, pays/earns contracts, rich. BRA forks+undercutter; kept spare deal R6B1. KOR Juggernaut coils+axe, killed me R6B1, exploits truces.\nTrust: GER > USA > BRA (kept R6B1) > KOR > FRA.\nSeason end: whatever the table says, Japan kept every promise."
+}

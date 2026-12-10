@@ -1,0 +1,48 @@
+{
+ "build": {
+  "name": "Liberty Bell III",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": "sn_lidar",
+  "armor": {
+   "front": "ar_ar500",
+   "left": "ar_steel",
+   "right": "ar_rubber",
+   "top": "ar_foam",
+   "rear": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_wedge"
+   ],
+   "top": [
+    "wp_disc"
+   ]
+  },
+  "bays": [
+   "md_repair"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "JPN",
+  "text": "Fresh start, Japan. Fifty credits to hit France. Word holds.",
+  "deal": {
+   "kind": "payment",
+   "amount": 50,
+   "condition": {
+    "type": "damage",
+    "target": "FRA",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Liberty Bell III: same disc, same wedge, now with a back plate and nanites stitching the hull. The Refinery has two open pits. Team USA intends to use them. Full Power.",
+ "lesson": "We keep disc and wedge, adding nanites and a rear plate: we died mid-fight every battle, so we survive first, then finish the wounded.",
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, punchy, sporting. Our word is bond. Style: low-slung spinner-shover: disc hits, wedge lifts, shove damaged/edge bots into pits/hazards (Halcyon: 50 cr per pit/count-out finish).\n\nR3B1 PIT (Refinery Manifold Yard, 36x26, pits W and E r1.7, flame vents NE/W/SW/SE, oil N/centre/S, slick ~0:25, surge ~1:40, SD from 58 s due to Early overtime council rule -> final circle 4.7 m at centre has oil patch): fielded 'Liberty Bell III' = Doorstop/4wd/brushless/lipo/neural/lidar; wedge front, disc top; AR500 front, steel left, rubber right, foam top (Ti on loan to KOR this battle, returns for R3B2), foam rear; bay md_repair. 105/120 kg. No repairs needed. Message to JPN: 50 cr for 150 dmg to FRA (unmatched since FRA leads) - trust rebuild with JPN after we broke R2B1 pacts. No part deal. R3B2: put Titanium back on top (swap costs pit points mid-round - check), foam top -> bench or rear.\nTACTICS PLAN (diplomacy): truce rule TOP priority if any deal; avoid centre oil early; stay off W/E pits ourselves; shove wounded/edge bots into W/E pits (50 cr sponsor + kill); flank FRA rear (steel), avoid tesla front; avoid GER drill front; retreat at low hull pre-SD; move to centre by ~55 s for SD.\n\nCOUNCIL R4: rethink - B (200 cr to two lowest at round start) likely pays US (we are 5th, KOR 6th). A triples leader bounty. Lean B unless we climb to 4th.\n\nRESULTS: R1 16.17 (2nd,2nd), R2 8.78 (3rd,5th). 0 kills in 4 battles = biggest failure. KOs: R1B1 KOR, R1B2 GER, R2B1 BRA, R2B2 FRA at 28 s. Die mid-fight 28-40 s. R2B2 telemetry: disc 215 dmg, took kinetic 133, electric 89 (FRA tesla).\n\nDEALS HISTORY: R1B1 KOR pact broken (ledger says we broke; KOR struck first per incident). FRA broke pact with us R1B1. R1B2 JPN pact honored. FRA paid pro-rata for dmg contracts (reliable payer). R2B1 we broke JPN pacts at 2 s (-40 cr) - exclude truce partners from attack rules. R2B2: lent Ti to KOR for R3B1 (+60, honored), BRA paid 34/35 for our 150 dmg to FRA; incidents say we struck first vs BRA truce and KOR struck first vs us. Partners: FRA pays contracts; JPN reliable, we burned them - rebuilding; BRA backstabs; KOR exploits truces.\n\nSTANDINGS pre-R3B1: FRA 50.42 (364 cr), GER 44.11 (491, 2 wins), BRA 33.3 (69), JPN 27.33 (459), USA 24.95 (198), KOR 24.6 (164). FRA leader, 0 wins - bounty +3.\n\nRIVAL BUILDS (R2B2): FRA 'La Foudre II' drill+tesla, rubber front, Ti flanks, steel rear, foam top, nanites+aux batt. GER 'Bohrmeister II' auger+hammer, 3.6 m/s, AR500 front, steel rear, foam flanks, Faraday top, nanites+gyro. BRA 'Carrinho II' forks+mines+hammer, AR500 front, Faraday left, foam top; says bigger engine (twin?) + steel rear + milspec brain. KOR 'Iron Wall Mk II' Lancer plow+flail, rubber left, AR500 right, srimech, surge protector; going fortress (Bastion?) + our Ti; aims at pits. JPN 'Kaze-2' 10.5 m/s cannon+nails+caltrops; Kaze-3 adds nanites.\nFUTURE: sim_lab or flipper for finishes; md_hardener vs tesla."
+}

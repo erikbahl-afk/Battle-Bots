@@ -1,0 +1,17 @@
+{
+  "buy": [
+    {"part": "ch_lancer", "qty": 1},
+    {"part": "dr_4wd", "qty": 1},
+    {"part": "mo_brushless", "qty": 1},
+    {"part": "pw_lead", "qty": 1},
+    {"part": "ct_club", "qty": 1},
+    {"part": "md_srimech", "qty": 1},
+    {"part": "wp_flail", "qty": 1},
+    {"part": "ar_steel", "qty": 4},
+    {"part": "ar_foam", "qty": 1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "The Iron Wall rolls out. A plow up front, steel on every side, and no patience for waiting. When the flares light the Refinery, look for us at the pit's edge.",
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers who strike first and never flinch. Voice: calm, disciplined, confident, a little dry. Sponsor Bluefin Labs: free wp_plow (ram size 3, x1.4 collision, takes 20% front, 220 HP, 18 kg). Perk Plateworks: plates +50% HP. Style goal: 50 cr per battle for MOST damage in first 20 s -> charge from t=0, never wait.\n\nR1 WORKSHOP BUY (planned 1280 cr, ~40 left): ch_lancer (only affordable F[3] for plow; payload 135, plate<=20kg, weak flanks, tips easily, NOT invertible) + dr_4wd + mo_brushless (speed for ram damage) + pw_lead (no energy weapons, cheap) + ct_club (8 rules) + md_srimech (bay; Lancer tips) + wp_flail (T[1], wide-arc chip damage for early-damage goal) + 4x ar_steel + 1x ar_foam.\nINTENDED FIT: F=plow, T=flail, Rr[2]=empty. Plates: front/left/right/top steel (180 HP each w/ Plateworks), rear steel, bottom foam (vs BRA mines). Mass ~131/135 kg. If something was dropped, refit accordingly.\nTACTICS PLAN: open by charging nearest/weakest bot, shove toward sumps (selector pit/hazard, target 'edge'). Avoid sitting near FRA tesla crowds; keep moving (passivity/camping clock 15 s). Keep plow facing threats (USA disc, JPN harpoon). Front-on vs spinners.\n\nUPGRADE IDEAS NEXT ROUND (stipend 550 + prize): titanium (private offer 168, 8 kg) to replace steel and free payload; AR500 on flanks; foam racing wheels/downforce fan for push; consider mo_torque vs brushless after seeing collision results; telemetry L1 to measure; maybe Bastion later for more slots.\n\nRIVAL LEDGER: no deals yet. Sponsors: USA disc+Deep Cells (pit/count-out goal), JPN harpoon+Overdrive (distance goal), FRA tesla+Iron Frame (2 finishes goal), BRA mines+Bulldozer push (first KO goal - BRA will out-push us, avoid shoving duels with them), GER drill+Quickdraw (top-two goal). Sponsor challenge R1 'Word Is Bond': 150 cr for most partners whose deals we honour -> offer pacts in pit (spare/pact) and KEEP them; we are a team that keeps its word.\n\nTODO pit: build as above, send pact to a likely non-neighbour (JPN or GER) for Word Is Bond; diplomacy: honour every deal."
+}

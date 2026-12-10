@@ -1,0 +1,16 @@
+{
+  "calls": [
+    {"t": 3.1, "text": "Iron Wall Mk II swings first! South Korea tear up the truce with USA!"},
+    {"t": 8.0, "text": "Carrinho II shrugs off the stun and keeps those forks coming!"},
+    {"t": 13.6, "text": "La Foudre II strikes! Carrinho II is DOWN, Brazil are OUT, first blood France!"},
+    {"t": 27.6, "text": "La Foudre II again! Liberty Bell II is finished, USA are OUT!"},
+    {"t": 32.3, "text": "Kaze-2 loses its four-wheel drive! Japan's wheels are going again!"},
+    {"t": 40.3, "text": "Korea, France, now Japan all gone! Bohrmeister II is LAST BOT STANDING, Germany win it!"}
+  ],
+  "wrap": [
+    "Germany said they would hold cover until two bots fell, then hunt the wounded. They even drew a passivity warning doing it, and it won the battle.",
+    "France did the heavy lifting, finishing Brazil and USA, but Japan counted them out at the death. That is twice this season Japan have sent France home.",
+    "Korea broke truces with USA and France inside twelve seconds and now sit bottom of the table. Japan promised the drive was the priority, then lost it anyway.",
+    "France take over at the top of the standings with Germany up to second, so next round the French wear the target on their backs."
+  ]
+}

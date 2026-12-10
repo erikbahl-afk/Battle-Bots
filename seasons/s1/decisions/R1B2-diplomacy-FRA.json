@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Orage Patient",
+    "rules": [
+      {"if":"hull < 0.22 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Save the frame"},
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Coup de grace"},
+      {"if":"has(KOR) && dist(KOR) < 5 && facing_me(KOR)","do":{"move":"flank","target":"KOR","side":"rear","fire":"all"},"label":"Slip the plow"},
+      {"if":"time < 10 && hostiles >= 4 && !has(engaged)","do":{"move":"hold","to":"cover"},"label":"Let the storm gather"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Strike the busy"},
+      {"if":"has(exposed) && dist(exposed) < 8","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Open back"},
+      {"if":"true","do":{"move":"flank","target":"nearest","side":"any","fire":"all"},"label":"Lightning finds a path"}
+    ],
+    "truces": [{"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R1-WORKSHOP (Refinery, x1). Funds 1280. Bought: ch_doorstop 260, dr_4wd 150, mo_brushless 160, pw_lipo 140 + md_battery 90 (220 energy, +9/s regen), ct_club 130 (8 rules), wp_prod 110, ar_rubber 80, ar_steel 50; sponsor wp_tesla.\nR1B1 RESULT: 5th, 6.55 pts. First blood (killed BRA at 21 s), then KO'd by JPN at 27 s. Dealt 378, took 453. Coil+prod damage output is strong but we die too fast: hull 300 + light armour (rubber front/steel rear, no sides). Out early = no placement, no 2nd finishing blow for sponsor.\nR1B1 DEALS: ALL four pacts broke. GER broke ours at 10 s (we got 13). I broke USA pact at 15 s (likely coil splash - tesla arcs within ~3 m; lost 40 bond). KOR broke ours at 21 s (we got 13). KOR also betrayed USA. LESSON: pacts + area tesla coil = hard to honour; avoid pacts unless we can keep distance. Payment deals (hire hitters vs third party) are safer.\nR1B2-PIT: Same build. Repairs: hull 75->197/300 (still only 66%). Offer to USA: 40 cr for 150 dmg on KOR (escrowed). Funds 96 -> 56 spendable.\nR1B2-DIPLOMACY: No messages received. Plan 'Orage Patient': survive-first opportunist. Rules: retreat <22% hull, get into SD ring, finish helpless bots, flank around KOR plow (never meet it nose-on: pit risk), hold cover only first 10 s if no fight nearby, then flank engaged bots (third-party their fights for finishing blows), exposed backs, catch-all flank nearest. Truce USA onlyIfDeal (breaks if they hit us >5% or 2 left). Goal: 2 finishing blows (50 cr) + placement. Check result next phase: did the hold/flank-engaged approach yield kills and survival?\nPLAN NEXT ROUND (R2 workshop, ~550 stipend + prize): add side armour (steel/rubber left+right), more hull; consider telemetry upgrade (to see which rules ran) and scouting. Need to survive longer.\nCOUNCIL: A (first blood premium) favours us (first blood R1B1) and JPN speed; B favours bench-rich teams. Lean A unless offered money.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, a little theatrical, courteous. Line: 'Come close, and the lights go out.'\nRIVALS: KOR leader 'Iron Wall Mk I' plow+flail, heavy steel, broke pact with us AND USA - untrustworthy; running away with table (16.68). Offered JPN a bonded pact. USA 'Liberty Bell' disc, AR500 nose; we broke their pact (coil) - making amends via paid KOR-hit offer. JPN 'Kaze-1' fast harpoon/nails/caltrops - killed us R1B1, hostile, may ally KOR. GER 'Bohrmeister' auger+hammer, slow 4.1 m/s, broke pact with us, poor (13 cr), says targeting leader. BRA 'Carrinho' wedge+hammer+mines, we killed them, poor (30 cr), pushes into sumps - keep away from pits."
+}

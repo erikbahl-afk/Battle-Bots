@@ -1,0 +1,45 @@
+{
+  "build": {
+    "name": "Iron Wall Mk II",
+    "chassis": "ch_lancer",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lead",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": {
+      "front": "ar_steel",
+      "left": "ar_ar500",
+      "right": "ar_ar500",
+      "rear": "ar_rubber",
+      "top": "ar_foam",
+      "bottom": "ar_foam"
+    },
+    "mounts": {
+      "front": [
+        "wp_plow"
+      ],
+      "top": [
+        "wp_flail"
+      ]
+    },
+    "bays": [
+      "md_srimech",
+      "md_hardener"
+    ]
+  },
+  "repairs": [],
+  "message": {
+    "to": "FRA",
+    "text": "Old debt settled. Bond a pact; both hunt Germany instead.",
+    "deal": {
+      "kind": "pact",
+      "amount": 40
+    }
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Iron Wall Mk II: hardened flanks, insulated tail, a roof against hammers and crushers. Same plow, same bell-to-bell charge. Germany leads; the Wall moves toward the leader.",
+  "lesson": "We keep the opening charge but aim it at Germany, the leader, and wear real armour so a gang-up no longer ends us early.",
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers who strike first and never flinch. Voice: calm, disciplined, confident, a little dry. Sponsor Bluefin Labs: free wp_plow (ram size 3, x1.4 collision, takes 20% front). Perk Plateworks: plates +50% HP. Style goal: 50 cr per battle for MOST damage in first 20 s -> charge from t=0, never wait.\n\nOWNED: ch_lancer, dr_4wd, mo_brushless, pw_lead, ct_club (8 rules), md_srimech, md_hardener, wp_plow, wp_flail, 1x ar_steel, 2x ar_ar500, 1x ar_rubber, 2x ar_foam. pit_crew L1. All fitted on Mk II, bench effectively empty. Funds 269 before R2B1 (40 escrowed for FRA pact offer).\nR2B1 BOT 'Iron Wall Mk II': F plow, T flail; armour F steel, L/R AR500, Rr rubber, T foam, B foam; bays srimech+hardener. 132/135 kg.\n\nR2B1 PIT (Foundry, Ingot Gauntlet 35x23): flame vents NW/W/E/SE (6 s cycle, 29 dmg/s), crushers N/centre/S (8.5 s cycle, 81 kin to TOP after 1.5 s warning) - shove enemies into vents/crushers, never park under a crusher (our top is only foam). Centre has 2 blocks - pin targets against blocks and walls. SD from 74 s to centre r4.7 by 112 s (contains centre crusher!). 3 supply drops.\nMESSAGE: offered FRA a 40 cr pact to mend R1B1 breach and point both at GER. DIPLOMACY TODO: if FRA accepts -> truce FRA onlyIfDeal true, until 'hostiles <= 2' ONLY (no low dmg_from trigger; retaliate default handles real betrayal). Tactics: charge from t=0 (sponsor 50 cr = most dmg in first 20 s), prefer GER as target (leader bounty +3, 7 pts ahead), else nearest hostile; shove into vents/walls; avoid crusher squares when warning; flee/turn plow when 2+ hostiles close; get to centre by ~70 s. Accept bondable pacts from JPN/BRA; answer spare offers yes if harmless.\nCOUNCIL R3: vote B (Early overtime - favours durable big-hull bots like us; A Soft plates would gut our Plateworks perk). Maybe buy a B vote if spare cash later.\n\nRESULTS: R1B1 WON 1st 16.68 (2 kills GER, USA; dealt 655). R1B2 5th 2.13: started damaged, KO'd 18 s by FRA (electric). After R1: 2nd 18.81, GER 26.03.\nLESSONS: early charge works when fresh. Electric + gang-up kills us when damaged -> pit crew + insulation (done). Pact truces: 'hostiles <= 2' only. Retreat rule when 2+ hostiles engage.\n\nUPGRADES LATER: telemetry L1, ct_mil, titanium front, scouting L1.\n\nRIVAL LEDGER: FRA: we accidentally broke their R1B1 pact; they paid USA to hit us and KO'd us R1B2. Now offered 40 cr pact to mend - watch if accepted/kept. Tesla+prod, now titanium spine + drill + nanites. USA: broke pact with us R1B1, took FRA money to hit us - untrustworthy; kept pact with JPN. Now says target is GER. GER: leader, broke FRA pact R1B1, drill+hammer, slow 4.1 m/s, Faraday top - main target. JPN: kept pacts with USA and BRA - reliable; fast kiter, nail gun, now 'longer reach'. BRA: kept pact with JPN - reliable, broke (25 cr); now foam wheels + titanium forks. Pitch: 'GER is the leader, not Korea.'"
+}

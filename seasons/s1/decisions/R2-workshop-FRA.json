@@ -1,0 +1,14 @@
+{
+  "buy": [
+    {"part": "md_repair", "qty": 1},
+    {"part": "wp_drill", "qty": 1},
+    {"part": "ar_titanium", "qty": 2},
+    {"part": "ar_foam", "qty": 1}
+  ],
+  "sell": ["wp_prod"],
+  "upgrades": [],
+  "council": "A",
+  "statement": "La Foudre returns with a spine of titanium and a drill in her teeth. The coil still sings, the hull now heals. Come close, and the lights go out.",
+  "lesson": "We keep the tesla coil but stop dying at sixty seconds: titanium flanks, repair nanites, and a drill to turn sparks into finishing blows.",
+  "notes": "R2-WORKSHOP (venue unknown, JPN picks; x1.15). Funds 946. Sold wp_prod (59). Bought md_repair 206 (bay 2, +150 HP regen/battle), wp_drill 199 (front F[2]: 30 pierce/s AP70 - answers rubber noses that shrug off electricity, gives finishing power), ar_titanium x2 159 each (LEFT + RIGHT plates), ar_foam 51 (TOP plate vs GER/BRA hammers). Planned bot 'La Foudre II': Doorstop, 4wd, brushless, lipo, club; front wp_drill, top wp_tesla; armour front rubber, rear steel, left titanium, right titanium, top foam; bays md_battery + md_repair. Mass ~101/120 kg. Energy 220 cap +9/s vs tesla 7/s + drill 5/s: can't run both nonstop forever, but ~70 s ok. Kept ~230 cr for pit deals.\nR1 RECAP: R1B1 5th (first blood on BRA 21 s, KO'd by JPN 27 s). R1B2 3rd 11.78 (killed KOR 18 s, KO'd by BRA 61 s). Coil damage good; problem = survival + finishing. R1 total 18.33, 3rd.\nTACTICS PLAN (pit phase): coil arcs everyone within 3 m -> pacts break; avoid pacts, prefer paid-hit deals. Rules idea: retreat <25% hull (nanites regen), third-party engaged bots, drill helpless/low-hull bots for finishing blows (sponsor 50 cr for 2+, Headhunter challenge 150 cr this round), keep nose (rubber) toward GER drill? no - drill eats rubber; flank GER, never let it get nose-on. Avoid pits/BRA wedge. Check next phase: did nanites+titanium keep us alive past 60 s?\nCOUNCIL: voted A (first blood premium) - we took first blood R1B1; coil+drill does early damage.\nIDEAS LATER: telemetry L1 (300) to see which rules ran; ammo rack n/a; consider ct_pro (12 rules) if rich.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous. Line: 'Come close, and the lights go out.'\nRIVALS: GER 'Bohrmeister' leader 26.03, auger+hammer, slow 4.1 m/s, broke pact with us R1B1, won R1B2 with 3 kills - main target (bounty +3). KOR 'Iron Wall' plow+flail heavy steel, broke pacts with us AND USA - untrustworthy; 2nd. USA 'Liberty Bell' disc, AR500 nose; we broke their pact (coil); they partially delivered paid KOR hit (114/150) - semi-reliable, best hire vs GER. JPN 'Kaze-1' fast harpoon/nails/caltrops, killed us R1B1, kept pacts with USA and BRA in R1B2. BRA 'Carrinho' wedge+hammer+mines, killed us R1B2, kept pact with JPN; pushes into sumps."
+}

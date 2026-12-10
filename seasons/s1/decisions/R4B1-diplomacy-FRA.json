@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "Orage sur la Fonderie",
+    "rules": [
+      {"if":"has(helpless) && dist(helpless) < 9","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Strike the fallen"},
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, sparks flying"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"has(BRA) && dist(BRA) < 4 && facing_me(BRA) && !fighting(BRA)","do":{"move":"flank","target":"BRA","side":"rear","fire":"all"},"label":"Dance past the plow"},
+      {"if":"time < 12 && hostiles >= 4","do":{"move":"stalk","target":"engaged","range":5,"fire":"all"},"label":"Let them meet first"},
+      {"if":"has(exposed) && dist(exposed) < 5","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"An open back"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"charge","target":"engaged","fire":"all"},"label":"Strike the busy one"},
+      {"if":"has(threat) && dist(threat) < 3","do":{"move":"charge","target":"threat","fire":"all"},"label":"Meet them nose to nose"},
+      {"if":"time < 12","do":{"move":"hold","to":"cover"},"label":"Wait behind the block"},
+      {"if":"has(prey)","do":{"move":"charge","target":"prey","fire":"all"},"label":"Hunt nearby"},
+      {"if":"true","do":{"move":"stalk","target":"weakest","range":3,"fire":"all"},"label":"Shadow the weak"}
+    ],
+    "truces": [{"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R4B1-DIPLO done. Tactics 'Orage sur la Fonderie' (12 rules): strike helpless <9m; SD ring_dist<2 -> centre; hull<0.3 & 2 threats retreat far; finish prey hull<0.35; BRA close+facing+not fighting -> flank its rear (foam tail, push 1985 beats our 1100 - never meet it head on); first 12 s stalk engaged at 5 m; exposed backs; charge engaged <10; threat <3 nose-to-nose (drill+AR500 front); else hold cover early; hunt prey; catch-all stalk weakest 3 m. USA truce onlyIfDeal (150 cr spare offer). No incoming messages this battle. Next: R4B2 workshop/diplomacy - check if USA honoured the spare deal; consider council vote (A no camping vs B hazard surge) - lean B unless BRA shoves become a problem in Foundry.\nR4B1-PIT (Foundry Bellows Works, x1.45, no pits! hazards: 6 flame vents N/centre x3/SW/SE 30 dmg/s 5.5s cycle; 4 crushers N x2/S x2 100 kin to TOP every 9 s; SD from 75 s shrinking to 4.4 m centre by 111 s, final circle holds 3 vents+4 crushers; blackout ~1:15). Funds 1125; escrowed 150 spare-payment to USA (refunded if they hit us >30).\nBOT 'La Foudre IV': Doorstop, 4wd, brushless, lipo, ct_pro (12 rules), cam; front drill, top tesla; armour F AR500, Rr Ti, L Ti, R Ti, Top composite, Bottom foam; bays battery + repair nanites. 158 kg, hull 300, armour 780.\nSCOUTED R4B1: JPN Kaze-4 Tsumuji saucer 9.1 m/s, nail gun front + twin auto-turret top, foam everywhere except Ti front/rubber rear, 480 armour - tesla food. GER Bohrmeister IV = near-mirror of us (drill+hammer, Faraday rear, surge protector vs our coil, composite top, 5.9 m/s) - beat it with the drill, not the coil.\nLESSONS (carry): diving into scrums kills us (R2B1). Patience + camera + finishing weak bots = kills (R3B1 win 3 kills, R3B2 2 kills, sponsor +50 each). Tesla hits all within 3 m so truces hard to keep. Paying rivals for hits returns almost nothing - stop. Spare payments refunded if broken = cheap insurance. As leader we get no league match; rivals pay USA to hit us (GER 120x2, JPN 120, BRA 60 in R3).\nCOUNCIL: vote against leader-bounty motions while we lead. R5 motions: A No camping (hurts our patient stalk) vs B Hazard surge (favours heavy pushers BRA/KOR). KOR pays USA for B votes.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA Liberty Bell wedge+disc, pit-hunter, bounty-hunter for hire (paid by GER/JPN/BRA to hit us); exploited truce with us R2B1; IV adds forks+front shield+oil. BRA Carrinho IV forks+hammer+mines, push 1985, milspec, Faraday left, Ti right, foam tail; broke our spare deal R3B1; pitted us R3B2; 2nd 74.97, main threat. GER pays USA vs us; broke pact R1. KOR Iron Wall Mk IV promises steel roof/belly, thorns, coil within 3 m; breaks truces; easy kill twice. JPN pays to hit us; count-out us R2B2."
+}

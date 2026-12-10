@@ -1,0 +1,16 @@
+{
+  "calls": [
+    {"t": 3.8, "text": "Liberty Bell III shrugs off the stun and we are under way at the refinery!"},
+    {"t": 12.2, "text": "South Korea tear up their truce with the USA! Every bot for itself!"},
+    {"t": 19.4, "text": "La Foudre III flattens Korea, and now Carrinho III buries Bohrmeister! Germany are OUT!"},
+    {"t": 27.2, "text": "Kaze-3 loses its four-wheel drive! Japan are limping now!"},
+    {"t": 33.0, "text": "Carrinho III pits Kaze-3, and La Foudre drills Liberty Bell! Japan and USA OUT!"},
+    {"t": 42.4, "text": "Carrinho III shoves La Foudre into the pit! Brazil are the last bot standing!"}
+  ],
+  "wrap": [
+    "France won the fight, Brazil won the battle: La Foudre did the most damage, and Carrinho III still shoved them into the pit at the very end.",
+    "Brazil promised to spot and finish weak bots, and delivered, sending France down again just as they did in round two.",
+    "And the Americans? Knocked out, yet paid by Japan and Germany for hammering France. Liberty Bell keeps losing fights and winning invoices.",
+    "France still top the table, but Brazil climb to second and are closing; next time out, everyone knows whose drill to fear and whose forks to dodge."
+  ]
+}

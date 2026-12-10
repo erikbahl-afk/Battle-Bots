@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Tsumuji - Whirlwind Ring",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Ride the shrinking ring"},
+      {"if":"dist(nearest) < 6","do":{"move":"kite","target":"nearest","range":13,"fire":"all"},"label":"Open the gap"},
+      {"if":"hull < 0.3 && enemies >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Wind falls back"},
+      {"if":"has(helpless) && dist(helpless) < 15","do":{"move":"orbit","target":"helpless","range":10,"fire":"target"},"label":"Strike the fallen"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"orbit","target":"prey","range":11,"fire":"target"},"label":"Finish the wounded"},
+      {"if":"has(engaged) && dist(engaged) < 18","do":{"move":"orbit","target":"engaged","range":13,"fire":"all"},"label":"Sting the busy"},
+      {"if":"has(FRA)","do":{"move":"orbit","target":"FRA","range":14,"fire":"all"},"label":"Circle the crown"},
+      {"if":"true","do":{"move":"orbit","target":"nearest","range":13,"fire":"all"},"label":"Keep the wind moving"}
+    ],
+    "truces": [{"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> orbit (distance) + real damage. Free Harpoon (sells 0; lend-only option).\n\nRESULTS: R1 6.17 (4th 5.29, 6th 0.88); R2 21.16 (2nd 8.67, 2nd 12.49 - orbit at range worked); R3 5.39 (R3B1 5th ko FRA: orbit too close, took 498 from drill/tesla; R3B2 4th, pit by BRA at 32 s, dealt only 154: cannon 89, nails 35). Score 32.72, 5th before R4 (FRA 97.9, BRA 74.97, GER 55.57, USA 41.22, KOR 25.83).\nLESSONS: stay >9 m from FRA/GER/BRA melee. Kaze-3 damage too low: fixed-arc guns force me to face targets, which kills the kite. BRA shoves/forks into pits: watch pit edges, BRA has mines (lidar spots at 8 m).\n\nR4B1 (Foundry/Bellows Works, no pits; vents + crushers). FIELDED KAZE-4 'Tsumuji': saucer, 4wd, race motor, lipo, club (8 rules), lidar; top wp_turret (360 deg, 20 m, 11 pierce/0.3 s), front wp_nailgun (22 m, 23 deg arc); F titanium, Rr rubber, L/R/T/B foam; bays repair+ammo. TACTICS 'Whirlwind Ring': ring rule first; kite to 13 m if anyone <6 m; retreat far at hull<0.3; orbit helpless/wounded prey at 10-11 m for kills (Giant Killer 150 cr: kills on anyone but KOR); orbit engaged bots at 13 m; else orbit FRA 14 m; catch-all orbit nearest 13 m. All fire=all so turret always shoots while orbiting (distance for sponsor). Truce USA onlyIfDeal. CHECK AFTER BATTLE: did orbit-at-13 keep me out of drill/tesla range, did turret damage reach >=10% share, did crushers/vents hurt foam roof.\nDEALS R4B1: offered USA 100 cr for 150 dmg to FRA + lobbied vote A; offered USA harpoon loan (40 cr fee) for R4B2. No messages received this phase.\nCOUNCIL R5 view: prefer A (No camping) - my turret deals steady damage; B (hazard surge x2) favours heavy pushers BRA/KOR and hurts light me. R4 council: I voted B (Solidarity +200 to bottom two = JPN+KOR, in force).\n\nRIVALS: FRA - LEADER 97.9, funds 1125, La Foudre IV drill+tesla, Ti all flanks, foam belly; killed me R3B1. Never within 9 m. Broke own truce with BRA R3B1. GER - 3rd, Bohrmeister IV auger+hammer, says twice speed, Ti flanks, composite roof, surge protector; killed me R1B2/R2B2; pays contracts in full. BRA - 2nd, Carrinho IV forks/mines/hammer ~6.9 m/s, pitted me R3B2, struck first in truce with me R2B1. No pacts. USA - 4th, Liberty Bell IV wedge+disc+forks, oil; broke pact R2B1 but pays contracts; hit FRA 431 & 176. KOR - last, Iron Wall Mk IV plow+flail+coil (3 m), steel roof/belly; bought USA votes for B.\nTrust order: KOR (payments) > GER (payments) > USA (payments) > FRA > BRA.\nStance: chase FRA from range; league-enforced payment deals only; hiring USA vs FRA works."
+}

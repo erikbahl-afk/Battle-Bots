@@ -1,0 +1,29 @@
+{
+  "tactics": {
+    "name": "Kaze: Wind Around the Pits",
+    "rules": [
+      {"if": "sd && ring_dist < 2.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Ride the shrinking ring"},
+      {"if": "hull < 0.3 && hostiles >= 2", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Wind falls back"},
+      {"if": "dist(nearest) < 6", "do": {"move": "kite", "target": "nearest", "range": 12, "fire": "all"}, "label": "Open the gap"},
+      {"if": "near(hazard) < 2", "do": {"move": "evade", "fire": "all"}, "label": "Mind the pit"},
+      {"if": "has(helpless) && dist(helpless) < 12", "do": {"move": "orbit", "target": "helpless", "range": 8, "fire": "all"}, "label": "Strike the fallen"},
+      {"if": "has(engaged) && dist(engaged) < 14", "do": {"move": "orbit", "target": "engaged", "range": 11, "fire": "all"}, "label": "Sting the busy"},
+      {"if": "alive(FRA) && dist(FRA) < 18", "do": {"move": "kite", "target": "FRA", "range": 12, "fire": "all"}, "label": "Chase the crown from range"},
+      {"if": "has(prey)", "do": {"move": "kite", "target": "prey", "range": 11, "fire": "all"}, "label": "Finish the wounded"},
+      {"if": "true", "do": {"move": "orbit", "target": "weakest", "range": 12, "fire": "all"}, "label": "Keep the wind moving"}
+    ],
+    "truces": [
+      {"with": "GER", "until": "hostiles <= 2 || dmg_from(GER) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "KOR", "accept": false, "part": true},
+    {"from": "FRA", "accept": false, "part": true}
+  ],
+  "reactions": [
+    {"about": "KOR", "stance": "reject", "comment": "Kind offer, honest neighbour. Our foam grows back in the pit. Keep your credits; you need them more."},
+    {"about": "FRA", "stance": "reject", "comment": "The leader sells shields to the wind? Gracious, but we do not fund the crown we hunt."}
+  ],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> orbit + real damage. Free Harpoon (sells 0; lend-only).\n\nRESULTS: R1 6.17; R2 21.16; R3 5.39; R4 21.26 (R4B1 WIN 983 dmg, turret 836; R4B2 6th, ko by FRA at 9 s - started with front Ti 43/140, took 165 kinetic fast). Before R5: 5th, 53.98 (FRA 120, GER 97, BRA 86, USA 67, KOR 45.6).\nLESSONS: 360 turret + kite is THE build. Stay >9 m from FRA/GER/BRA melee (13 m better). Fixed-arc guns kill the kite. BRA pits/mines: watch edges. Damage carries into B2: open B2 extra cautious if nose/hull weak. Destroyed parts are revived in pit (+30 pts), not lost -> never buy replacement armour.\n\nR5B1: fielded Kaze-5 Hayate (Saucer, 4wd, Race, LiPo, Pro rig, Lidar; turret top, nailgun front; AR500 front, Ti rear, foam elsewhere; repair/ammo/downforce). Plan 'Wind Around the Pits': 9 rules - ring rule, retreat <30% hull, kite 12 m if anyone <6 m, evade if <2 m from hazard, orbit helpless 8 m, orbit engaged 11 m, kite FRA 12 m, kite prey, catch-all orbit weakest 12 m. All fire all. Truce GER onlyIfDeal. Colosseum: pit ring around centre pad, spiked N/S walls, corner flame vents, hazard surge.\nDEALS R5B1: declined KOR foam (75 cr, list 60, unneeded) and FRA buckler (130 cr - won't fund leader). Pending: my offer to GER 130 cr for 150 dmg to FRA; Harpoon lent to GER for R5B2 (30 cr).\nCOUNCIL R6: want A (Grinder, damage pool x2) - fits steady turret damage, hurts FRA knockouts. Buy a vote for A in R6 workshop (GER/USA/KOR - KOR is broke, cheap to buy).\nDemolition Derby R5 (most dmg across round) = 150 cr: keep firing.\nR6 idea: money is worthless at season end - spend it all R6.\n\nRIVALS: FRA - LEADER 120, La Foudre V drill+tesla+shock prod stern, Ti flanks; killed me R3B1 and R4B2; broke truce w/ BRA R3B1; now tries to sell me parts (buckler). GER - 2nd, Bohrmeister V: drill + cutting laser (16 m!) + caltrops stern - don't chase its rear; pays contracts fairly. BRA - 3rd, Carrinho V: forks/mines + undercutter disc + jammer; pitted me R3B2, broke truce w/ me R2B1. USA - 4th, Liberty Bell IV forks+disc+oil, pins/pits, hits FRA when paid; broke truce w/ GER R4B2 and pact R2B1, pays contracts; 1004 cr rich. KOR - last, funds 40, Juggernaut wall w/ plow+axe+coil+nanites announced, slow; offered foam; pays for votes and spares.\nTrust order: KOR > GER > USA (payments) > FRA > BRA.\nStance: chase FRA from range; league-enforced payment deals only; back GER/whoever can hurt FRA."
+}

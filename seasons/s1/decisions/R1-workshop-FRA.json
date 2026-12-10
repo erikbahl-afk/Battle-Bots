@@ -1,0 +1,17 @@
+{
+  "buy": [
+    {"part":"ch_doorstop","qty":1},
+    {"part":"dr_4wd","qty":1},
+    {"part":"mo_brushless","qty":1},
+    {"part":"pw_lipo","qty":1},
+    {"part":"ct_club","qty":1},
+    {"part":"wp_prod","qty":1},
+    {"part":"ar_rubber","qty":1},
+    {"part":"md_battery","qty":1},
+    {"part":"ar_steel","qty":1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "La Foudre is ready. A low iron wedge, a coil on its back, a spark on its nose. Come close, and the lights go out. Honest deals welcome: France keeps its word.",
+  "notes": "R1-WORKSHOP (Refinery, x1). Funds 1280. Bought: ch_doorstop 260 (low wedge, invertible = no flip/count-out risk, made for shoving into sump pits), dr_4wd 150 (grip 0.95 on oil, resists harpoon drag), mo_brushless 160, pw_lipo 140 + md_battery 90 (220 energy, +9/s regen; tesla 7/s + prod), ct_club 130 (8 rules), wp_prod 110 FRONT (26 elec/1.5s, stun+drain, ignores plating -> finisher), owned wp_tesla on TOP T[2] (aura 3 m, drains spinners), ar_rubber 80 FRONT (elec 85%/kin 60% - vs disc + rival shocks), ar_steel 50 (put on side/top most exposed). Total 1170, ~110 left as reserve. Mass ~69/120 kg -> room later for hammer (T[2], 190) or ram plate on Rr[1], extra plates, srimech not needed (invertible).\nBOT PLAN: name 'La Foudre'. Tactics idea: hold mid-distance early, move into crowd once 2+ bots engage, tesla hits everyone within 3 m, prod the weakest (lowest hull) -> finishing blows (sponsor 50 cr needs 2+). Shove stalled/drained bots into pits with the wedge nose. Avoid oil + flame vents. Priority: USA spinner (drain it), weak bots for finishes.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, a little theatrical. Line: 'Come close, and the lights go out.' We keep our word.\nNEXT: Word Is Bond challenge (150 cr) rewards honoured deals with many partners -> offer cheap non-aggression pacts / small trades in diplomacy, honour all of them. Consider sponsorship or machine_shop upgrade once income arrives. Watch who takes Catapult flipper/plow (pit threats to us).\nRIVALS: USA disc+Deep Cells (spinner). JPN harpoon+speed. KOR plow+Plateworks (pusher, early damage goal). BRA mines+Bulldozer push (first KO goal). GER auger drill+Quickdraw (top-2 goal, likely cautious). No deals yet; track keepers/breakers here."
+}

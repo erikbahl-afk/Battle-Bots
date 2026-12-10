@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Refinery Breakwater",
+    "rules": [
+      {"if":"hull < 0.3 && count(6) >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Brace and give ground"},
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Hold the final circle"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"No mercy for the fallen"},
+      {"if":"has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.5","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Plow into the sump"},
+      {"if":"alive(FRA) && dist(FRA) < 10 && time > 4","do":{"move":"charge","target":"FRA","fire":"all"},"label":"Break the leader"},
+      {"if":"time < 4","do":{"move":"hold","fire":"all"},"label":"Set the wall"},
+      {"if":"has(engaged) && dist(engaged) < 12","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Hit the brawl"},
+      {"if":"true","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Advance"}
+    ],
+    "truces": [{"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.03","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [{"from":"JPN","accept":true}],
+  "reactions": [
+    {"about":"JPN","stance":"accept","comment":"France was already on our list. Being paid to keep an appointment is efficient."}
+  ],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR3 WORKSHOP: sold lancer, bought ch_bastion 336, WON mo_twin (funds 164 after). mo_brushless now spare (list 160, sell later). 2nd ar_foam spare.\nVENUE refinery: pits at W and E (r1.7), flame vents NE/W/SW/SE, oil N/centre/S. Slick ~0:25, surge ~1:40, sudden death from 78 s (early overtime) to centre r4.7 by 118 s.\nCOUNCIL: vote B (solidarity: bottom two +200 cr) - we are last, B pays us. Offered USA 25 cr for vote B (result after R3B1).\nBORROWED: USA titanium for R3B1 only (returns after B1). R3B2 top -> spare foam.\nR3B1 PIT: asked JPN to lend md_repair for R3B2 (45 cr). If accepted, put in bay 3 for B2.\n\nR3B1 BOT 'Iron Wall Mk III' (Bastion): 4wd, twin 9kW, lead, club; F plow, T flail; armour F steel, L rubber, R AR500, Rr AR500, T titanium, B foam; bays srimech, hardener. 222 kg, hull 520, armour 760. 53 kg payload free.\nR3B1 DIPLOMACY: ACCEPTED JPN contract 100 cr for 150 dmg to FRA (+50 league match). Truce USA onlyIfDeal (break if dmg_from>0.03).\nR3B1 TACTICS 'Refinery Breakwater' (8 rules): retreat if hull<0.3 & 2 within 6m; SD keep in ring; punish helpless<6m; shove edge bot into hazard if <5m & its hazard_dist<2.5; charge FRA <10m after 4 s; hold first 4 s; flank engaged <12m; else charge nearest. Check result: did FRA contract pay? did early hold cost sponsor bonus?\n\nRESULTS: R1B1 WON 16.68. R1B2 5th 2.13. R2B1 5th 1.86. R2B2 4th 3.93 KO GER 38 s (dealt 262, took 495). After R2: FRA 50.4, GER 44.1, BRA 33.3, JPN 27.3, USA 25.0, KOR 24.6 (last).\nLESSONS: Lancer too fragile. Paid BRA-damage contracts failed. Only take damage contracts on targets we fight naturally (FRA = leader, our natural target). Free contracts (no risk) are fine to accept.\n\nRIVALS: FRA leader, rich, drill+tesla; R3 says AR500 face, composite roof, better controller+sensor, nanites. Electric ignores plates. We broke their R1B1 pact by accident; they paid USA to hit us R1. GER 2nd, slow drill+hammer, wins late by count-outs, nanites/gyro; R3 adds composite rear, steel bottom. BRA KO machine, forks+hammer+mines, now twin motor + milspec, struck first in JPN truce, low funds (69). USA broke pacts at 2 s twice - never trust USA pacts; cash deals honest (lent titanium); R3 plans pit pushing with wedge+disc. JPN cannon kiter, Kaze-3 adds nanites/foam, kept R1 pacts, broke BRA pact R2B1; funds anti-FRA contracts (paid us offer R3B1).\nNEXT: keep pressure on FRA; consider scouting/telemetry upgrade when cash allows; sell spare brushless motor."
+}

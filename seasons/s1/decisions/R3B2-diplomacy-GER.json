@@ -1,0 +1,35 @@
+{
+  "tactics": {
+    "name": "Geduld und Bohrer IV",
+    "rules": [
+      {"if": "hull < 0.3 && hostiles >= 2", "do": {"move": "retreat", "to": "far", "fire": "all", "face": "front"}, "label": "Rueckzug: protect the bare flanks"},
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Ring discipline"},
+      {"if": "has(helpless) && dist(helpless) < 5", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Bore the helpless"},
+      {"if": "alive(FRA) && (fighting(FRA) || hull(FRA) < 0.4) && dist(FRA) < 9", "do": {"move": "flank", "target": "FRA", "side": "rear", "fire": "all"}, "label": "France busy: drill the back"},
+      {"if": "has(attacker) && dist(attacker) < 3.5", "do": {"move": "charge", "target": "attacker", "face": "front", "fire": "all"}, "label": "Answer the attacker nose first"},
+      {"if": "has(prey) && hull(prey) < 0.35", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the wounded"},
+      {"if": "time < 16 && hostiles >= 4", "do": {"move": "hold", "to": "cover"}, "label": "Patience behind cover"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Feed on a fight"},
+      {"if": "has(exposed) && dist(exposed) < 6", "do": {"move": "flank", "target": "exposed", "side": "rear", "fire": "all"}, "label": "Open back"},
+      {"if": "true", "do": {"move": "flank", "target": "weakest", "side": "rear", "fire": "all"}, "label": "Hunt the weakest"}
+    ],
+    "truces": [
+      {"with": "USA", "until": "hostiles <= 2 || dmg_from(USA) > 0.05 || !alive(FRA)", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "KOR", "accept": false, "part": true},
+    {"from": "JPN", "accept": false, "part": true},
+    {"from": "USA", "accept": true, "part": false},
+    {"from": "BRA", "accept": false, "part": true}
+  ],
+  "reactions": [
+    {"about": "KOR", "stance": "reject", "comment": "A fair price, but our credits go to armour this time. The drill turns slowly and surely."},
+    {"about": "JPN", "stance": "reject", "comment": "A harpoon does not fit German geometry. Thank you, Japan."},
+    {"about": "USA", "stance": "accept", "comment": "Contract signed. You hammer, we bore. France pays twice."},
+    {"about": "BRA", "stance": "reject", "comment": "Same motor, higher price. We press France with what we have."},
+    {"about": "BRA", "stance": "reject", "comment": "Speed is nice. Armour is nicer. Nein, danke."}
+  ],
+  "notes": "R1: B1 3rd 5.36 (KO by KOR; we broke FRA pact - never again). B2 1st 20.67, 3 kills with patient cover+flank plan.\n\nR2: B1 DISASTER 6th 0.89 (KO by FRA 18 s; FRA paid USA to hit us; early stalk rule = scrum = death vs FRA tesla+drill). B2 1st 17.19, 2 kills, survived. 'Geduld und Bohrer II' (cover until 16 s, ring discipline, retreat FAR at hull<0.3, finish prey hull<0.35, answer attacker<4 m) WORKED. Pattern: patient plan = 1st place; aggressive opener = early KO.\n\nR3 WORKSHOP: bought sim_lab L1, WON ar_composite (312). Council voted B.\n\nR3B1 (Refinery Manifold Yard): Bohrmeister III, 'Geduld und Bohrer III'. 3rd, 9.28 pts, 1 kill (BRA), dealt 463 took 693, KO'd by FRA 59 s. FRA won 26.03 killing JPN, GER, USA. USA delivered 431 dmg on FRA under our 120 cr contract.\n\nR3B2-pit: hull ->259; rear composite + right foam left DESTROYED (bare rear/right flanks). Offered USA 120 cr for 150 dmg on FRA again.\n\nR3B2-diplomacy: tactics 'Geduld und Bohrer IV' (10 rules): retreat far at hull<0.3 facing front, ring discipline, bore helpless, flank FRA rear when FRA fighting or <40% hull within 9 m, answer attacker <3.5 m nose-first, finish prey <35%, cover until 16 s, feed on engaged fights, exposed backs, catch-all flank weakest. Truce USA onlyIfDeal (ends hostiles<=2, USA dmg>5%, or FRA dead). DEALS: ACCEPTED USA payment offer (80 cr + 40 match to us for 150 dmg on FRA). DECLINED brushless motor offers (KOR 130, BRA 140 x2) - saving money for rear/right armour repair; DECLINED JPN harpoon loan 30 cr. Note: KOR, BRA both selling brushless motors - option later if we want speed (we are slow 3.5 m/s; FRA 5.9 catches us).\n\nNEXT PIT PRIORITY: restore rear + right armour; consider md_hardener vs tesla; telemetry L1 would show what killed us.\n\nIDENTITY / VOICE: 'German engineering' - precise, disciplined, relentless. Short dry lines, occasional German word; we bore through armour. Respectful but cool. We keep our word.\n\nTARGET: FRA leads (76 vs our 53). Engage FRA only when it's busy, from rear, or low. Keep paying/partnering USA to hit FRA.\n\nCOUNCIL R4: if FRA still leads -> vote A (bounty x3 on leader). If WE lead -> B.\n\nRIVAL TRACK RECORD: USA serial pact-breaker but delivers on paid damage contracts (R2B2 BRA, R3B1 us); R3B2 USA offered us 80 cr to hit FRA (accepted). KOR untrustworthy (exploits truces); offered motor 130 cr R3B2. FRA hostile to us, pays others to hit us, struck first in BRA truce R3B1. JPN breaks pacts sometimes, pays for FRA damage; offered harpoon loan R3B2. BRA nearly broke (9 cr), hires USA vs FRA, tried selling us brushless twice at 140."
+}

@@ -1,0 +1,251 @@
+{
+ "tactics": {
+  "name": "Laserlineal",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "speed": 0.7,
+     "fire": "all"
+    },
+    "label": "Stay in the ring"
+   },
+   {
+    "if": "hull < 0.3 && hostiles >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Withdraw, laser on"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 7",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Bore the helpless"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.3 && dist(prey) < 7",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Finish prey"
+   },
+   {
+    "if": "has(attacker) && dist(attacker) < 3.5 && hull > 0.45",
+    "do": {
+     "move": "charge",
+     "target": "attacker",
+     "face": "front",
+     "fire": "all"
+    },
+    "label": "Nose to nose"
+   },
+   {
+    "if": "threats >= 2 && hull < 0.6",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Too crowded"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 16",
+    "do": {
+     "move": "kite",
+     "target": "FRA",
+     "range": 8,
+     "fire": "all"
+    },
+    "label": "Invoice: FRA"
+   },
+   {
+    "if": "alive(FRA)",
+    "do": {
+     "move": "stalk",
+     "target": "FRA",
+     "range": 9,
+     "fire": "all"
+    },
+    "label": "Find FRA"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "weakest",
+     "range": 8,
+     "fire": "all"
+    },
+    "label": "Laser the weakest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.04"
+   },
+   {
+    "with": "USA",
+    "until": "hostiles <= 2 || dmg_from(USA) > 0.03",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_caltrops": "dist(nearest) < 6 && angle(nearest) > 2"
+  }
+ },
+ "variants": [
+  {
+   "name": "Bohrer zuerst",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "speed": 0.7,
+      "fire": "all"
+     },
+     "label": "Stay in the ring"
+    },
+    {
+     "if": "hull < 0.3 && hostiles >= 3",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Withdraw, laser on"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 7",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Bore the helpless"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.35 && dist(prey) < 8",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Finish prey"
+    },
+    {
+     "if": "time < 12 && hostiles >= 4",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Opening: laser only"
+    },
+    {
+     "if": "alive(FRA) && dist(FRA) < 12",
+     "do": {
+      "move": "flank",
+      "target": "FRA",
+      "side": "any",
+      "fire": "all"
+     },
+     "label": "Drill FRA"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 10",
+     "do": {
+      "move": "flank",
+      "target": "engaged",
+      "side": "rear",
+      "fire": "all"
+     },
+     "label": "Feed on a fight"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "target": "weakest",
+      "range": 7,
+      "fire": "all"
+     },
+     "label": "Laser the weakest"
+    }
+   ],
+   "truces": [
+    {
+     "with": "KOR",
+     "until": "hostiles <= 2 || dmg_from(KOR) > 0.04"
+    },
+    {
+     "with": "USA",
+     "until": "hostiles <= 2 || dmg_from(USA) > 0.03",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {
+    "wp_caltrops": "dist(nearest) < 6 && angle(nearest) > 2"
+   }
+  }
+ ],
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "JPN",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "JPN",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "USA",
+   "accept": true,
+   "part": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "accept",
+   "comment": "Vertrag ist Vertrag. Korea pays, Korea is spared. Same as last time."
+  },
+  {
+   "about": "JPN",
+   "stance": "accept",
+   "comment": "France leads, France gets the laser. Japan's invoice accepted."
+  },
+  {
+   "about": "JPN",
+   "stance": "reject",
+   "comment": "Danke, no harpoon. Bohrmeister reels nothing in; it cuts from range."
+  },
+  {
+   "about": "USA",
+   "stance": "accept",
+   "comment": "We take the money. We do not take the truce on faith. Not after R4B2."
+  }
+ ],
+ "notes": "R1: B1 3rd (KO by KOR; we broke FRA pact - never again). B2 1st 20.67, 3 kills, patient cover+flank.\nR2: B1 6th 0.89 (aggressive opener = scrum = death). B2 1st 17.19 'Geduld und Bohrer II' (cover until 16 s, ring discipline, retreat far hull<0.3, finish prey<0.35, answer attacker<4 m).\nR3: sim_lab L1, composite. B1 3rd 9.28, B2 5th 2.18 (entered weak). Paid USA 120 x2 for FRA dmg: delivered.\nR4: brushless, titanium x2, surge. B1 2nd 26.7, 3 KILLS, dealt 1077 - BEST. KO by JPN 86 s. B2 2nd 14.99 (KO by USA 56 s, USA BROKE our truce). KOR paid 50 spare-money and we honoured (7 dmg). JPN+USA paid us pro rata for 131 dmg on FRA. Round 41.69 -> 2nd overall 97.26 vs FRA 120.26.\nR5 WORKSHOP: sold hammer, steel, mo_torque. Bought cutting laser (16 m turret beam 18/s), caltrops, foam. pit_crew L2 + sim_lab L2. Council A.\nR5B1 PIT: Bohrmeister V: F drill, T laser, Rr caltrops; AR500/faraday/Ti/Ti/composite/foam; repair+hardener. Offered USA 150 cr for 150 dmg on FRA.\nR5B1 DIPLO: accepted KOR spare (25 cr, truce KOR), JPN 130 cr for 150 on FRA (declined JPN harpoon loan 30 cr), USA 150 cr for 150 on FRA -> up to ~280 cr + matches if we deliver 150 on FRA. Truce USA only if deal, ends on 3% dmg from USA. Main plan 'Laserlineal': kite FRA at 8 m with laser, drill only finishes/helpless/attacker<3.5 m, retreat far hull<0.3, caltrops when chased. Variant 'Bohrer zuerst': laser opener then flank-drill FRA. Sim lab picks. CHECK next briefing which won and whether kite backs into pits.\nPLAN: patient but always dealing damage. Top-2 = 50 cr sponsor. Demolition Derby (150 cr most dmg round) - laser helps.\nR6 IDEAS: spend everything (money worthless at end); telemetry irrelevant by then.\nVOICE: German engineering - precise, disciplined, relentless. Short dry lines, occasional German word. Cool, respectful. We keep our word; contracts are invoices.\nCOUNCIL: FRA leads -> A. We lead -> B.\nRIVALS: USA broke truce R4B2 (struck first) but ALWAYS delivers paid dmg contracts and pays; hire, never trust a truce. KOR paid & got honoured R4B2; buys B votes; now Juggernaut 680 hull plow+axe+coil+nanites - keep away from pits near KOR. FRA leader, hostile, pays others to hit us, betrayed BRA truce R3B1; drill+tesla, adding rear shock prod. JPN paid us honestly R4B2; Kaze-5 fast saucer nailgun+turret, AR500 nose now. BRA table rival, takes spare-money and hits anyway; forks+mines+undercutter disc now, killed us R3B2. Never show faraday rear to forks."
+}

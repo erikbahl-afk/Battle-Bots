@@ -1,0 +1,16 @@
+{
+  "calls": [
+    {"t": 9.1, "text": "La Foudre IV draws first blood! Kaze-4 Tsumuji is down, Japan are OUT!"},
+    {"t": 15.4, "text": "Bohrmeister IV buries Carrinho! Brazil are OUT, and Germany have done it to them again!"},
+    {"t": 22.2, "text": "France warned for passivity! La Foudre has to land a hit or keep paying!"},
+    {"t": 30.0, "text": "Iron Wall Mk IV takes down La Foudre! The leaders are OUT! Korea, giant killers!"},
+    {"t": 48.3, "text": "Liberty Bell IV breaks the Iron Wall! South Korea are OUT! Two left!"},
+    {"t": 56.2, "text": "Truce torn up, Liberty Bell IV finishes Bohrmeister! The USA are last bot standing!"}
+  ],
+  "wrap": [
+    "The USA promised to stop opening in the brawl and finish wounded bots. Liberty Bell did exactly that: both late knockouts, and the last bot standing.",
+    "France had finished the Americans in each of the last three battles. Tonight Korea, bottom of the table, sent the leaders home instead.",
+    "And Germany? Brazil on the Bohrmeister scrapheap yet again, the sponsor bonus banked, but a truce with the USA torn up right at the death.",
+    "Next battle, Germany sit second and owe the Americans nothing. Watch that grudge."
+  ]
+}

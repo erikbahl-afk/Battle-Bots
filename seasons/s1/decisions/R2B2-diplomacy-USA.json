@@ -1,0 +1,30 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Ring of Fire",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Stay in the ring"},
+      {"if": "has(helpless) && dist(helpless) < 8", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Ring the bell on the helpless"},
+      {"if": "has(prey) && hull(prey) < 0.35", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the wounded"},
+      {"if": "has(edge) && dist(edge) < 7 && hazard_dist(edge) < 2.5", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Into the fire"},
+      {"if": "hull < 0.22 && threats >= 2 && sd == 0", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Live to swing again"},
+      {"if": "has(BRA) && dist(BRA) < 5 && facing_me(BRA)", "do": {"move": "flank", "target": "BRA", "side": "right", "fire": "all"}, "label": "Dodge the forks, hit the bare flank"},
+      {"if": "has(BRA) && dist(BRA) < 9", "do": {"move": "flank", "target": "BRA", "side": "right", "fire": "all"}, "label": "Hunt the leader's open side"},
+      {"if": "has(FRA) && dist(FRA) < 7", "do": {"move": "flank", "target": "FRA", "side": "rear", "fire": "all"}, "label": "Disc France's steel rear"},
+      {"if": "has(exposed) && dist(exposed) < 6", "do": {"move": "charge", "target": "exposed", "fire": "all"}, "label": "Open back"},
+      {"if": "dist(nearest) < 2 && angle(nearest) < 0.5", "do": {"move": "shove", "target": "nearest", "to": "wall", "fire": "all"}, "label": "Pin to the wall"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Crash the fight"},
+      {"if": "true", "do": {"move": "flank", "target": "leader", "side": "right", "fire": "all"}, "label": "Go for the top of the table"}
+    ],
+    "truces": [{"with": "KOR", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "KOR", "accept": true, "part": true},
+    {"from": "BRA", "accept": true}
+  ],
+  "reactions": [
+    {"about": "KOR", "stance": "accept", "comment": "Sixty credits for a roof we get back? Deal. Team USA rents, never sells its soul."},
+    {"about": "BRA", "stance": "accept", "comment": "We'll ring France's bell. Brazil, the bell tolls for you too. Full Power."}
+  ],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, short punchy lines, sporting, never whiny. Our word is bond. Style: low-slung spinner-shover: disc hits, wedge lifts, shove damaged/edge bots into pits/hazards (Halcyon: 50 cr per pit/count-out finish; hazard deaths credit last hitter). Bot: 'Liberty Bell II' (Doorstop, 4wd, brushless, lipo, neural 20 rules, lidar; wedge front, disc top; AR500 front, Ti top, steel left, rubber right, no rear).\n\nR2B2 DECISIONS: Tactics 'Ring of Fire' (12 rules): ring safety first, punish helpless, finish prey hull<0.35, shove edge bots into vents/crushers, retreat if hull<0.22 with 2+ threats, flank BRA RIGHT (no plate, avoid forks), flank FRA rear (mild steel), wall-pin nearest, crash engaged fights, default flank leader right. Truce KOR onlyIfDeal (my 25 cr for 150 dmg to BRA offer). ACCEPTED: KOR LOAN of ar_titanium for R3B1 (+60 cr) -> R3B1 we have NO top plate unless we buy one (ar_steel 50 cr) - do that in R3B1 pit; Ti returns after R3B1 with damage. ACCEPTED BRA payment 35 cr for 150 dmg to FRA (no match, no risk). CHECK RESULT: did truces hold? did we finally get a kill?\n\nR2B1 RESULT: 3rd, 5.87 pts, KO by BRA at 40 s; dealt 331 took 509. 0 kills in 3 battles - finishing is our big failure. Our JPN truce broke at 2 s (ledger: USA struck first) - keep truce partners out of attack rules; avoid area damage near them.\n\nCOUNCIL R3: lean A (soft plates) - hurts KOR/FRA armour walls, BRA thin armour anyway; our disc hits hard.\n\nSTANDINGS before R2B2: BRA 32.3 (funds 38), FRA 31.59 (221), GER 26.92 (178), USA 22.04 (35), KOR 20.67 (269), JPN 14.84 (202).\nDEALS HISTORY: R1B1 KOR pact -> we broke per ledger (incident log says KOR struck first). FRA broke pact with us R1B1. R1B2: JPN pact honored (+7), FRA paid 30/40 for KOR dmg. R2B1: we broke JPN pacts at 2 s (-40), FRA paid 10/60 for GER dmg. BRA betrayed JPN truce R2B1. JPN broke BRA pact. R2B2: KOR asked to borrow our Ti (accepted), BRA paid us to hit FRA (accepted). Partners: FRA pays contracts; JPN was reliable but we burned them - rebuild; BRA backstabs; KOR rich and buying parts.\n\nFUTURE: pit_crew L1 owned. Telemetry L1 when cash allows. Need a finisher: consider flipper (count-outs pay sponsor) or forks (wedge 0.92 beats our 0.7). Spare ct_club on bench (offered to KOR 120 cr).\n\nRIVALS: BRA Lumen 'Carrinho II' LEADER: racing wheels 7.2 m/s, Ti forks (gets under us), mine layer rear, pneumatic hammer, AR500 front, Faraday left, foam top, no right/rear plate; killed 4 in R2B1 incl. us. FRA 'La Foudre II' drill+tesla, rubber front, Ti flanks, steel rear, nanites, rich. GER 'Bohrmeister II' auger+hammer, slow 3.6 m/s, gyro, Faraday top. KOR 'Iron Wall Mk II' plow+flail, AR500 flanks, charges at bell, rich (269). JPN 'Kaze-2' fast 10.5 m/s cannon+nails+caltrops, light armour, kiter."
+}

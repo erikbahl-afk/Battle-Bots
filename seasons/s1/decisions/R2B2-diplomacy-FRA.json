@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Orage de Fonderie",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "hull < 0.3 && threats >= 2", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Withdraw, sparks flying"},
+      {"if": "has(helpless) && dist(helpless) < 9", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Finish the fallen"},
+      {"if": "has(engaged) && dist(engaged) < 8", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Strike the busy one"},
+      {"if": "has(BRA) && dist(BRA) < 10", "do": {"move": "flank", "target": "BRA", "side": "right", "fire": "all"}, "label": "Leader, from the right"},
+      {"if": "time < 12 && hostiles >= 4", "do": {"move": "stalk", "target": "nearest", "range": 5, "fire": "all"}, "label": "Let them meet first"},
+      {"if": "facing_me(nearest) && dist(nearest) < 3", "do": {"move": "orbit", "target": "nearest", "range": 2.2, "fire": "all"}, "label": "Circle, coil humming"},
+      {"if": "true", "do": {"move": "flank", "target": "weakest", "side": "rear", "fire": "all"}, "label": "Hunt the weak"}
+    ],
+    "truces": [{"with": "KOR", "until": "hostiles <= 2 || dmg_from(KOR) > 0.05", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [{"from": "GER", "accept": false}],
+  "reactions": [{"about": "GER", "stance": "reject", "comment": "Germany broke our first pact. And the coil arcs to anyone within three metres; we will not sign a promise physics would break."}],
+  "notes": "R2B2-DIPLO (Foundry Ingot Works, x1.15). Funds 221 (70 escrowed: KOR paid-hit 150 dmg vs BRA, answer pending). Declined GER pact (30 bond) - they broke R1B1 pact, and tesla coil (range 3.2, arcs to EVERY bot within 3 m) would hit a truce partner anyway. Plan 'Orage de Fonderie' (8 rules): SD ring -> centre; hull<0.3 & 2+ threats retreat far; charge helpless <9 m; flank engaged rear <8 m; flank BRA right side <10 m (avoid its Faraday left); first 12 s stalk nearest at 5 m (don't be first into scrum); orbit 2.2 m if nearest faces me <3 m (front plate destroyed, drill range only 0.5 m); catch-all flank weakest rear. KOR truce onlyIfDeal (if they took our 70cr BRA contract).\nBot 'La Foudre II': Doorstop, 4wd, brushless, lipo, club(8 rules); front drill (30 pierce/s, 0.5 m), top tesla (16 elec/s, 3.2 m, 115 arc); armour front rubber DESTROYED, rear steel 106, L/R ti 86/91, top foam 31; bays battery + repair nanites. Hull 203/300 start.\nR2B1 RESULT: 4th 13.26 (killed GER 18s first blood; KO'd by BRA 32s). Dealt 762 took 729 - we die early diving into scrums. BRA killed us R1B2, R2B1. USA underdelivered 2 paid hits - stop hiring USA.\nCOUNCIL R3 lobby: lean B (early overtime, durable hull - Iron Frame + nanites); A soft plates hurts our 560 armour.\nIDEAS NEXT WORKSHOP (R3, stipend 550 + prize): REPLACE FRONT PLATE (AR500) first; sensor (hull reads for finishing blows); telemetry L1; ct_pro (12 rules); spare plate on bench (Open garage).\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest about what the coil does. Line: 'Come close, and the lights go out.'\nRIVALS: BRA leader 32.3, Carrinho II forks+racing wheels+hammer+mines, 300 armour, Faraday LEFT; killed us 2x; kept pact w/ JPN R1, betrayed JPN truce R2B1; poor (38 cr). GER Bohrmeister II drill+hammer, slow 3.6 m/s; broke pact with us R1B1; offered pact again R2B2 (declined); we killed it R2B1. KOR Iron Wall Mk II plow+flail, rich 269; broke pacts w/ us and USA R1; hired by USA (and offered by us) vs BRA. USA Liberty Bell II wedge+disc, 20 rules; broke JPN pacts twice R2B1, exploited truce with us; underdelivers - untrustworthy. JPN Kaze-2 fast cannon+nails, 220 armour; kept pacts with USA, broke BRA pact R2B1."
+}

@@ -1,0 +1,23 @@
+{
+  "tactics": {
+    "name": "L'Orage Patient",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "hull < 0.25 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Withdraw, sparks flying"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Strike the fallen"},
+      {"if": "has(prey) && hull(prey) < 0.3", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the wounded"},
+      {"if": "time < 18 && hostiles >= 4 && threats == 0", "do": {"move": "hold", "to": "cover", "fire": "all"}, "label": "Wait in the steel shadow"},
+      {"if": "hit > 0.18 && hostiles >= 3 && hull < 0.6", "do": {"move": "retreat", "to": "cover", "fire": "all"}, "label": "Step out of the storm"},
+      {"if": "has(GER) && dist(GER) < 6 && facing_me(GER) == 1", "do": {"move": "flank", "target": "GER", "side": "left", "fire": "all"}, "label": "Never meet the drill"},
+      {"if": "has(exposed) && dist(exposed) < 6", "do": {"move": "flank", "target": "exposed", "side": "rear", "fire": "all"}, "label": "An open back"},
+      {"if": "has(engaged) && dist(engaged) < 9", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Strike the busy one"},
+      {"if": "has(threat) && dist(threat) < 3", "do": {"move": "charge", "target": "threat", "fire": "all"}, "label": "Meet them nose to nose"},
+      {"if": "true", "do": {"move": "flank", "target": "weakest", "side": "any", "fire": "all"}, "label": "Hunt the weak"}
+    ],
+    "truces": [{"with": "USA", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R4B2-DIPLO done. Plan 'L'Orage Patient' (11 rules): ring SD centre; retreat far hull<0.25; strike helpless <7 m; finish prey hull<0.3; hold cover first 18 s while 4+ hostiles and no threats; retreat to cover if hit>0.18 & hull<0.6; flank GER's left when its drill faces us <6 m; exposed rear; engaged flank; nose-to-nose only at <3 m; catch-all flank weakest. Truce USA onlyIfDeal (260 cr spare offer pending). No messages received this battle. Giant Killer challenge irrelevant (we are rank 1).\nR4B2 bot condition: hull 285/300, rear Ti 31, bottom foam 33, left foam, right Ti 89, front AR500 118, top composite 102 (crushers 87 to TOP - avoid N/W/E/S crushers). After battle check which rules fired and whether patience paid off.\nCouncil R5 options: A No camping (hurts our patience) vs B hazard surge (favours heavy KOR/BRA; Iron Frame helps us). Lean B / against A.\nPrevious notes (carry):\nR4B1 result: 4th, 11.11 pts, ko by GER at 36 s after killing USA at 32 s - committed too early. GER drill+hammer mirror killed us: avoid GER front, hit its sides. USA hit us 440 in R4B1 (paid by GER 130 + BRA 90).\nSCOUTED R4B2: GER Bohrmeister IV (drill+hammer, Faraday rear, surge protector vs coil, composite top, 770 armour). BRA Carrinho IV forks+hammer+mines push 1985, 6.9 m/s, foam rear/top - flank rear. JPN Kaze-4 saucer 9.1 m/s nail gun+turret, foam - tesla food. KOR Iron Wall Mk IV Bastion plow+flail+tesla 520 hull, front now foam. USA Liberty Bell IV forks+oil+disc, 20 rules.\nLESSONS (carry): diving into scrums kills us (R2B1, R4B1). Patience + camera + finishing weak bots = kills (R3B1 win 3 kills, R3B2 2 kills, sponsor +50 each). Tesla hits all within 3 m so truces hard to keep. Paying rivals for hits returns almost nothing - stop. Spare payments refunded if broken = cheap insurance. As leader we get no league match; rivals pay USA to hit us every battle (GER, JPN, BRA). Money is worth nothing at season end - spend on insurance/repairs.\nCOUNCIL: vote against leader-bounty motions while we lead. KOR pays USA for B votes.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA bounty-hunter for hire, exploited truce R2B1, R4B1 hit us 440. BRA broke spare deal R3B1, pitted us R3B2, broke KOR's spare deal R4B1 - never trust. GER pays USA vs us every battle, broke pact R1, killed us R4B1. KOR breaks truces. JPN pays to hit us, count-out us R2B2."
+}

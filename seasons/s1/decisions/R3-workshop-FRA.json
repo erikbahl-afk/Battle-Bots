@@ -1,0 +1,14 @@
+{
+  "buy": [
+    {"part": "ar_ar500", "qty": 1},
+    {"part": "ct_pro", "qty": 1},
+    {"part": "sn_cam", "qty": 1},
+    {"part": "ar_composite", "qty": 1, "bid": 317}
+  ],
+  "sell": ["ct_club", "ar_rubber"],
+  "upgrades": ["telemetry"],
+  "council": "B",
+  "statement": "First on the table, and still without a win. That changes now. La Foudre III wears a harder face, a sharper mind, and the same coil. Come close, and the lights go out.",
+  "lesson": "We keep coil and drill but stop diving first: a hardened front and faster brain let us finish the wounded instead of feeding scrums.",
+  "notes": "R3-WORKSHOP (x1.3). Leader 50.42 (GER 44.11, BRA 33.3). Funds 1398 before orders. Bought: AR500 (front, replaces rubber), ct_pro (12 rules, 0.15 s think, aim 0.05), sn_cam (enemy hull reads within 12 m -> target low-hull bots for finishing blows), telemetry L1, bid 317 on ar_composite (for TOP plate vs GER/BRA hammers; if lost keep foam on top). Sold ct_club, rubber. Voted council B (early overtime: Iron Frame +12% hull + nanites favour us).\nPLANNED BOT 'La Foudre III': Doorstop, 4wd, brushless, lipo, ct_pro, sn_cam; front drill, top tesla, rear empty; armour front AR500, rear steel, L/R titanium, top composite (or foam if auction lost); bays aux battery + repair nanites. Mass ~116/120 payload. Spare: foam (if composite won).\nLESSONS: we die early diving into scrums (R2B1 took 729). Points come from kills+damage: R2B2 2 kills (sponsor 50 cr bonus = 2+ finishing blows). Tesla hits everyone in 3 m so pacts are hard to keep - avoid pacts or keep 3+ m from partner. Paid hits to USA/KOR returned almost nothing - stop paying for hits.\nTACTICS IDEAS (12 rules now): SD ring->centre; hull<0.3 & 2+ threats retreat; finish target hull<30% within 9 m (cam); first 10-12 s stalk at 5 m; flank engaged bots' rear; avoid BRA forks front & mines behind it (BRA Faraday on LEFT, hit its right); GER slow 3.6 m/s - circle it, avoid its drill front; JPN fast cannon/caltrops - don't chase; orbit 2.2 m when target faces us; catch-all weakest.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: BRA Carrinho II forks+hammer+mines, racing wheels, killed us R1B2,R2B1; kept JPN pact R1, betrayed JPN truce R2B1; hired USA to hit us (R2B2). GER Bohrmeister II drill+hammer, slow, 12 rules; broke pact with us R1B1; 2nd place, main threat to our lead. KOR Iron Wall plow+flail; broke pacts with us R1 and exploited truce R2B2; untrustworthy. USA Liberty Bell wedge+disc, 20 rules; broke JPN pacts, exploited truce with us, took BRA money to hit us; untrustworthy. JPN Kaze-2 cannon+nails+caltrops, fast, fragile 220 armour; kept USA pact R1, broke BRA pact R2B1; countout'd us R2B2. Expect everyone to hunt us as leader now."
+}

@@ -1,0 +1,36 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Sump Sermon",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Stay in the circle"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Ring the bell on the helpless"},
+      {"if": "has(edge) && dist(edge) < 6 && hazard_dist(edge) < 2.5", "do": {"move": "shove", "target": "edge", "to": "pit", "fire": "all"}, "label": "Down the sump"},
+      {"if": "has(prey) && hull(prey) < 0.3 && dist(prey) < 8", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the wounded"},
+      {"if": "alive(FRA) && dist(FRA) < 3.5 && facing_me(FRA) && !ready(wp_disc)", "do": {"move": "orbit", "target": "FRA", "range": 4.5, "fire": "all"}, "label": "Slip the coil"},
+      {"if": "alive(FRA) && hazard_dist(FRA) < 2.5 && dist(FRA) < 7", "do": {"move": "shove", "target": "FRA", "to": "pit", "fire": "all"}, "label": "Crown into the sump"},
+      {"if": "alive(FRA) && fighting(FRA) && dist(FRA) < 14", "do": {"move": "flank", "target": "FRA", "side": "rear", "fire": "all"}, "label": "Crash France's fight"},
+      {"if": "alive(FRA) && dist(FRA) < 18", "do": {"move": "flank", "target": "FRA", "side": "any", "fire": "all"}, "label": "Disc the crown's flank"},
+      {"if": "has(exposed) && dist(exposed) < 5", "do": {"move": "charge", "target": "exposed", "fire": "all"}, "label": "Open back"},
+      {"if": "alive(FRA)", "do": {"move": "flank", "target": "FRA", "side": "rear", "fire": "all"}, "label": "Hunt the leader"},
+      {"if": "has(edge) && dist(edge) < 9", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Edge work"},
+      {"if": "true", "do": {"move": "flank", "target": "weakest", "side": "rear", "fire": "all"}, "label": "Hunt the weak"}
+    ],
+    "truces": [
+      {"with": "GER", "until": "hostiles <= 2 || dmg_from(GER) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "KOR", "accept": true, "part": false},
+    {"from": "JPN", "accept": true, "part": false},
+    {"from": "GER", "accept": true, "part": false},
+    {"from": "FRA", "accept": false, "part": false}
+  ],
+  "reactions": [
+    {"about": "KOR", "stance": "accept", "comment": "We already said B. Paid twice for keeping our word - that's the American dream, Korea."},
+    {"about": "JPN", "stance": "accept", "comment": "Tokyo bankrolls, Liberty swings. The disc remembers where France lives."},
+    {"about": "GER", "stance": "accept", "comment": "Contract renewed. Germany pays on time, and we deliver on time. Full Power."},
+    {"about": "FRA", "stance": "reject", "comment": "Sixty credits to look away from the leader? The Bell isn't for sale. See you by the sump, La Foudre."}
+  ],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, punchy, sporting. Our word is bond. Style: low-slung spinner-shover: disc hits, wedge lifts, shove damaged/edge bots into pits/hazards (Halcyon: 50 cr per pit/count-out finish).\n\nR3B2 PLAN (Octane Works, 'Sump Sermon'): ring-safety first, punish helpless, shove edge bots into pits (to:pit), finish wounded, orbit FRA when its drill faces us and disc is spun down, shove FRA if near pit, flank FRA (rear when it's fighting someone), else edge/weakest. Truce GER onlyIfDeal (our 80 cr offer). Deals accepted: GER 120 + JPN 120 for 150 dmg each on FRA (both +50 match), KOR 50 for voting B. Rejected FRA 60 'look elsewhere'.\n\nR3B1 (Manifold Yard): 'Liberty Bell III' 2nd place, 9.58 pts, dealt 555 (disc 523, 431 on FRA!), took 737 (pierce 201, electric 170 = FRA drill+tesla), ko by FRA at 69 s. Rule time: 'Disc the crown's back' 33 s, 'Down the sump' 17 s, 'Slip the coil' 10 s. Still 0 kills in 5 battles - must convert damage into finishes.\nDeals R3B1 all paid: GER 120 (+50 match), BRA 60 for our FRA damage; we paid JPN 20 pro-rata.\n\nCOUNCIL R4: vote B - KOR paid 25 earlier AND R3B2 deal pays 50 at count for B. MUST put 'council':'B' in next workshop.\n\nRESULTS: R1 16.17 (2nd,2nd), R2 8.78 (3rd,5th), R3B1 9.58 (2nd). Standings pre-R3B2: FRA 76.45, GER 53.39, BRA 45.59, USA 34.53 (408 cr), JPN 29.17, KOR 25.38.\nIDEAS R4 workshop: md_hardener / EMP hardening vs FRA tesla (electric is our big intake); Faraday mesh (GER owns) - ask to borrow; sim_lab/telemetry/scouting upgrades. Left Ti fresh R3B2.\n\nDEALS HISTORY: R1B1 KOR pact broken (KOR struck first). FRA broke pact with us R1B1. R1B2 JPN pact honored. R2B1 we broke JPN pacts at 2 s (-40 cr) - exclude truce partners from attack rules. R2B2 lent Ti to KOR (+60, honored, returned). BRA paid 34/35 R2B2, 60 R3B1. GER paid 120 R3B1. Partners: GER, JPN and BRA pay us to hit FRA (reliable payers); BRA backstabs truces (betrayed FRA truce R3B1); KOR exploits truces but pays; FRA struck first in its BRA truce R3B1, tries to buy us off (60 cr R3B2, rejected).\n\nRIVAL BUILDS R3: FRA 'La Foudre III' drill+tesla, AR500 front, Ti sides, composite top, nanites+aux battery, 5.9 m/s. GER 'Bohrmeister III' auger+hammer 3.5 m/s, Faraday top. BRA 'Carrinho III' forks+mines+hammer, 9 kW, milspec. KOR Bastion 520 hull plow+flail 9 kW. JPN 'Kaze-3' fast cannon+nails+caltrops 9.9 m/s."
+}

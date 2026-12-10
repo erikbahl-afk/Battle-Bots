@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Kaze-6: Wind Around the Presses",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Ride the shrinking ring"},
+      {"if":"hull < 0.25 && hostiles >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Wind falls back"},
+      {"if":"near(hazard) < 1.6 && sd == 0","do":{"move":"retreat","to":"far","fire":"all"},"label":"Out from under the press"},
+      {"if":"dist(nearest) < 6","do":{"move":"kite","target":"nearest","range":11,"fire":"all"},"label":"Open the gap"},
+      {"if":"dist(GER) < 15","do":{"move":"kite","target":"GER","range":18,"fire":"all"},"label":"Out of the beam"},
+      {"if":"near(crate) < 7 && threats == 0","do":{"move":"goto","to":"crate","fire":"all"},"label":"Catch the falling leaf"},
+      {"if":"has(helpless) && dist(helpless) < 14","do":{"move":"kite","target":"helpless","range":8,"fire":"all"},"label":"Strike the fallen"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"kite","target":"prey","range":9,"fire":"all"},"label":"Finish the wounded, carefully"},
+      {"if":"has(engaged) && dist(engaged) < 20","do":{"move":"orbit","target":"engaged","range":13,"fire":"all"},"label":"Sting the busy"},
+      {"if":"true","do":{"move":"orbit","target":"leader","range":14,"fire":"all"},"label":"Circle the crown"}
+    ],
+    "truces": [{"with":"BRA","until":"hostiles <= 2 || dmg_from(BRA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> kite/orbit + real damage. Free Harpoon (sells 0; lend-only).\n\nRESULTS: R1 6.17; R2 21.16; R3 5.39; R4 21.26 (R4B1 WIN 983 dmg); R5 8.85 (R5B1 4th ko by GER; R5B2 5th, pitted by BRA 25 s). Before R6: 6th 62.83 (FRA 142.6, GER 135.9, BRA 116.3, USA 97.9, KOR 68.3 - KOR 5.5 ahead: target 5th, stretch 4th).\n\nLESSONS: 360 turret (20 m) + kite is THE build; turret did 236 of 307 in R5B2. GER laser 16 m -> kite GER at 18 m. Stay >9 m from FRA/BRA/USA/KOR melee. Floor killed me: BRA pits/mines, GER caltrops, USA oil. Damage carries into B2. Destroyed parts revived in pit.\n\nR6 (final, x1.75, council Grinder = damage pool x2 -> steady turret damage is worth a lot). R6B1 bot: Kaze-6 Fujin = Saucer, HOVER, race, LiPo, Pro, Lidar; armour F AR500, Rr Ti, L foam, R ceramic, T foam, B foam; turret top, nails front; repair/ammo/downforce. 4wd on bench as spare (swap back in B2 if hover got shoved into crushers / slid badly). Arena Assembly Line: crushers N/NE/SW/S hit TOP 101 kin (foam top) - avoid; saws W/E bottom; turntable centre; ring to centre from 77 s; surge ~40 s; 3 crates.\nR6B1 tactics (10 rules): ring > retreat <25% hull > step out from hazard <1.6 m > kite nearest 11 if <6 > kite GER 18 > grab crate if no threats > kite helpless 8 > finish prey <35% at 9 > orbit engaged 13 > orbit leader 14. All fire:all. Check sim/battle report: did hazard-escape rule trigger too much? Did orbiting earn sponsor distance bonus?\nDeals R6B1: offered BRA 120 cr spare (onlyIfDeal truce in tactics); lent Harpoon to USA for 40 cr. Nobody messaged me this phase. Check outcomes next phase.\n\nRIVALS: FRA - LEADER, La Foudre drill+tesla+shock prod, 780 armour; killed me R3B1, R4B2; broke truce w/ BRA R3B1. GER - 2nd, Bohrmeister drill+laser+caltrops (Ti belly R6); killed me R1B2, R5B1; betrayed KOR truce R5B1; pays contracts. BRA - 3rd, Carrinho forks/undercutter, caltrops replace mines R6 (hover ignores?); pitted me R3B2, R5B2; broke truce w/ me R2B1. USA - 4th, Liberty Bell forks+disc+oil, Ti roof; broke truce w/ GER R4B2; pays contracts; rich (747). KOR - 5th, Iron Wall Juggernaut slow 4.6 m/s, coils + flail + axe; 'no truces'; refunded my 130 offer; exploited truces R5B2.\nTrust order: GER (pays) > USA > KOR > FRA > BRA.\nStance: hit the leaders from range, league-enforced payment deals only; money worthless after R6 - spend it all on deals in B2."
+}

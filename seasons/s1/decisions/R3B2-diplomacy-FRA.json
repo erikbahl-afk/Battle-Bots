@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "La Foudre: Patience Electrique",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"near(pit) < 2.6 && count(4) >= 1","do":{"move":"retreat","to":"center","fire":"all"},"label":"Mind the sump"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, sparks flying"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Strike the fallen"},
+      {"if":"has(prey) && hull(prey) < 0.3","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the fallen"},
+      {"if":"time < 12 && hostiles >= 4","do":{"move":"hold","to":"spawn","fire":"all"},"label":"Let them meet first"},
+      {"if":"has(engaged) && dist(engaged) < 6","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Strike the busy one"},
+      {"if":"has(exposed) && dist(exposed) < 5","do":{"move":"charge","target":"exposed","fire":"all"},"label":"An open back"},
+      {"if":"count(3) >= 2","do":{"move":"orbit","target":"nearest","range":2.5,"fire":"all"},"label":"Circle, coil humming"},
+      {"if":"near(crate) < 6 && threats == 0","do":{"move":"goto","to":"crate","fire":"all"},"label":"Gift from the sky"},
+      {"if":"has(prey)","do":{"move":"flank","target":"prey","side":"any","fire":"all"},"label":"Hunt nearby"},
+      {"if":"true","do":{"move":"stalk","target":"weakest","range":4,"fire":"all"},"label":"Shadow the weak"}
+    ],
+    "truces": [{"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R3B2 (Refinery Octane Works, x1.3, early overtime SD 80 s, ring 5 m by 118 s; pits N/W/E). Offered USA 60 cr spare (truce onlyIfDeal, ends if they hit >5% hull or hostiles<=2). No incoming messages/offers this phase. Bot La Foudre III unchanged (front drill, top tesla, cam, ct_pro 12 rules); armour weak going in (front 77/170, flanks ~75/140, hull 265/300).\nPLAN R3B2 'Patience Electrique': same stalk-then-finish core that won R3B1, plus: ring rule (ring_dist<1.5 -> center), pit-guard (near(pit)<2.6 with enemy within 4 m -> retreat center), short opening hold at spawn (time<12), crate grab only when no threats within 8 m, catch-all stalk weakest at 4 m firing all. Watch rule times in report to see if crate/ring rules fire.\nLESSONS (carry): we die early diving into scrums (R2B1). Patience + camera + finishing weak bots = kills and wins (R3B1 win, 3 kills, 26 pts, sponsor +50). Tesla hits all within ~3 m so pacts hard to keep. Paying rivals for hits returns almost nothing - stop. Spare payments refunded if broken = cheap insurance. As leader our deals get no league match; everyone pays others to hit us (GER 120 + BRA 60 to USA in R3B1, JPN 100 to KOR).\nCOUNCIL R4: prefer B (Solidarity fund) over A (triple bounty on leader = us). No vote field in this phase; buy/trade a vote for B at next opportunity if cheap.\nNEXT PIT: rebuild front AR500 and titanium flanks first; consider scouting if cash allows. Ignore Moneyball (our list value 2750).\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA Liberty Bell III wedge+disc+nanites, 20 rules, pit-hunter; did 431 to us R3B1 (paid by GER+BRA); broke JPN pact R2B1, exploited truce with us R2B1; offered 60 spare in R3B2 (check result). GER Bohrmeister III drill+hammer, slow 3.5 m/s, composite rear, Faraday top, foam flanks (hit sides); paid USA 120 vs us; broke pact R1B1; 2nd (53.39) main threat, 'unchanged' for R3B2. BRA Carrinho III forks+hammer+mines, 9 kW, milspec (tesla-resistant), Faraday left, funds 9; broke our spare deal R3B1; calls league to press France; killed us R1B2,R2B1. KOR Iron Wall Bastion 520 hull, plow+flail pusher - keep off pits near KOR; broke pacts R1, exploited truces R2B2; titanium loan returned. JPN Kaze-3 fast fragile cannon+nails+caltrops, foam everywhere, unchanged; paid KOR 100 vs us; count-out us R2B2."
+}

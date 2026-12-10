@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Iron Wall: First Twenty",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Stay inside the ring"},
+      {"if": "hull < 0.3 && threats == 0 && time > 20", "do": {"move": "hold", "to": "repair", "fire": "all"}, "label": "Patch up on the pad"},
+      {"if": "has(helpless) && dist(helpless) < 6", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Punish the helpless"},
+      {"if": "time < 20", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "First twenty: ram the nearest"},
+      {"if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 7", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Bulldoze into the hazard"},
+      {"if": "alive(FRA) && dist(FRA) < 9", "do": {"move": "charge", "target": "FRA", "fire": "all"}, "label": "Leader in reach"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Crash the brawl"},
+      {"if": "true", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Advance, never flinch"}
+    ],
+    "truces": [
+      {"with": "GER", "until": "hostiles <= 2 || dmg_from(GER) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR5 WORKSHOP: picked COLOSSEUM + council B hazard surge x2 (in force R5). Won ch_juggernaut. Bought wp_axe, pw_gen, md_repair. 40 cr left (25 escrowed GER spare deal).\nR5B1 BOT: 'Iron Wall Juggernaut' 303 kg, hull 680, armour 730, 4.6 m/s, push 2400 N; plow F (RAM, not wedge: x1.4 collision), axe T (60 pierce/3 s vs top), tesla T (3.2 m arcs), flail L, srimech Rr; bays repair(150 HP/battle), hardener, battery, extinguisher.\nR5B1 TACTICS 'First Twenty': ring safety; pad when hull<0.3 & no threats; punish helpless; t<20 charge nearest (sponsor 50 cr + Derby); shove edge bot into hazard only if it is within 2.5 m of one; charge FRA within 9 m; flank engaged; catch-all charge nearest. Truce GER onlyIfDeal. No messages received this battle.\nIDEAS: R6 council - prefer A Grinder (steady damage = us). B Headhunter helps BRA/FRA/USA KO teams.\nNEXT: check whether opening charge won the first-20 s sponsor bonus; if Juggernaut survives longer than Lancer did, keep frame for R5B2/R6. If shove-to-hazard never lands (ram not wedge), drop it for pure charge.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2B1 5th. R2B2 4th. R3B1 6th. R3B2 6th. R4B1 5th 3.22. R4B2 3rd 16.55 (dealt 858, killed FRA, KO by USA 48 s). Pre-R5: FRA 120, GER 97, BRA 86, USA 67, JPN 54, KOR 45.6.\nLESSONS: Lancer too fragile. Coil+plow = best damage (858). Dying from ~600-1000 taken is the problem -> more hull/regeneration (now Juggernaut+nanites). Plow is a RAM. Damage contracts rarely pay us. Spare deal with GER worked (GER honest). Funds are near zero: no paid deals until payouts come in.\n\nRIVALS: FRA leader, Doorstop drill+tesla, now titanium flanks + rear shock prod; patience; broke BRA truce R3B1. Everyone pays bounties on FRA. BRA KO machine (forks+mines, now Undercutter disc + jammer), ignored our 60 cr spare R4B1: never pay BRA. GER Bohrmeister V drill + cutting laser (16 m) + caltrops, honest, kept spare deal R4B2. USA broke truces (betrayed GER R4B2) - never trust USA truces; cash/part deals honest (sold us Mild steel). USA Liberty Bell IV forks+disc+oil unchanged, won R4B2, shover. JPN Kaze-5 saucer turret+nails, AR500 nose, kites, pays pro rata honestly."
+}

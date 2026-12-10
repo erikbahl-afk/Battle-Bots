@@ -1,0 +1,22 @@
+{
+  "build": {"name":"Liberty Bell V","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_brushless","power":"pw_lipo","controller":"ct_neural","sensor":"sn_lidar","armor":{"front":"ar_ar500","left":"ar_titanium","right":"ar_titanium","top":"ar_titanium","rear":"ar_foam"},"mounts":{"front":["wp_forks"],"top":["wp_disc"],"rear":["wp_oil"]},"bays":["md_repair","md_buckler"]},
+  "repairs": [
+    {"slot":"hull","points":58},
+    {"slot":"armor.left","points":56},
+    {"slot":"armor.front","points":45},
+    {"slot":"drive","points":12},
+    {"slot":"sensor","points":8},
+    {"slot":"mount.front.0","points":7},
+    {"slot":"armor.rear","points":5},
+    {"slot":"armor.right","points":5},
+    {"slot":"bay.0","points":4},
+    {"slot":"bay.1","points":3},
+    {"slot":"mount.rear.0","points":1}
+  ],
+  "message": {"to":"KOR","text":"Iron Wall: 500 credits to crack the French crown again.","deal":{"kind":"payment","amount":500,"condition":{"type":"damage","target":"FRA","min":150}}},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Liberty Bell V won the last fight, so it stays exactly as it was, fully repaired. The factory floor is our weapon: belts, presses and walls. Final bell, full power. Team USA plays for the crown.",
+  "lesson": "We keep the winning bot and the wall-pin plan: pinning beat brawling, so others meet the drills nose-first; we finish the wounded.",
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Style: low-slung Doorstop spinner-shover: disc hits, forks lift, oil slicks, shove/PIN bots into walls & hazards (Halcyon 50cr per pit/countout finish). Brand: 'the Bell tolls for the crown'.\n\nR6B1 RESULT: 1st, 36.72 pts, 2 kills (FRA 37s, KOR 49s). Wall pin 489 + disc 312 dmg, took only 323. KOR paid us 250 (+50 match) for 327 dmg on FRA; we paid KOR 300 for 421 on BRA. We struck KOR first in our truce (betrayed) - note KOR may hold grudge.\nSTANDINGS pre-R6B2: FRA 158.1, GER 138.2, USA 134.7, BRA 119.9, KOR 99.3, JPN 77.1. GER 3.5 ahead, FRA 23.5 ahead. Win (~36 pts) can pass GER and maybe FRA if FRA flops.\n\nR6B2-PIT: kept Liberty Bell V unchanged, full repair (204 pts of 500). Offered KOR 500 cr for 150 dmg on FRA (leader, unmatched). No part deal. Plan for diplomacy: accept bounties on FRA/GER, truce only where paid; same pin-to-wall plan, avoid drill noses, finish wounded, crown hunt FRA when it is busy.\n\nLESSONS: FRA finished us 5 times, KOR twice - never nose-to-nose within 3 m of drill/plow; pin when busy/turned. Walls/hazards best weapon. Wall pins won R4B2 and R6B1. Must engage by mid-fight.\n\nDEALS HISTORY: KOR broke R1 pact, exploited truces R5B2/R6B1 but delivers paid damage contracts (vs FRA, BRA). FRA broke pact R1B1. JPN honored R1B2. We broke JPN pacts R2B1, struck GER in R4B2 truce, struck KOR R6B1 truce. GER broke KOR truce R5B1. Reliable payers: GER, BRA, JPN, KOR.\n\nBUILDS: FRA 'La Foudre VI' drill+tesla, prod stern, 780 armour, holds centre. GER 'Bohrmeister VI' drill+laser+caltrops, Ti belly. KOR 'Iron Wall Final' juggernaut plow/axe/2 coils/flamer, 2400 N. JPN hover 10 m/s nail gun+turret. BRA forks+disc+caltrops 1960 N, foam top/rear.\nMoney worthless after season -> spend on bounties in diplomacy too.\n"
+}

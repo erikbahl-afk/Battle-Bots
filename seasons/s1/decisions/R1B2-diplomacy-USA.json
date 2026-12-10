@@ -1,0 +1,27 @@
+{
+  "tactics": {
+    "name": "Ring the Bell",
+    "rules": [
+      {"if": "hull < 0.22 && enemies >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Live to ring again"},
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.5", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Sump them"},
+      {"if": "spin(wp_disc) < 0.5 && dist(nearest) < 3", "do": {"move": "kite", "target": "nearest", "range": 5}, "label": "Spin back up"},
+      {"if": "alive(KOR) && fighting(KOR) && dist(KOR) < 11", "do": {"move": "flank", "target": "KOR", "side": "rear", "fire": "all"}, "label": "Bell on the Wall's back"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Crash the party"},
+      {"if": "has(exposed) && dist(exposed) < 7", "do": {"move": "charge", "target": "exposed", "fire": "all"}, "label": "Open back, full power"},
+      {"if": "true", "do": {"move": "flank", "target": "nearest", "side": "any", "fire": "all"}, "label": "Feed them the disc"}
+    ],
+    "truces": [{"with": "JPN", "until": "alive <= 2", "retaliate": true}],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "JPN", "accept": true},
+    {"from": "FRA", "accept": true}
+  ],
+  "reactions": [
+    {"about": "JPN", "stance": "accept", "comment": "Same idea, same bond. You race, we ring. Our word is bond."},
+    {"about": "FRA", "stance": "accept", "comment": "France broke our pact, but cash on delivery works. We dent Korea anyway."},
+    {"about": "GER", "stance": "ignore", "comment": "No bond, no deal. Drill away, Germany; we'll be ringing the same bell."}
+  ],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, short punchy lines, sporting, never whiny. Our word is bond. Style: low-slung spinner-shover: disc hits, then shove damaged/helpless/edge bots into pits/hazards (sponsor Halcyon pays 50 cr per battle we finish a rival by pit or count-out). Bot: 'Liberty Bell'.\n\nOWNED: ch_doorstop, dr_4wd, mo_brushless, pw_lipo, ct_club (8 rules), ar_ar500, ar_steel, ar_rubber, wp_disc (sponsor, lend-only). No sensor (hull(x) reads 1; 'weakest' blind). Base camp all 0. No wedge: league lab says shove without wedge = mostly wall slams, so pit-finishes need a wedge/lifter (consider buying one for sponsor 50cr/battle).\n\nR1B1 RESULT: 2nd, 8.2 pts, 0 kills, dealt 539 took 532, KO'd by KOR at 56s. Disc + AR500 front trades well; lost late duel to KOR's plow+flail (540 armour). Lesson: don't duel KOR head-on late with low hull.\nR1B1 DEALS: KOR pact 45 -> ledger says USA broke it (lost bond), incident log says KOR struck first. FRA BROKE its pact with us (we got 20 cr). GER broke pact w FRA. KOR broke pact w FRA.\n\nR1B2 (Refinery) DECISION: accepted JPN pact (30 bond; we had also offered JPN the same) and FRA payment (40cr for 150 dmg to KOR, pro rata, +20 match; no risk). Truce JPN until alive<=2, retaliate true (avoid ending truce while 3+ alive = breach). Plan 'Ring the Bell' 8 rules: retreat hull<0.22; get in SD ring; shove edge bot near hazard; kite to spin up; flank KOR rear when it is fighting (FRA cash); flank engaged; charge exposed; flank nearest. Aim: Word Is Bond bonus (150cr) via 2 partners (JPN pact + FRA payment). Check after battle: did JPN keep pact? did FRA pay?\n\nFUTURE BUYS (R2 workshop): sensor lvl2 top priority; wedge for pit finishes; telemetry L1 or sim_lab L1; rear armour; tracks for push.\n\nCOUNCIL R2: A first blood premium vs B open garage. Lean B (A helps KOR/BRA KO bots). No vote field this phase.\n\nRIVALS: KOR Bluefin 'Iron Wall Mk I' Lancer plow+chain flail, 4 steel plates+foam, self-righter; leader 16.68; broke FRA pact; disputed with us; pacting w JPN?. JPN Tallow 'Kaze-1' fast kiter harpoon/nails/caltrops 10.8 m/s, fragile; offered us pact R1B2 (accepted). GER Corvid 'Bohrmeister' auger+hammer, slow, broke (13cr); broke FRA pact; offered unbonded anti-KOR talk. FRA Saltmarsh 'La Foudre' shock prod+tesla; broke pact with us R1B1; paying bounty on KOR R1B2. BRA Lumen 'Carrinho' tracks wedge+hammer, mine layer, wants pits; 30 cr."
+}

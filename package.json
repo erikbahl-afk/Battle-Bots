@@ -9,7 +9,7 @@
     "test": "tsx --test tests/*.test.ts",
     "battle": "tsx src/cli/battle.ts",
     "season": "tsx src/cli/season.ts",
-    "lab": "tsx src/cli/lab.ts",
+    "lab": "tsx src/lab/run.ts",
     "viewer:build": "node viewer/build.mjs",
     "viewer:serve": "node viewer/serve.mjs"
   },

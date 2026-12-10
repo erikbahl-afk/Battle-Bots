@@ -1,0 +1,87 @@
+{
+ "tactics": {
+  "name": "Ginga Goal-Line",
+  "rules": [
+   {
+    "if": "has(helpless) && dist(helpless) < 5",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Hammer the fallen"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 7 && hazard_dist(edge) < 4",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Into the net"
+   },
+   {
+    "if": "sd && ring_dist < 2",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back inside the box"
+   },
+   {
+    "if": "hull < 0.3 && threats >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Dribble out of trouble"
+   },
+   {
+    "if": "time < 16 && hostiles >= 4",
+    "do": {
+     "move": "guard",
+     "to": "spawn",
+     "range": 4,
+     "fire": "all"
+    },
+    "label": "Hold the midfield line"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "shove",
+     "target": "engaged",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Steal the ball from a scrum"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Press and push"
+   }
+  ],
+  "truces": [
+   {
+    "with": "JPN",
+    "onlyIfDeal": true,
+    "until": "hostiles <= 2 || dmg_from(JPN) > 0.08"
+   }
+  ],
+  "modules": {
+   "wp_mines": "count(6) >= 1"
+  }
+ },
+ "deals": [],
+ "reactions": [],
+ "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful, swaggering football flair (dribble, the push, goal = the pit).\n\nSPONSOR: Lumen Engineering. Perk Bulldozer +40% shove. Free Mine layer (bottom hits, 6 ammo). Goal: 50 cr per battle when WE land the FIRST knockout (+2 pts first blood from league).\n\nKEY RULES: pit/hazard deaths credit last bot that hit/shoved victim -> 2 pts per KO. Out when hull 0, pit, immobile 8 s. Placement 10/6/4/2/1/0, 10-pt dmg pool, bounty +3/+1 for finishing leader/runner-up, +2 first KO. Prize 18 cr/pt + 550 stipend. Damage carries within a round (pit points repair; swap = 40 pts/slot). Deals: pact kept = bond +25%; payment earned +50% match; leader deals never matched. Part deals: 2 units out per round; mines lend-only. League lab: shove edge->hazard = most pit kills; shove nearest->wall = most wall-pin dmg. Controller 8 rules max.\n\nR1 BUILD: 'Carrinho' = Doorstop + tracks + brushless + lead-acid + club link + arena cam; AR500 front; hinged wedge front; pneumatic hammer top; mines rear. 138 kg, hull 300, armour 170, 4.7 m/s, push 1100 N.\n\nR1B1 RESULT: 6th, 0.92 pts. KO'd by FRA at 21 s (first out!). Dealt 225, took 433. Lesson: charged into early brawl, slow and only front armour -> swarmed.\n\nR1B2 (Crude Gallery, pits N+S): entered hull 200/300. PLAN 'Ginga Goal-Line' (7 rules): hammer helpless <5 m; shove edge bot (hazard_dist<4, within 7 m) into hazard; get inside SD ring; retreat if hull<0.3 & 2+ threats; first 16 s guard spawn r4 (avoid opening scrum, mines drop when anyone within 6 m); then shove engaged bots to hazard; catch-all shove nearest to hazard. Truce JPN onlyIfDeal until hostiles<=2 or JPN dmg >8%. No messages received this phase. CHECK next: survived past 21 s? pit kills?\n\nDIPLOMACY: R1B1 offered GER 25 cr pact -> ignored. R1B2 offered JPN 25 cr pact + vote A (result pending, see ledger). Word Is Bond challenge (150 cr) rewards honoured tested deals -> keep honouring pacts, we are the clean team.\nCOUNCIL: favour A (first blood premium 4 pts) - suits sponsor goal. B helps rich bench teams.\n\nRIVAL CONDUCT (R1B1 ledger): every pact broken! USA broke KOR pact (27 s); GER broke FRA pact (10 s); FRA broke USA pact (15 s); KOR broke FRA pact (21 s) and struck first in KOR-USA truce. Trust nobody blindly; onlyIfDeal truces with damage break clauses. JPN untested - best pact candidate. KOR also courting JPN.\nFIELD R1B2 (all said unchanged): KOR Iron Wall plow+flail 540 armour, leader 16.68. USA Liberty Bell AR500 disc, 6.7 m/s, targets KOR. FRA La Foudre prod+tesla (killed us R1B1). JPN Kaze-1 10.8 m/s harpoon/nails/caltrops. GER Bohrmeister drill+hammer, front plate scrap, broke (13 cr).\n\nFUTURE: round 2 stipend 550 + prize. Buy side/rear armour (got swarmed), telemetry upgrade, maybe faster motor/drive (4.7 m/s too slow to reach edge bots). Gang up on KOR via votes/loans to USA.\n\nPLAN: be the different bot; survive early, pit-push late; gang up on runaway leader."
+}

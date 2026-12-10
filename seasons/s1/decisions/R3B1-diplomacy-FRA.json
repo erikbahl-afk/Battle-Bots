@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "L'Orage de la Raffinerie",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"near(pit) < 2.0","do":{"move":"goto","to":"spawn","fire":"all"},"label":"Mind the sump"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, sparks flying"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Strike the fallen"},
+      {"if":"has(prey) && hull(prey) < 0.3 && dist(prey) < 9","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the fallen"},
+      {"if":"time < 9 && hostiles >= 4","do":{"move":"stalk","target":"engaged","range":5,"fire":"all"},"label":"Let them meet first"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Strike the busy one"},
+      {"if":"has(exposed) && dist(exposed) < 5","do":{"move":"charge","target":"exposed","fire":"all"},"label":"An open back"},
+      {"if":"has(threat) && dist(threat) < 3 && facing_me(threat)","do":{"move":"orbit","target":"threat","range":2.2,"fire":"all"},"label":"Circle, coil humming"},
+      {"if":"alive <= 3","do":{"move":"charge","target":"weakest","fire":"all"},"label":"Last duel"},
+      {"if":"has(prey)","do":{"move":"flank","target":"prey","side":"any","fire":"all"},"label":"Hunt nearby"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"any","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [{"with":"BRA","until":"hostiles <= 2 || dmg_from(BRA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "R3B1 PLAN (Refinery Manifold Yard, x1.3, early overtime SD from 78 s). Funds 364 (50 escrowed: spare-payment offer to BRA, result after battle). No incoming messages this phase.\nBOT 'La Foudre III': Doorstop, 4wd, brushless, lipo, ct_pro (12 rules), sn_cam; front drill, top tesla; armour front AR500, rear steel, L/R titanium, top composite; bays aux battery + repair nanites. 158 kg, hull 300(+12% Iron Frame), armour 700, 5.9 m/s, list 2750 (bad for Moneyball - ignore that purse). Spare: ablative foam.\nTACTICS 'L'Orage de la Raffinerie': SD ring->centre; near(pit)<2 -> back to spawn; hull<0.3 & 2+ threats retreat far; charge helpless <7 m; finish prey hull<0.3 <9 m; first 9 s stalk engaged at 5 m; flank engaged rear; charge exposed <5 m; orbit facing threat at 2.2 m (tesla); alive<=3 charge weakest; flank prey; catch-all flank weakest. All fire:all. Truce BRA onlyIfDeal. CHECK after battle: did pit-guard rule cause dithering? did we survive past 39 s?\nLESSONS: we die early diving into scrums (R2B1 took 729). Points come from kills+damage: R2B2 2 kills (sponsor 50 cr = 2+ finishing blows); tesla 288 + drill 196 were main damage. Tesla hits everyone in 3 m so pacts are hard to keep. Paid hits to USA/KOR returned almost nothing - stop paying for hits. Spare payments are refunded if broken, so cheap insurance.\nCOUNCIL R4: as leader prefer B (Solidarity fund) over A (triple bounty on leader = us).\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: BRA Carrinho forks+hammer+mines, now 9 kW + milspec (anti-Tesla?) claimed; killed us R1B2,R2B1; betrayed JPN truce R2B1; hired USA to hit us R2B2; funds 69. GER Bohrmeister III drill+hammer, slow 3.6 m/s, composite rear, steel bottom; broke pact with us R1B1; 2nd (44.11 vs our 50.42), 2 wins, main threat - circle it, avoid its drill front. KOR Iron Wall -> Bastion 520 hull, 9 kW plow, hardened rear, pusher - keep away from pits when near KOR; broke pacts with us R1, exploited truce R2B2. USA Liberty Bell III wedge+disc+nanites, 20 rules, pit-hunting; broke JPN pacts, exploited truce with us, took BRA money to hit us. JPN Kaze-3 cannon+nails+caltrops+nanites, fast, fragile; broke BRA pact R2B1; countout'd us R2B2. Everyone hunts us as leader."
+}

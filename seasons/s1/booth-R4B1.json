@@ -1,0 +1,19 @@
+{
+  "calls": [
+    {"t": 6.0, "text": "La Foudre opens fire! The tesla arc splits across three bots!"},
+    {"t": 10.3, "text": "Carrinho turns on Iron Wall! Brazil retaliate and the Korea truce is OVER!"},
+    {"t": 20.1, "text": "Bohrmeister gets a warning! Germany flagged for passivity AND camping!"},
+    {"t": 32.5, "text": "France draw first blood! Liberty Bell is down! USA are OUT!"},
+    {"t": 36.3, "text": "Bohrmeister takes Iron Wall, and now La Foudre! The league leaders are OUT!"},
+    {"t": 40.4, "text": "Carrinho snatches the shield crate!"},
+    {"t": 55.6, "text": "Bohrmeister drills into Carrinho! Brazil are OUT! Three for Germany!"},
+    {"t": 75.0, "text": "Sudden death! Kaze-4 against Bohrmeister, and the overtime damage is climbing!"},
+    {"t": 85.8, "text": "Kaze-4 Tsumuji finishes Bohrmeister! Japan are the last bot standing!"}
+  ],
+  "wrap": [
+    "Germany promised a patient opener and got a passivity warning for their trouble, then went hunting wounded prey exactly as planned: three finishing blows.",
+    "But Japan said they would keep range and drive away while the turret fired, and that is the whole story: the twin auto-turret spent most of its work on Germany.",
+    "Sweet revenge for Bohrmeister, mind you: France finished Germany in round three, and tonight the league leaders went home early on the end of that drill.",
+    "France still top the table, Brazil and Germany are separated by a whisker, and Japan climb past the USA. Everyone will be watching that turret next time."
+  ]
+}

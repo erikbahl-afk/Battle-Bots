@@ -1,0 +1,32 @@
+{
+  "tactics": {
+    "name": "Iron Wall: Last Shift",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"has(helpless) && dist(helpless) < 5","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the downed"},
+      {"if":"time < 20","do":{"move":"charge","target":"nearest","fire":"all"},"label":"First-shift rush"},
+      {"if":"hull < 0.2 && threats >= 2 && sd == 0","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Brace behind steel"},
+      {"if":"alive(FRA) && dist(FRA) < 10","do":{"move":"charge","target":"FRA","fire":"all"},"label":"Crack the crown"},
+      {"if":"alive(BRA) && dist(BRA) < 8","do":{"move":"charge","target":"BRA","fire":"all"},"label":"Catch Brazil"},
+      {"if":"has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 6","do":{"move":"shove","target":"edge","to":"hazard"},"label":"Feed the press"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third man in"},
+      {"if":"true","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Wall advances"}
+    ],
+    "truces": [
+      {"with":"USA","until":"hostiles <= 2 || dmg_from(USA) > 0.04","onlyIfDeal":true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"USA","accept":true,"part":false},
+    {"from":"BRA","accept":false,"part":false},
+    {"from":"GER","accept":false,"part":true}
+  ],
+  "reactions": [
+    {"about":"USA","stance":"accept","comment":"The Wall was going to hit France anyway. Being paid for it is simply efficient."},
+    {"about":"BRA","stance":"reject","comment":"Brazil sits one place above us. No price buys passage through the Wall in the final shift."},
+    {"about":"GER","stance":"reject","comment":"Foam delivered after the last battle protects nothing. Germany, we hit France regardless."},
+    {"about":"GER","stance":"ignore","comment":"Same target, yes. No foam needed for that."}
+  ],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR6 WORKSHOP (FINAL ROUND, x1.75): Sold ct_club, flail, 3 steel, Bastion, 1 foam. pit_crew L2. Bought ct_pro, AR500 front, 2nd tesla, flamer, lidar. Council Grinder in force R6.\nR6B1: 2nd, 30.94 pts, 1717 dealt (best ever), 2 kills (countout BRA, KO JPN), KO'd by USA at 49 s despite our truce (USA struck first). Contracts paid: GER 140 (+50 match), USA 300; we paid USA 250 (they delivered 327).\nR6B2 (FINAL battle, Assembly Line): same bot, hull 320/680, left plate dead. DEALS: accepted USA 500 cr for 150 dmg on FRA (free). Declined BRA 250 cr spare-me (BRA is directly above us in table; final battle so money matters less than points). Declined GER foam x2 (parts arrive after final battle = useless). Our own offer to USA (200 cr for 150 dmg on BRA) pending; truce with USA onlyIfDeal, ends at dmg_from(USA)>0.04.\nPLAN: 9 rules - ring safety, punish helpless, rush nearest first 20 s (sponsor), retreat only if hull<0.2 pre-SD, then FRA (contract/leader), BRA (rank above), hazard shoves, third-party engaged, charge nearest.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2 5th/4th. R3 6th/6th. R4B1 5th, R4B2 3rd 16.55. R5B1 2nd 21.01, R5B2 6th 1.73, R6B1 2nd 30.94. Pre-R6B2: FRA 158.1, GER 138.2, USA 134.7, BRA 119.9, KOR 99.3, JPN 77.1.\nLESSONS: Juggernaut + coils + plow + axe + flamer = best damage. Damage taken is the killer; B2 starts weak. Free damage contracts always worth accepting; USA delivers on contracts but breaks truces. Never pay for safety. Parts deals in the final battle are worthless.\n\nRIVALS: FRA leader, Doorstop drill+tesla+rear prod. GER drill+laser+caltrops, honest payer, broke truce R5B1, keeps pushing FRA hits. BRA forks+undercutter+caltrops, KO machine; tries to buy passage; never pay BRA. USA forks+oil+disc, titanium roof; contracts honest, truces broken (R6B1 KO'd us); offered 500 for FRA dmg R6B2. JPN hover saucer, turret+nails, fragile; pays honestly."
+}

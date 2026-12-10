@@ -1,0 +1,19 @@
+{
+  "build": {"name":"La Foudre VII","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_brushless","power":"pw_lipo","controller":"ct_pro","sensor":"sn_cam","armor":{"front":"ar_ar500","rear":"ar_titanium","left":"ar_foam","right":"ar_titanium","top":"ar_composite","bottom":"ar_foam"},"mounts":{"front":["wp_drill",null],"top":["wp_tesla",null],"rear":["wp_prod"]},"bays":["md_battery","md_repair"]},
+  "repairs": [
+    {"slot":"hull","points":225},
+    {"slot":"armor.right","points":87},
+    {"slot":"drive","points":71},
+    {"slot":"armor.front","points":55},
+    {"slot":"sensor","points":10},
+    {"slot":"armor.bottom","points":5},
+    {"slot":"armor.top","points":4},
+    {"slot":"controller","points":3}
+  ],
+  "message": {"to":"USA","text":"Germany chases the crown. The Bell rings loudest against Bohrmeister.","deal":null},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "La Foudre VII: a full hull, a fresh foam flank where titanium fell, the same drill and coil. One battle left. Come close, and the lights go out.",
+  "lesson": "We keep drill and coil but refuse the opening scrum: we strike the bots already bleeding, because Grinder pays steady damage and finishers.",
+  "notes": "R6B2-PIT done. Pit 500: swap left Ti(destroyed)->bench foam (40), hull 75->300 (225), right Ti +87, drive +71, front +55, sensor/bottom/top/ctrl small. Build La Foudre VII = VI with foam left. Bench now: md_buckler, md_jump, Ti (destroyed, bench). No deals (4 cr). Message USA: nudge to hit GER (no cost).\nR6B1 RESULT: 4th 15.49, out 37 s ko by USA (KOR paid USA 250 to hit us, GER paid KOR 140 to hit us: we took 839). Killed GER 21 s (first blood). Sim used 'La Chaine de Montage'.\nTABLE before R6B2: FRA 158.11, GER 138.16, USA 134.66, BRA 119.88, KOR 99.28, JPN 77.08. Lead ~20 over GER, 23.5 over USA. Everyone pays to hit the leader: expect focus fire; survive early, hit late.\nNEXT R6B2-DIPLO (tactics): Assembly Line Tool and Die Hall - crushers x2 at CENTRE (96 kin top), saws W/E (bottom), turntables SW/SE, conveyors NW/NE/centre x4 2.9 m/s, surge ~1:25, sudden death from 70 s to centre r4.5 by 113 s. Plan: avoid centre crushers early, evade hazards with hostile near, retreat from KOR plow, sidestep USA/BRA forks, finish weak bots (sponsor 50 cr for 2 kills), move to centre ring by ~90 s.\nLESSONS: diving into scrums kills us. Patience + camera + finishing weak bots = kills. Passive near hazards = death. Leader gets bounty contracts against it.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous, honest. Line: 'Come close, and the lights go out.'\nRIVALS: USA bounty-hunter, took KOR money to kill us R6B1, betrayed KOR truce R6B1. BRA broke deals repeatedly, pitted us R3B2/R5B1 - never trust. GER pays others vs us every battle (KOR 200 R5B2, KOR 140 R6B1). KOR breaks/exploits truces, paid USA 250 vs us R6B1. JPN paid GER vs us R4B2, count-out us R2B2."
+}

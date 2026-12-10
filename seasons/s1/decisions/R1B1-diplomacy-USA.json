@@ -1,0 +1,25 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Ring the Pit",
+    "rules": [
+      {"if": "spin(wp_disc) < 0.5 && dist(nearest) < 4", "do": {"move": "kite", "target": "nearest", "range": 5}, "label": "Spin the Bell back up"},
+      {"if": "hull < 0.22 && hostiles >= 3", "do": {"move": "retreat", "to": "far"}, "label": "Live to ring again"},
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Get inside the ring"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "shove", "target": "helpless", "to": "pit"}, "label": "Helpless? Into the sump"},
+      {"if": "has(edge) && hazard_dist(edge) < 3 && dist(edge) < 8", "do": {"move": "shove", "target": "edge", "to": "hazard"}, "label": "Edge bot goes in"},
+      {"if": "has(engaged) && dist(engaged) < 9", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Disc the busy one from behind"},
+      {"if": "dist(nearest) > 7 && near(crate) < 6", "do": {"move": "goto", "to": "crate", "fire": "all"}, "label": "Grab the crate"},
+      {"if": "true", "do": {"move": "flank", "target": "weakest", "side": "any", "fire": "all"}, "label": "Hunt the weakest"}
+    ],
+    "truces": [
+      {"with": "KOR", "until": "hostiles <= 2", "retaliate": true},
+      {"with": "FRA", "until": "hostiles <= 2", "retaliate": true, "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [{"from": "KOR", "accept": true}],
+  "reactions": [
+    {"about": "KOR", "stance": "accept", "comment": "Korea offers a handshake, America shakes it. We honour the bond. Break it and the Bell rings for you."}
+  ],
+  "notes": "DRAFT-1: Signed Halcyon Robotics (free wp_disc, perk Deep Cells +50% battery/+6% hull; 50 cr per battle I finish a rival in a pit or by count-out).\n\nIDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, short punchy lines, sporting, never whiny. Our word is bond. Style: low-slung spinner-shover: hit with the disc, then shove damaged/helpless/edge bots into pits/hazards. Bot name: 'Liberty Bell'.\n\nR1 WORKSHOP (1200 cr): Bought Doorstop chassis, dr_4wd, mo_brushless, pw_lipo, ct_club (8 rules), ar_ar500, ar_rubber, ar_steel. ~100 cr reserve.\n\nR1B1 bot: Liberty Bell = Doorstop/4wd/brushless/lipo/club, disc front, armor F AR500, L steel, R rubber. 125 kg, hull 300, armour 390, 6.7 m/s, push 1100 N. No sensor (hull(x) reads 1 -> 'weakest' is blind; buy sensor lvl2).\n\nR1B1-diplomacy: ACCEPTED KOR pact (45 cr bond each; truce KOR until hostiles<=2, retaliate). FRA pact (40 cr) I offered pending - truce onlyIfDeal. Goal: Word Is Bond challenge (150 cr for most honoured partners). Funds were 100 (40 escrowed for FRA offer) - KOR bond 45 from spendable.\nPlan 'Ring the Pit' (8 rules): spin-up kite; retreat <22% hull; get in SD ring; shove helpless to pit; shove edge bot (hazard_dist<3) to hazard; flank engaged rivals rear; crate grab; default flank weakest. Targets effectively JPN, GER, BRA (+FRA if no deal).\nAFTER BATTLE CHECK: did KOR/FRA keep pacts? Did shove-edge plan produce a pit kill (sponsor 50)? Did disc lose spin often? Did oil/vents hurt us?\n\nFUTURE BUYS: sensor (lvl2 for hull reads); sim_lab or telemetry once cash allows; ar_faraday if Tesla hurts; dr_tracks for pushing; rear armour. Keep pacts with 2+ rivals each round for Word Is Bond.\n\nCOUNCIL: Motion A (first blood premium, favours BRA/fast KO bots) vs B (open garage). Lean B (spare plates, flexibility); no vote field this phase.\n\nRIVALS (sponsors): JPN Tallow (harpoon, Overdrive speed, nails/caltrops kiter), FRA Saltmarsh (Tesla, Iron Frame, 'La Foudre' wedge + shock prod, claims keeps word), KOR Bluefin (plow + chain flail 'Iron Wall Mk I', Plateworks, offered pact R1B1 -> accepted), BRA Lumen (tracks, hammer, Bulldozer push, wants first KO, eyes pits - danger near pit edges), GER Corvid (Doorstop wedge, auger + hammer, Quickdraw, rewarded for top two). Deals record: R1B1 KOR pact accepted (pending result); FRA pact offered (pending)."
+}

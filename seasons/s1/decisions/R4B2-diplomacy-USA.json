@@ -1,0 +1,180 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Side Door",
+    "rules": [
+      {
+        "if": "sd && ring_dist < 1.5",
+        "do": {
+          "move": "goto",
+          "to": "center",
+          "fire": "all"
+        },
+        "label": "Back inside the ring"
+      },
+      {
+        "if": "has(helpless) && dist(helpless) < 8",
+        "do": {
+          "move": "charge",
+          "target": "helpless",
+          "face": "front"
+        },
+        "label": "Ring the bell on the helpless"
+      },
+      {
+        "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 7",
+        "do": {
+          "move": "shove",
+          "target": "edge",
+          "to": "hazard"
+        },
+        "label": "Feed the forge"
+      },
+      {
+        "if": "alive(FRA) && dist(FRA) < 3.5 && facing_me(FRA) && !fighting(FRA)",
+        "do": {
+          "move": "flank",
+          "target": "FRA",
+          "side": "left",
+          "fire": "all"
+        },
+        "label": "Slip the drill"
+      },
+      {
+        "if": "alive(FRA) && dist(FRA) < 9 && fighting(FRA)",
+        "do": {
+          "move": "shove",
+          "target": "FRA",
+          "to": "wall"
+        },
+        "label": "Pin the busy crown"
+      },
+      {
+        "if": "alive(FRA) && dist(FRA) < 7 && !facing_me(FRA)",
+        "do": {
+          "move": "shove",
+          "target": "FRA",
+          "to": "wall"
+        },
+        "label": "Crown to the wall"
+      },
+      {
+        "if": "hull < 0.3 && threats >= 2",
+        "do": {
+          "move": "retreat",
+          "to": "far",
+          "fire": "all"
+        },
+        "label": "Lick wounds"
+      },
+      {
+        "if": "has(exposed) && dist(exposed) < 6",
+        "do": {
+          "move": "shove",
+          "target": "exposed",
+          "to": "wall"
+        },
+        "label": "Open back"
+      },
+      {
+        "if": "has(prey) && hull(prey) < 0.4",
+        "do": {
+          "move": "shove",
+          "target": "prey",
+          "to": "wall"
+        },
+        "label": "Finish the wounded"
+      },
+      {
+        "if": "alive(FRA) && sd == 0",
+        "do": {
+          "move": "flank",
+          "target": "FRA",
+          "side": "rear",
+          "fire": "all"
+        },
+        "label": "Hunt the crown's back"
+      },
+      {
+        "if": "has(engaged) && dist(engaged) < 10",
+        "do": {
+          "move": "shove",
+          "target": "engaged",
+          "to": "wall"
+        },
+        "label": "Crash the party"
+      },
+      {
+        "if": "true",
+        "do": {
+          "move": "shove",
+          "target": "nearest",
+          "to": "wall"
+        },
+        "label": "Pin the nearest"
+      }
+    ],
+    "truces": [
+      {
+        "with": "GER",
+        "until": "hostiles <= 2 || dmg_from(GER) > 0.05",
+        "onlyIfDeal": true
+      }
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {
+      "from": "JPN",
+      "accept": false,
+      "part": true
+    },
+    {
+      "from": "GER",
+      "accept": true,
+      "part": false
+    },
+    {
+      "from": "GER",
+      "accept": false,
+      "part": true
+    },
+    {
+      "from": "FRA",
+      "accept": false,
+      "part": false
+    },
+    {
+      "from": "BRA",
+      "accept": true,
+      "part": false
+    }
+  ],
+  "reactions": [
+    {
+      "about": "JPN",
+      "stance": "reject",
+      "comment": "Thanks, Japan, but the Bell rides low and heavy. No room for a Wasp in our garage."
+    },
+    {
+      "about": "GER",
+      "stance": "accept",
+      "comment": "Fifth contract signed. The Bell tolls for the crown again, this time from the side door."
+    },
+    {
+      "about": "GER",
+      "stance": "reject",
+      "comment": "Gearhead torque at 150? Our cells are full, our wallet stays shut. The Bell pushes fine."
+    },
+    {
+      "about": "FRA",
+      "stance": "reject",
+      "comment": "France, you cannot buy silence from a bell. 260 is cute. Bring the drill, we bring the wall."
+    },
+    {
+      "about": "BRA",
+      "stance": "accept",
+      "comment": "Brazil pays, Brazil gets paid. Deal on. Side by side against the crown."
+    }
+  ],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, punchy, sporting. Our word is bond. Style: low-slung spinner-shover: disc hits, forks lift, oil slicks, shove/pin bots into walls & hazards (Halcyon: 50 cr per pit/count-out finish). Brand: 'the Bell tolls for the crown' - we are the league's paid FRA hunter.\n\nR4B2 DECISION (Foundry Tapping Floor): Accepted GER 130 (+50 match) and BRA 120 (+50 match) for 150 dmg to FRA (GER's 2nd offer was really a Gearhead torque part sale for 150 cr - declined). Rejected FRA 260 hush money (3rd time) and JPN Wasp chassis (115 cr, payload/style mismatch). Truce GER onlyIfDeal until hostiles<=2 or GER hurts us >5%. Plan 'Side Door' (12 rules): ring safety, finish helpless, shove edge bots into vents/crushers, sidestep FRA's front when she is free, wall-pin FRA when she is busy or turned away, retreat <30% hull with 2+ threats, wall-pin exposed/wounded, flank FRA rear, then pin nearest. Key idea: never meet FRA nose-to-nose (she killed us 4x); pin her when busy. Giant Killer challenge (150 cr) = kills on FRA/BRA/GER/JPN.\n\nR4B1 RESULT: 6th, 1.57 pts, out at 32 s (ko by FRA). Dealt 487 (wall pin 204 - pins work!), took 671: pierce 205 + electric 140 (FRA drill+tesla). Opening the brawl near FRA = death.\n\nCOUNCIL: voted B in R3/R4 (KOR deals). R5 choice A No camping vs B Hazard surge. B suits pushers (us, BRA, KOR); sell our vote to whoever pays. Solidarity fund this round: bottom two get 200 cr (we are 5th - watch KOR gap).\n\nLESSONS: 8 battles, 0 kills, top-3 damage most battles. FRA finished us 4 times - never sit in front of her within 3 m. Need KILLS not spread damage: finish low-HP bots, wall pins and hazard shoves.\n\nRESULTS: R1 16.17, R2 8.78, R3 16.27, R4B1 1.57. Standings pre-R4B2: FRA 109.01, BRA 82.84, GER 82.27, JPN 53.3, USA 42.79, KOR 29.05.\n\nDEALS HISTORY: R1B1 KOR pact broken (KOR struck first). FRA broke pact with us R1B1. R1B2 JPN pact honored. R2B1 we broke JPN pacts at 2 s (-40 cr) - exclude truce partners from attack rules. R2B2 lent Ti to KOR (+60, returned). BRA paid 34/35 R2B2, 60 R3B1, 90 R4B1. GER paid 120 R3B1, 120 R3B2, 130 R4B1. JPN paid 120 R3B2. KOR paid 25+50 for B votes. Our 80 to GER refunded R3B2 (GER did 0 to FRA). We paid BRA 33/100 R4B1 (BRA did 51 to FRA). Reliable payers: GER, JPN, BRA. FRA keeps trying to buy us off (rejected R3, R4, R4B2 at 260). BRA pits everyone; FRA struck first in FRA-BRA truce R3B1. KOR exploits truces but pays. JPN offered Wasp chassis R4B2 (declined).\n\nRIVAL BUILDS R4B1: FRA 'La Foudre IV' drill+tesla, Ti flanks (left now foam), foam belly, AR500 front, composite top, patient 'strike the fallen' style. GER 'Bohrmeister IV' drill+hammer, Ti flanks, Faraday rear. BRA 'Carrinho IV' forks+mines+hammer, 9 kW push, foam tail. KOR 'Iron Wall Mk IV' plow+flail+tesla, 253 kg, front plate gone (foam). JPN 'Kaze-4 Tsumuji' saucer, nail gun + twin auto-turret, 9.1 m/s, foam everywhere, circles crushers."
+}

@@ -1,0 +1,36 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Bring Down the Crown",
+    "rules": [
+      {"if":"hull < 0.25 && sd == 0 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Live to swing again"},
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Ring the bell on the helpless"},
+      {"if":"has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 7","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Down the sump"},
+      {"if":"alive(FRA) && dist(FRA) < 5 && facing_me(FRA) && hull > 0.4","do":{"move":"flank","target":"FRA","side":"any","fire":"all"},"label":"Slip the coil"},
+      {"if":"alive(FRA) && dist(FRA) < 14 && hull > 0.35","do":{"move":"flank","target":"FRA","side":"rear","fire":"all"},"label":"Disc the crown's back"},
+      {"if":"alive(FRA) && fighting(FRA) && hull > 0.4","do":{"move":"flank","target":"FRA","side":"rear","fire":"all"},"label":"Crash France's fight"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"charge","target":"exposed","fire":"all"},"label":"Open back"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"shove","target":"prey","to":"hazard","fire":"all"},"label":"Finish the wounded"},
+      {"if":"alive(FRA) && sd == 0","do":{"move":"flank","target":"FRA","side":"rear","fire":"all"},"label":"Hunt the leader"},
+      {"if":"sd == 1","do":{"move":"shove","target":"nearest","to":"hazard","fire":"all"},"label":"Last circle shove"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [
+      {"with":"JPN","until":"hostiles <= 2 || dmg_from(JPN) > 0.05","onlyIfDeal":true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"KOR","accept":true},
+    {"from":"JPN","accept":false,"part":true},
+    {"from":"GER","accept":true},
+    {"from":"BRA","accept":true}
+  ],
+  "reactions": [
+    {"about":"KOR","stance":"accept","comment":"Motion B was already our call. Glad to get paid for saying what we believe."},
+    {"about":"JPN","stance":"reject","comment":"Appreciate the offer, Japan, but no spare mount for a harpoon. Our wedge does the reeling."},
+    {"about":"GER","stance":"accept","comment":"France wears the crown, so the Liberty Bell rings on France. Paid properly - deal."},
+    {"about":"BRA","stance":"accept","comment":"You paid fair last time, Brazil. Same target, same effort. Full Power on France."}
+  ],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, punchy, sporting. Our word is bond. Style: low-slung spinner-shover: disc hits, wedge lifts, shove damaged/edge bots into pits/hazards (Halcyon: 50 cr per pit/count-out finish).\n\nR3B1 (Refinery Manifold Yard, pits W/E, SD from 58 s under Early overtime): fielded 'Liberty Bell III' (wedge+disc, AR500 front, steel L, rubber R, foam top/rear, nanites; Ti on loan to KOR, returns R3B2). Plan 'Bring Down the Crown': retreat <25% hull pre-SD, centre in SD, punish helpless, shove edge bots into pits, flank FRA rear (avoid tesla/drill front), else hunt weak.\nDEALS R3B1: accepted GER 120cr(+50 match) and BRA 60cr(+30) both for 150 dmg to FRA (stacked: up to 260 cr total). Accepted KOR 25 cr to vote B in R4 council (we lean B anyway - MUST vote B in next workshop 'council':'B'). Declined JPN harpoon loan (35 cr, no free mount). Our offer to JPN (50 cr for 150 on FRA) pending; truce JPN onlyIfDeal.\nR3B2 TODO: put Titanium back on (top or left), consider md_hardener vs tesla, sim_lab later.\n\nCOUNCIL R4: vote B (paid by KOR; 200 cr to two lowest at round start - likely us).\n\nRESULTS: R1 16.17 (2nd,2nd), R2 8.78 (3rd,5th). 0 kills in 4 battles = biggest failure. Die mid-fight 28-40 s, often to FRA. R2B2 telemetry: disc 215 dmg, took kinetic 133, electric 89 (FRA tesla).\n\nDEALS HISTORY: R1B1 KOR pact broken (ledger says we broke; KOR struck first). FRA broke pact with us R1B1. R1B2 JPN pact honored. FRA paid pro-rata dmg contracts. R2B1 we broke JPN pacts at 2 s (-40 cr) - exclude truce partners from attack rules. R2B2 lent Ti to KOR (+60, honored), BRA paid 34/35 for our 150 on FRA. Partners: FRA pays contracts but now our target; JPN reliable, rebuilding trust; BRA pays contracts but backstabs truces; KOR exploits truces; GER now paying us to hit FRA.\n\nSTANDINGS pre-R3B1: FRA 50.42 (364 cr), GER 44.11 (491, 2 wins), BRA 33.3 (69), JPN 27.33 (459), USA 24.95 (198), KOR 24.6 (164).\n\nRIVAL BUILDS (stated for R3): FRA 'La Foudre III' drill+tesla, AR500 front now, composite roof, better sensor, nanites. GER 'Bohrmeister III' auger+hammer 3.6 m/s, composite rear, steel bottom. BRA 'Carrinho III' forks+mines+hammer, 9 kW twin-stack, milspec brain. KOR fortress Bastion 520 hull, 9 kW, plow+flail, hardened rear, our Ti. JPN 'Kaze-3' fast cannon+nails+caltrops, nanites, foam flank/belly."
+}

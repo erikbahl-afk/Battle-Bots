@@ -1,0 +1,29 @@
+{
+  "tactics": {
+    "name": "Kaze: Beyond the Beam",
+    "rules": [
+      {"if": "sd && ring_dist < 2.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Ride the shrinking ring"},
+      {"if": "hull < 0.25 && hostiles >= 2", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Wind falls back"},
+      {"if": "near(hazard) < 2", "do": {"move": "evade", "fire": "all"}, "label": "Mind the pit"},
+      {"if": "alive(GER) && dist(GER) < 15", "do": {"move": "kite", "target": "GER", "range": 18, "fire": "all"}, "label": "Out of the beam"},
+      {"if": "dist(nearest) < 7", "do": {"move": "kite", "target": "nearest", "range": 12, "fire": "all"}, "label": "Open the gap"},
+      {"if": "has(helpless) && dist(helpless) < 12 && count(8) == 0", "do": {"move": "orbit", "target": "helpless", "range": 9, "fire": "all"}, "label": "Strike the fallen"},
+      {"if": "alive(GER) && fighting(GER) && dist(GER) < 21", "do": {"move": "kite", "target": "GER", "range": 18, "fire": "all"}, "label": "Sting the busy crown"},
+      {"if": "has(engaged) && dist(engaged) < 16", "do": {"move": "orbit", "target": "engaged", "range": 13, "fire": "all"}, "label": "Sting the busy"},
+      {"if": "has(prey) && hull(prey) < 0.35 && count(9) == 0", "do": {"move": "kite", "target": "prey", "range": 12, "fire": "all"}, "label": "Finish the wounded, carefully"},
+      {"if": "alive(GER)", "do": {"move": "kite", "target": "GER", "range": 18, "fire": "all"}, "label": "Chase the crown from range"},
+      {"if": "true", "do": {"move": "orbit", "target": "weakest", "range": 13, "fire": "all"}, "label": "Keep the wind moving"}
+    ],
+    "truces": [
+      {"with": "KOR", "until": "hostiles <= 2 || dmg_from(KOR) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "FRA", "accept": false, "part": true}
+  ],
+  "reactions": [
+    {"about": "FRA", "stance": "reject", "comment": "A gracious offer, twice now. But the wind does not pay the house it hopes to pass. Credits stay in Japan."}
+  ],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> kite/orbit + real damage. Free Harpoon (sells 0; lend-only).\n\nRESULTS: R1 6.17; R2 21.16; R3 5.39; R4 21.26 (R4B1 WIN 983 dmg; R4B2 6th, ko by FRA 9 s). R5B1: 4th, 5.64 pts, ko by GER at 40 s, dealt 654 (turret 480, nails 136), took 943 (249 THERMAL - GER cutting laser + flame vents). Before R5B2: 6th, 59.62 (GER 124.6, FRA 120.5, BRA 99.9, USA 75.9, KOR 66.6).\nLESSONS: 360 turret (range 20 m) + kite is THE build. GER laser range 16 m -> kite GER at 18 m (inside my turret 20 / nails 22, outside its beam). Stay >9 m from FRA/BRA/USA/KOR melee. Fixed-arc guns kill the kite. BRA pits/mines: watch edges. 'Finish the wounded' only when no hostile within 9 m. Damage carries into B2. Destroyed parts revived in pit, never buy replacement armour.\n\nR5B2: Kaze-5 unchanged, started hull 202/300, weak foam. Plan 'Beyond the Beam' (11 rules): ring rule; retreat <25% hull; evade if <2 m from hazard (hazard surge x2); if GER <15 m kite GER 18; if anyone <7 m kite 12; orbit helpless 9 if nobody within 8; kite GER 18 when it is fighting; orbit engaged 13; kite prey <35% hull if clear; catch-all kite GER 18 then orbit weakest 13. Truce KOR onlyIfDeal (my 130 cr offer for 150 dmg to GER).\nDEALS R5B2: declined FRA buckler again (120 cr; won't fund a title rival; FRA offered it R5B1 too). Pending: KOR offer (130 cr for 150 dmg to GER); Harpoon loan offered to USA for R6B1 (50 cr).\nCOUNCIL R6: want A (Grinder, damage pool x2) - fits turret damage. Buy a vote for A in R6 workshop (KOR cheap, USA/BRA). GER/FRA are knockout teams -> B helps them.\nDemolition Derby R5 = 150 cr: keep firing.\nR6 (final, x1.75): money worthless at season end - spend it ALL: big repairs, hire hitters on leader, votes, maybe scouting/sim lab.\n\nRIVALS: GER - LEADER 124.6, Bohrmeister V drill + cutting laser (16 m) + caltrops stern; killed me R5B1 and R1B2; betrayed KOR truce R5B1 (struck first); pays contracts fairly. FRA - 2nd 120.5, La Foudre V drill+tesla+shock prod stern, Ti flanks; killed me R3B1, R4B2; broke truce w/ BRA R3B1; keeps trying to sell me a buckler. BRA - 3rd, Carrinho V forks/mines + undercutter + jammer; pitted me R3B2, broke truce w/ me R2B1; pitted FRA R5B1; pays bounties on GER. USA - 4th, Liberty Bell IV forks+disc+oil, pins/pits; broke truce w/ GER R4B2; pays contracts; rich (1004); says it hunts GER. KOR - 5th, funds 15, Iron Wall Juggernaut 680 hull plow+axe+tesla, slow 4.6 m/s, killed USA and BRA R5B1; pays for spares; was betrayed by GER.\nTrust order: KOR > GER (pays, but betrays truces) > USA > FRA > BRA.\nStance: hit the leader (GER) from 18 m; hire KOR/USA against GER; league-enforced payment deals only."
+}

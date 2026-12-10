@@ -1,0 +1,23 @@
+{
+  "build": {
+    "name": "La Foudre",
+    "chassis": "ch_doorstop",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lipo",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": { "front": "ar_rubber", "rear": "ar_steel" },
+    "mounts": { "front": ["wp_prod", null], "top": ["wp_tesla", null], "rear": [null] },
+    "bays": ["md_battery"]
+  },
+  "message": {
+    "to": "KOR",
+    "text": "Iron Wall, France offers peace. Push others, not us.",
+    "deal": { "kind": "pact", "amount": 25 }
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "La Foudre debuts: low wedge, rubber nose, a tesla crown and a shock prod. We keep our word and we keep our distance, until the crowd gathers. Come close, and the lights go out.",
+  "notes": "R1-WORKSHOP (Refinery, x1). Funds 1280. Bought: ch_doorstop 260, dr_4wd 150, mo_brushless 160, pw_lipo 140 + md_battery 90 (220 energy, +9/s regen), ct_club 130 (8 rules), wp_prod 110, ar_rubber 80, ar_steel 50; sponsor wp_tesla. ~110 left.\nR1B1-PIT: Fielded 'La Foudre': prod FRONT F[0], tesla TOP T[0], battery bay, rubber FRONT, steel REAR (vs plow/pusher shoves toward pits). Mass 69/120 -> ~51 kg spare for more plates (side armor next) or a hammer/ram. Offered KOR a 25 cr pact (their plow is the biggest pit threat to a low wedge; also counts for Word Is Bond 150 cr if kept and tested). No partDeal (all bench parts are in the bot). No council lobbying yet (A first blood favours BRA/fast KO bots; B open garage favours deep benches - we have a thin bench, so mild preference A? undecided).\nTACTICS PLAN (next phase): hold mid-distance early away from oil/vents/pits, enter crowd when 2+ bots engage, tesla everything within 3 m, prod lowest-hull target for finishing blows (sponsor 50 cr needs 2+), wedge-shove drained bots toward N/S pits. Truce with KOR onlyIfDeal. Priority targets: USA spinner (drain), weakest bots.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, a little theatrical. Line: 'Come close, and the lights go out.' We keep our word.\nNEXT: more pacts with different partners each battle for Word Is Bond; honour every deal. Upgrade sponsorship/machine_shop when income arrives.\nRIVALS: USA disc+Deep Cells (spinner, 'cross us and you go swimming'). JPN harpoon+speed (12 m reel-in). KOR plow+Plateworks, 'Iron Wall', pit-edge pusher, early damage goal - pact offered R1B1. BRA mines+Bulldozer tracks wedge, first KO goal, poor (30 cr). GER auger drill+Quickdraw 'Bohrmeister', patient, top-2 goal. Deal record: none settled yet."
+}

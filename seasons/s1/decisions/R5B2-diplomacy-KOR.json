@@ -1,0 +1,32 @@
+{
+  "tactics": {
+    "name": "Break the Drill",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Stay in the ring"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the helpless"},
+      {"if":"hull < 0.25 && threats == 0","do":{"move":"hold","to":"repair","fire":"all"},"label":"Patch on the pad"},
+      {"if":"alive(GER) && dist(GER) < 10","do":{"move":"charge","target":"GER","fire":"all"},"label":"Contract: break the drill"},
+      {"if":"alive(FRA) && dist(FRA) < 8","do":{"move":"charge","target":"FRA","fire":"all"},"label":"Contract: dim the lights"},
+      {"if":"time < 20","do":{"move":"charge","target":"nearest","fire":"all"},"label":"First Twenty"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third-party the brawl"},
+      {"if":"true","do":{"move":"charge","target":"leader","fire":"all"},"label":"March on the leader"}
+    ],
+    "truces": [],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"JPN","accept":true,"part":false},
+    {"from":"GER","accept":true,"part":false},
+    {"from":"USA","accept":true,"part":false},
+    {"from":"FRA","accept":true,"part":false},
+    {"from":"BRA","accept":true,"part":false}
+  ],
+  "reactions": [
+    {"about":"JPN","stance":"accept","comment":"The Wall moves toward Germany regardless. Japan's coin is welcome."},
+    {"about":"GER","stance":"accept","comment":"Germany pays us to hit France while four teams pay us to hit Germany. The Wall hits both."},
+    {"about":"USA","stance":"accept","comment":"Accepted. Germany is the target. The plow keeps no favourites."},
+    {"about":"FRA","stance":"accept","comment":"Accepted. France funds the drill-breaking; France stays on our list too."},
+    {"about":"BRA","stance":"accept","comment":"Accepted. Brazil's money spends like anyone's. Trust is a separate account."}
+  ],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR5 WORKSHOP: picked COLOSSEUM + council B hazard surge x2 (in force R5). Won ch_juggernaut. Bought wp_axe, pw_gen, md_repair.\nR5B1 BOT: 'Iron Wall Juggernaut' 303 kg, hull 680, armour 730, 4.6 m/s, push 2400 N; plow F, axe T, tesla T, flail L, srimech Rr; bays repair, hardener, battery, extinguisher.\nR5B1 RESULT: 2nd, 21.01 pts, 2 kills (BRA 20 s, USA 41 s), dealt 1341 (season best), took 1528, KO by GER 81 s. League logged GER as truce-breaker vs us R5B1.\n\nR5B2 PIT: 15 cr only. Started very weak: hull 248/680, front & bottom armour 0, drive 38/110, hardener/battery/extinguisher dead.\nR5B2 DIPLOMACY: FOUR teams (JPN 130, USA 200, FRA 200, BRA 120, each +50 league match except none for GER deal) offered pay for 150 dmg to GER; GER offered 200 for 150 dmg to FRA. Payment deals cost us nothing -> ACCEPTED ALL FIVE. Potential ~1000 cr if we land 150 on each of GER and FRA. No truces.\nR5B2 TACTICS 'Break the Drill' (8 rules): ring safety; punish helpless <6 m; pad if hull<0.25 & no threats; charge GER <10 m; charge FRA <8 m; t<20 charge nearest (sponsor); flank engaged <9 m; catch-all charge leader (GER, then FRA if GER dead).\nPending: Bastion sale to USA for 240 cr (result after battle). Lobbied USA for Grinder (A).\nIDEAS: R6 council - vote A Grinder (steady damage = us; GER leads on kills). If cash arrives, R6 pit: restore front/bottom armour, drive, bays first.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2B1 5th. R2B2 4th. R3B1 6th. R3B2 6th. R4B1 5th 3.22. R4B2 3rd 16.55. R5B1 2nd 21.01. Pre-R5B2: GER 124.6, FRA 120.5, BRA 99.9, USA 75.9, KOR 66.6, JPN 59.6.\nLESSONS: Lancer too fragile. Juggernaut + coil + plow + axe = best damage. Dying from big damage taken remains the problem; mid-round damage carries over, so B2 starts weak - keep cash for pit. Free damage contracts (no bond) are always worth accepting when they point at targets we fight anyway. Spare-me payments to GER were wasted money: stop paying for safety.\n\nRIVALS: GER leader (931 cr), Bohrmeister V drill + cutting laser + caltrops; took our spare money twice, flagged truce-breaker R5B1, KO'd us R4B1 & R5B1 - primary target. Whole league now paying to hit GER. FRA 2nd, Doorstop drill+tesla, titanium flanks, rear shock prod; broke BRA truce R3B1. BRA KO machine (forks+mines+undercutter+jammer), ignored our spare R4B1: never pay BRA. USA (1004 cr, richest) broke truces (betrayed GER R4B2) - never trust USA truces; cash/part deals honest. JPN Kaze-5 saucer turret+nails, kites, pays pro rata honestly."
+}

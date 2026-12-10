@@ -1,0 +1,26 @@
+{
+  "tactics": {
+    "name": "Kaze: Long Wind",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Ride the shrinking ring"},
+      {"if": "dist(FRA) < 9", "do": {"move": "kite", "target": "FRA", "range": 14, "fire": "all"}, "label": "No hands on the storm"},
+      {"if": "dist(nearest) < 5", "do": {"move": "kite", "target": "nearest", "range": 11, "fire": "all"}, "label": "Open the gap"},
+      {"if": "hull < 0.35 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Save the wind"},
+      {"if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 16", "do": {"move": "kite", "target": "edge", "range": 11, "fire": "target"}, "label": "Cannon toward the pit"},
+      {"if": "has(engaged) && dist(engaged) < 20", "do": {"move": "orbit", "target": "engaged", "range": 12, "fire": "all"}, "label": "Sting the busy"},
+      {"if": "alive(FRA)", "do": {"move": "orbit", "target": "FRA", "range": 14, "fire": "all"}, "label": "Circle the storm far"},
+      {"if": "true", "do": {"move": "orbit", "target": "weakest", "range": 11, "fire": "all"}, "label": "Keep the wind moving"}
+    ],
+    "truces": [
+      {"with": "USA", "until": "hostiles <= 2 || dmg_from(USA) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "FRA", "accept": false, "part": true}
+  ],
+  "reactions": [
+    {"about": "FRA", "stance": "reject", "comment": "A gracious offer, France. But the wind does not buy its sails from the storm it chases."}
+  ],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow, Overdrive (+20% speed). 50 cr/battle if I drive furthest among bots dealing >=10% of battle damage -> orbit (distance) + real damage. Free Harpoon (lend-only, sells 0; Wasp cannot fit it: F hardpoint size 2 is taken by cannon, rear is size 1).\n\nRESULTS: R1B1 4th 5.29; R1B2 6th 0.88; R2B1 2nd 8.67; R2B2 2nd 12.49; R3B1 5th 1.84 (out at 31 s, ko by FRA; took 498: pierce 154 drill, elec 63 tesla, kin 84; dealt only 168; 'Circle the leader' orbit was too close). Score 29.17, 5th before R3B2. LESSONS: orbit/ranged plan works when I stay far (2nd twice in R2). Getting within ~8 m of FRA (tesla 3.2 m + drill) = death. 4WD drive is my other weak point (R2 count-outs). Weapon ranges: cannon 28 m (30 kin, knockback, 22 ammo), nailgun 22 m (160 ammo) -> orbit at 11-14 m is safe AND in range.\n\nR3B2 PLAN 'Kaze: Long Wind' (Kaze-3 unchanged, list 1860, Moneyball challenge): ring rule first (goto center when ring_dist<1.5), kite FRA at 14 if <9 m, kite anyone <5 m, retreat far if hull<0.35, cannon edge bots toward pits, orbit engaged bots at 12, else orbit FRA at 14, else orbit weakest. Truce USA onlyIfDeal (my 120 cr offer for 150 dmg on FRA).\nDEALS R3B2: DECLINED FRA's foam (55 cr; shop price 60) - do not fund the leader. Offered USA 120 cr for 150 dmg to FRA (result after battle). Earlier offered harpoon loan to GER (30 cr, R4B1).\nCOUNCIL R4: favour A Bounty hunt (helps chasers vs FRA). (B Solidarity would help me if I'm bottom-2 - reconsider if I stay 5th/6th.)\nNEXT ROUND (R4, full repair, ~550 stipend + prize): consider sensor/scouting, protect drive (4WD fragile), maybe a tougher chassis if Moneyball no longer the challenge; replace lost foam (shop 60).\n\nRIVALS: FRA - LEADER 76.45, funds 364, La Foudre III Doorstop drill+tesla (3.2 m), AR500 face, Ti flanks, composite top, nanites+aux battery; killed me R3B1, killed GER and USA too. Offered me foam R3B2 (declined). Bounty target. Never within 9 m. Struck first in its own truce with BRA R3B1. GER - 2nd 53.39, funds 371, slow Bohrmeister auger+hammer 3.5 m/s; killed me R1B2/R2B2; pays contracts in full (paid USA 120). Kite it. BRA - 3rd 45.59, broke (9 cr), Carrinho forks/mines/hammer 9 kW 6.9 m/s; struck first in truce with me R2B1. No pacts. USA - 34.53, Liberty Bell wedge+disc+nanites, wants pit kills; BROKE PACT WITH ME R2B1; but pays contracts honestly (paid me 20 pro rata R3B1) and hits FRA hard (431 dmg R3B1). KOR - last 25.38, Iron Wall Bastion plow+flail, slow 5.3 m/s, weak hitter (6 dmg to FRA on my contract).\nTrust order: KOR (payments only) > GER (payments) > USA (payments only) > FRA > BRA.\nStance: chase leader FRA from range; league-enforced payment deals only; hire USA vs FRA."
+}

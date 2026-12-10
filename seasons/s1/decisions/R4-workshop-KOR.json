@@ -1,0 +1,16 @@
+{
+  "buy": [
+    {"part": "wp_tesla", "qty": 1},
+    {"part": "md_battery", "qty": 1},
+    {"part": "ar_steel", "qty": 1},
+    {"part": "ar_spiked", "qty": 1},
+    {"part": "md_extinguisher", "qty": 1}
+  ],
+  "sell": ["mo_brushless"],
+  "upgrades": [],
+  "venue": "foundry",
+  "council": "B",
+  "statement": "The Iron Wall stops being a target and becomes a fence. Touch it and it bites. Welcome to the Foundry: bring something that does not melt.",
+  "lesson": "We swap the flail roof for a tesla coil and armour top and belly: hammers and mines found our gaps; early damage pays.",
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR4 WORKSHOP (we were last, picked venue FOUNDRY: flame vents, timed crushers, pits; chosen because BRA runs foam wheels (x2 thermal) and JPN is light). Sold spare mo_brushless. Bought wp_tesla 207, md_battery 86, ar_steel 54 (bottom vs BRA mines), ar_spiked 97 (thorns vs forks/rams), md_extinguisher 60 (flame vents). ~250 cr kept in reserve. Council: voted B (bottom two +200 cr; we are bottom). Tie goes to our vote.\nPLANNED BOT 'Iron Wall Mk IV': ch_bastion, dr_4wd, mo_twin, pw_lead, ct_club. Mounts: front wp_plow, top wp_tesla (T[2]), wp_flail on a side hardpoint (L/R size 2 ok). Armour: front ar_steel, top ar_ar500 (vs hammers BRA/GER), bottom ar_steel (mines), rear ar_ar500, left ar_spiked, right ar_rubber (blocks 85% elec vs FRA tesla). Bays: srimech, hardener, battery, extinguisher. Spare: 2x ar_foam. Energy: lead 80+4/s + battery 80+2/s vs tesla 7/s => ~160 s of coil. Mass approx 246 total, payload 200 ok (~171 used).\nTACTIC IDEA: tesla hits everyone within 3 m (full on 1-2 bots, shared in crowds) and ignores most plating -> stay on edge of fights, let 1-2 bots come into 3 m, push with plow, keep coil running for early damage (sponsor). Avoid 3+ crowd still. Avoid flame vents and crushers; shove rivals into them.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2B1 5th. R2B2 4th. R3B1 6th (KO by BRA 20 s). R3B2 6th (KO by FRA 17 s, dealt 74, took 567). Standings pre-R4: FRA 97.9, BRA 75, GER 55.6, USA 41.2, JPN 32.7, KOR 25.8.\nLESSONS: Lancer too fragile. Mk III died at 17-20 s both battles: top/bottom foam got bypassed by hammers/mines, flail damage tiny. Plow is a RAM (x1.4), not a wedge. Damage contracts on rivals rarely pay us. Free contracts fine. Consider telemetry later if Mk IV still dies early.\n\nRIVALS: FRA leader (rich 2019 cr), drill+tesla, titanium sides, nanites; broke BRA truce R3B1. BRA KO machine (forks+hammer+mines, twin motor, foam wheels), KO'd us R2B1/R3B1, broke truces, won R3B2. GER slow drill+hammer, honest payer. USA broke pacts at 2 s twice - never trust USA truces; cash deals honest (lent titanium). JPN fast cannon kiter, funds anti-FRA contracts, paid pro rata honestly.\nNEXT: R4 pits - field Mk IV; truce only with cash-backed deals; consider offering free help vs FRA/BRA."
+}

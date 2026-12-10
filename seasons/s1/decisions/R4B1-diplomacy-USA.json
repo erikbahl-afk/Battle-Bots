@@ -1,0 +1,194 @@
+{
+ "tactics": {
+  "name": "Foundry Bell - Toll for the Crown",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back inside the ring"
+   },
+   {
+    "if": "hull < 0.22 && hit > 0.12 && hostiles >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Slick and slip"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 7",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Ring the bell on the helpless"
+   },
+   {
+    "if": "alive(FRA) && hull(FRA) < 0.35 && dist(FRA) < 10",
+    "do": {
+     "move": "charge",
+     "target": "FRA",
+     "fire": "all"
+    },
+    "label": "Topple the crown"
+   },
+   {
+    "if": "alive(FRA) && hazard_dist(FRA) < 2 && hull(FRA) < 0.5 && dist(FRA) < 6 && !facing_me(FRA)",
+    "do": {
+     "move": "shove",
+     "target": "FRA",
+     "to": "hazard"
+    },
+    "label": "Crown into the furnace"
+   },
+   {
+    "if": "alive(FRA) && facing_me(FRA) && dist(FRA) < 3.5 && !fighting(FRA)",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "left",
+     "speed": 1,
+     "fire": "all"
+    },
+    "label": "Slip the coil"
+   },
+   {
+    "if": "alive(FRA) && fighting(FRA) && dist(FRA) < 15",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Disc the busy crown"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.3 && dist(prey) < 8",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Finish the wounded"
+   },
+   {
+    "if": "has(edge) && hazard_dist(edge) < 2 && hull(edge) < 0.45 && dist(edge) < 7",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard"
+    },
+    "label": "Feed the forge"
+   },
+   {
+    "if": "alive(FRA) && dist(FRA) < 12",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Hunt the leader's back"
+   },
+   {
+    "if": "has(exposed) && dist(exposed) < 5",
+    "do": {
+     "move": "flank",
+     "target": "exposed",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Open back"
+   },
+   {
+    "if": "alive(FRA)",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Cross the floor for France"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "flank",
+     "target": "weakest",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Hunt the weak"
+   }
+  ],
+  "truces": [
+   {
+    "with": "BRA",
+    "onlyIfDeal": true,
+    "until": "hostiles <= 1 || dmg_from(BRA) > 0.05"
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "JPN",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "JPN",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "GER",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "FRA",
+   "accept": false,
+   "part": false
+  },
+  {
+   "from": "BRA",
+   "accept": true,
+   "part": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "JPN",
+   "stance": "accept",
+   "comment": "Japan pays, the Bell tolls. La Foudre hears it first."
+  },
+  {
+   "about": "JPN",
+   "stance": "reject",
+   "comment": "Thanks, but the Bell keeps its own build. We'll reel France in with the disc."
+  },
+  {
+   "about": "GER",
+   "stance": "accept",
+   "comment": "Gut indeed. Germany always pays, USA always delivers. Same target, same result."
+  },
+  {
+   "about": "FRA",
+   "stance": "reject",
+   "comment": "The crown can't buy the Bell. Our word is bond, and it's already promised."
+  },
+  {
+   "about": "BRA",
+   "stance": "accept",
+   "comment": "Brazil pays, always. We disc, you pit. Crown falls together."
+  }
+ ],
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, punchy, sporting. Our word is bond. Style: low-slung spinner-shover: disc hits, forks lift, oil slicks, shove damaged/edge bots into pits/hazards (Halcyon: 50 cr per pit/count-out finish). Brand: 'the Bell tolls for the crown' - we are the league's paid FRA hunter.\n\nR4B1 (Foundry Bellows Works, no pits; vents N/centre x3/SW/SE, crushers N x2 S x2 100 kin to TOP - our top foam, avoid): fielded Liberty Bell IV (AR500 front, Ti left, rubber right, foam top/rear; forks/disc/oil; repair+buckler). Accepted 3 FRA-damage contracts: GER 130, JPN 100, BRA 90; declined JPN harpoon loan (40 cr fee) (+league matches) - all pay on 150 dmg to FRA. Rejected FRA 150 buy-off (consistent). Our own offer to BRA 100 cr for 150 on FRA pending; BRA truce onlyIfDeal. Tactics 'Foundry Bell': ring safety in SD, retreat when nearly dead, punish helpless, finish FRA <35%, shove wounded FRA/edge bots into vents, side-step tesla front (flank left), disc FRA rear when it's fighting, finish wounded prey, else hunt FRA rear. Giant Killer R4: finishing blows on FRA/BRA/GER = 150 cr.\n\nCOUNCIL: voted B in R4 (KOR deal). R5 choice A No camping vs B Hazard surge. B suits pushers (us, BRA, KOR); sell our vote to whoever pays.\n\nLESSONS: 6 battles, 0 kills, top-3 damage most battles. R3B1 dealt 555 (431 on FRA), R3B2 242 (died 33 s to FRA tesla/drill: intake pierce 132 + electric 134). FRA finished us 3 times - never sit in front of her within 3 m. Need KILLS not spread damage: finish low-HP bots, hazard shoves.\n\nRESULTS: R1 16.17, R2 8.78, R3 16.27. Standings pre-R4: FRA 97.9, BRA 74.97, GER 55.57, USA 41.22, JPN 32.72, KOR 25.83.\n\nDEALS HISTORY: R1B1 KOR pact broken (KOR struck first). FRA broke pact with us R1B1. R1B2 JPN pact honored. R2B1 we broke JPN pacts at 2 s (-40 cr) - exclude truce partners from attack rules. R2B2 lent Ti to KOR (+60, returned). BRA paid 34/35 R2B2, 60 R3B1. GER paid 120 R3B1 and R3B2. JPN paid 120 R3B2. KOR paid 25+50 for our B votes. Our 80 to GER refunded (GER did 0 to FRA). Reliable payers: GER, JPN, BRA. FRA keeps trying to buy us off (rejected R3, R4 at 150 cr). BRA pits everyone; FRA struck first in FRA-BRA truce R3B1. KOR exploits truces but pays.\n\nRIVAL BUILDS R4 claims: FRA 'La Foudre IV' drill+tesla, Ti all flanks, foam belly, AR500 front. GER 'Bohrmeister IV' faster, Ti flanks, composite roof, surge protector, drill. BRA 'Carrinho IV' forks+mines+hammer, 9 kW push, Ti right flank, foam tail. KOR 'Iron Wall Mk IV' steel roof/belly, spikes, coil within 3 m. JPN 'Kaze-4 Tsumuji' saucer + full-turn turret nail gun, fast circler."
+}

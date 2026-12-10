@@ -1,0 +1,32 @@
+{
+  "tactics": {
+    "name": "Foundry Freedom Ride",
+    "rules": [
+      {"if":"hull < 0.2 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Live to ring again"},
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Back inside the ring"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Into the forge"},
+      {"if":"has(edge) && dist(edge) < 7 && hazard_dist(edge) < 3","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Edge to the hammer"},
+      {"if":"has(prey) && hull(prey) < 0.35 && dist(prey) < 9","do":{"move":"shove","target":"prey","to":"hazard","fire":"all"},"label":"Finish the wounded"},
+      {"if":"time < 18 && alive(KOR) && dist(KOR) < 6 && facing_me(KOR)","do":{"move":"flank","target":"KOR","side":"any","fire":"all"},"label":"Sidestep the plow"},
+      {"if":"alive(GER) && dist(GER) < 9 && behind(GER)","do":{"move":"charge","target":"GER","fire":"all"},"label":"Bell on Germany's back"},
+      {"if":"alive(GER) && dist(GER) < 12","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Circle the drill"},
+      {"if":"has(engaged) && dist(engaged) < 8","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Crash their party"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"charge","target":"exposed","fire":"all"},"label":"Open back"},
+      {"if":"time > 68 && near(center) > 6","do":{"move":"goto","to":"center","fire":"all"},"label":"Claim the middle early"},
+      {"if":"near(crate) < 5","do":{"move":"goto","to":"crate","fire":"all"},"label":"Grab the drop"},
+      {"if":"alive(GER)","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Hunt the leader"},
+      {"if":"true","do":{"move":"flank","target":"nearest","side":"any","fire":"all"},"label":"Full power"}
+    ],
+    "truces": [{"with":"JPN","onlyIfDeal":true,"until":"hostiles <= 2 || dmg_from(JPN) > 0.05"}],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"JPN","accept":true},
+    {"from":"FRA","accept":true}
+  ],
+  "reactions": [
+    {"about":"JPN","stance":"accept","comment":"Japan kept faith, so do we. Bell and wind, together again. Our word is bond."},
+    {"about":"FRA","stance":"accept","comment":"Paid to dent the leader? We were going there anyway. Liberty Bell rings on Germany."}
+  ],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, short punchy lines, sporting, never whiny. Our word is bond. Style: low-slung spinner-shover: disc hits, wedge lifts, shove damaged/edge bots into pits/hazards (Halcyon pays 50 cr per battle we finish a rival by pit or count-out; crushers/flame vents count as hazard finishes). Bot: 'Liberty Bell II' (Doorstop, 4wd, brushless, lipo, neural 20 rules, lidar; wedge front, disc top; AR500 front, Ti top, steel left, rubber right, no rear).\n\nR2B1 DIPLOMACY (Foundry): accepted JPN 40 cr pact (their offer; ours to them also pending) - truce JPN onlyIfDeal until hostiles<=2 or dmg_from(JPN)>0.05. Accepted FRA 60 cr for 150 dmg to GER (+30 match, no risk). Plan 'Foundry Freedom Ride' (14 rules): retreat hull<0.2; ring safety in SD; shove helpless/edge/prey(hull<0.35) to hazard (crushers N/centre/S, vents NW/W/E/SE); sidestep KOR plow first 18 s; GER priority (charge if behind, flank rear <12 m, hunt as default); engaged/exposed opportunism; centre by 68 s; crates if <5 m. Check in R2B2: did hazard shoves get finishes? did GER damage reach 150? If shoves fail, consider tracks/torque or lifter.\nCOUNCIL R3: lean A (soft plates) - hurts KOR's armour wall; our Ti/AR500 is moderate. No vote this phase.\n\nR1: B1 2nd 8.2 pts (KO by KOR 56s, dealt 539); B2 2nd 7.97 (KO by GER 63s, dealt 353). 0 kills both - need finishes (Headhunter R2: 150 cr most finishing blows in round). Standings before R2B1: GER 26.03, KOR 18.81, FRA 18.33, USA 16.17 (funds 100), BRA 6.49, JPN 6.17.\nDEALS: R1B1 KOR pact -> ledger says we broke (lost 45), incident log says KOR struck first. FRA broke pact with us R1B1. R1B2: JPN pact honored (+7), FRA paid 30/40 for KOR dmg (+15). Good partners: JPN (kept word twice-offering). FRA: broke once, paid once - pays for contracts. KOR: untrustworthy.\n\nFUTURE: pit_crew L1 owned. Telemetry L1 or sim_lab when cash allows; consider md_hardener vs EMP/tesla.\n\nRIVALS: GER Corvid 'Bohrmeister II' leader, auger+hammer, now hardened nose, armoured flanks, gyro vs wedges (our wedge lift may fail - use disc + flank rear), 12 m sensor, slow ~4 m/s, broke FRA pact R1. KOR Bluefin 'Iron Wall Mk II' plow+flail, hardened flanks, roofed, charges at bell toward leader. FRA Saltmarsh 'La Foudre II' prod+tesla+drill, Ti flanks, nanites; funds GER bounties. JPN Tallow 'Kaze-2' fast pneumatic cannon kiter, ally. BRA Lumen 'Carrinho II' racing wheels, Ti forks (gets under doorstops), mines, hammer, wants first KO."
+}

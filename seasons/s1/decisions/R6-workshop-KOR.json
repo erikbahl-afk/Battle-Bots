@@ -1,0 +1,15 @@
+{
+  "buy": [
+    {"part": "ct_pro", "qty": 1},
+    {"part": "ar_ar500", "qty": 1},
+    {"part": "wp_tesla", "qty": 1},
+    {"part": "wp_flamer", "qty": 1},
+    {"part": "sn_lidar", "qty": 1}
+  ],
+  "sell": ["ct_club", "wp_flail", "ar_steel", "ar_steel", "ar_steel", "ch_bastion", "ar_foam"],
+  "upgrades": ["pit_crew"],
+  "council": "A",
+  "statement": "Final round. The Iron Wall spends everything it has: two coils, fire, a sharper mind and a thicker nose. No spare-me money, no truces. Every bot that comes close gets the lights and the axe.",
+  "lesson": "We keep the Juggernaut, adding a second coil, flamer and Pro rig: steady damage scores in a Grinder round; deeper pit crew saves battle two.",
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR6 WORKSHOP (FINAL ROUND, x1.75): spent nearly all cash (money worthless after season). Sold ct_club, flail, 3 steel, Bastion, 1 foam. Upgraded pit_crew to L2 (350 pit pts) because B2 always starts crippled. Bought ct_pro (12 rules, aim 0.05), AR500 for front, 2nd wp_tesla, wp_flamer, sn_lidar (hull reads 24 m, sees BRA mines at 8 m). Council vote A Grinder (doubled damage pool = our steady damage).\nPLANNED BOT 'Iron Wall Final': Juggernaut, 4wd, twin 9kW, gen, ct_pro, lidar; front plow; top axe + tesla; right tesla; left flamer; rear srimech; armour F AR500, Rr AR500, T AR500, L spiked, R rubber, B foam; bays repair, hardener, battery, extinguisher. ~325 kg (parts ~225/260). Energy: 2 coils 14/s + axe vs regen 15/s, 200 cap - watch it.\nTACTICS PLAN: charge into crowds early (sponsor 20 s bonus, coils hit 1-2 bots full), flame + coil + axe whoever is wedged on plow; use hull() from lidar to finish weak bots (kills x2 pts); avoid pits; target leader FRA (bounty +3) and GER (+1) when close. Accept free damage contracts that point at FRA/GER.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2 5th/4th. R3 6th/6th. R4B1 5th, R4B2 3rd 16.55. R5B1 2nd 21.01 (1341 dmg), R5B2 6th 1.73 (started at 248 hull). Pre-R6: FRA 142.6, GER 135.9, BRA 116.3, USA 97.9, KOR 68.3, JPN 62.8.\nLESSONS: Lancer too fragile. Juggernaut + coil + plow + axe = best damage. Damage taken is the killer; B2 starts weak. Free damage contracts are always worth accepting. Spare-me payments wasted: never pay for safety.\n\nRIVALS: FRA leader, Doorstop drill+tesla+rear prod, titanium flanks; broke BRA truce R3B1. GER Doorstop drill+laser+caltrops, rear Faraday (coils weak on its back); took our spare money, broke truce R5B1, KO'd us R4B1 & R5B1. BRA forks+mines+undercutter+ECM, KO machine, ignored our spare; never pay BRA. USA forks+oil+disc, rubber right flank (coils weak there), broke truces; cash/part deals honest. JPN Saucer turret+nails, kites, fragile foam flanks; pays honestly."
+}

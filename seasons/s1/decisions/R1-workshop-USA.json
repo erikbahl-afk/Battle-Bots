@@ -1,0 +1,16 @@
+{
+  "buy": [
+    {"part":"ch_doorstop","qty":1},
+    {"part":"dr_4wd","qty":1},
+    {"part":"mo_brushless","qty":1},
+    {"part":"pw_lipo","qty":1},
+    {"part":"ct_club","qty":1},
+    {"part":"ar_ar500","qty":1},
+    {"part":"ar_rubber","qty":1},
+    {"part":"ar_steel","qty":1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "Team USA - Full Power. Low wedge, spinning steel, and a one-way ticket to the sump pits. Keep your word with us and we keep ours. Cross us and you go swimming.",
+  "notes": "DRAFT-1: Signed Halcyon Robotics (free wp_disc, perk Deep Cells +50% battery/+6% hull; 50 cr per battle I finish a rival in a pit or by count-out).\n\nIDENTITY / VOICE: 'Team USA - Full Power.' Confident showman, short punchy lines, sporting, never whiny. Style: low-slung spinner-shover: hit with the disc, then shove damaged bots into pits/hazards.\n\nR1 WORKSHOP (1200 cr): Bought Doorstop chassis (260; low wedge clearance 0.12, invertible so no srimech needed, stability 1.2, F[2] T[2] Rr[1], payload 120), dr_4wd 150, mo_brushless 160, pw_lipo 140, ct_club 130 (8 rules), ar_ar500 130 (front plate vs spinners/rams), ar_rubber 80 (vs FRA Tesla/prod electric + impacts), ar_steel 50. Disc on F[2]. Total ~1100, ~100 cr reserve. Mass approx 15+14+9+7+1+18+7+12 = 83 of 120 kg -> ~37 kg spare for later (wedge can't fit with disc on front; rear Rr[1] free for oil/caltrops/ram later; T[2] free).\nWhy Doorstop over Brawler: Brawler price spiked to 300, Brawler can be counted out when flipped; Doorstop is invertible and hard to get under = I do the shoving, not them. Pit finish = sponsor 50 cr.\n\nTACTICS IDEAS (Refinery: slick decks, sump pits, flares, oil): disc front, engage damaged/isolated bots, push toward pits; avoid oil slicks (fire from flares/flamers). Avoid sitting in Tesla range (FRA). Flank KOR plow. Don't get shoved by BRA (Bulldozer perk) near pit edges. JPN Overdrive + harpoon will try to drag me - 4wd grip 0.95 vs their traction; consider tracks later.\n\nFUTURE BUYS: sim_lab or telemetry once cash allows; ar_faraday if FRA Tesla hurts; consider dr_tracks for pushing; wp_ram or oil at rear. Sponsor challenge R1 'Word Is Bond' rewards honoured pacts - look for non-aggression pacts with 2+ rivals in the strategy/diplomacy phase.\n\nRIVALS (sponsors): JPN Tallow (harpoon, Overdrive speed), FRA Saltmarsh (Tesla, Iron Frame), KOR Bluefin (plow, Plateworks), BRA Lumen (mines, Bulldozer push), GER Corvid (auger drill, Quickdraw; rewarded for top-two finishes). No deals yet - record who keeps/breaks deals."
+}

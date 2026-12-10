@@ -1,0 +1,25 @@
+{
+  "build": {
+    "name": "La Foudre II",
+    "chassis": "ch_doorstop",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lipo",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": {"front": "ar_rubber", "rear": "ar_steel", "left": "ar_titanium", "right": "ar_titanium", "top": "ar_foam"},
+    "mounts": {"front": ["wp_drill"], "top": ["wp_tesla"], "rear": [null]},
+    "bays": ["md_battery", "md_repair"]
+  },
+  "repairs": [],
+  "message": {
+    "to": "USA",
+    "text": "Ring your bell on Germany. France pays for every dent.",
+    "deal": {"kind": "payment", "amount": 60, "condition": {"type": "damage", "target": "GER", "min": 150}}
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "La Foudre II keeps the lightning and adds a drill to finish what the coil begins. Titanium flanks, a roof against the forge hammers, nanites in the belly. Come close, and the lights go out.",
+  "lesson": "We keep the coil but add a drill and armour: last round we hurt everyone yet fell by 61 s. Now we stay and finish.",
+  "notes": "R2B1-PIT (Foundry, x1.15). Funds 231. Fielded 'La Foudre II': Doorstop, 4wd, brushless, lipo, club; front wp_drill, top wp_tesla; armour front rubber, rear steel, L/R titanium, top foam (vs crushers 81 kin to TOP + GER/BRA hammers); bays battery + repair. ~101/120 kg. All owned parts in use, nothing on bench to sell. Deal: paid USA 60 cr for 150 dmg to GER (USA not leader -> league match; USA publicly targets GER).\nFOUNDRY: flame vents NW/W/E/SE (29/s thermal, rubber nose weak to fire), crushers N/centre/S (8.5 s cycle), sudden death 74 s to centre (crushers+blocks in final circle). Avoid vents; lure others under crushers; top foam helps.\nR1 RECAP: R1B1 5th (first blood on BRA 21 s, KO'd by JPN 27 s). R1B2 3rd 11.78 (killed KOR 18 s, KO'd by BRA 61 s). Coil damage good; problem = survival + finishing. R1 total 18.33, 3rd.\nTACTICS PLAN (for tactics phase): coil arcs everyone within 3 m -> pacts break; avoid pacts, prefer paid-hit deals. Rules: retreat <25% hull (nanites regen), third-party engaged bots, drill helpless/low-hull bots for finishing blows (sponsor 50 cr for 2+, Headhunter challenge 150 cr this round), flank GER (drill eats rubber nose), never let it get nose-on. Avoid BRA wedge/forks (BRA now titanium forks + racing wheels). Check after battle: did nanites+titanium keep us alive past 60 s?\nCOUNCIL R3 lobby: B (early overtime, favours durable big hull - we have Iron Frame +12% hull + nanites) probably better for us than A (soft plates hurts our armour). GER has small armour so A doesn't hurt it much. Lean B.\nIDEAS LATER: telemetry L1 (300) to see which rules ran; consider ct_pro (12 rules, GER bench has one) if rich.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, slightly theatrical, courteous. Line: 'Come close, and the lights go out.'\nRIVALS: GER 'Bohrmeister' leader 26.03, auger+hammer, slow 4.1 m/s, broke pact with us R1B1, won R1B2 with 3 kills - main target (bounty +3). KOR 'Iron Wall' plow+flail, now claims insulated sides+roof (expect anti-electric: hardener/rubber) - drill is the answer; broke pacts with us AND USA - untrustworthy; 2nd (bounty +1). USA 'Liberty Bell' disc, AR500 nose, adding wedge+lidar; we broke their pact (coil); they partially delivered paid KOR hit (114/150) - semi-reliable, hired again vs GER. JPN 'Kaze-1' fast harpoon/nails/caltrops, now ranged (cannon?), killed us R1B1, kept pacts with USA and BRA. BRA 'Carrinho' wedge+hammer+mines -> forks+foam wheels, killed us R1B2, kept pact with JPN; pushes into hazards."
+}

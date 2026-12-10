@@ -1,0 +1,173 @@
+{
+ "tactics": {
+  "name": "Liberty Bell: Pit Ring Toll",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back inside the ring"
+   },
+   {
+    "if": "hull < 0.22 && hostiles >= 3 && threats == 0",
+    "do": {
+     "move": "retreat",
+     "to": "repair",
+     "fire": "all"
+    },
+    "label": "Lick wounds"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 8",
+    "do": {
+     "move": "shove",
+     "target": "helpless",
+     "to": "pit"
+    },
+    "label": "Toll the helpless into the pit"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 7 && hazard_dist(edge) < 2.5",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard"
+    },
+    "label": "Edge bot over the brink"
+   },
+   {
+    "if": "dist(KOR) < 4.5 && facing_me(KOR) && hostiles >= 3",
+    "do": {
+     "move": "evade"
+    },
+    "label": "Dodge the Juggernaut"
+   },
+   {
+    "if": "dist(FRA) < 3.5 && facing_me(FRA)",
+    "do": {
+     "move": "flank",
+     "target": "FRA",
+     "side": "rear"
+    },
+    "label": "Slip the French drill"
+   },
+   {
+    "if": "dist(GER) < 3.5 && facing_me(GER)",
+    "do": {
+     "move": "flank",
+     "target": "GER",
+     "side": "rear"
+    },
+    "label": "Slip the German drill"
+   },
+   {
+    "if": "time < 9 && hostiles >= 4",
+    "do": {
+     "move": "hold",
+     "to": "spawn"
+    },
+    "label": "Read the opening"
+   },
+   {
+    "if": "has(GER) && fighting(GER) && dist(GER) < 11",
+    "do": {
+     "move": "shove",
+     "target": "GER",
+     "to": "hazard"
+    },
+    "label": "Crown to the spikes"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "shove",
+     "target": "engaged",
+     "to": "hazard"
+    },
+    "label": "Crash the party"
+   },
+   {
+    "if": "has(exposed) && dist(exposed) < 8",
+    "do": {
+     "move": "shove",
+     "target": "exposed",
+     "to": "hazard"
+    },
+    "label": "Hit them in the back"
+   },
+   {
+    "if": "sd && ring < 7",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "pit"
+    },
+    "label": "Last circle, last pit"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.4",
+    "do": {
+     "move": "shove",
+     "target": "prey",
+     "to": "hazard"
+    },
+    "label": "Finish the wounded"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "wall"
+    },
+    "label": "Pin the nearest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.05",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "JPN",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "BRA",
+   "accept": false,
+   "part": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "reject",
+   "comment": "A fortress frame for the final round? 240 cr buys us repairs and a full-power Bell instead. Pass, but we hear you on Germany."
+  },
+  {
+   "about": "JPN",
+   "stance": "reject",
+   "comment": "Thanks, Japan. The Bell reels in crowns with forks and walls, not cable. Keep your harpoon sharp for Germany."
+  },
+  {
+   "about": "BRA",
+   "stance": "reject",
+   "comment": "Good price, wrong tool. Our roof spins already. Brazil, aim those studs at the drill."
+  }
+ ],
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Style: low-slung spinner-shover: disc hits, forks lift, oil slicks, shove/PIN bots into walls & hazards (Halcyon 50cr/pit finish). Brand: 'the Bell tolls for the crown' - crown is GER (124.6), FRA 2nd 120.5.\n\nR5B2 PLAN 'Pit Ring Toll' (Colosseum, hazard surge doubles spikes/saws): Liberty Bell IV unchanged (top armour 0/60 - roof exposed). 14 rules: ring safety > low-hull repair > shove helpless to pit > shove edge bot (hazard_dist<2.5) to hazard > evade KOR head-on > flank FRA/GER drills if facing us within 3.5 m > hold spawn first 9 s > shove fighting GER to hazard > shove engaged/exposed to hazard > SD pit shove > finish prey <40% > default shove nearest to wall. Truce KOR onlyIfDeal (our 200 cr for 150 dmg to GER offer). Declined all part deals (KOR Bastion 240 x2, JPN harpoon loan 50, BRA hammer 120) to keep cash for R6 repairs. Funds 1004 (200 escrow).\nCHECK NEXT BRIEFING: did shove-to-hazard land pit kills? did KOR accept GER bounty and deliver?\n\nR5B1 RESULT: 3rd, 8.64 pts, out 41 s ko by KOR. Dealt 599 (disc 175, flame vent 168, fire 115, wall pin 43). Took 851 (thermal 178, pierce 133). KOR Juggernaut killed us again - avoid KOR head-on, push 2400 N vs our 1100.\nR5 WORKSHOP: Bought pit_crew L3. Voted B (hazard surge). Sold Mild steel to KOR 40.\nR4B2 RESULT: 1st, 24.42 pts, 2 KILLS. Wall pin 741. Waiting while others clash then finishing = works.\nR4B1: 6th, opening brawl near FRA = death.\n\nLESSONS: FRA finished us 5 times, KOR twice - never nose-to-nose within 3 m of drill/plow; pin when busy/turned. Finish low-HP bots; wall pins/hazards are our best weapon. Fix top armour in next pit if affordable.\n\nCOUNCIL R6: A Grinder (damage pool x2) vs B Headhunter (kills x2). We deal big damage, few kills -> vote A. KOR also lobbies A ('starve Germany') - natural vote ally. GER/FRA are finishers -> A hurts both leaders.\n\nSTANDINGS pre-R5B2: GER 124.6, FRA 120.51, BRA 99.93, USA 75.85, KOR 66.61, JPN 59.62. Mult x1.6 R5, ~x1.75 R6.\n\nDEALS HISTORY: R1B1 KOR pact broken by KOR; FRA broke pact R1B1. R1B2 JPN honored. R2B1 we broke JPN pacts (-40). R2B2 lent Ti to KOR (+60, returned). BRA paid 34/35, 60, 90, 120. GER paid 120,120,130. JPN paid 120. KOR paid 25+50 for B votes, 40 for Mild steel. Paid GER 104/120 R4B2. Paid BRA 33/100 R4B1. R5B1 FRA contracts all refunded. Reliable payers: GER, BRA, JPN, KOR. FRA hush money rejected 4x. KOR broke BRA spare deal. GER broke KOR truce R5B1 (after taking spare money twice). We struck GER in R4B2 truce (betrayal mark). R5B2 offers: KOR sold Bastion (twice), JPN harpoon loan, BRA hammer.\n\nBUILDS: FRA 'La Foudre V' drill+tesla, Ti flanks, shock prod stern. GER 'Bohrmeister V' drill + cutting laser roof + caltrops stern, 710 armour. BRA 'Carrinho V' forks+mines, disc roof, jammer, 1985 N push. KOR 'Iron Wall Juggernaut' 680 hull, plow, flail, axe+coil roof, 2400 N. JPN 'Kaze-5' saucer nail gun+auto-turret."
+}

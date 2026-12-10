@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "Wall Advances",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Hold the ring"},
+      {"if": "has(helpless) && dist(helpless) < 6", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "No mercy on the floor"},
+      {"if": "has(edge) && hazard_dist(edge) < 3 && dist(edge) < 5", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Into the sump"},
+      {"if": "time < 20", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "First strike"},
+      {"if": "has(engaged) && dist(engaged) < 7", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Hit the busy one"},
+      {"if": "has(threat) && dist(threat) < 4", "do": {"move": "charge", "target": "threat", "face": "front", "fire": "all"}, "label": "Plow meets threat"},
+      {"if": "true", "do": {"move": "shove", "target": "nearest", "to": "wall", "fire": "all"}, "label": "Pin to the wall"}
+    ],
+    "truces": [
+      {"with": "FRA", "until": "hostiles <= 2 || dmg_from(FRA) > 0.1"},
+      {"with": "USA", "until": "hostiles <= 2 || dmg_from(USA) > 0.1", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [{"from": "FRA", "accept": true}],
+  "reactions": [
+    {"about": "FRA", "stance": "accept", "comment": "Accepted. The Wall does not lean on France. Keep the tesla pointed elsewhere and we both walk away richer."}
+  ],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers who strike first and never flinch. Voice: calm, disciplined, confident, a little dry. Sponsor Bluefin Labs: free wp_plow (ram size 3, x1.4 collision, takes 20% front, arc 126, 220 HP, 18 kg, 'gets under high-riding bots'). Perk Plateworks: plates +50% HP. Style goal: 50 cr per battle for MOST damage in first 20 s -> charge from t=0, never wait.\n\nOWNED: ch_lancer, dr_4wd, mo_brushless, pw_lead, ct_club (8 rules), md_srimech, wp_flail, wp_plow, 4x ar_steel, 1x ar_foam. Funds 90 before R1B1 (45 escrow USA offer, 25 bond FRA pact).\nR1B1 FIT (Iron Wall Mk I): F=plow, T=flail, bay=srimech. Top EMPTY. 16 kg spare.\n\nR1B1 DEALS: Accepted FRA pact (25 cr bond each, <=30 dmg while 3+ bots). Truce FRA until hostiles<=2 or dmg_from(FRA)>0.1. Our USA pact offer (45 cr) pending -> truce onlyIfDeal. Goal: Word Is Bond challenge (150 cr, most partners honoured). CHECK after battle: did FRA/USA keep it? Did our truce hold (tesla area dmg risk)?\n\nR1B1 TACTICS 'Wall Advances' (7 rules): SD ring -> centre; finish helpless; shove edge bot into hazard if within 3 m of hazard and 5 m of us; t<20 charge nearest (sponsor goal); flank engaged <7 m; plow-first on threat <4 m; default shove nearest to wall (wall-pin dmg). Review after battle: early-damage bonus earned? pit kills? wall pins effective on slick floor?\n\nUPGRADE IDEAS: titanium plates to free payload; AR500 flanks; top plate; grip for slick floors; mo_torque; telemetry L1; scouting L1 to see rival bots.\n\nRIVAL LEDGER: no deals settled yet. FRA offered pact first (accepted). USA: we offered pact. Sponsors: USA disc+Deep Cells (pit/count-out), JPN harpoon+Overdrive (distance, kiter w/ caltrops), FRA tesla+Iron Frame (2 finishes, 'keep distance until crowd gathers' -> may third-party late), BRA mines+Bulldozer push (first KO, hammer, tracks - avoid shove duels), GER drill+Quickdraw+hammer, wedge, torque (top-two, patient). Council R2: A First blood vs B Open garage - lean A (we hit early) unless a rival pays for B."
+}

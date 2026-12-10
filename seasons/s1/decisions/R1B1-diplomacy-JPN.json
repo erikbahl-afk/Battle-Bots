@@ -1,0 +1,19 @@
+{
+  "tactics": {
+    "name": "Kaze: Wind Between the Flames",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2.5","do":{"move":"goto","to":"center","fire":"all","speed":1},"label":"Ride the closing ring"},
+      {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Wounded wind withdraws"},
+      {"if":"dist(nearest) < 4","do":{"move":"kite","target":"nearest","range":10,"fire":"all"},"label":"Never be caught"},
+      {"if":"has(helpless) && dist(helpless) < 14","do":{"move":"orbit","target":"helpless","range":7,"fire":"all"},"label":"Strike the fallen"},
+      {"if":"time < 20 && hostiles >= 4","do":{"move":"kite","target":"nearest","range":14,"fire":"all"},"label":"Let the rush pass"},
+      {"if":"has(engaged) && dist(engaged) < 18","do":{"move":"kite","target":"engaged","range":10,"fire":"all"},"label":"Sting the busy"},
+      {"if":"true","do":{"move":"kite","target":"weakest","range":11,"fire":"all"},"label":"Chase the weak wind"}
+    ],
+    "truces": [{"with":"GER","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {"wp_caltrops":"threats >= 1 && speed > 3"}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "TEAM JAPAN NOTEBOOK. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nSPONSOR: Tallow Engineering, Overdrive (+20% speed/accel). Pays 50 cr/battle if I drive furthest among bots that dealt >=10% of battle damage -> must deal real damage AND keep moving all battle. Free Harpoon winch (sells for 0, lend-only).\n\nR1B1 BUILD 'Kaze-1' (fielded): ch_wasp + dr_4wd + mo_race + pw_lipo + ct_club (8 rules), no sensor. Harpoon FRONT (12 m, 9 s, 5 ammo), nailgun TOP (22 m, arc 23, 160 ammo), caltrops REAR (deployer, 5 ammo). Rubber FRONT, foam REAR. 93 kg, hull 230, 10.8 m/s. Funds 72 cr (30 escrow for GER bond).\n\nR1B1 PLAN 'Wind Between the Flames' (7 rules): SD ring -> center; hull<0.3 retreat far firing; nearest<4 kite to 10; orbit helpless at 7; first 20 s kite nearest at 14 (dodge KOR rush); sting 'engaged' bots at 10 m; default kite weakest at 11. All rules fire:all. Caltrops module when threats>=1 && moving. GER truce onlyIfDeal until hostiles<=2. -> After battle CHECK: did I deal >=10% dmg and drive furthest (sponsor 50)? Did kiting at 10-11 keep nails on target? Did harpoon ever land? Adjust ranges.\n\nRIVALS (all said to be low wedges; BRA tracks): USA - disc + Deep Cells, pit finisher. FRA - tesla + Iron Frame, '2 finishing blows', 'keeps its word'. KOR - plow + flail + Plateworks, early aggression, 'keep every promise'. BRA - mines + tracks + Bulldozer + hammer, wants first KO. GER - auger + hammer + Quickdraw, slow/patient, top-two.\nDEALS: R1B1 offered GER 30 cr pact; result unknown until after battle. If accepted, honour it (no >30 dmg while 3+ remain). Nobody messaged me R1B1. Target Word Is Bond (150 cr): stack kept pacts with different partners - next offer FRA and/or USA in B2.\nCouncil (vote in R2 workshop): A first blood / B open garage - lean B unless leader is a KO bot (BRA/USA); then vote against leader. Consider selling vote for cr.\nDiplomacy stance: open to lending/trading with whoever can beat the current leader; value honest partners; track who keeps deals."
+}

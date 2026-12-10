@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "Iron Wall: Last Stand",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Get inside the ring"},
+      {"if": "has(helpless) && dist(helpless) < 6", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Punish the helpless"},
+      {"if": "has(BRA) && dist(BRA) < 7 && dmg_to(BRA) < 0.6", "do": {"move": "shove", "target": "BRA", "to": "hazard", "fire": "all"}, "label": "Contract: Brazil to the press"},
+      {"if": "has(FRA) && dist(FRA) < 7 && dmg_to(FRA) < 0.6", "do": {"move": "shove", "target": "FRA", "to": "hazard", "fire": "all"}, "label": "Contract: France to the press"},
+      {"if": "has(edge) && dist(edge) < 5 && hazard_dist(edge) < 3", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Into the Abyss"},
+      {"if": "time < 20", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Opening charge for Bluefin"},
+      {"if": "has(prey) && hull(prey) < 0.35", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the wounded"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Crash the fight"},
+      {"if": "has(BRA) && dmg_to(BRA) < 0.6", "do": {"move": "charge", "target": "BRA", "fire": "all"}, "label": "Hunt Brazil"},
+      {"if": "has(FRA) && dmg_to(FRA) < 0.6", "do": {"move": "charge", "target": "FRA", "fire": "all"}, "label": "Hunt France"},
+      {"if": "true", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Wall advances"}
+    ],
+    "truces": [
+      {"with": "USA", "until": "hostiles <= 2 || dmg_from(USA) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "GER", "accept": true, "part": false},
+    {"from": "USA", "accept": true, "part": false}
+  ],
+  "reactions": [
+    {"about": "GER", "stance": "accept", "comment": "Germany pays its invoices. The Wall was going to lean on France anyway. Accepted."},
+    {"about": "USA", "stance": "accept", "comment": "Three hundred for Brazil. Brazil put us out last time. This one is personal and paid."}
+  ],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR6 WORKSHOP (FINAL ROUND, x1.75): spent most cash. Sold ct_club, flail, 3 steel, Bastion, 1 foam. pit_crew L2 (350 pit pts). Bought ct_pro, AR500 front, 2nd tesla, flamer, lidar. Council A Grinder (in force R6).\nR6B1 PIT (Assembly Line: conveyors, 4 crushers hit TOP 101, 2 saw slots W/E hit BOTTOM, centre turntable, surge ~40 s, ring from 77 s to 4.7 m centre): fielded 'Iron Wall Final': Juggernaut, 4wd, twin, gen, ct_pro, lidar; plow F; axe T0, tesla T1; flamer L; tesla R; srimech Rr; armour F/Rr/T AR500, L spiked, R rubber, B foam; bays repair, hardener, battery, extinguisher. No spare parts on bench.\nR6B1 DIPLOMACY: ACCEPTED GER 140 cr for 150 dmg on FRA, ACCEPTED USA 300 cr for 150 dmg on BRA (both free money). My offer to USA (250 for 150 on FRA) pending; truce USA onlyIfDeal. Tactics 'Iron Wall: Last Stand': ring first, helpless, shove BRA/FRA to hazards until 60% of their hull dealt, edge bots into hazards, opening charge nearest <20 s, finish prey, flank engaged, hunt BRA then FRA, catch-all charge nearest. All fire=all.\nB2 PLAN: spend all 350 pit points on hull/armour; repeat contract hunting if offered.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2 5th/4th. R3 6th/6th. R4B1 5th, R4B2 3rd 16.55. R5B1 2nd 21.01 (1341 dmg), R5B2 6th 1.73 (started at 248 hull). Pre-R6: FRA 142.6, GER 135.9, BRA 116.3, USA 97.9, KOR 68.3, JPN 62.8.\nLESSONS: Lancer too fragile. Juggernaut + coil + plow + axe = best damage. Damage taken is the killer; B2 starts weak. Free damage contracts are always worth accepting. Spare-me payments wasted: never pay for safety.\n\nRIVALS: FRA leader, Doorstop drill+tesla+rear prod, titanium flanks; broke BRA truce R3B1. GER Doorstop drill+laser+caltrops, rear Faraday (coils weak on its back); paid us 200 for FRA damage R5B2 (honest payer), offers 140 again R6B1; broke truce R5B1, KO'd us R4B1 & R5B1. BRA forks+undercutter, now caltrops (R6), KO machine, KO'd us R5B2; never pay BRA. USA forks+oil+disc, titanium roof/ribs in R6, broke truces; cash/part deals honest; hit FRA 255 in R4B2; offered 300 on BRA R6B1. JPN Saucer -> hover skirt R6, turret+nails, kites, fragile foam; pays honestly."
+}

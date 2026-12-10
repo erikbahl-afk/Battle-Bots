@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Iron Wall: Forge Line",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Hold the ring"},
+      {"if":"hull < 0.22 && hostiles >= 3","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Wall falls back"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the fallen"},
+      {"if":"time < 20","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Opening ram, coil hot"},
+      {"if":"has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 6","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Into the forge"},
+      {"if":"has(engaged) && dist(engaged) < 7","do":{"move":"charge","target":"engaged","fire":"all"},"label":"Hit the busy one"},
+      {"if":"has(leader) && dist(leader) < 8","do":{"move":"charge","target":"leader","fire":"all"},"label":"Giant killer"},
+      {"if":"true","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Advance"}
+    ],
+    "truces": [{"with":"BRA","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [{"from":"FRA","accept":false,"part":true}],
+  "reactions": [{"about":"FRA","stance":"reject","comment":"Foam failed us before. The Wall is steel now. We keep our credits for those who fight the crown."}],
+  "notes": "IDENTITY: Team Korea = 'The Iron Wall'. Armoured pushers, plow-first, never flinch. Voice: calm, disciplined, dry. Sponsor Bluefin: free wp_plow; Plateworks plates +50% HP; 50 cr/battle for MOST dmg in first 20 s.\n\nR4 WORKSHOP: picked FOUNDRY (flame vents, crushers 100 kin to TOP). Sold mo_brushless. Bought wp_tesla, md_battery, ar_steel, ar_spiked, md_extinguisher. Council voted B (hazard surge). Solidarity fund in force R4: bottom two +200 cr (we are bottom).\nR4B1 BOT: 'Iron Wall Mk IV' = bastion/4wd/twin/lead/club(8 rules); front plow (ram x1.4, arc 126), top tesla (16 el/s, 3.2 m, arc 115), left flail; armour F steel, Rr AR500, L spiked, R rubber, T AR500, B steel; bays srimech, hardener, battery, extinguisher. 253 kg, hull 520, armour 790. Spare: 2x ar_foam.\nR4B1 DIPLOMACY: Declined FRA foam trade (65 cr, foam useless to us). Offered BRA 60 cr to spare us (result after battle); truce BRA onlyIfDeal until hostiles<=2. Tactics 'Forge Line': ring-hold in SD, retreat to cover <22% hull, punish helpless, charge nearest for first 20 s (sponsor goal), shove edge bot into hazards, third-party engaged bots, charge leader (Giant Killer: every team ranks above us = all kills count), catch-all charge nearest. Fire all always.\n\nRESULTS: R1B1 WON 16.68. R1B2 5th. R2B1 5th. R2B2 4th. R3B1 6th (KO by BRA 20 s). R3B2 6th (KO by FRA 17 s, dealt 74, took 567). Standings pre-R4: FRA 97.9, BRA 75, GER 55.6, USA 41.2, JPN 32.7, KOR 25.8.\nLESSONS: Lancer too fragile. Mk III died at 17-20 s both battles: top/bottom foam bypassed by hammers/mines, flail damage tiny. Plow is a RAM, not a wedge (shoves = wall slams mostly). Damage contracts on rivals rarely pay us. Check after R4B1: did Mk IV survive past 20 s? did coil+ram win the early-damage bonus? If still dying early, buy telemetry.\n\nRIVALS: FRA leader (rich ~1125 cr), drill+tesla, titanium all flanks + foam bottom for R4; broke BRA truce R3B1; offered us foam for 65 cr R4B1 (declined). BRA KO machine (forks+hammer+mines, twin motor, foam wheels -> x2 thermal, vents hurt them), KO'd us R2B1/R3B1, broke truces, won R3B2. GER slow drill+hammer, honest payer; Mk IV claims 2x speed, titanium flanks, composite roof, surge protector; lobbies A. USA broke pacts at 2 s twice - never trust USA truces; cash deals honest (took our vote money twice and voted B); forks+wedge+oil, wants pit kills. JPN fast kiter -> Kaze-4 saucer with full-turn turret, nails; funds anti-FRA contracts, pays pro rata honestly.\nNEXT: R4B2 - check BRA spare result, battle report, adjust. Council: still prefer B (hazard surge) for heavy pushers."
+}

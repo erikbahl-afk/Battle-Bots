@@ -1,0 +1,89 @@
+{
+ "build": {
+  "name": "Liberty Bell IV",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": "sn_lidar",
+  "armor": {
+   "front": "ar_ar500",
+   "left": "ar_titanium",
+   "right": "ar_rubber",
+   "top": "ar_foam",
+   "rear": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_forks"
+   ],
+   "top": [
+    "wp_disc"
+   ],
+   "rear": [
+    "wp_oil"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_buckler"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 225
+  },
+  {
+   "slot": "armor.right",
+   "points": 95
+  },
+  {
+   "slot": "mount.top.0",
+   "points": 58
+  },
+  {
+   "slot": "drive",
+   "points": 45
+  },
+  {
+   "slot": "armor.front",
+   "points": 34
+  },
+  {
+   "slot": "motor",
+   "points": 16
+  },
+  {
+   "slot": "power",
+   "points": 13
+  },
+  {
+   "slot": "armor.rear",
+   "points": 13
+  },
+  {
+   "slot": "sensor",
+   "points": 1
+  }
+ ],
+ "message": {
+  "to": "KOR",
+  "text": "Germany leads. Hit the drill, we pay. Full Power.",
+  "deal": {
+   "kind": "payment",
+   "amount": 200,
+   "condition": {
+    "type": "damage",
+    "target": "GER",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Liberty Bell IV rolls back out at full hull, disc sharpened, rubber flank rebuilt against the coils. Germany wears the crown now, so the Bell tolls for Germany. Pits and spikes are our friends.",
+ "lesson": "We keep the build and stop wading into the opening brawl: we shadow the fights, then pin wounded bots into Colosseum pits and spikes.",
+ "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy. Our word is bond. Style: low-slung spinner-shover: disc hits, forks lift, oil slicks, shove/PIN bots into walls & hazards (Halcyon: 50 cr per pit/count-out finish). Brand: 'the Bell tolls for the crown' - crown is now GER (leader 124.6), FRA 2nd 120.5.\n\nR5B2 PIT (Colosseum 'Pit Ring Sands': 6 pits N/W x2/E x2/S ringed round central repair pad; saw slots W/E; spike walls 2W,1N,1S,2E (24/s doubled by hazard surge); pillars NW/NE/SW/SE; SD from 74 s to 4.9 m centre w/ 2 pits + pad by 113 s): kept Liberty Bell IV unchanged. Hull was 0 (free to 75). 500 pit pts: hull 225, rubber right 95, disc 58, drive 45, front 34, motor 16, power 13, rear 13, sensor 1. Top foam left DESTROYED (revive 90 too costly) - top is exposed to KOR axe / GER laser. Offered KOR 200 cr for 150 dmg to GER (KOR broke). Funds 1004 (200 escrow).\n\nR5B1 RESULT: 3rd, 8.64 pts, out 41 s ko by KOR. Dealt 599 (disc 175, flame vent 168, fire 115, wall pin 43). Took 851 (thermal 178, pierce 133). 'Edge bot over the brink' 19 s ran but no pit kill. FRA contracts all refunded (we dealt 0 to FRA - she died at 15 s to BRA pit). KOR Juggernaut killed us again - avoid KOR head-on, push 2400 N vs our 1100.\n\nR5 WORKSHOP: Bought pit_crew L3. Voted B (hazard surge). Sold Mild steel to KOR 40.\nR4B2 RESULT: 1st, 24.42 pts, 2 KILLS. Wall pin 741. Waiting while others clash then finishing = works.\nR4B1: 6th, out 32 s to FRA - opening brawl near FRA = death.\n\nLESSONS: FRA finished us 5 times, KOR twice - never nose-to-nose within 3 m of drill/plow; pin when busy/turned. Finish low-HP bots; wall pins/hazards are our best weapon. Hazards (vents/fire) did big damage for us R5B1. Electric + thermal biggest damage taken.\n\nCOUNCIL R6: A Grinder (damage pool x2) vs B Headhunter (kills x2). We deal big damage, few kills -> vote A. GER (3 wins 12 kills) and FRA (12 kills) are finishers -> A hurts both leaders. Sell vote only if it's A anyway.\n\nSTANDINGS pre-R5B2: GER 124.6, FRA 120.51, BRA 99.93, USA 75.85, KOR 66.61, JPN 59.62. Mult x1.6 R5, ~x1.75 R6.\n\nDEALS HISTORY: R1B1 KOR pact broken by KOR; FRA broke pact R1B1. R1B2 JPN honored. R2B1 we broke JPN pacts (-40). R2B2 lent Ti to KOR (+60, returned). BRA paid 34/35, 60, 90, 120. GER paid 120,120,130. JPN paid 120. KOR paid 25+50 for B votes, 40 for Mild steel. Paid GER 104/120 R4B2. Paid BRA 33/100 R4B1. R5B1 FRA contracts with GER/BRA all refunded. Reliable payers: GER, BRA, JPN, KOR. FRA hush money rejected 4x. KOR broke BRA spare deal. GER broke KOR truce R5B1 (after taking spare money twice). We struck GER in R4B2 truce (betrayal mark).\n\nRIVAL BUILDS (R5): FRA 'La Foudre V' drill+tesla, Ti flanks, shock prod stern. GER 'Bohrmeister V' drill + cutting laser roof (16 m) + caltrops stern, 710 armour. BRA 'Carrinho V' forks+mines, disc roof, jammer, 1985 N push. KOR 'Iron Wall Juggernaut' 680 hull, plow, flail, axe+coil roof, 2400 N. JPN 'Kaze-5' saucer nail gun+auto-turret, AR500 nose, fast."
+}

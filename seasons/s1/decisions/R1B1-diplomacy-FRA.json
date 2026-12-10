@@ -1,0 +1,30 @@
+{
+  "tactics": {
+    "name": "Orage Courtois",
+    "rules": [
+      {"if": "alive >= 3 && has(ally) && dist(ally) < 3.8", "do": {"move": "charge", "target": "farthest", "speed": 0.8, "fire": "none"}, "label": "Keep the coil off our friends"},
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Lights out"},
+      {"if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 7", "do": {"move": "shove", "target": "edge", "to": "hazard"}, "label": "To the sump"},
+      {"if": "hull < 0.3 && hostiles >= 2", "do": {"move": "kite", "target": "nearest", "range": 3, "fire": "all"}, "label": "Wounded: sting and back off"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "charge", "target": "engaged", "fire": "all"}, "label": "Strike the busy one"},
+      {"if": "has(prey)", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Hunt the weak"},
+      {"if": "true", "do": {"move": "flank", "target": "nearest", "side": "rear", "fire": "all"}, "label": "Find a back"}
+    ],
+    "truces": [
+      {"with": "USA", "until": "alive <= 2", "retaliate": true},
+      {"with": "GER", "until": "alive <= 2", "retaliate": true},
+      {"with": "KOR", "until": "alive <= 2", "onlyIfDeal": true, "retaliate": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "GER", "accept": true},
+    {"from": "USA", "accept": true}
+  ],
+  "reactions": [
+    {"about": "GER", "stance": "accept", "comment": "Precision and lightning can share a refinery. France signs, and France keeps its word."},
+    {"about": "USA", "stance": "accept", "comment": "Bond accepted. Our coil will look elsewhere, Liberty Bell. Do the same."}
+  ],
+  "notes": "R1-WORKSHOP (Refinery, x1). Funds 1280. Bought: ch_doorstop 260, dr_4wd 150, mo_brushless 160, pw_lipo 140 + md_battery 90 (220 energy, +9/s regen), ct_club 130 (8 rules), wp_prod 110, ar_rubber 80, ar_steel 50; sponsor wp_tesla. ~110 left.\nR1B1-PIT: Fielded 'La Foudre': prod FRONT, tesla TOP, battery bay, rubber FRONT, steel REAR. Mass 111 kg, ~spare for side plates or a hammer later. Offered KOR 25 cr pact.\nR1B1-DIPLOMACY: Accepted GER pact (25 bond) and USA pact (40 bond) -> with KOR (if accepted) up to 3 partners for Word Is Bond (150 cr, most different partners honoured). Escrow ~90, ~20 spendable. Hostiles: JPN, BRA (+KOR if they declined). Truces until alive<=2 (obligation = while 3+ bots).\nRISK: tesla arcs to EVERY bot within 3 m (area-like) -> 16/s electric can breach a 30-dmg pact in 2 s. Rule 1: if an ally is within 3.8 m, coil off and drive at the farthest hostile (kite on an ally is a no-op per validator). CHECK after battle whether any pact broke because of coil splash; if so, reconsider pacts or change weapon layout.\nTactics 'Orage Courtois': keep off allies > ring > charge helpless (finishing blows, sponsor 50 cr needs 2+) > shove edge bot into pit/hazard > kite when hull<0.3 > charge engaged > charge prey > flank nearest rear.\nCOUNCIL: A (first blood) vs B (open garage) - no lobbying yet; thin bench so mild lean A? undecided.\nIDENTITY / VOICE: 'La Foudre' - Team France, lightning and iron. Calm, elegant, a little theatrical, courteous. Line: 'Come close, and the lights go out.' We keep our word.\nNEXT: keep collecting different pact partners for Word Is Bond; honour every deal. Upgrade sponsorship/machine_shop when income arrives. Consider scouting.\nRIVALS: USA disc+Deep Cells, offered us 40 cr pact R1B1 (accepted). JPN harpoon+speed 'Kaze-1' (nails, caltrops) - hostile R1B1. KOR plow+Plateworks 'Iron Wall Mk I' + chain flail - we offered pact R1B1, answer pending. BRA 'Carrinho' tracks wedge+hammer+mines, first KO goal, poor - hostile R1B1. GER 'Bohrmeister' auger+hammer Doorstop, Quickdraw, top-2 goal - offered us 25 cr pact R1B1 (accepted). Deal record: none settled yet."
+}
