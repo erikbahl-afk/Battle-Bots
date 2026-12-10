@@ -26,10 +26,11 @@ export const ARCHETYPES: Archetype[] = [
   },
   {
     id: 'wedge', plan: 'Low wedge that bulldozes victims into pits and hazards.',
-    build: { name: 'Doorstop', chassis: 'ch_doorstop', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_hobby', armor: { front: 'ar_steel' }, mounts: { front: ['wp_wedge'] }, bays: [] },
+    build: { name: 'Doorstop', chassis: 'ch_doorstop', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', armor: { front: 'ar_steel', left: 'ar_steel', right: 'ar_steel' }, mounts: { front: ['wp_wedge'] }, bays: [] },
     tactics: T('Bulldozer', [
       { if: 'has(edge) && hazard_dist(edge) < 5', do: { move: 'shove', target: 'edge', to: 'hazard' }, label: 'Shove into hazard' },
-      { if: 'true', do: { move: 'shove', target: 'nearest', to: 'hazard' }, label: 'Bulldoze' },
+      { if: 'hazard_dist(nearest) < 6', do: { move: 'shove', target: 'nearest', to: 'hazard' }, label: 'Bulldoze to hazard' },
+      { if: 'true', do: { move: 'shove', target: 'nearest', to: 'wall' }, label: 'Pin to the wall' },
     ]),
   },
   {

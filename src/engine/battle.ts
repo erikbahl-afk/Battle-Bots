@@ -19,7 +19,7 @@ export function runBattleImpl(cfg: BattleConfig): { result: BattleResult; replay
   const maxSteps = Math.ceil(limit / C.DT) + 2;
   let steps = 0;
   while (sim.t < limit && sim.aliveBots.length > 1 && steps++ < maxSteps) sim.step();
-  sim.flushHits();
+  sim.flushHits(undefined, true);
   const duration = r2(sim.t);
 
   // survivors rank by hull fraction, then damage dealt; the fallen rank by how long they lasted

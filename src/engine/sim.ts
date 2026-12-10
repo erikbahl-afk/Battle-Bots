@@ -62,8 +62,6 @@ export class Sim {
   ringR = Infinity;
   /** Overtime damage multiplier (1 until sudden death starts). */
   otMult = 1;
-  /** Armour fatigue: share of plate resistance still working (1 until sudden death starts). */
-  fatigue = 1;
   cx: number;
   cy: number;
 
@@ -296,7 +294,7 @@ export class Sim {
       if (amt <= 0) continue;
       let through = amt;
       if (plate) {
-        const block = plate.def.resist[ty] * (1 - (o.ap ?? 0)) * this.fatigue;
+        const block = plate.def.resist[ty] * (1 - (o.ap ?? 0));
         const blocked = amt * block;
         through = amt - blocked;
         // a plate rated against this damage type barely wears from it; a mismatched plate is ground away
@@ -393,21 +391,30 @@ export class Sim {
       a.lastFoughtT = this.t;
       a.lastFoughtWith = target.idx;
     }
-    if (this.record) {
-      const key = `${by}|${target.idx}|${o.src}|${o.facing}`;
-      const cur = this.hitAgg.get(key);
-      if (cur) { cur.dmg += effective; cur.x = o.x ?? target.x; cur.y = o.y ?? target.y; }
-      else this.hitAgg.set(key, { from: by, to: target.idx, x: o.x ?? target.x, y: o.y ?? target.y, dmg: effective, type, facing: o.facing, src: o.src, plate: !!target.plateOf(o.facing) });
-      if (o.burst) this.flushHits();
-    }
+    this.recordHit(by, target, effective, o.src, o.facing, type, o.x, o.y, !!o.burst);
   }
 
-  flushHits() {
-    for (const h of this.hitAgg.values()) {
-      if (h.dmg < 0.5) continue;
+  /** Aggregate credited damage into replay `hit` events (bursts at once, continuous damage every HIT_FLUSH s). */
+  recordHit(by: number, target: Bot, amt: number, src: string, facing: Facing, type: DamageType, x?: number, y?: number, burst = false) {
+    if (!this.record || amt <= 0) return;
+    const key = `${by}|${target.idx}|${src}|${facing}`;
+    const cur = this.hitAgg.get(key);
+    if (cur) { cur.dmg += amt; cur.x = x ?? target.x; cur.y = y ?? target.y; }
+    else this.hitAgg.set(key, { from: by, to: target.idx, x: x ?? target.x, y: y ?? target.y, dmg: amt, type, facing, src, plate: !!target.plateOf(facing) });
+    if (burst) this.flushHits(key);
+  }
+
+  /**
+   * Emit aggregated hits. Amounts too small to show (< 0.5) carry over to the next flush instead of being dropped,
+   * and `final` emits everything, so per-pair event totals match the damage ledger within rounding.
+   */
+  flushHits(only?: string, final = false) {
+    for (const [k, h] of this.hitAgg) {
+      if (only !== undefined && k !== only) continue;
+      if (h.dmg < 0.5 && !(final && h.dmg >= 0.05)) { if (final) this.hitAgg.delete(k); continue; }
       this.events.push({ t: this.rt, e: 'hit', from: this.team(h.from), to: this.bots[h.to].team, x: r2(h.x), y: r2(h.y), dmg: Math.round(h.dmg * 10) / 10, type: h.type, facing: h.facing, src: h.src, plate: h.plate });
+      this.hitAgg.delete(k);
     }
-    this.hitAgg.clear();
   }
 
   private pickComponent(target: Bot, f: Facing): PartState | null {
@@ -658,6 +665,15 @@ export class Sim {
             this.ev({ t: this.rt, e: 'boom', x: r2(c.px), y: r2(c.py), r: 0.8, kind: 'bumper' });
           }
         }
+        // pinned: a bot held up on a wedge and driven into a wall or block is ground against it
+        const lift = bot.status.get('lifted');
+        if (lift && lift.t > 0 && lift.by >= 0 && lift.by !== bot.idx && this.bots[lift.by].alive) {
+          const pk = 3000 + bot.idx;
+          if ((this.pairCd.get(pk) ?? 0) <= this.t) {
+            this.pairCd.set(pk, this.t + C.DT * 0.5);
+            this.damage(bot, { kinetic: C.PIN_DPS * C.DT }, { from: lift.by, facing: bot.facingOf(c.px, c.py), src: 'wall pin', melee: true, x: c.px, y: c.py });
+          }
+        }
         const dv = c.J / bot.mass;
         if (dv < C.RAM_MIN_DV * 1.5) continue;
         const key = 2000 + bot.idx;
@@ -723,14 +739,13 @@ export class Sim {
     const ring = this.ringRadiusAt(t);
     if (ring !== Infinity && !this.sdActive) {
       this.sdActive = true;
-      this.ev({ t: this.rt, e: 'arena', kind: 'sudden_death', text: 'SUDDEN DEATH — the ring is closing, every hit lands harder, armour fatigues and nothing heals' });
+      this.ev({ t: this.rt, e: 'arena', kind: 'sudden_death', text: 'SUDDEN DEATH — the ring is closing, every hit lands harder and nothing heals' });
       this.note('Sudden death begins: overtime damage climbs');
     }
     this.ringR = ring;
     if (this.sdActive) {
       const sdT = t - this.arena.suddenDeath.start;
       this.otMult = Math.min(C.OT_MAX, 1 + C.OT_RAMP * sdT);
-      this.fatigue = Math.max(C.FATIGUE_FLOOR, 1 - C.FATIGUE_RAMP * sdT);
     }
 
     for (const b of this.bots) {
@@ -772,7 +787,7 @@ export class Sim {
       }
     }
     if (this.record) {
-      if (t >= this.nextHitFlush) { this.flushHits(); this.nextHitFlush = t + 0.2; }
+      if (t >= this.nextHitFlush) { this.flushHits(); this.nextHitFlush = t + C.HIT_FLUSH; }
       if (t >= this.nextFrame) { this.sample(); this.nextFrame += C.FRAME_DT; }
     }
   }
@@ -805,6 +820,7 @@ export class Sim {
           this.dmg[b.lastHitBy][b.idx] += dealt;
           this.bots[b.lastHitBy].stats.damageDealt += dealt;
           b.stats.damageTaken += dealt;
+          this.recordHit(b.lastHitBy, b, dealt, 'overheating', 'bottom', 'thermal');
         }
       }
     }
@@ -875,6 +891,7 @@ export class Sim {
         const dealt = before - b.hull.hp;
         const by = this.t - b.lastHitT <= C.KILL_CREDIT_WINDOW ? b.lastHitBy : -1;
         this.dmg[by >= 0 ? by : this.bots.length][b.idx] += by >= 0 ? dealt * 0.5 : 0;
+        if (by >= 0) this.recordHit(by, b, dealt * 0.5, 'ring', 'bottom', 'thermal');
         b.stats.damageTaken += dealt;
         if (b.hull.hp <= 0) this.eliminate(b, 'sudden_death', by);
       } else b.outsideT = Math.max(0, b.outsideT - dt);
@@ -1174,7 +1191,7 @@ export class Sim {
           case 'caltrops':
             if (d < z.r && !hover && !b.d.dr.caltropImmune) {
               const dealt = this.hurtPart(b, b.drive, (spec.dmg?.pierce ?? 10) * dt, z.owner);
-              if (dealt > 0 && z.owner >= 0 && z.owner !== b.idx) { this.dmg[z.owner][b.idx] += dealt; this.bots[z.owner].stats.damageDealt += dealt; b.stats.damageTaken += dealt; }
+              if (dealt > 0 && z.owner >= 0 && z.owner !== b.idx) { this.dmg[z.owner][b.idx] += dealt; this.bots[z.owner].stats.damageDealt += dealt; b.stats.damageTaken += dealt; this.recordHit(z.owner, b, dealt, 'caltrops', 'bottom', 'pierce'); }
               for (const s of spec.statuses ?? []) this.applyStatus(b, s.kind, 0.3, s.power ?? 1, z.owner);
             }
             break;

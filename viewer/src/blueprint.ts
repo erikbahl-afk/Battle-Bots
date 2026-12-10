@@ -66,7 +66,7 @@ export function blueprintSvg(b: BotBuild, o: BlueprintOpts = {}): string {
   const xExt = Math.max(hw + (hasW('left') || hasW('right') ? reach : 0.36), R * 0.9);
   const u = Math.max(R, 0.6) / 10; // drawing unit (text and strokes)
   const fs = u * 2.2; // label font size
-  const M = o.labels ? fs * 5.6 : u * 1.5; // label column width
+  const M = o.labels ? fs * 6.2 : u * 1.5; // label column width
   const top = -yTop - (o.labels ? u * 3.2 : u * 2.2), bot = yBot + u * 1.2;
   const vx = -xExt - M, vw = 2 * (xExt + M), vh = bot - top;
   const vb = `${vx.toFixed(3)} ${top.toFixed(3)} ${vw.toFixed(3)} ${vh.toFixed(3)}`;
@@ -161,17 +161,36 @@ export function blueprintSvg(b: BotBuild, o: BlueprintOpts = {}): string {
   return `<svg class="bp${o.labels ? '' : ' bp-mini'}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blueprint of ${esc(b.name)}">${s.join('')}</svg>`;
 }
 
-/** Split a label into at most two lines of about `max` characters. */
-function wrap2(t: string, max = 12): string[] {
+/** Split a label into at most three lines of about `max` characters (the "+ " new-part marker rides on line one). */
+function wrap2(t: string, max = 10): string[] {
   const pre = t.startsWith('+ ') ? '+ ' : '';
-  t = t.slice(pre.length);
-  if (t.length <= max) return [pre + t];
-  const w = t.split(' ');
-  let a = w.shift()!;
-  while (w.length && (a + ' ' + w[0]).length <= max) a += ' ' + w.shift();
-  let rest = w.join(' ');
-  if (rest.length > max + 4) rest = rest.slice(0, max + 3) + '…';
-  return rest ? [pre + a, rest] : [pre + a];
+  const w = t.slice(pre.length).split(' ');
+  const lines: string[] = [];
+  while (w.length && lines.length < 3) {
+    let a = w.shift()!;
+    while (w.length && (a + ' ' + w[0]).length <= max) a += ' ' + w.shift();
+    lines.push(a);
+  }
+  if (w.length) lines[2] = (lines[2] + ' ' + w.join(' ')).slice(0, max) + '…';
+  lines[0] = pre + lines[0];
+  return lines;
+}
+
+/** After layout: squeeze any callout that still runs past the drawing's edge (fallback fonts are wider than ours). */
+export function fitBlueprintLabels(root: ParentNode) {
+  root.querySelectorAll<SVGSVGElement>('svg.bp:not(.bp-mini)').forEach((svg) => {
+    const vb = svg.viewBox.baseVal;
+    if (!vb || !vb.width) return;
+    svg.querySelectorAll<SVGTextElement>('text.bp-t tspan').forEach((ts) => {
+      let len = 0;
+      try { len = ts.getComputedTextLength(); } catch { return; }
+      const txt = ts.parentNode as SVGTextElement;
+      const x = Number(ts.getAttribute('x'));
+      const end = txt.getAttribute('text-anchor') === 'end';
+      const room = end ? x - vb.x - vb.width * 0.01 : vb.x + vb.width * 0.99 - x;
+      if (len > room && room > 0) { ts.setAttribute('textLength', room.toFixed(3)); ts.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    });
+  });
 }
 
 function layoutCallouts(cs: { ax: number; ay: number; text: string; cls: string; isNew: boolean; side: -1 | 0 | 1 }[], g: { xExt: number; top: number; bot: number; fs: number }): string {

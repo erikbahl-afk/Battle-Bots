@@ -11,9 +11,10 @@ import type { HitLite } from '../src/season/deals';
 import { checkPit, checkWorkshop } from '../src/season/decisions';
 import { buildShow } from '../src/season/io';
 import { scriptedDecide } from '../src/season/managers/scripted';
-import { resolveAuctions } from '../src/season/market';
+import { owners, resolveAuctions, rollStock } from '../src/season/market';
 import { resolveAgent, runSeason, runSystem } from '../src/season/phases';
 import { newState } from '../src/season/state';
+import { Rng } from '../src/shared/rng';
 import type { SeasonState } from '../src/season/state';
 import { TEAM_IDS } from '../src/shared/types';
 import type { BattleResult, DealRecord, Replay, TeamId } from '../src/shared/types';
@@ -296,4 +297,22 @@ test('sim lab: tactics and variants are practised and the best one is used', () 
   const chosen = lab.results.find((r) => r.chosen)!;
   assert.equal(st.teams.USA.tactics!.name ?? 'Plan 1', chosen.name);
   assert.ok(lab.results.every((r) => r.avgPoints <= chosen.avgPoints));
+});
+
+test('limited production: a tier-3 part owned by maxOwners teams is not listed; lots never exceed places left', () => {
+  const st = newState('mo', 5, makeConfig({ rounds: 2, battlesPerRound: 2, auction: { maxOwners: 2 } }), 'scripted');
+  const t3 = Object.values(CATALOG).filter((p) => p.tier === 3).map((p) => p.id);
+  // Half of the tier-3 parts are owned by two teams, the other half by one.
+  t3.forEach((id, i) => {
+    st.teams.KOR.inventory[id] = 1;
+    if (i % 2 === 0) st.teams.JPN.inventory[id] = 1;
+  });
+  for (let k = 0; k < 20; k++) {
+    rollStock(st, new Rng(1000 + k));
+    for (const lot of st.round.lots) {
+      const have = owners(st, lot.part).length;
+      assert.ok(have < 2, `${lot.part} listed although ${have} teams own it`);
+      assert.ok(lot.units <= 2 - have, `${lot.part}: ${lot.units} units for ${2 - have} places`);
+    }
+  }
 });

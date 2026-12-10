@@ -284,6 +284,8 @@ blockquote { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--tc
 .pit-card .bot { font-family: var(--cond); font-size: 18px; text-transform: uppercase; letter-spacing: .03em; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* principal's statement leads the card: big, never clipped */
 blockquote.lead-q { margin: 0; padding: 1px 0 1px 11px; border-left: 4px solid var(--tc, var(--hazard)); background: none; font-family: var(--cond); font-style: normal; font-weight: 700; font-size: 20px; line-height: 1.12; color: #f4f6f8; text-wrap: balance; overflow-wrap: anywhere; }
+blockquote.lead-q.long { font-size: 17px; } blockquote.lead-q.xl { font-size: 15px; line-height: 1.18; }
+.refl-card blockquote.lead-q.long { font-size: 19px; } .refl-card blockquote.lead-q.xl { font-size: 17px; }
 .pit-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; align-items: start; }
 .pit-bp { background: #0d1a26; border: 1px solid #1f3346; display: flex; justify-content: center; }
 .pit-bp svg.bp { max-height: 128px; }

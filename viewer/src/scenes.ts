@@ -4,7 +4,7 @@ import type {
   Scene, Show, StandingRow, TeamId, VenueTheme, WorkshopCard,
 } from '../../src/shared/types';
 import { BattleView, renderArenaPreview } from './battle';
-import { blueprintSvg, buildSlots, freshSlots, type PartLookup } from './blueprint';
+import { blueprintSvg, buildSlots, fitBlueprintLabels, freshSlots, type PartLookup } from './blueprint';
 import { standingsChart } from './charts';
 import { flagSvg } from './flags';
 import { chip, clamp, cr, el, esc, fmtClock, ordinal, pct, team, tcolor, venueByKey } from './util';
@@ -230,7 +230,7 @@ function slotName(card: PitCard, show: Show, slot: string): string {
 }
 
 /** "Mild steel armour (left)" → "Mild steel (L)"; drop "(bay)" / "(sensor)" style slot suffixes. */
-const tidyPart = (t: string) => t.replace(/\s*armou?r\s*\((front|rear|left|right|top|bottom)\)$/i, (_, f: string) => ` (${f[0].toUpperCase()})`).replace(/\s*\((bay|sensor|module|power|controller|drive|motor)\)$/i, '');
+const tidyPart = (t: string) => t.replace(/(?:\s*armou?r)?\s*\((front|rear|left|right|top|bottom)\)$/i, (_, f: string) => ` (${f[0].toUpperCase()})`).replace(/\s*\((bay|sensor|module|power|controller|drive|motor)\)$/i, '');
 
 /** Parse a `changes` line into +/− chips: "+ X", "− X", "Slot: A → B" (→ −A +B), "Renamed: A → B". */
 function changeChips(changes: string[]): { cls: 'add' | 'rem' | 'mod'; text: string; slot?: string }[] {
@@ -286,7 +286,13 @@ function lineageStrip(show: Show, idx: number, t: TeamId, color: string, max = 5
   return `<div class="lineage">${lin.length > max ? `<span class="lin-more">+${lin.length - max}</span>` : ''}${shown.map((l, i) => `${i ? '<i class="lin-arrow">›</i>' : ''}<figure class="${i === shown.length - 1 ? 'cur' : ''}">${blueprintSvg(l.build, { color, fresh: l.fresh })}<figcaption>${esc(l.label)}</figcaption></figure>`).join('')}</div>`;
 }
 
-const leadQuote = (text: string | undefined, cls = '') => (text ? `<blockquote class="lead-q ${cls}">“${esc(text.replace(/^["“]|["”]$/g, ''))}”</blockquote>` : '');
+/** The principal's words as the card's lead; long statements step the type down a size so nothing is cut off. */
+const leadQuote = (text: string | undefined, cls = '') => {
+  if (!text) return '';
+  const t = text.trim().replace(/^["“]|["”]$/g, '');
+  const size = t.length > 125 ? ' xl' : t.length > 62 ? ' long' : '';
+  return `<blockquote class="lead-q${size} ${cls}">“${esc(t)}”</blockquote>`;
+};
 
 function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): SceneView {
   const root = el('section', 'scene sc-pit');
@@ -316,7 +322,7 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     const chg = debut
       ? '<div class="changes debut"><b>DEBUT</b> first time in the arena</div>'
       : chips.length
-        ? `${adds.length || mods.length ? `<ul class="chips">${adds.slice(0, NCH).map((x) => `<li class="ch-add" title="${esc(x.slot ?? '')}"><b>+</b>${esc(x.text)}</li>`).join('')}${adds.length > NCH ? `<li class="ch-more">+${adds.length - NCH} more</li>` : ''}${adds.length ? '' : mods.map((x) => `<li class="ch-mod">${esc(x.text)}</li>`).join('')}</ul>` : ''}${rems.length ? `<p class="ch-rems"><b>−</b>${rems.map((x) => `<s>${esc(x.text)}</s>`).join(', ')}</p>` : ''}`
+        ? `${adds.length || mods.length ? `<ul class="chips">${adds.slice(0, NCH).map((x) => `<li class="ch-add" title="${esc(x.slot ?? '')}"><b>+</b>${esc(x.text)}</li>`).join('')}${adds.length > NCH ? `<li class="ch-more">+${adds.length - NCH} more</li>` : ''}${adds.length ? '' : mods.map((x) => `<li class="ch-mod">${esc(x.text)}</li>`).join('')}</ul>` : ''}${rems.length ? `<p class="ch-rems"><b>−</b>${rems.slice(0, 2).map((x) => `<s>${esc(x.text)}</s>`).join(', ')}${rems.length > 2 ? ` <span>+${rems.length - 2} more</span>` : ''}</p>` : ''}`
         : '<div class="changes same">= unchanged</div>';
     const badge = debut ? '<i class="badge">NEW BOT</i>' : rebuilt ? '<i class="badge hot">REBUILT</i>' : fresh.size ? `<i class="badge hot">${fresh.size} NEW PART${fresh.size > 1 ? 'S' : ''}</i>` : '';
     return `<article class="pit-card rv${fresh.size ? ' evolved' : ''}" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.2).toFixed(2)}s">
@@ -330,6 +336,7 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
   };
   // no scene header: the top bar already names the scene, and six cards must fit one 720p screen
   root.innerHTML = `<div class="pits">${s.cards.map(card).join('')}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => fitBlueprintLabels(root)));
   return { el: root, extraHold: 4 };
 }
 

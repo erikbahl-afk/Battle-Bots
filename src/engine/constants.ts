@@ -3,6 +3,7 @@ export const C = {
   // ── time ──
   DT: 1 / 60,
   FRAME_DT: 0.05, // replay sampling interval
+  HIT_FLUSH: 0.5, // seconds between aggregated replay `hit` events for continuous damage
 
   // ── physics ──
   G: 9.8,
@@ -35,6 +36,7 @@ export const C = {
   RAM_RUNUP: 3.0, // metres of gap it wants before charging again
   RAM_PAIR_CD: 0.3, // seconds before the same pair can damage each other by collision again
   WALL_DMG_SCALE: 0.8,
+  PIN_DPS: 45, // kinetic dps to a bot lifted by a wedge/lifter and pressed against a wall or obstacle (credited to the lifter)
   PUSH_CREDIT_WINDOW: 5, // seconds a shove/hit earns credit for hazard and pit damage
   KILL_CREDIT_WINDOW: 6,
 
@@ -100,12 +102,8 @@ export const C = {
   OT_MAX: 8,
   // Passivity: a bot that has dealt no damage for PASSIVE_GRACE s takes 1 + PASSIVE_RAMP × extra seconds more
   // damage (up to PASSIVE_MAX) until it lands a hit. Hiding is allowed; hiding for free is not.
-  PASSIVE_GRACE: 25,
-  PASSIVE_RAMP: 0.05,
+  PASSIVE_GRACE: 15,
+  PASSIVE_RAMP: 0.08,
   PASSIVE_MAX: 3,
-  SD_NO_RECHARGE: true,
-  // Armour fatigue: during sudden death plate resistances fall by FATIGUE_RAMP per second (to FATIGUE_FLOOR), so a
-  // bot built purely to outlast cannot hide behind its plates once the ring closes.
-  FATIGUE_RAMP: 0.04,
-  FATIGUE_FLOOR: 0, // during sudden death repair modules, repair pads and shield regeneration stop
+  SD_NO_RECHARGE: true, // during sudden death repair modules, repair pads and shield regeneration stop
 } as const;

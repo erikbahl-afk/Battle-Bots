@@ -82,8 +82,36 @@ count-outs); sniper 2WD → 4WD; trapper gets an ammo rack.
 | traps (trapper) | lidar sensor | 4.2 | 4.1 | none (trapper too weak to measure) |
 | EMP (emp) | milspec controllers | 4.1 | 4.2 | none (emp dead at the time; re-test after its rebuild) |
 
-## Next
-2. Counter matrix (fixed fields). 3. Revive dead archetypes. 4. turtle/runner. 5. spot checks.
+More changes (measured):
+7. **Reactive tiles stall the attacker's weapon** (`REACTIVE_STALL` 0.15 of spin kept, `REACTIVE_JAM` 2 s cooldown for
+   hammers/flippers): the anti-spinner counter was a 3-charge 35-dmg blast and barely moved spinners. disc vs reactive
+   fronts 6.0 → 5.2 (−13%), bar vs reactive fronts (high) 9.7 → 8.8 (−9%). Still a mild counter.
+8. **Passivity clock** (`PASSIVE_GRACE` 15 s, `PASSIVE_RAMP` 0.08/s, cap ×3): a bot that has dealt no damage for 15 s
+   takes progressively more damage until it lands a hit (highlight: "warned for passivity"). Weaponless turtle
+   (all-steel brawler with a ram plate) 37% wins / 8.3 pts → 24% / 6.6; runner 6.9 → 6.1–6.5 pts.
+   Armour fatigue in sudden death was tried (resists −4%/s) and removed: turtle 47% → 45% wins, no effect.
+9. **Wall pin** (`PIN_DPS` 45): a bot lifted by a wedge/lifter and pressed against a wall or block is ground against
+   it (credited to the lifter). The wedge's niche: it alone can hold a bot up and drive it into the scenery. Wedge
+   archetype now pins to the nearest wall when no hazard is close (club radio, side steel). Wedge 3.5 → 7.0 pts.
+10. Replay `hit` events now cover all credited damage (burn, overheating, caltrops, ring burn credit), aggregated per
+   attacker/victim/source/facing every `HIT_FLUSH` 0.5 s; amounts below 0.5 carry over instead of being dropped;
+   test 7 checks per-pair event sums against `result.damage` (season/viewer request).
+
+## Degenerate strategies (priority 4)
+- `turtle` (brawler, steel on all six faces, a saw, holds a corner, bites what touches it): **dominant in the budget
+  pool, 61–67% wins, 12–14 pts**, also 45–47% wins in a field of its supposed counters (two nailers, flamer, hammer,
+  prodder). Same bot without the five extra plates: 28% wins / 8.5 pts. So the driver is cheap plate stacking
+  (5 × 50 cr steel = +600 HP), plus vulture behaviour (archetypes charge the nearest bot, the cornered turtle is
+  rarely nearest, it finishes the weakened survivors). NOT FIXED. Candidates: steel price (it is the best HP per
+  credit in the game), a budget-tier armour-piercing option, the shop's +8%/unit (6 plates bought by one team) may
+  already correct it in a season.
+- `runner` (race-motor wasp, always evades): 6.1–6.9 pts, below every real fighter except the dead ones; wins 12–22%
+  of battles by outlasting. Acceptable on points.
+- Stalling with repair modules/pads/shields: closed by "nothing heals in sudden death" (priority 1).
 
 ## Open problems
-- bar dominates the high pool (53% wins).
+- bar still leads the high pool; its counter (reactive tiles) is mild.
+- rammer (light wasp ram) and saw (wasp) stay dead: light bodies deal little collision damage and die fast. The
+  same saw on a sturdy chassis is the strongest budget bot (turtle), so the saw part is fine; the archetype is bad.
+- lancer / reaper / forklift (new high archetypes) weak; forklift and others now get flipped and counted out by the
+  catapult (no srimech).

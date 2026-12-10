@@ -111,3 +111,23 @@ test('a truce holds while other enemies are alive', () => {
     && (e.src === 'Pneumatic hammer' || e.src === 'Chain flail'));
   assert.equal(direct.length, 0, `partners hit each other with weapons: ${JSON.stringify(direct.slice(0, 3))}`);
 });
+
+test('replay hit events add up to the damage ledger, burns and other damage over time included', () => {
+  for (const [seed, ids, theme] of [[41, ['flamer', 'hammer', 'flail', 'prodder', 'nailer', 'bruiser'], 'foundry'], [42, ['inferno', 'trapper', 'tesla', 'plasma', 'drum', 'flamer'], 'refinery']] as const) {
+    const { result, replay } = runBattle(config(seed, [...ids], true, theme));
+    const sum: Record<string, number> = {};
+    let burn = 0;
+    for (const e of replay!.events) {
+      if (e.e !== 'hit' || !e.from) continue;
+      sum[`${e.from}>${e.to}`] = (sum[`${e.from}>${e.to}`] ?? 0) + e.dmg;
+      if (e.src === 'burning') burn += e.dmg;
+    }
+    assert.ok(burn > 0, `seed ${seed}: the battle has burn damage`);
+    for (const [a, row] of Object.entries(result.damage)) {
+      for (const [v, d] of Object.entries(row)) {
+        const s = sum[`${a}>${v}`] ?? 0;
+        assert.ok(Math.abs(s - d) <= Math.max(0.6, d * 0.005), `seed ${seed} ${a}>${v}: events ${s.toFixed(1)} vs ledger ${d}`);
+      }
+    }
+  }
+});
