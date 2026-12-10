@@ -67,7 +67,30 @@ so real agents probably spend more. If they do not, raise `startFunds` 1200 → 
   scripted teams end with ~3000 cr, so nearly everyone hits the 10-point cap (mean 9.9); LLM teams spent down to
   16–190 cr in the rehearsal, so for them the purse stays marginal and linear.
 
-## Purse rework (after reh2: every team hit the 10-point cap)
+## Round 3 (owner rulings, Season 1 = 6×2)
+- **Purse cut** (points, text, finale data). Standings: points, wins, finishing blows, then funds (tie-break only).
+- **Deal credit off** (`creditPerBattle` 0; text only appears when a season turns it on). Code kept for old seasons.
+- **League match** (`deals.match`, `src/season/match.ts`): earned payment → recipient +50%; pact kept by both → each
+  +25% of the bond; never when either side is a standings leader at offer time (leaders = top score, once >0);
+  ≤50 cr of match per team per battle. Applied in `fight` after `settleDeal`; `DealRecord.match`/`matchTo`; counted in
+  `RoundPayout.deals` and `ledger.deals`. Trivial deals stay blocked by `minAmount` 25 / `minDamage` 100. Colluding
+  non-leaders can extract at most 50 cr each per battle (test). Sim 6×2: match 108 cr per season (18 per team), max
+  one team-battle 50.
+- **Hit-them pro rata** (`deals.damageProRata`): full at `min`, `floor(amount × dealt / min)` below, rest refunded;
+  kill all-or-nothing.
+- **Sponsors v2** (`sponsorDraft.perks`, `discount` 0, `src/season/goals.ts`): signature part + unique perk (8 engine
+  perks from `src/data/perks.ts` → `Entrant.mods`, + league perk `pitcrew` +30% pit points) + unique style goal (50 cr).
+  Goal hit rates (6×2, 30 seeds, picked goals only): first_ko 16%, roamer 15%, spread 18%, ring_out 24%, final_two 38%,
+  fast_start 14%, giant_killer 21%, top_damage 19%, double_ko 16% (a second run with the engine changing under it gave
+  top_damage 13%). fast_start needs hit events, so battles with that goal in play are recorded.
+- **First knockout** (`points.first`, engine): in briefing scoring, rulebook, season intro, battle reports.
+- **Lesson** ask rewritten: what we change or keep, and why; bad/good example in pit and workshop briefings.
+- **Commentary v2**: report has a timeline and season context; commentary file `{calls, wrap}` (old array accepted);
+  `battle_results.calls` added.
+- 6×2 indicators (30 seeds): spend 55.0% of top kit, income leader/last 1.56, tier-3 max owners 1.97 (none >2),
+  score leader/last 2.94, lead changes 2.03, Spearman 0.77, clauses 124 cr per team-season, challenge 134.
+
+## Purse rework (after reh2: every team hit the 10-point cap) — superseded: purse cut in round 3
 - Purse now counts credits held when the last battle ends + clause bonuses, excluding the final round's prize,
   stipend, challenge and showboat (they could never be spent), minus a loan the final payout cannot repay.
 - 6×2, 30 seeds: purse points per team-season min 0.11, p10 1.5, p25 3.6, median 8.2, p75/p90 10; 42% at the cap

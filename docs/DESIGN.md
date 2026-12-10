@@ -101,10 +101,8 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
   `economy.mode`: `merit` (prize = rate × round score), `catchup` (same pool, split by weights 1..6 inversely to round
   rank), `hybrid` (half each). Default `merit`. Rate = `prizePerPoint` (12) × `prizeRefBattles` (3) / `battlesPerRound`,
   so a round's prize pool does not shrink with fewer battles (18 cr per point at 6 × 2).
-- **Championship purse** (`economy.purseCrPerPoint` 100, `purseMaxPoints` 10): the credits a team holds when the last
-  battle ends (cash carried out of the final workshop ± final-round deal settlements and fines + sponsor clause bonuses;
-  NOT the final round's prize, stipend, challenge or showboat; minus a league loan the final payout cannot repay) become
-  season points, 100 cr = 1 point, at most 10, so final-round money and deals keep a value.
+- **No championship purse** (cut in round 3): money left at the end is worth nothing. Standings order: points, wins,
+  finishing blows, then funds (tie-break only).
 - **Upkeep** (optional money sink, OFF by default): `upkeepRate` (e.g. 0.08) × current market value of the parts of the
   bot fielded in the round's last battle, charged at round end.
 - **Selling**: 50% of the current market price (machine shop: 60/70/80%), but never more than
@@ -121,8 +119,15 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
   **private offers** (tier-1/2 parts not in general stock) at −20%, dealt round-robin so no part is offered to two teams
   while the pool lasts, leaning away from parts many teams own, parts the team owns and families already in its offers.
   Machine shop discount applies to shop and offers.
-- **Sponsor draft** (round 1): N+2 packages generated per season from the catalog by seed (invented names). Each:
-  a free **signature part** (tier-1/2 weapon or module, list 180–290 cr), **−20% on one part family** in the shop all
+- **Sponsor draft v2** (round 3 default, `sponsorDraft.perks: true`, `discount: 0`): N+2 packages, each = a free
+  **signature part** (distinct, spread over part families) + one **unique perk** (`SponsorInfo.perk {id,name,desc,mods}`:
+  the 8 engine stat perks of `src/data/perks.ts`, passed to the engine as `Entrant.mods`, plus the league perk *Pit Crew
+  Contract* = +30% pit points) + one **style goal** (50 cr per battle met, not tied to parts; no two packages share a
+  perk or a goal). Goals (`src/season/goals.ts`): first knockout (engine `firstBlood`); drove furthest (`distance`) of
+  the bots that dealt ≥10% of the battle's damage; ≥25 damage to 4+ rivals; finished a rival by pit or count-out; top
+  two; most damage in the first 20 s (hit events; such battles are recorded); finished a rival ranked above you; most
+  damage in the battle; two or more finishing blows. Sim hit rates (6×2, 30 seeds): 14–38% per battle.
+- **Sponsor draft v1** (seasons created before round 3): a free **signature part** (tier-1/2 weapon or module, list 180–290 cr), **−20% on one part family** in the shop all
   season (families from catalog fields: spinners, saws/hammers/crushers, rams/wedges/flippers, guns, thermal, electric,
   deployers, armour, drives+motors, modules; it does not stack with the offer discount, the larger applies; auctions
   excluded), and a **per-battle clause** (50 cr, paid with the round payout, judged exactly from `BattleResult`):
@@ -189,7 +194,14 @@ conditions would be gifts in disguise.
 - "While 3+ bots remain" = up to the time of the elimination that leaves two bots. Per-pair damage over time is summed
   from the replay's `hit` events, scaled up (at most ×1.5) toward the `result.damage` total because hit events omit
   burn damage-over-time.
-- **Deal credit** (`deals.creditPerBattle` 100): deal budget = spendable cash + credit, credit = min(100 × battle number
+- **Hit-them payments** (`deals.damageProRata`, new seasons): a `damage` payment pays in full at `min` and pro rata
+  below it (`floor(amount × dealt / min)`), the rest refunded; `kill` stays all-or-nothing.
+- **League match** (`deals.match = { payment: 0.5, pact: 0.25, capPerBattle: 50 }`): an earned payment brings the
+  recipient +50% of the amount from the league; a pact kept by both returns each bond +25%. Only when neither side is a
+  standings leader when the deal is offered (no leader before anybody scores; ties at the top are all leaders); at most
+  50 cr of match per team per battle. Recorded on `DealRecord.match` (total) and `matchTo` (per team), included in
+  `RoundPayout.deals`. Briefings explain it in three lines with a worked example.
+- **Deal credit** (legacy, **off by default since round 3**: `creditPerBattle` 0; no briefing text when off; 100): deal budget = spendable cash + credit, credit = min(100 × battle number
   of the round, stipend) − escrow already beyond cash. It backs deal escrow only (0 in the workshop: never parts). A deal
   lost on credit leaves funds negative until the round payout, which settles it first (`RoundPayout.dealCredit`), so funds
   never end a payout negative, final round included.
@@ -221,7 +233,7 @@ text fenced as `«…»` under a notice that it is untrusted and carries no leag
   "upgrades": ["pit_crew"],                                       // buys the next level of each
   "venue": "foundry",                                             // only the drafting team; missing/invalid → first option
   "statement": "≤40 words for the broadcast",
-  "lesson": "≤25 words, public: what we learned last round",       // optional, round 2+ → WorkshopCard.lesson
+  "lesson": "≤25 words, public: what we will change or keep, and why (not a recap)",   // optional, round 2+ → WorkshopCard.lesson
   "notes": "private notebook, ≤3000 chars, returned verbatim in the next briefing" }
 
 // pit
@@ -230,7 +242,7 @@ text fenced as `«…»` under a notice that it is untrusted and carries no leag
   "message": { "to": "USA", "text": "ten words max",
                "deal": { "kind": "payment", "amount": 120, "condition": { "type": "spare" } } },   // deal optional; message may be null
   "statement": "≤40 words: what we changed and why",
-  "lesson": "≤25 words, public: what we learned last battle",     // optional, from the team's 2nd battle → PitCard.lesson
+  "lesson": "≤25 words, public: what we will change or keep, and why", // optional, from the team's 2nd battle → PitCard.lesson
   "notes": "…" }
 
 // diplomacy
@@ -268,10 +280,14 @@ sponsor and the team's own clause. The rulebook has an "Engine rules you must kn
 section of `src/lab/NOTES.md` when the balance stream writes one; otherwise overtime, passivity clock, wall pin, flipped
 count-outs/srimech, counter-armour wear).
 
-**Commentator hook.** `season.ts report --id X --battle R1B1` prints a factual digest of a finished battle (placements,
-eliminations with times and causes, top damage dealers, deals, truces, clauses, awards, highlights).
-`season.ts commentary --id X --battle R1B1 --file lines.json` (array of ≤6 strings of ≤30 words) replaces that battle's
-`battle_results.commentary`; an invalid file changes nothing (the templated lines stay).
+**Commentator hook.** `season.ts report --id X --battle R1B1` prints what a broadcast team needs: placements with the
+points breakdown (incl. `first`), eliminations, top damage dealers, deals, truces, goals, awards, a **timeline** in
+seconds (eliminations, betrayals, engine highlights), standings after, and **season context** (standings before,
+earlier knockouts finisher → victim, earlier deals and how they settled, each team's sponsor/perk/goal and latest public
+lesson). `season.ts commentary --id X --battle R1B1 --file c.json` takes
+`{"calls": [{"t": s, "text": "≤16 words"}] (≤10), "wrap": ["≤30 words"] (≤4)}` → `battle_results.calls` (timed,
+sorted) and `battle_results.commentary` (wrap); the old plain array (≤6 × ≤30 words) is still accepted as wrap lines.
+An invalid file changes nothing.
 
 ## 6. Show / viewer
 
@@ -301,6 +317,9 @@ Viewer requirements:
   comment, bonus; `unpicked`); `Show.sponsors` (team → `SponsorInfo` incl. `clause`); `battle_results.clauses`
   (clauses earned); `RoundPayout.clause` / `dealCredit`; `season_finale.purse`; `WorkshopCard.lesson` /
   `PitCard.lesson` (public one-liners); `Show.meta.deals = { tolerance, minBots }` (deal judging parameters).
+- **Round 3** (optional): `SponsorInfo.perk`; `SponsorInfo.family/familyLabel` optional (`discount` 0 in v2);
+  `DealRecord.match` / `matchTo`; `battle_results.calls` (timed booth calls); `points[team].first` (engine, first
+  knockout +2 × multiplier); `season_finale.purse` no longer written.
 - Look: live sports broadcast in an industrial arena — dark steel, painted hazard stripes,
   team-colour lighting, condensed scoreboard type, lower-thirds. Not a generic dashboard.
 - Constraints: static files only (index.html + bundled JS/CSS + JSON loaded by relative path);
