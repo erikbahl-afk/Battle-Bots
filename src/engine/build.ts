@@ -75,14 +75,17 @@ export function derive(build: BotBuild, catalog: Catalog = CATALOG) {
   const massFactor = Math.min(1.25, Math.max(0.6, Math.sqrt(C.REF_MASS / mass)));
   const grip = dr.grip;
   const traction = grip * mass * C.G;
-  const topSpeed = mo.topSpeed * dr.speed * massFactor;
-  const push = Math.min(mo.force, traction);
+  // plate stacking: every plated face beyond PLATE_FREE_FACES costs PLATE_FACE_PEN of speed, push and turn
+  const faces = Object.values(build.armor ?? {}).filter(Boolean).length;
+  const stack = Math.max(0.3, 1 - C.PLATE_FACE_PEN * Math.max(0, faces - C.PLATE_FREE_FACES));
+  const topSpeed = mo.topSpeed * dr.speed * massFactor * stack;
+  const push = Math.min(mo.force, traction) * stack;
   return {
     ch, dr, mo, pw, ct, sn, slots, mods, mass, payload,
     payloadMax: ch.payload + (dr.payloadBonus ?? 0),
     grip, traction, topSpeed, push,
     accel: push / mass,
-    turnRate: dr.turn * Math.min(1.2, Math.max(0.6, Math.sqrt(C.REF_MASS / mass))),
+    turnRate: dr.turn * Math.min(1.2, Math.max(0.6, Math.sqrt(C.REF_MASS / mass))) * stack,
     energy: pw.capacity + sum('battery', 'cap'),
     regen: pw.regen + sum('battery', 'regen'),
     stability: ch.stability + sum('gyro', 'stability'),

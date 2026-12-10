@@ -8,6 +8,8 @@ export const C = {
   // ── physics ──
   G: 9.8,
   REF_MASS: 110, // mass at which speed/turn multipliers are 1.0
+  PLATE_FREE_FACES: 3, // plated faces beyond this each cost PLATE_FACE_PEN of speed, push and turn
+  PLATE_FACE_PEN: 0,
   LATERAL_GRIP: 1.0, // sideways friction as a fraction of traction
   BRAKE_GRIP: 0.9, // braking friction as a fraction of traction
   ROLL_DRAG: 0.6, // 1/s velocity damping while coasting

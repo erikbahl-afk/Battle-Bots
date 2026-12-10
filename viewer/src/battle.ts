@@ -311,7 +311,15 @@ export interface BattleOpts {
   /** Deals in force for this battle (accepted in the diplomacy scene; settled copies preferred). */
   deals?: DealRecord[];
   dealRules?: DealRules;
+  /** Declared truces from the teams' battle plans (a refuses to attack b); used when the replay carries no pact list. */
+  truces?: { a: TeamId; b: TeamId }[];
+  /** Bounty targets going into this battle (season leader / runner-up), with how to describe them. */
+  bounty?: { team: TeamId; label: string }[];
+  /** One plain sentence on what decided the battle (shown on the winner card). */
+  why?: string;
 }
+/** One side of a truce: `a`'s plan refuses to attack `b` from the start until t1. */
+interface TruceEdge { a: TeamId; b: TeamId; t1: number }
 const SIDE: Record<string, number> = { front: 0, left: -Math.PI / 2, right: Math.PI / 2, rear: Math.PI, top: 0 };
 const STATUS_TXT: Record<string, string> = { stun: 'STUNNED', slow: 'SLOWED', snare: 'SNARED', blind: 'BLINDED', jam: 'JAMMED', burn: 'ON FIRE', lifted: 'LIFTED', flipped: 'FLIPPED', oiled: 'OILED', overheat: 'OVERHEAT' };
 const FONT = '"Barlow Condensed", Bahnschrift, "Arial Narrow", sans-serif';
@@ -388,6 +396,12 @@ export class BattleView {
   private arenaFx: { t: number; end: number; kind: string }[] = [];
   private finalDealt: Record<string, number> = {};
   private finalKills: Record<string, number> = {};
+  private truces: TruceEdge[] = [];
+  private koT: { team: string; t: number }[] = [];
+  private clusters: { t0: number; t1: number; n: number; span: number }[] = [];
+  private placePts: number[] = [];
+  private clockRect = { x0: 0, x1: 0, y0: 0, y1: 0 };
+  private feedRect = { x0: 0, x1: 0, y0: 0, y1: 0 };
   private hazEvents = new Set<string>();
   private cam = { x: 0, y: 0, s: 0 };
   private camSnap = true;
@@ -395,7 +409,7 @@ export class BattleView {
   debugCam: { x: number; y: number; zoom: number } | null = null;
   private wallDt = 0;
   private el: Record<string, HTMLElement> = {};
-  private panels: { root: HTMLElement; hull: HTMLElement; hullTxt: HTMLElement; en: HTMLElement; heat: HTMLElement; rule: HTMLElement; deals: HTMLElement; pts: HTMLElement; ko: HTMLElement; pips: HTMLElement[] }[] = [];
+  private panels: { root: HTMLElement; hull: HTMLElement; hullTxt: HTMLElement; en: HTMLElement; heat: HTMLElement; rule: HTMLElement; deals: HTMLElement; truce: HTMLElement; pts: HTMLElement; ko: HTMLElement; pips: HTMLElement[] }[] = [];
 
   constructor(host: HTMLElement, private replay: Replay, private opts: BattleOpts = {}) {
     const frames = replay.frames ?? [];
@@ -418,6 +432,9 @@ export class BattleView {
         <div class="bt-clock"><b>0:00.0</b><span></span></div>
         <div class="bt-feed"></div>
         <div class="bt-countin" hidden></div>
+        <div class="bt-legend" hidden><b>HOW TO READ THE PANELS</b><span><i class="lg-hull"></i>hull left</span><span class="lg-x"><i class="lg-en"></i>energy</span><span class="lg-x"><i class="lg-heat"></i>heat</span><span class="lg-x"><i class="lg-pip"></i>parts (dim = damaged, crossed = lost)</span><span><em>≥4.2</em>points banked so far, counting the worst place still possible</span><span><em>⇄</em>mutual truce · <em>→</em>one-way truce</span></div>
+        <button class="bt-paused" type="button" hidden>❚❚ PAUSED · tap to resume</button>
+        <div class="bt-winner" hidden></div>
         <div class="bt-callout" hidden><span class="co-kick"></span><span class="co-text"></span></div>
         <button class="bt-bigplay" type="button" aria-label="Play battle"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span>PLAY BATTLE</span></button>
       </div>
@@ -426,13 +443,17 @@ export class BattleView {
     const q = (s: string) => this.root.querySelector(s) as HTMLElement;
     this.canvas = q('canvas') as HTMLCanvasElement;
     this.c = this.canvas.getContext('2d')!;
-    this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), countIn: q('.bt-countin'), time: q('.bt-time'), scrub: q('.bt-scrub input') };
+    this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), countIn: q('.bt-countin'), time: q('.bt-time'), scrub: q('.bt-scrub input'), legend: q('.bt-legend'), paused: q('.bt-paused'), winner: q('.bt-winner') };
+    this.el.winner.innerHTML = this.winnerHtml();
     this.root.querySelectorAll<HTMLElement>('.tp').forEach((p) => {
       const g = (s: string) => p.querySelector(s) as HTMLElement;
-      this.panels.push({ root: p, hull: g('.hull i'), hullTxt: g('.hull span'), en: g('.en i'), heat: g('.heat i'), rule: g('.tp-rule'), deals: g('.tp-deals'), pts: g('.tp-pts'), ko: g('.tp-ko'), pips: [...p.querySelectorAll<HTMLElement>('.pip')] });
+      this.panels.push({ root: p, hull: g('.hull i'), hullTxt: g('.hull span'), en: g('.en i'), heat: g('.heat i'), rule: g('.tp-rule'), deals: g('.tp-deals'), truce: g('.tp-truce'), pts: g('.tp-pts'), ko: g('.tp-ko'), pips: [...p.querySelectorAll<HTMLElement>('.pip')] });
     });
+    // "Play battle" plays this battle only; it does not switch on show-wide autoplay
     this.el.big.addEventListener('click', () => (this.opts.onPlayRequest ? this.opts.onPlayRequest() : this.play()));
     this.canvas.addEventListener('click', () => { this.focus = null; });
+    this.el.paused.addEventListener('click', () => this.play());
+    this.el.winner.addEventListener('click', () => { this.el.winner.classList.add('dim'); });
     this.el.scrub.addEventListener('input', () => this.seek(+(this.el.scrub as HTMLInputElement).value));
     this.ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => this.resize()) : null;
     this.ro?.observe(this.canvas.parentElement!);
@@ -493,21 +514,136 @@ export class BattleView {
           if (e.state === 'drop') this.callouts.push({ t: e.t, dur: 2.8, kick: 'SUPPLY DROP', text: `${e.crate} crate on the floor`, col: '#35d07f' });
           else this.feed.push({ t: e.t, html: `${chip(e.team ?? null)} took the ${esc(e.crate)} crate` });
           break;
-        case 'truce': {
-          const kick = e.state === 'betrayed' ? 'BETRAYAL' : e.state === 'retaliated' ? 'RETALIATION' : 'TRUCE OVER';
-          const text = e.state === 'betrayed' ? `${e.a} turns on ${e.b}` : e.state === 'retaliated' ? `${e.a} hits back at ${e.b}` : `${e.a} and ${e.b} are enemies again`;
-          // a deal pact between the same pair gets its own (money) callout from the deal tracker
-          if (!this.deals?.pactPairs.has([e.a, e.b].sort().join('|'))) this.callouts.push({ t: e.t, dur: 3.6, kick, text, col: e.state === 'broken' ? '#c9d1da' : '#ff3b30' });
-          this.feed.push({ t: e.t, html: `${chip(e.a)} / ${chip(e.b)} truce ${esc(e.state)}` });
-          break;
-        }
         case 'note': this.callouts.push({ t: e.t, dur: 4, kick: 'COMMENTARY', text: e.text, col: '#8b96a5' }); break;
       }
     }
-    const win = this.replay.result?.placements?.[0];
     if (this.deals) this.callouts.push(...this.deals.callouts);
-    if (win) this.callouts.push({ t: this.duration - 0.02, dur: 999, kick: 'BATTLE OVER', text: `${name(win)} · ${win} wins`, col: this.meta[this.ti[win]]?.color ?? '#fff' });
+    this.indexTruces();
+    this.indexKos();
     this.callouts.sort((a, b) => a.t - b.t);
+  }
+
+  private winnerHtml(): string {
+    const res = this.replay.result, win = res?.placements?.[0];
+    if (!win) return '';
+    const m = this.meta[this.ti[win]];
+    const kos = this.events.filter((e): e is Extract<ReplayEvent, { e: 'ko' }> => e.e === 'ko');
+    const last = kos[kos.length - 1];
+    const lastTxt = last ? `Last knockout: ${esc(last.team)}${last.by ? ` by ${esc(last.by)}` : last.cause === 'pit' ? ' into the pit' : ''} at ${fmt(last.t)}` : 'No knockouts';
+    const pts = res?.points?.[win]?.total;
+    return `<div class="bw-card" style="--tc:${esc(m?.color ?? '#fff')}"><span class="bw-kick">WINNER</span><div class="bw-main">${flagSvg(win)}<div><b>${esc(win)}</b><span>${esc(m?.bot.name ?? '')}</span></div></div>
+      <p class="bw-facts">${fmt(res?.duration ?? this.duration)} of fighting · ${lastTxt}${pts !== undefined ? ` · ${pts.toFixed(1)} pts` : ''}</p>${this.opts.why ? `<p class="bw-why">${esc(this.opts.why)}</p>` : ''}</div>`;
+  }
+
+  /** Truces: who refuses to attack whom, from t=0, and the moment each side's truce ends (with words for why). */
+  private indexTruces() {
+    const res = this.replay.result;
+    const edges: TruceEdge[] = [];
+    const add = (a: TeamId, b: TeamId) => { if (a !== b && this.ti[a] !== undefined && this.ti[b] !== undefined && !edges.some((x) => x.a === a && x.b === b)) edges.push({ a, b, t1: Infinity }); };
+    if (res?.pacts?.length) for (const p of res.pacts) { add(p.a, p.b); if (p.kind === 'mutual') add(p.b, p.a); }
+    else for (const x of this.opts.truces ?? []) add(x.a, x.b);
+    if (!edges.length) return;
+    const edge = (a: string, b: string) => edges.find((x) => x.a === a && x.b === b);
+    const col = (t: string) => this.meta[this.ti[t]]?.color ?? '#fff';
+    const kos = this.events.filter((e): e is Extract<ReplayEvent, { e: 'ko' }> => e.e === 'ko');
+    const alive = (t: number) => this.meta.length - kos.filter((k) => k.t <= t).length;
+    const deal = (a: string, b: string) => !!this.deals?.pactPairs.has([a, b].sort().join('|'));
+    const say = (t: number, kick: string, text: string, c: string) => this.callouts.push({ t, dur: 4.2, kick, text, col: c });
+    for (const e of this.events) {
+      if (e.e !== 'truce') continue;
+      const ab = edge(e.a, e.b), ba = edge(e.b, e.a);
+      const wasMutual = !!ab && !!ba && ab.t1 > e.t && ba.t1 > e.t;
+      if (e.state === 'broken') {
+        if (ab && ab.t1 > e.t) ab.t1 = e.t;
+        if (!deal(e.a, e.b) && e.t > 0.5) say(e.t, 'TRUCE ENDED', `${e.a}'s plan drops its ${wasMutual ? 'mutual ' : ''}truce with ${e.b} · ${alive(e.t)} bots left`, '#c9d1da');
+        this.feed.push({ t: e.t, html: `<b style="color:${col(e.a)}">${esc(e.a)}</b> ends its truce with <b style="color:${col(e.b)}">${esc(e.b)}</b>` });
+      } else if (e.state === 'retaliated') {
+        if (ab && ab.t1 > e.t) ab.t1 = e.t;
+        if (!deal(e.a, e.b)) say(e.t, 'TRUCE BROKEN', `${e.b} hit ${e.a} — ${e.a} hits back`, '#ff3b30');
+        this.feed.push({ t: e.t, html: `<b style="color:${col(e.b)}">${esc(e.b)}</b> hit <b style="color:${col(e.a)}">${esc(e.a)}</b>: truce broken` });
+      } else if (e.state === 'betrayed') {
+        if (ab && ab.t1 > e.t) ab.t1 = e.t;
+        if (ba && ba.t1 > e.t) ba.t1 = e.t;
+        if (!deal(e.a, e.b)) say(e.t, 'TRUCE BROKEN', `${e.a} hit ${e.b}`, '#ff3b30');
+        this.feed.push({ t: e.t, html: `<b style="color:${col(e.a)}">${esc(e.a)}</b> hit <b style="color:${col(e.b)}">${esc(e.b)}</b>: truce broken` });
+      }
+    }
+    // natural ends: only truce partners left (engine highlight), or a partner is out
+    const said = new Set<string>();
+    for (const h of res?.highlights ?? []) {
+      const m = /Only truce partners remain\W+(\w+) and (\w+)/.exec(h.text);
+      if (!m) continue;
+      const t = h.t;
+      for (const x of [edge(m[1], m[2]), edge(m[2], m[1])]) if (x && x.t1 > t) x.t1 = t;
+      const key = [m[1], m[2]].sort().join('|');
+      if (said.has(key)) continue;
+      said.add(key);
+      say(t + 0.02, 'TRUCE ENDED', `only truce partners left — ${m[1]} and ${m[2]} fight · ${alive(t)} bots left`, '#c9d1da');
+    }
+    for (const k of kos) for (const x of edges) if ((x.a === k.team || x.b === k.team) && x.t1 > k.t) x.t1 = k.t;
+    this.truces = edges;
+  }
+
+  /** Knockout clusters (3+ inside 6 s) get slow motion; the bounty leader going down gets a banner. */
+  private indexKos() {
+    const res = this.replay.result;
+    this.koT = this.events.filter((e): e is Extract<ReplayEvent, { e: 'ko' }> => e.e === 'ko').map((e) => ({ team: e.team, t: e.t }));
+    const ks = this.koT.map((k) => k.t);
+    for (let i = 0; i < ks.length; i++) {
+      let j = i;
+      while (j + 1 < ks.length && ks[j + 1] - ks[i] <= 6) j++;
+      if (j - i + 1 >= 3) {
+        const c = { t0: ks[i] - 1.2, t1: ks[j] + 0.8, n: j - i + 1, span: ks[j] - ks[i] };
+        const last = this.clusters[this.clusters.length - 1];
+        if (last && c.t0 <= last.t1) { last.t1 = c.t1; last.n = Math.max(last.n, c.n); last.span = Math.max(last.span, c.span); } else this.clusters.push(c);
+        i = j;
+      }
+    }
+    // placement points by finishing rank (rank 1 = winner), read from the result itself
+    const pl = res?.placements ?? [];
+    this.placePts = pl.map((t) => res?.points?.[t]?.placement ?? 0);
+    const targets = this.opts.bounty ?? [];
+    for (const e of this.events) {
+      const tg = e.e === 'ko' ? targets.find((x) => x.team === e.team) : undefined;
+      if (e.e !== 'ko' || !tg) continue;
+      const by = e.by, paid = by ? (res?.points?.[by]?.bounty ?? 0) > 0 : false;
+      this.callouts.push({ t: e.t + 1.2, dur: 4.6, kick: paid ? 'BOUNTY' : 'LEADER DOWN', text: paid && by ? `${e.team} ${tg.label} — ${by} collects the bounty` : `${e.team} ${tg.label} and is out — no bounty paid`, col: '#f5b301' });
+    }
+  }
+
+  /** Live truces for one team at time t: mutual partners and one-way refusals in each direction. */
+  private trucesAt(team: string, t: number) {
+    const on = (a: string, b: string) => this.truces.some((x) => x.a === a && x.b === b && t < x.t1);
+    const mutual: string[] = [], mine: string[] = [], theirs: string[] = [];
+    for (const m of this.meta) {
+      const o = m.team;
+      if (o === team) continue;
+      const ab = on(team, o), ba = on(o, team);
+      if (ab && ba) mutual.push(o); else if (ab) mine.push(o); else if (ba) theirs.push(o);
+    }
+    return { mutual, mine, theirs };
+  }
+
+  private truceLine(team: TeamId, t: number): string {
+    const { mutual, mine, theirs } = this.trucesAt(team, t);
+    const c = (x: string) => `<b style="color:${esc(this.meta[this.ti[x]]?.color ?? '#fff')}">${esc(x)}</b>`;
+    const out: string[] = [];
+    if (mutual.length) out.push(`<span class="tc-m" title="Both plans refuse to attack each other">⇄ TRUCE ${mutual.map(c).join(' ')} <i>mutual</i></span>`);
+    if (mine.length) out.push(`<span class="tc-o" title="This plan refuses to attack them; they made no such promise">→ TRUCE ${mine.map(c).join(' ')} <i>one-way</i></span>`);
+    if (theirs.length) out.push(`<span class="tc-i" title="Their plan refuses to attack this bot">← ${theirs.map(c).join(' ')} <i>won't attack</i></span>`);
+    return out.join('');
+  }
+
+  /** Points a team has banked at the current moment; alive bots also bank the worst placement still possible. */
+  private banked(team: string): { v: number; atLeast: boolean } {
+    const p = this.replay.result?.points?.[team as TeamId];
+    if (!p) return { v: 0, atLeast: false };
+    const dealt = this.finalDealt[team] ? (this.st.dealt[team] ?? 0) / this.finalDealt[team] : 0;
+    const kills = this.finalKills[team] ? (this.st.kills[team] ?? 0) / this.finalKills[team] : 0;
+    const base = p.damage * dealt + (p.kills + p.bounty) * kills;
+    if (this.st.ko[team] || this.t >= this.duration - 0.05) return { v: base + p.placement, atLeast: false };
+    const left = this.meta.length - Object.keys(this.st.ko).length;
+    return { v: base + (this.placePts[left - 1] ?? 0), atLeast: true };
   }
 
   private apply(e: ReplayEvent) {
@@ -642,6 +778,7 @@ export class BattleView {
       if (!this.playing || step > 3) { this.countIn = 0; this.el.countIn.hidden = true; }
       else if (this.el.countIn.textContent !== txt) { this.el.countIn.textContent = txt; this.el.countIn.hidden = false; this.el.countIn.classList.toggle('go', step === 3); this.el.countIn.style.animation = 'none'; void this.el.countIn.offsetWidth; this.el.countIn.style.animation = ''; }
     }
+    if (this.playing && this.inCluster(this.t)) slow *= 0.45; // a burst of knockouts plays at under half speed
     if (this.playing && !holding) {
       const nt = Math.min(this.duration, this.t + dt * this.speed * slow);
       this.advance(nt, true);
@@ -697,7 +834,13 @@ export class BattleView {
     const pad = W < 600 ? 8 : 22;
     const cam = this.camera(W, H, pad);
     const S = Math.min(cam.s * (1 + 0.6 * fz), Math.max(cam.s, Math.min(W, H) / 9));
-    const cx = lerp(cam.x, this.focus?.x ?? cam.x, fz * 0.8), cy = lerp(cam.y, this.focus?.y ?? cam.y, fz * 0.8);
+    let cx = lerp(cam.x, this.focus?.x ?? cam.x, fz * 0.6), cy = lerp(cam.y, this.focus?.y ?? cam.y, fz * 0.6);
+    if (!this.debugCam) {
+      // never show empty floor beyond the walls when the view is smaller than the arena (punch-ins near an edge included)
+      const vw = W / S, vh = H / S, mg = 0.8;
+      cx = vw >= A.width + mg * 2 ? A.width / 2 : clamp(cx, vw / 2 - mg, A.width - vw / 2 + mg);
+      cy = vh >= A.height + mg * 2 ? A.height / 2 : clamp(cy, vh / 2 - mg, A.height - vh / 2 + mg);
+    }
     this.shake *= 0.88;
     const shx = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0), shy = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0);
     const ox = W / 2 - cx * S + shx, oy = H / 2 - cy * S + shy;
@@ -761,6 +904,17 @@ export class BattleView {
       else if (fxe.kind === 'slick') { c.fillStyle = 'rgba(140,190,255,.06)'; c.fillRect(0, 0, W, H); }
       else if (fxe.kind === 'overdrive' || fxe.kind === 'hazard_surge') { c.strokeStyle = fxe.kind === 'overdrive' ? `rgba(255,138,31,${0.35 + 0.3 * Math.sin(t * 9)})` : `rgba(245,179,1,${0.35 + 0.3 * Math.sin(t * 9)})`; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6); }
     }
+    // truce tethers: a faint dashed link between bots whose plans refuse to attack each other
+    if (this.truces.length) {
+      c.save(); c.setLineDash([5, 6]); c.lineWidth = 1.5; c.strokeStyle = 'rgba(143,194,255,.45)';
+      for (const x of this.truces) {
+        if (t >= x.t1 || x.a > x.b || !this.truces.some((y) => y.a === x.b && y.b === x.a && t < y.t1)) continue;
+        const p = this.cur[this.ti[x.a]], q = this.cur[this.ti[x.b]];
+        if (!p || !q) continue;
+        c.beginPath(); c.moveTo(ox + p.x * S, oy + p.y * S); c.lineTo(ox + q.x * S, oy + q.y * S); c.stroke();
+      }
+      c.restore();
+    }
     const wall = performance.now();
     const dmgLabels: { x: number; y: number; txt: string; size: number; alpha: number }[] = [];
     const tagRects: { x0: number; x1: number; y0: number; y1: number }[] = [];
@@ -775,6 +929,15 @@ export class BattleView {
       if (img.complete && img.naturalWidth) { c.drawImage(img, sx - 21, top - 5, 15, 10); c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1; c.strokeRect(sx - 21.5, top - 5.5, 16, 11); }
       c.font = `700 12px ${FONT}`; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(m.team, sx + 8, top + 0.5); c.fillStyle = alive ? '#fff' : '#9aa4b1'; c.fillText(m.team, sx + 8, top + 0.5);
       if (alive) { const fr = clamp(s.hull / (m.bot.maxHull || 1), 0, 1); c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(sx - 17, top + 7, 34, 3); c.fillStyle = fr > 0.5 ? '#3ddc84' : fr > 0.25 ? '#f5b301' : '#ff4d4d'; c.fillRect(sx - 17, top + 7, 34 * fr, 3); }
+      if (alive && this.truces.length) {
+        const tr = this.trucesAt(m.team, t), bits = [...tr.mutual.map((x) => `⇄${x}`), ...tr.mine.map((x) => `→${x}`)];
+        if (bits.length) {
+          const txt = bits.join(' ');
+          c.font = `700 11px ${FONT}`; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(txt, sx, top + 17); c.fillStyle = '#9fcbff'; c.fillText(txt, sx, top + 17);
+          const tw = c.measureText(txt).width / 2 + 2;
+          tagRects[tagRects.length - 1] = { x0: Math.min(sx - 22, sx - tw), x1: Math.max(sx + 24, sx + tw), y0: top - 7, y1: top + 23 };
+        }
+      }
       c.globalAlpha = 1;
       const num = this.nums.get(m.team);
       if (num) {
@@ -790,7 +953,7 @@ export class BattleView {
     // damage numbers: keep them inside the arena frame and on screen, and push overlapping ones apart
     {
       const fx0 = Math.max(4, ox), fx1 = Math.min(W - 4, ox + A.width * S), fy0 = Math.max(4, oy), fy1 = Math.min(H - 4, oy + A.height * S);
-      const placed: { x0: number; x1: number; y0: number; y1: number }[] = [...tagRects];
+      const placed: { x0: number; x1: number; y0: number; y1: number }[] = [...tagRects, this.clockRect, this.feedRect];
       dmgLabels.sort((a, b) => a.y - b.y);
       for (const d of dmgLabels) {
         c.font = `800 ${d.size}px ${FONT}`;
@@ -1018,18 +1181,10 @@ export class BattleView {
       <div class="tp-bar en"><i></i></div><div class="tp-bar heat"><i></i></div>
       <div class="tp-pips">${pips}</div>
       <div class="tp-rule"></div>
+      <div class="tp-truce"></div>
       <div class="tp-deals"></div>
       <div class="tp-ko" hidden></div>
     </div>`;
-  }
-
-  private points(team: string): number {
-    const p = this.replay.result?.points?.[team as TeamId];
-    if (!p) return 0;
-    const dealt = this.finalDealt[team] ? (this.st.dealt[team] ?? 0) / this.finalDealt[team] : 0;
-    const kills = this.finalKills[team] ? (this.st.kills[team] ?? 0) / this.finalKills[team] : 0;
-    const placed = this.st.ko[team] || this.t >= this.duration - 0.05;
-    return p.damage * dealt + (p.kills + p.bounty) * kills + (placed ? p.placement : 0);
   }
 
   private hud() {
@@ -1044,7 +1199,10 @@ export class BattleView {
       el.hullTxt.textContent = `${Math.max(0, Math.round(s.hull))}`;
       el.en.style.transform = `scaleX(${clamp(s.energy / (m.bot.maxEnergy || 1), 0, 1).toFixed(3)})`;
       el.heat.style.transform = `scaleX(${clamp(s.heat / 100, 0, 1).toFixed(3)})`;
-      el.pts.textContent = this.points(m.team).toFixed(1);
+      const bk = this.banked(m.team), ptxt = `${bk.atLeast ? '≥' : ''}${bk.v.toFixed(1)}`;
+      if (el.pts.textContent !== ptxt) el.pts.textContent = ptxt;
+      const tl = this.truceLine(m.team as TeamId, t);
+      if (el.truce.dataset.v !== tl) { el.truce.dataset.v = tl; el.truce.innerHTML = tl; }
       m.pips.forEach((p, j) => { const cls = `pip k-${p.category}${parts[p.slot] ? ` ${parts[p.slot]}` : ''}`; if (el.pips[j] && el.pips[j].className !== cls) el.pips[j].className = cls; });
       const target = this.st.target[m.team];
       const label = s.rule >= 0 ? m.bot.rules?.[s.rule]?.label ?? this.st.rule[m.team] ?? `Rule ${s.rule + 1}` : 'Idle';
@@ -1056,8 +1214,9 @@ export class BattleView {
     }
     this.el.clock.textContent = fmt(t, true);
     const sd = A.suddenDeath;
-    const sub = sd && t >= sd.start ? 'SUDDEN DEATH' : sd && sd.start - t <= 15 ? `RING CLOSES IN ${Math.ceil(sd.start - t)}` : `LIMIT ${fmt(A.timeLimit ?? this.duration)}`;
-    if (this.el.sub.textContent !== sub) { this.el.sub.textContent = sub; this.el.sub.classList.toggle('hot', !!sd && sd.start - t <= 15); }
+    const cl = this.inCluster(t);
+    const sub = cl ? `SLOW-MO · ${cl.n} KOs IN ${Math.max(1, Math.round(cl.span))} s` : sd && t >= sd.start ? 'SUDDEN DEATH' : sd && sd.start - t <= 15 ? `RING CLOSES IN ${Math.ceil(sd.start - t)}` : `LIMIT ${fmt(A.timeLimit ?? this.duration)}`;
+    if (this.el.sub.textContent !== sub) { this.el.sub.textContent = sub; this.el.sub.classList.toggle('hot', !!cl || (!!sd && sd.start - t <= 15)); }
     const feed = this.feed.filter((x) => x.t <= t && t - x.t < 8).slice(-5).map((x) => `<div>${x.html}</div>`).join('');
     if (this.el.feed.innerHTML !== feed) this.el.feed.innerHTML = feed;
     let co: (typeof this.callouts)[number] | null = null;
@@ -1067,7 +1226,20 @@ export class BattleView {
     this.el.time.textContent = fmt(t);
     if (document.activeElement !== this.el.scrub || this.playing) (this.el.scrub as HTMLInputElement).value = String(t);
     this.el.big.hidden = this.playing || t > 0.05;
+    const ended = t >= this.duration - 0.05;
+    this.el.legend.hidden = ended || t > 7 || (t > 0.05 && !this.playing);
+    this.el.paused.hidden = this.playing || t <= 0.05 || ended;
+    const showWin = ended && !!this.el.winner.innerHTML;
+    if (this.el.winner.hidden === showWin) { this.el.winner.hidden = !showWin; if (!showWin) this.el.winner.classList.remove('dim'); }
+    this.el.callout.hidden ||= showWin;
+    // clock and kill-feed boxes, in canvas pixels, for keeping damage numbers clear of them
+    const box = (e: HTMLElement) => ({ x0: e.offsetLeft - 4, x1: e.offsetLeft + e.offsetWidth + 4, y0: e.offsetTop - 4, y1: e.offsetTop + e.offsetHeight + 4 });
+    const ck = this.el.clock.parentElement as HTMLElement;
+    this.clockRect = { ...box(ck), x0: ck.offsetLeft - ck.offsetWidth / 2 - 4, x1: ck.offsetLeft + ck.offsetWidth / 2 + 4 }; // centred with translateX(-50%)
+    this.feedRect = box(this.el.feed);
   }
+
+  private inCluster(t: number) { return this.clusters.find((c) => t >= c.t0 && t <= c.t1) ?? null; }
 }
 
 function fmt(t: number, tenths = false): string {

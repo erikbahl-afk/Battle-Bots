@@ -63,7 +63,7 @@ export class DealTracker {
         this.deals.push(tr);
         if (betrayer && Number.isFinite(tb)) {
           const victim = betrayer === from ? to : from;
-          this.callouts.push({ t: tb, dur: 4.6, kick: 'BETRAYAL', text: `${betrayer} breaks its pact with ${victim} and forfeits its ${amt} cr bond`, col: '#ff3b30' });
+          this.callouts.push({ t: tb, dur: 4.6, kick: 'PACT BROKEN', text: `${betrayer} breaks its pact with ${victim} and forfeits its ${amt} cr bond`, col: '#ff3b30' });
         } else if (!betrayer) {
           this.callouts.push({ t: tr.tRes, dur: 4, kick: 'PACT KEPT', text: `${from} and ${to} kept the peace: both ${amt} cr bonds go back`, col: '#35d07f' });
         }
@@ -76,8 +76,8 @@ export class DealTracker {
         const ok = rec.outcome ? rec.outcome === 'paid' : !Number.isFinite(tx);
         const tr: Tracked = { rec, series: s, tEnd, tRes: ok ? endT(tEnd) : tx, res: ok ? 'done' : 'failed' };
         this.deals.push(tr);
-        if (!ok && Number.isFinite(tx)) this.callouts.push({ t: tx, dur: 4.4, kick: 'DEAL OFF', text: `${to} hits ${from} despite being paid to spare it: ${from} keeps its ${amt} cr`, col: '#ff7a45' });
-        else if (ok) this.callouts.push({ t: tr.tRes, dur: 4, kick: 'DEAL KEPT', text: `${to} spared ${from}: ${from} owes ${to} ${amt} cr`, col: '#35d07f' });
+        if (!ok && Number.isFinite(tx)) this.callouts.push({ t: tx, dur: 4.4, kick: 'PAYMENT OFF', text: `${to} hits ${from} despite being paid to spare it: ${from} keeps its ${amt} cr`, col: '#ff7a45' });
+        else if (ok) this.callouts.push({ t: tr.tRes, dur: 4, kick: 'PAYMENT EARNED', text: `${to} spared ${from}: ${from} owes ${to} ${amt} cr`, col: '#35d07f' });
       } else if (c.type === 'damage') {
         const s = pairSeries(result, hits, to, c.target, Infinity);
         const total = result.damage?.[to]?.[c.target] ?? 0;
@@ -86,19 +86,19 @@ export class DealTracker {
         if (ok && !Number.isFinite(tx)) tx = dur - 4;
         const tr: Tracked = { rec, series: s, tEnd: Infinity, tRes: ok ? tx : Infinity, res: ok ? 'done' : 'failed', target: c.target, goal: c.min };
         this.deals.push(tr);
-        if (ok) this.callouts.push({ t: tx, dur: 4.4, kick: 'DEAL DONE', text: `${to} has dealt ${c.min} to ${c.target}: ${from} owes ${amt} cr`, col: '#35d07f' });
+        if (ok) this.callouts.push({ t: tx, dur: 4.4, kick: 'PAYMENT EARNED', text: `${to} has dealt ${c.min} to ${c.target}: ${from} owes ${amt} cr`, col: '#35d07f' });
       } else if (c.type === 'kill') {
         const ko = events.find((e): e is Extract<ReplayEvent, { e: 'ko' }> => e.e === 'ko' && e.team === c.target);
         const ok = rec.outcome ? rec.outcome === 'paid' : !!ko && ko.by === to;
         const tr: Tracked = { rec, series: [], tEnd: Infinity, tRes: ko ? ko.t : Infinity, res: ok ? 'done' : 'failed', target: c.target };
         this.deals.push(tr);
-        if (ko && ok) this.callouts.push({ t: ko.t + 0.05, dur: 4.4, kick: 'CONTRACT FULFILLED', text: `${to} finished ${c.target}: ${from} owes ${amt} cr`, col: '#35d07f' });
-        else if (ko) this.callouts.push({ t: ko.t + 0.05, dur: 4.4, kick: 'CONTRACT VOID', text: `${c.target} fell to ${ko.by ?? 'the arena'}, not ${to}: ${from} keeps its ${amt} cr`, col: '#c9d1da' });
+        if (ko && ok) this.callouts.push({ t: ko.t + 0.05, dur: 4.4, kick: 'PAYMENT EARNED', text: `${to} finished ${c.target}: ${from} owes ${amt} cr`, col: '#35d07f' });
+        else if (ko) this.callouts.push({ t: ko.t + 0.05, dur: 4.4, kick: 'PAYMENT VOID', text: `${c.target} fell to ${ko.by ?? 'the arena'}, not ${to}: ${from} keeps its ${amt} cr`, col: '#c9d1da' });
       }
     }
   }
 
-  /** HUD lines for one team at time t. */
+  /** HUD lines for one team at time t. PAYMENT = money escrowed by the league for a condition; PACT = both sides post a bond. */
   lines(team: TeamId, t: number): string {
     const out: string[] = [];
     const tol = this.rules.tolerance;
@@ -108,36 +108,37 @@ export class DealTracker {
       if (team !== from && team !== to) continue;
       const state: State = t >= d.tRes ? d.res : 'live';
       const amt = `${offer.amount} cr`;
-      let txt = '', prog = '', frac = -1, risk = false;
+      let txt = '', words = '', short = '', frac = -1, risk = false;
       if (offer.kind === 'pact') {
         const other = team === from ? to : from;
         const mine = team === from ? d.series : d.series2!;
         const dealt = Math.round(at(mine, Math.min(t, d.tEnd)));
-        txt = `PACT with ${col(other)} · ${amt} bond`;
-        if (state === 'failed') prog = d.betrayer === team ? 'BROKE IT' : 'BETRAYED';
-        else if (state === 'done' || t > d.tEnd) prog = 'kept';
-        else { prog = `hit ${dealt}/${tol}`; frac = dealt / tol; risk = true; }
+        txt = `PACT with ${col(other)} · ${amt} bond held by the league`;
+        if (state === 'failed') { short = d.betrayer === team ? 'BROKE IT' : 'BETRAYED'; words = d.betrayer === team ? `broke the pact: bond forfeited` : `${col(other)} broke the pact`; }
+        else if (state === 'done' || t > d.tEnd) { short = 'kept'; words = 'kept: bonds go back'; }
+        else { short = `${dealt}/${tol}`; words = `has hit ${col(other)} for ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
       } else {
         const c = offer.condition ?? { type: 'spare' as const };
         if (c.type === 'spare') {
           const dealt = Math.round(at(d.series, Math.min(t, d.tEnd)));
-          txt = team === from ? `PAYING ${col(to)} ${amt} to be spared` : `${col(from)} pays ${amt} to be spared`;
-          if (state === 'failed') prog = 'off';
-          else if (state === 'done' || t > d.tEnd) prog = 'kept';
-          else { prog = `hit ${dealt}/${tol}`; frac = dealt / tol; risk = true; }
+          txt = team === from ? `PAYMENT: pays ${col(to)} ${amt} to be spared` : `PAYMENT: ${col(from)} pays ${amt} to be spared`;
+          if (state === 'failed') { short = 'off'; words = `${col(to)} hit ${col(from)}: no payment`; }
+          else if (state === 'done' || t > d.tEnd) { short = 'kept'; words = `${col(to)} kept off: paid`; }
+          else { short = `${dealt}/${tol}`; words = `${col(to)} has hit ${col(from)} for ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
         } else if (c.type === 'damage') {
           const dealt = Math.min(Math.round(at(d.series, t)), c.min);
-          txt = team === to ? `${col(from)} pays ${amt} to hit ${col(c.target)}` : `PAYING ${col(to)} ${amt} to hit ${col(c.target)}`;
-          if (state === 'done') prog = 'done';
-          else { prog = `${dealt}/${c.min}`; frac = dealt / c.min; }
+          txt = team === to ? `PAYMENT: ${col(from)} pays ${amt} to hit ${col(c.target)}` : `PAYMENT: pays ${col(to)} ${amt} to hit ${col(c.target)}`;
+          if (state === 'done') { short = 'done'; words = `${col(to)} dealt the ${c.min}: paid`; }
+          else { short = `${dealt}/${c.min}`; words = `${col(to)} has dealt ${dealt} of ${c.min} to ${col(c.target)}`; frac = dealt / c.min; }
         } else {
-          txt = team === to ? `BOUNTY ${amt} from ${col(from)}: finish ${col(c.target)}` : `BOUNTY on ${col(c.target)} for ${col(to)} · ${amt}`;
-          prog = state === 'done' ? 'done' : state === 'failed' ? 'void' : '';
+          txt = team === to ? `PAYMENT: ${amt} from ${col(from)} to finish ${col(c.target)}` : `PAYMENT: ${amt} to ${col(to)} to finish ${col(c.target)}`;
+          short = state === 'done' ? 'done' : state === 'failed' ? 'void' : '';
+          words = state === 'done' ? `${col(to)} finished ${col(c.target)}: paid` : state === 'failed' ? `${col(c.target)} fell to someone else: no payment` : '';
         }
       }
       const cls = state === 'live' ? (risk && frac >= 0.5 ? 'warn' : '') : state === 'done' ? 'ok' : 'bad';
       const bar = frac >= 0 && state === 'live' ? `<i class="dl-bar"><i style="width:${Math.min(100, frac * 100).toFixed(0)}%"></i></i>` : '';
-      out.push(`<div class="tp-deal ${offer.kind} ${cls}"><span class="dl-t">${txt}</span>${prog ? `<em>${prog}</em>` : ''}${bar}</div>`);
+      out.push(`<div class="tp-deal ${offer.kind} ${cls}"><span class="dl-t">${txt}</span>${short ? `<em class="dl-n">${offer.kind === 'pact' ? 'PACT' : 'PAY'} ${short}</em>` : ''}${words ? `<span class="dl-p">${words}</span>` : ''}${bar}</div>`);
     }
     return out.join('');
   }

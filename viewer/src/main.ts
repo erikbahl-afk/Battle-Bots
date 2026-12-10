@@ -37,18 +37,27 @@ class Player {
         <div class="speed" role="group" aria-label="Speed">${SPEEDS.map((s) => `<button type="button" data-s="${s}">${s}×</button>`).join('')}</div>
         <div class="progress"><div class="progress-scenes"></div><div class="progress-hold"><i></i></div></div>
         <div class="counter"></div>
+        <button class="btn btn-keys" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
       </footer>
+      <aside class="help" hidden role="dialog" aria-label="Keyboard shortcuts"><div class="help-box"><b>KEYBOARD</b><dl>
+        <dt>Space</dt><dd>Autoplay on / off</dd><dt>→</dt><dd>Next (or next draft pick)</dd><dt>←</dt><dd>Previous scene</dd>
+        <dt>Home</dt><dd>First scene</dd><dt>End</dt><dd>Season finale</dd><dt>1 – 4</dt><dd>Speed 0.5× · 1× · 2× · 4×</dd>
+        <dt>L</dt><dd>Running order</dd><dt>?</dt><dd>This list</dd><dt>Esc</dt><dd>Close</dd></dl>
+        <p>In a battle: drag the timeline to scrub; click the arena to drop a zoom.</p><button class="btn btn-help-close" type="button">CLOSE</button></div></aside>
       <aside class="drawer" hidden><div class="drawer-head"><b>RUNNING ORDER</b><button class="btn btn-close" type="button" aria-label="Close">✕</button></div><ol class="drawer-list"></ol></aside>`;
     const q = (s: string) => root.querySelector(s) as HTMLElement;
     this.els = {
       stage: q('.stage'), kick: q('.crumb-kick'), title: q('.crumb-title'), play: q('.btn-play'), prev: q('.btn-prev'), next: q('.btn-next'),
-      list: q('.btn-list'), drawer: q('.drawer'), dlist: q('.drawer-list'), hold: q('.progress-hold i'), dots: q('.progress-scenes'), counter: q('.counter'), speed: q('.speed'), cd: q('.next-cd'),
+      list: q('.btn-list'), drawer: q('.drawer'), dlist: q('.drawer-list'), hold: q('.progress-hold i'), dots: q('.progress-scenes'), counter: q('.counter'), speed: q('.speed'), cd: q('.next-cd'), help: q('.help'),
     };
     this.els.prev.addEventListener('click', () => this.go(this.i - 1));
     this.els.next.addEventListener('click', () => this.next());
     this.els.play.addEventListener('click', () => this.toggle());
     this.els.list.addEventListener('click', () => this.drawer(!!this.els.drawer.hidden));
     q('.btn-close').addEventListener('click', () => this.drawer(false));
+    q('.btn-help-close').addEventListener('click', () => this.help(false));
+    this.els.help.addEventListener('click', (e) => { if (e.target === this.els.help) this.help(false); });
+    q('.btn-keys').addEventListener('click', () => this.help(!!this.els.help.hidden));
     this.els.speed.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button');
       if (b) this.setSpeed(Number(b.dataset.s));
@@ -112,7 +121,7 @@ class Player {
       show: this.show,
       replay: (p) => this.replay(p),
       requestPlay: () => this.setPlaying(true),
-      ended: () => { if (tok === this.token && this.playing) this.endWait = 2.5; },
+      ended: () => { if (tok === this.token && this.playing) this.endWait = 6 * Math.min(this.speed, 2); }, // the winner card stays up ≥ 6 s
     });
     this.view = view;
     stage.appendChild(view.el);
@@ -167,8 +176,15 @@ class Player {
     if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); this.toggle(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); this.next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.i - 1); }
-    else if (e.key === 'Escape') this.drawer(false);
+    else if (e.key === 'Home') { e.preventDefault(); this.go(0); }
+    else if (e.key === 'End') { e.preventDefault(); this.go(this.show.scenes.length - 1); }
+    else if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); this.help(!!this.els.help.hidden); }
+    else if (e.key === 'l' || e.key === 'L') this.drawer(!!this.els.drawer.hidden);
+    else if (e.key >= '1' && e.key <= '4' && e.key.length === 1) this.setSpeed(SPEEDS[+e.key - 1]);
+    else if (e.key === 'Escape') { this.drawer(false); this.help(false); }
   }
+
+  private help(open: boolean) { this.els.help.hidden = !open; }
 
   /** Autoplay countdown to the next scene, on the Next button (wall-clock seconds). */
   private countdown(secs: number | null) {

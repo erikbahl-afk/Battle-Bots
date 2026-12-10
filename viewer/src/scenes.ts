@@ -56,7 +56,7 @@ export function sceneLabel(s: Scene): string {
     case 'battle_intro': return s.arena?.name ?? 'Arena reveal';
     case 'pit': return 'The pit: bots as fielded';
     case 'diplomacy': return 'Intercepted transmissions';
-    case 'battle': return s.title || 'Battle';
+    case 'battle': return (s.title || 'Battle').replace(/^\s*(round|r)\s*\d+\s*[·,.\-–—]?\s*battle\s*\d+\s*[—–:\-·]+\s*/i, '');
     case 'battle_results': return 'Battle results';
     case 'round_results': return `Round ${s.round} standings`;
     case 'season_finale': return 'Season finale';
@@ -176,7 +176,7 @@ function draft(s: Extract<Scene, { type: 'draft' }>, show: Show): SceneView {
         <header><span class="pick-no">${p.order}</span>${flagSvg(t.id)}<b>${esc(t.id)}</b><i class="pick-arrow">signs</i>${p.bonus ? `<span class="sweet">+${cr(p.bonus)}</span>` : ''}</header>
         <h3>${esc(sp.name)}</h3>
         <p class="tagline">${esc(sponsorTagline(sp))}</p>
-        <div class="perks"><div class="perk part">${partGlyphSvg(sp.part, lookup)}<span><small>FREE PART</small>${esc(partName(show, sp.part))}</span></div><div class="perk off"><b>−${Math.round(sp.discount * 100)}%</b><span>on ${esc(sp.familyLabel)} <small>ALL SEASON</small></span></div></div>
+        <div class="perks"><div class="perk part">${partGlyphSvg(sp.part, lookup)}<span><small>FREE PART</small>${esc(partName(show, sp.part))}</span></div><div class="perk off"><b>−${Math.round(sp.discount * 100)}%</b><span>on ${esc(sp.familyLabel)} <small>ALL SEASON</small></span></div>${sp.clause ? `<div class="perk clause"><b>+${esc(cr(sp.clause.bonus))}</b><span><small>BONUS EACH BATTLE TO</small>${esc(sp.clause.desc)}</span></div>` : ''}</div>
         ${p.comment ? `<blockquote class="pick-q">“${esc(p.comment)}”</blockquote>` : ''}
       </div>
     </article>`;
@@ -242,13 +242,24 @@ function roundIntro(s: Extract<Scene, { type: 'round_intro' }>, show: Show): Sce
 function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneView {
   const root = el('section', 'scene sc-workshop');
   const bc = show.basecamp ?? {};
+  // the "standard kit": parts most teams bought this round, shown once instead of on every card
+  const buyers = new Map<string, Set<TeamId>>();
+  for (const c of s.cards) for (const b of c.bought) { if (!buyers.has(b.id)) buyers.set(b.id, new Set()); buyers.get(b.id)!.add(c.team); }
+  const need = Math.max(3, Math.ceil(s.cards.length / 2));
+  const standard = new Set([...buyers].filter(([, ts]) => ts.size >= need).map(([id]) => id));
+  const kitRow = standard.size ? `<div class="kit rv" style="--d:.15s"><span class="kit-lbl">STANDARD KIT</span><span class="kit-sub">what most teams bought</span><ul>${[...standard].map((id) => `<li><b>${esc(partName(show, id))}</b><span>${buyers.get(id)!.size} teams</span></li>`).join('')}</ul></div>` : '';
   const card = (c: WorkshopCard, i: number) => {
     const t = team(c.team);
     const spent = c.fundsBefore - c.fundsAfter;
     const sp = sponsorOf(show, c.team);
     const via: Record<string, string> = { shop: 'SHOP', offer: 'PRIVATE OFFER', auction: 'AUCTION' };
+    const own = c.bought.filter((b) => !standard.has(b.id)), kit = c.bought.filter((b) => standard.has(b.id));
+    // rarer buys first: what only this team bought leads
+    own.sort((a, b) => (buyers.get(a.id)?.size ?? 0) - (buyers.get(b.id)?.size ?? 0) || b.price - a.price);
+    const kitLine = kit.length ? `<li class="kit-line"><span class="nm">+ standard kit · ${kit.length} item${kit.length > 1 ? 's' : ''}</span><span class="pr">${cr(kit.reduce((a, b) => a + b.price, 0))}</span></li>` : '';
+    const lesson = (c as { lesson?: string }).lesson?.trim();
     const bought = c.bought.length
-      ? `<ul class="buys">${c.bought.map((b) => `<li class="via-${b.via}"><span class="nm">${esc(b.name)}${sp && b.via !== 'auction' && familyOf(b.id) === sp.family ? ` <i class="tag spons-off" title="Sponsor discount (${esc(sp.name)}): shop and private offers, not auctions">−${Math.round(sp.discount * 100)}% SPONSOR</i>` : ''}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}</ul>`
+      ? `<ul class="buys">${own.map((b) => `<li class="${(buyers.get(b.id)?.size ?? 0) === 1 ? 'only ' : ''} class="via-${b.via}"><span class="nm">${esc(b.name)}${sp && b.via !== 'auction' && familyOf(b.id) === sp.family ? ` <i class="tag spons-off" title="Sponsor discount (${esc(sp.name)}): shop and private offers, not auctions">−${Math.round(sp.discount * 100)}% SPONSOR</i>` : ''}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}${kitLine}</ul>`
       : '<p class="note">Bought nothing.</p>';
     const sold = c.sold.length ? `<div class="sub-h">Sold</div><ul class="buys sold">${c.sold.map((b) => `<li><span class="nm">${esc(b.name)}</span><span class="pr">+${cr(b.price)}</span></li>`).join('')}</ul>` : '';
     const ups = c.upgrades.length ? `<div class="sub-h">Base camp upgrades</div><ul class="buys ups">${c.upgrades.map((u) => `<li><span class="nm">${esc(u.name)} → level ${u.level}</span><span class="pr">${cr(u.price)}</span></li>`).join('')}</ul>` : '';
@@ -256,6 +267,7 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
     const nInv = Object.values(c.inventory ?? {}).reduce((a, b) => a + b, 0);
     return `<article class="camp-card rv" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.18).toFixed(2)}s">
       <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span>${esc(t.country)}${sp ? '' : ' base camp'}</span>${sponsorTag(show, c.team)}</header>
+      ${lesson ? `<p class="lesson"><b>WHAT WE LEARNED</b>${esc(lesson)}</p>` : ''}
       ${leadQuote(c.statement)}
       <div class="funds"><span>${cr(c.fundsBefore)}</span><i class="arrow">→</i><b>${cr(c.fundsAfter)}</b><em class="${spent >= 0 ? 'neg' : 'pos'}">${spent >= 0 ? '−' : '+'}${cr(Math.abs(spent))}</em></div>
       <div class="fundbar"><i style="width:${pct(c.fundsBefore ? c.fundsAfter / Math.max(c.fundsBefore, c.fundsAfter) : 0)}"></i></div>
@@ -282,8 +294,9 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
   };
   const picked = s.venuePickedBy ? `<span class="picked">picked by ${chip(s.venuePickedBy)}</span>` : '';
   root.innerHTML = `${head(`ROUND ${s.round} · WORKSHOP`, 'Base camps', '')}
-    <div class="ws-top">${venueCard(s.venue, picked)}${auctionHouse()}</div>
-    <div class="camps">${s.cards.map(card).join('')}</div>`;
+    ${kitRow}
+    <div class="camps">${s.cards.map(card).join('')}</div>
+    <div class="ws-top">${venueCard(s.venue, picked)}${auctionHouse()}</div>`;
   return { el: root, extraHold: 3 };
 }
 
@@ -371,6 +384,18 @@ const leadQuote = (text: string | undefined, cls = '') => {
 function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): SceneView {
   const root = el('section', 'scene sc-pit');
   const lookup = partsLookup(show);
+  // this battle's plans come in the diplomacy scene that follows; compare each with the team's previous plan
+  const dipIdx = show.scenes.findIndex((x) => x.type === 'diplomacy' && x.round === s.round && x.battle === s.battle);
+  const dip = dipIdx >= 0 ? (show.scenes[dipIdx] as Extract<Scene, { type: 'diplomacy' }>) : undefined;
+  const planLine = (t: TeamId) => {
+    const p = dip?.plans?.find((q) => q.team === t);
+    if (!p) return '';
+    const df = planDiff(p, previousPlan(show, dipIdx, t));
+    if (df.first) return '';
+    const n = df.added.size + df.changed.size + df.dropped.length;
+    return `<p class="pit-plan${n ? ' has' : ''}"><b>PLAN</b>${n ? `${[df.added.size ? `<i class="df df-new">NEW</i>${df.added.size}` : '', df.changed.size ? `<i class="df df-chg">CHANGED</i>${df.changed.size}` : '', df.dropped.length ? `<i class="df df-drop2">DROPPED</i>${df.dropped.length}` : ''].filter(Boolean).join(' ')} rule${n === 1 ? '' : 's'}` : 'same rules as last battle'}</p>`;
+  };
+  let changed = 0, lessons = 0;
   const card = (c: PitCard, i: number) => {
     const t = team(c.team);
     const prev = previousBuild(show, idx, c.team);
@@ -390,7 +415,7 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     const condRows = damaged.length
       ? `<ul class="cond">${damaged.slice(0, NCOND).map(({ k, b0, a0 }) => `<li><span class="nm">${esc(slotName(c, show, k))}</span><span class="cbar"><i class="b" style="width:${pct(b0)}"></i><i class="a" style="left:${pct(b0)};width:${pct(Math.max(0, a0 - b0))}"></i></span><em class="${a0 < 0.4 ? 'bad' : a0 < 0.75 ? 'mid' : ''}">${pct(a0)}</em></li>`).join('')}${damaged.length > NCOND ? `<li class="more">+${damaged.length - NCOND} more worn part${damaged.length - NCOND > 1 ? 's' : ''}</li>` : ''}</ul>`
       : `<p class="note ok">${debut ? 'Fresh off the bench.' : fixedPts ? 'Fully repaired.' : 'No damage carried in.'}</p>`;
-    const repairs = fixedPts ? `<span class="rep" title="pit points spent on repairs">+${fixedPts} fixed</span>` : '';
+    const repairs = fixedPts ? `<span class="rep" title="Pit points spent on repairs">${fixedPts} repair pts spent</span>` : '';
     const adds = chips.filter((x) => x.cls === 'add'), rems = chips.filter((x) => x.cls === 'rem'), mods = chips.filter((x) => x.cls === 'mod');
     const NCH = 3;
     const chg = debut
@@ -402,20 +427,25 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     // the lineage goes under whichever column is likely shorter: the info column when there is no change list
     const linLeft = !debut && chips.length > 0;
     const lin = lineageStrip(show, idx, c.team, t.color, linLeft ? 4 : 3);
-    const qLong = (c.statement ?? '').length > 105;
-    return `<article class="pit-card rv${fresh.size ? ' evolved' : ''}${qLong ? ' q-long' : ''}" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.2).toFixed(2)}s">
+    const lesson = (c as { lesson?: string }).lesson?.trim();
+    const qLong = (c.statement ?? '').length > 105 || (!!lesson && (c.statement ?? '').length > 62);
+    if (debut || chips.length || fresh.size) changed++;
+    if (lesson) lessons++;
+    return `<article class="pit-card rv${fresh.size ? ' evolved' : ''}${qLong ? ' q-long' : ''}${lesson ? ' has-lesson' : ''}" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.2).toFixed(2)}s">
       <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span class="bot${c.build.name.length > 24 ? ' xl' : c.build.name.length > 17 ? ' long' : ''}">${esc(c.build.name)}</span></header>
+      ${lesson ? `<p class="lesson"><b>WHAT WE LEARNED</b>${esc(lesson)}</p>` : ''}
       ${leadQuote(c.statement)}
       <div class="pit-body">
         <div class="pit-left"><div class="pit-bp">${blueprintSvg(c.build, { fresh, cond: c.after, color: t.color, parts: lookup, labels: true })}${sponsorTag(show, c.team, 'bp-spons')}${badge}</div>${kstats}${linLeft ? lin : ''}</div>
-        <div class="pit-info">${chg}<div class="sub-h">Wear ${repairs}</div>${condRows}${linLeft ? '' : lin}</div>
+        <div class="pit-info">${chg}${planLine(c.team)}<div class="sub-h" title="Condition of parts after repairs">Wear ${repairs}</div>${condRows}${linLeft ? '' : lin}</div>
       </div>
     </article>`;
   };
   // no scene header: the top bar already names the scene, and six cards must fit one 720p screen
   root.innerHTML = `<div class="pits">${s.cards.map(card).join('')}</div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => fitBlueprintLabels(root)));
-  return { el: root, extraHold: 4 };
+  // dwell follows content: a quiet pit (nothing changed) is short, a busy one with lessons longer
+  return { el: root, hold: clamp(9 + changed * 2.5 + lessons * 2, 10, 28) };
 }
 
 // ───────── diplomacy ─────────
@@ -425,8 +455,42 @@ const STANCE: Record<DiploReaction['stance'], [string, string]> = {
   reject: ['REJECTS', 'no'],
   deceive: ['PLANS TO DECEIVE', 'lie'],
 };
-function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>): SceneView {
+/** The team's plan from its previous battle (for NEW / CHANGED / DROPPED tags). */
+export function previousPlan(show: Show, idx: number, t: TeamId): PlanCard | undefined {
+  for (let j = idx - 1; j >= 0; j--) {
+    const x = show.scenes[j];
+    if (x.type === 'diplomacy') { const p = x.plans?.find((q) => q.team === t); if (p) return p; }
+  }
+  return undefined;
+}
+export interface PlanDiff { added: Set<string>; changed: Set<string>; dropped: string[]; first: boolean }
+export function planDiff(cur: PlanCard, prev: PlanCard | undefined): PlanDiff {
+  const d: PlanDiff = { added: new Set(), changed: new Set(), dropped: [], first: !prev };
+  if (!prev) return d;
+  const old = new Map(prev.rules.map((r) => [r.label, r]));
+  for (const r of cur.rules) {
+    const o = old.get(r.label);
+    if (!o) d.added.add(r.label); else if (o.if !== r.if || o.move !== r.move) d.changed.add(r.label);
+  }
+  const now = new Set(cur.rules.map((r) => r.label));
+  d.dropped = prev.rules.filter((r) => !now.has(r.label)).map((r) => r.label);
+  return d;
+}
+export function planDiffSummary(d: PlanDiff): string {
+  if (d.first) return '';
+  const bits = [d.added.size ? `${d.added.size} new` : '', d.changed.size ? `${d.changed.size} changed` : '', d.dropped.length ? `${d.dropped.length} dropped` : ''].filter(Boolean);
+  return bits.length ? bits.join(' · ') : 'same plan as last battle';
+}
+
+function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>, show: Show, idx: number): SceneView {
   const root = el('section', 'scene sc-diplo');
+  const planOf = (t: TeamId) => s.plans?.find((p) => p.team === t);
+  const truceTruth = (a: TeamId, b: TeamId) => {
+    if (!s.plans?.length) return '';
+    const ab = !!planOf(a)?.truces?.includes(b), ba = !!planOf(b)?.truces?.includes(a);
+    const txt = ab && ba ? `${esc(a)} ⇄ ${esc(b)} mutual truce` : ab ? `${esc(a)} → ${esc(b)} one-way truce` : ba ? `${esc(b)} → ${esc(a)} one-way truce` : 'no truce in either plan';
+    return `<span class="tx-plan${ab || ba ? ' on' : ''}" title="What the battle plans actually say">PLANS: ${txt}</span>`;
+  };
   const used = new Set<DiploReaction>();
   const dealFor = (m: DiploMessage): DealRecord | undefined => s.deals.find((d) => d.from === m.from && d.to === m.to);
   const reactFor = (m: DiploMessage) => {
@@ -444,7 +508,8 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>): SceneView {
     return `<article class="tx rv" style="--d:${t0.toFixed(2)}s;--tc:${esc(tcolor(m.from))};--tc2:${esc(tcolor(m.to))}">
       <header><span class="tx-lbl">TRANSMISSION</span>${chip(m.from)}<i class="tx-arrow">▶</i>${chip(m.to)}</header>
       <p class="tx-text">“${esc(m.text)}”</p>
-      ${m.deal ? `<div class="tx-deal ${m.deal.kind}"><i class="tag">${m.deal.kind === 'pact' ? 'PACT' : 'PAYMENT'}</i><span>${esc(dealWords(m.from, m.to, m.deal))}</span>${status}</div>` : ''}
+      ${m.deal ? `<div class="tx-deal ${m.deal.kind}"><i class="tag">${m.deal.kind === 'pact' ? 'PACT' : 'PAYMENT'}</i><span>${esc(dealWords(m.from, m.to, m.deal))}</span>${status}</div>` : `<div class="tx-promise"><i class="tag">PROMISE</i><span>words only, nothing enforces it</span>${truceTruth(m.from, m.to)}</div>`}
+      ${m.deal ? `<div class="tx-truth">${truceTruth(m.from, m.to)}</div>` : ''}
       ${r ? reaction(r, t0 + 0.4) : ''}
     </article>`;
   };
@@ -457,15 +522,20 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>): SceneView {
   const looseHtml = loose.length ? section('Other private thoughts', `<div class="rx-list">${loose.map((r) => reaction(r, (d += 0.4))).join('')}</div>`) : '';
   const NRULES = 3;
   const plan = (p: PlanCard, i: number) => {
-    const rule = (r: PlanCard['rules'][number], j: number, full: boolean) => `<li class="${j >= NRULES ? 'extra' : ''}" title="${esc(r.if)}"><b>${esc(r.label)}</b><span>${esc(r.move)}</span>${full ? `<code>${esc(r.if)}</code>` : ''}</li>`;
+    const df = planDiff(p, previousPlan(show, idx, p.team));
+    const tag = (lbl: string) => (df.added.has(lbl) ? '<i class="df df-new">NEW</i>' : df.changed.has(lbl) ? '<i class="df df-chg">CHANGED</i>' : '');
+    const rule = (r: PlanCard['rules'][number], j: number, full: boolean) => `<li class="${j >= NRULES ? 'extra' : ''}" title="${esc(r.if)}"><b>${tag(r.label)}${esc(r.label)}</b><span>${esc(r.move)}</span>${full ? `<code>${esc(r.if)}</code>` : ''}</li>`;
     const more = p.rules.length - NRULES;
+    const sum = planDiffSummary(df);
+    const truce = (x: TeamId) => { const mutual = !!planOf(x)?.truces?.includes(p.team); return `<span class="truce${mutual ? ' mutual' : ''}" title="${mutual ? 'Both plans refuse to attack each other' : `This plan refuses to attack ${esc(x)}; ${esc(x)}'s plan makes no such promise`}">${mutual ? '⇄' : '→'} TRUCE ${esc(x)}</span>`; };
     return `<article class="plan rv" style="--tc:${esc(tcolor(p.team))};--d:${(1 + i * 0.12).toFixed(2)}s">
-      <header>${chip(p.team)}<b>${esc(p.tacticsName)}</b>${p.truces?.length ? p.truces.map((x) => `<span class="truce">TRUCE ${esc(x)}</span>`).join('') : ''}${(() => { const lbl = more > 0 ? `+${more} more` : 'details'; return `<button type="button" class="plan-more" data-lbl="${lbl}">${lbl}</button>`; })()}</header>
+      <header>${chip(p.team)}<b>${esc(p.tacticsName)}</b>${p.truces?.length ? p.truces.map(truce).join('') : ''}${(() => { const lbl = more > 0 ? `+${more} more` : 'details'; return `<button type="button" class="plan-more" data-lbl="${lbl}">${lbl}</button>`; })()}</header>
+      ${sum ? `<p class="plan-diff${df.added.size || df.changed.size || df.dropped.length ? ' has' : ''}">${df.added.size + df.dropped.length > p.rules.length * 0.6 ? 'REWRITTEN · ' : ''}${esc(planDiffSummary({ ...df, dropped: [] }) === 'same plan as last battle' && df.dropped.length ? '' : planDiffSummary({ ...df, dropped: [] }))}${df.dropped.length ? ` <span class="df-drop">${df.added.size || df.changed.size ? '· ' : ''}dropped ${df.dropped.slice(0, 2).map(esc).join(', ')}${df.dropped.length > 2 ? ` +${df.dropped.length - 2}` : ''}</span>` : ''}</p>` : ''}
       <ol class="short">${p.rules.slice(0, NRULES).map((r, j) => rule(r, j, false)).join('')}</ol>
       <ol class="full" hidden>${p.rules.map((r, j) => rule(r, j, true)).join('')}</ol>
     </article>`;
   };
-  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">R${s.round} · BATTLE ${s.battle} · DIPLOMACY</span><h1>Intercepted transmissions</h1><p class="sc-sub">Ten words each; deals escrowed by the league; under each, the recipient's private verdict.</p></header>
+  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">R${s.round} · BATTLE ${s.battle} · DIPLOMACY</span><h1>Intercepted transmissions</h1><p class="sc-sub"><b>PROMISE</b> = words only · <b>TRUCE</b> = a battle plan refuses to attack (→ one-way, ⇄ mutual) · <b>PAYMENT</b> / <b>PACT</b> = money held by the league until the battle settles it.</p></header>
     <div class="dip-grid">
       <div class="dip-tx">${msgs ? `<div class="txs">${msgs}</div>` : '<p class="note">Radio silence: nobody sent a message before this battle.</p>'}${looseHtml}</div>
       ${s.plans?.length ? `<div class="dip-plans"><h2 class="blk-h">Battle plans <small>first true rule wins · click a plan for all rules</small></h2><div class="plans">${s.plans.map(plan).join('')}</div></div>` : ''}
@@ -480,7 +550,8 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>): SceneView {
     if (btn) btn.textContent = open ? 'show less' : btn.dataset.lbl ?? '';
   });
   // Dwell scales with what there is to read: transmissions, deals and private reactions (the plans are skimmed).
-  const hold = clamp(6 + s.messages.length * 4.5 + s.deals.length * 2 + s.reactions.length * 2.5, 10, 60);
+  // Target: pit + diplomacy under ~70 s per battle at 1×, unless there are many deals.
+  const hold = clamp(6 + s.messages.length * 3.5 + s.deals.length * 2.5 + s.reactions.length * 1.5, 10, 45 + s.deals.length * 3);
   return { el: root, hold: Math.max(hold, d + 4) };
 }
 
@@ -528,7 +599,88 @@ function dealsFor(show: Show, round: number, battle: number): DealRecord[] {
   const settled = new Map((res?.deals ?? []).map((d) => [d.id, d]));
   return (dip?.deals ?? []).filter((d) => d.status === 'accepted').map((d) => settled.get(d.id) ?? d);
 }
-function battleScene(s: Extract<Scene, { type: 'battle' }>, ctx: SceneCtx): SceneView {
+/** Standings as they stood before scene idx (latest scene that carries them). */
+function standingsBefore(show: Show, idx: number): StandingRow[] | undefined {
+  for (let j = idx - 1; j >= 0; j--) {
+    const x = show.scenes[j];
+    if ((x.type === 'battle_results' || x.type === 'round_intro' || x.type === 'round_results' || x.type === 'season_intro') && 'standings' in x && x.standings?.length) return x.standings;
+  }
+  return undefined;
+}
+/** Bounty targets for a battle: the standings leader(s) and runner(s)-up, once anybody has scored. */
+function bountyTargets(rows: StandingRow[] | undefined): { team: TeamId; label: string }[] {
+  if (!rows?.length || rows.every((r) => r.score === 0)) return [];
+  return rows.filter((r) => r.rank <= 2).map((r) => ({ team: r.team, label: r.rank === 1 ? 'led the season' : 'was second in the season' }));
+}
+function multiplierFor(show: Show, round: number): number {
+  const ri = show.scenes.find((x): x is Extract<Scene, { type: 'round_intro' }> => x.type === 'round_intro' && x.round === round);
+  return ri?.multiplier ?? 1;
+}
+const country = (t: TeamId) => team(t).country;
+const fmtP = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
+const nWord = (n: number) => ['no', 'one', 'two', 'three', 'four', 'five', 'six'][n] ?? String(n);
+
+/** One plain sentence: who won the battle and what decided it, from the numbers. */
+export function battleWhy(r: BattleResult): string {
+  const W = r.placements[0], second = r.placements[1];
+  if (!W) return '';
+  const el2 = r.eliminations.find((e) => e.team === second);
+  const survivors = r.eliminations.filter((e) => e.cause === 'survived').length;
+  let how: string;
+  if (survivors > 1) how = `outlasted the field and led on hull when the clock ran out`;
+  else if (el2 && el2.by === W) how = `finished ${country(second)} at ${fmtClock(el2.t)}`;
+  else if (el2) how = `was the last bot standing after ${country(second)} ${el2.cause === 'pit' ? 'fell in the pit' : el2.cause === 'countout' ? 'was counted out' : el2.cause === 'sudden_death' ? 'was caught by the ring' : 'went down'} at ${fmtClock(el2.t)}`;
+  else how = 'was the last bot standing';
+  const p = r.points[W];
+  const kos = r.eliminations.filter((e) => e.by === W && e.cause !== 'survived').length;
+  const parts: string[] = [];
+  if (p) {
+    if (p.placement) parts.push(`${fmtP(p.placement)} for 1st place`);
+    if (p.kills) parts.push(`${fmtP(p.kills)} for ${nWord(kos)} knockout${kos === 1 ? '' : 's'}`);
+    if (p.bounty) parts.push(`${fmtP(p.bounty)} bounty`);
+    if (p.damage >= 1) parts.push(`${fmtP(p.damage)} for damage`);
+  }
+  let out = `${country(W)} won: it ${how}${p ? `, and took ${fmtP(p.total)} points (${parts.join(', ')})` : ''}.`;
+  const top = [...r.placements].sort((a, b) => (r.points[b]?.total ?? 0) - (r.points[a]?.total ?? 0))[0];
+  if (top && top !== W && (r.points[top]?.total ?? 0) > (p?.total ?? 0)) {
+    const q = r.points[top]!;
+    const big = (['kills', 'damage', 'bounty', 'placement'] as const).reduce((a, b) => (q[b] > q[a] ? b : a));
+    out += ` ${country(top)} scored more (${fmtP(q.total)}), mostly from ${big === 'kills' ? 'knockouts' : big === 'damage' ? 'damage dealt' : big === 'bounty' ? 'the bounty' : 'placement'}.`;
+  }
+  return out;
+}
+
+/** One plain sentence on what won the season. */
+function finaleWhy(s: Extract<Scene, { type: 'season_finale' }>, show: Show): string {
+  const [c, r2] = s.standings;
+  if (!c || !r2) return '';
+  const margin = c.score - r2.score;
+  const results = show.scenes.filter((x): x is Extract<Scene, { type: 'battle_results' }> => x.type === 'battle_results');
+  const lastI = results.length - 1;
+  const where = (i: number) => (i === lastI ? 'in the last battle' : `in Round ${results[i].round} · Battle ${results[i].battle}`);
+  const lead = `${country(c.team)} took the title by ${fmtP(margin)} point${Math.abs(margin - 1) < 0.05 ? '' : 's'}`;
+  if (margin <= 0.05) return `${country(c.team)} and ${country(r2.team)} finished level; ${country(c.team)} won the tie-break.`;
+  // a bounty worth more than the margin is the cleanest story; latest first
+  for (let i = lastI; i >= 0; i--) {
+    const res = results[i].result, p = res.points[c.team];
+    if (!p || p.bounty <= margin) continue;
+    const victims = res.eliminations.filter((e) => e.by === c.team && e.cause !== 'survived').map((e) => e.team);
+    const before = bountyTargets(standingsBefore(show, show.scenes.indexOf(results[i])));
+    const v = victims.find((t) => before.some((b) => b.team === t));
+    const role = v ? (before.find((b) => b.team === v)!.label === 'led the season' ? 'the leader' : 'the runner-up') : '';
+    return `${lead}, and finishing ${v ? `${role} ${country(v)}` : 'a front-runner'} for the bounty ${where(i)} was worth more than that.`;
+  }
+  // otherwise the battle with the biggest swing between the top two
+  let best = -1, bestD = -Infinity;
+  results.forEach((x, i) => { const d = (x.result.points[c.team]?.total ?? 0) - (x.result.points[r2.team]?.total ?? 0); if (d > bestD) { bestD = d; best = i; } });
+  if (best >= 0 && bestD > margin) {
+    const x = results[best], won = x.result.placements[0] === c.team;
+    return `${lead}; the swing came ${where(best)}, where ${won ? 'winning' : 'finishing ahead of ' + country(r2.team)} gave ${country(c.team)} ${fmtP(bestD)} more than ${country(r2.team)}.`;
+  }
+  return `${lead}, built on ${c.wins} win${c.wins === 1 ? '' : 's'} and ${c.kills} knockout${c.kills === 1 ? '' : 's'} against ${country(r2.team)}'s ${r2.wins} and ${r2.kills}.`;
+}
+
+function battleScene(s: Extract<Scene, { type: 'battle' }>, ctx: SceneCtx, idx: number): SceneView {
   const root = el('section', 'scene scene-battle', '<div class="loading">Loading replay…</div>');
   let view: BattleView | null = null;
   let playing = false;
@@ -539,7 +691,13 @@ function battleScene(s: Extract<Scene, { type: 'battle' }>, ctx: SceneCtx): Scen
       if (dead) return;
       root.innerHTML = '';
       const venue = venueByKey(rep.arena?.theme);
-      view = new BattleView(root, rep, { palette: venue ?? null, onEnd: () => ctx.ended(), onPlayRequest: () => ctx.requestPlay(), deals: dealsFor(ctx.show, s.round, s.battle), dealRules: dealRulesOf(ctx.show) });
+      const dip = ctx.show.scenes.find((x): x is Extract<Scene, { type: 'diplomacy' }> => x.type === 'diplomacy' && x.round === s.round && x.battle === s.battle);
+      const truces = (dip?.plans ?? []).flatMap((p) => (p.truces ?? []).map((b) => ({ a: p.team, b })));
+      // "Play battle" plays this battle only (no onPlayRequest): show-wide autoplay stays as the viewer left it
+      view = new BattleView(root, rep, {
+        palette: venue ?? null, onEnd: () => ctx.ended(), deals: dealsFor(ctx.show, s.round, s.battle), dealRules: dealRulesOf(ctx.show),
+        truces, bounty: bountyTargets(standingsBefore(ctx.show, idx)), why: rep.result ? battleWhy(rep.result) : undefined,
+      });
       view.setSpeed(speed);
       if (playing) view.play();
     },
@@ -567,7 +725,8 @@ function settlement(d: DealRecord, i: number, base: number): string {
   const oc = d.outcome ?? d.status;
   const lbl: Record<string, string> = { paid: 'PAID', refunded: 'REFUNDED', honored: 'HONOURED', broken: 'BROKEN', declined: 'DECLINED', void: 'VOID', accepted: 'PENDING' };
   const money = d.transfer ? `<span class="xfer">${chip(d.transfer.from)}<i>${cr(d.transfer.amount)} ▶</i>${chip(d.transfer.to)}</span>` : '<span class="xfer none">no money moved</span>';
-  return `<li class="deal oc-${oc} ${rv(i, 0.3, base)}"><b class="stamp">${lbl[oc] ?? oc.toUpperCase()}</b><div><span class="dw">${esc(dealWords(d.from, d.to, d.offer))}</span>${d.note ? `<em>${esc(d.note)}</em>` : ''}</div>${d.status === 'accepted' ? money : ''}</li>`;
+  const fineHtml = d.fine ? `<span class="fine">LEAGUE FINE: ${d.brokenBy ? `${esc(d.brokenBy)} pays ` : ''}${cr(d.fine)} of its bond to the league</span>` : '';
+  return `<li class="deal oc-${oc} ${rv(i, 0.3, base)}"><b class="stamp">${lbl[oc] ?? oc.toUpperCase()}</b><div><span class="dw">${esc(dealWords(d.from, d.to, d.offer))}</span>${d.note ? `<em>${esc(d.note)}</em>` : ''}${fineHtml}</div>${d.status === 'accepted' ? money : ''}</li>`;
 }
 
 function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show, idx: number): SceneView {
@@ -584,18 +743,31 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
   const maxDmg = Math.max(1, ...order.flatMap((a) => order.map((b) => r.damage?.[a]?.[b] ?? 0)));
   const matrix = `<table class="tbl matrix"><thead><tr><th class="corner">dealt ▶<br>▼ by</th>${order.map((t) => `<th style="--tc:${esc(tcolor(t))}">${esc(t)}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${order.map((a) => `<tr><th style="--tc:${esc(tcolor(a))}">${esc(a)}</th>${order.map((b) => { const v = a === b ? 0 : r.damage?.[a]?.[b] ?? 0; return `<td class="${a === b ? 'self' : ''}" style="--k:${(v / maxDmg).toFixed(3)}">${v >= 0.5 ? Math.round(v) : ''}</td>`; }).join('')}<td class="r b">${Math.round(r.stats?.[a]?.damageDealt ?? 0)}</td></tr>`).join('')}</tbody></table>`;
   const awards = s.awards?.length ? `<div class="awards">${s.awards.map((a, i) => `<div class="award rv" style="--tc:${esc(tcolor(a.team))};--d:${(2 + i * 0.25).toFixed(2)}s"><span>${esc(a.title)}</span>${chip(a.team)}<em>${esc(a.text)}</em></div>`).join('')}</div>` : '';
-  const deals = s.deals?.length ? section('Deal settlements', `<ul class="deals">${s.deals.map((d, i) => settlement(d, i, 2.5)).join('')}</ul>`) : '';
-  const pactLbl: Record<string, string> = { honored: 'HONOURED', betrayed: 'BETRAYED', expired: 'EXPIRED', exploited: 'EXPLOITED' };
-  const pacts = r.pacts?.length ? section('Truce ledger', `<ul class="pacts">${r.pacts.map((p) => `<li class="pc-${p.outcome}">${chip(p.a)}<i>${p.kind === 'mutual' ? '⟷' : '▶'}</i>${chip(p.b)}<b class="stamp">${pactLbl[p.outcome] ?? p.outcome}</b><span>${p.kind === 'mutual' ? 'mutual truce' : 'one-sided truce'}${p.by ? ` · ${esc(p.by)} struck first` : ''}${p.t !== undefined ? ` at ${fmtClock(p.t)}` : ''}</span></li>`).join('')}</ul>`) : '';
+  const deals = s.deals?.length ? section('Payments & pacts (league escrow)', `<ul class="deals">${s.deals.map((d, i) => settlement(d, i, 2.5)).join('')}</ul>`) : '';
+  const pactLbl: Record<string, string> = { honored: 'KEPT', betrayed: 'BROKEN', expired: 'ENDED', exploited: 'EXPLOITED' };
+  const truceWords = (p: NonNullable<BattleResult['pacts']>[number]) => {
+    const at = p.t !== undefined ? ` at ${fmtClock(p.t)}` : '';
+    if (p.outcome === 'betrayed') return `${esc(p.by ?? p.a)} hit ${esc(p.by === p.b ? p.a : p.b)}${at}: truce broken`;
+    if (p.outcome === 'exploited') return `${esc(p.b)} hit ${esc(p.a)}, who had promised not to attack${at}`;
+    if (p.outcome === 'expired') return `a plan's own condition ended it${at}`;
+    return 'neither side attacked while it lasted';
+  };
+  const pacts = r.pacts?.length ? section('Truces (battle plans)', `<p class="vocab">TRUCE = a bot's plan refuses to attack another; nothing but the plan enforces it.</p><ul class="pacts">${r.pacts.map((p) => `<li class="pc-${p.outcome}">${chip(p.a)}<i>${p.kind === 'mutual' ? '⇄' : '→'}</i>${chip(p.b)}<b class="stamp">${pactLbl[p.outcome] ?? p.outcome}</b><span>${p.kind === 'mutual' ? 'mutual truce' : 'one-way truce'} · ${truceWords(p)}</span></li>`).join('')}</ul>`) : '';
   const prev = [...show.scenes.slice(0, idx)].reverse().find((x): x is Extract<Scene, { type: 'battle_results' | 'round_intro' | 'round_results' }> => x.type === 'battle_results' || x.type === 'round_intro' || x.type === 'round_results');
   // Commentary (an external commentator writes 2–4 lines) gets a booth strip right under the headline; long text clamps.
   const commLines = (s.commentary ?? []).map((c) => c.trim()).filter(Boolean);
   const commLong = commLines.join(' ').length > 330 || commLines.length > 4;
   const booth = commLines.length ? `<div class="booth rv${commLong ? ' clamp' : ''}" style="--d:.5s"><span class="booth-lbl">FROM THE BOOTH</span><div class="booth-txt">${commLines.map((c) => `<p>${esc(c)}</p>`).join('')}</div>${commLong ? '<button type="button" class="booth-more">read all</button>' : ''}</div>` : '';
-  root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle} · RESULTS`, `${team(teams[0]).country} wins`, `${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)} of fighting`)}
-    ${booth}
+  const mult = multiplierFor(show, s.round);
+  const legend = `<p class="pts-legend"><b>Place</b> finishing position · <b>KOs</b> finishing blows · <b>Damage</b> share of a pool by damage dealt · <b>Bounty</b> for finishing the season leader or runner-up${mult !== 1 ? ` · <b class="mult">×${mult.toFixed(2).replace(/0$/, '')}</b> every point in Round ${s.round} counts ${mult.toFixed(2).replace(/0$/, '')}×, already included` : ''}</p>`;
+  const why = battleWhy(r);
+  const clauses = ((s as unknown as { clauses?: { team: TeamId; sponsor?: string; desc: string; bonus: number }[] }).clauses ?? []).filter((c) => c && c.team);
+  const clauseHtml = clauses.length ? `<ul class="clauses">${clauses.map((c) => `<li>${chip(c.team)}<span><b>sponsor bonus earned</b>${c.sponsor ? ` (${esc(c.sponsor)})` : ''} — managed to ${esc(c.desc)}</span><b class="pos">+${cr(c.bonus)}</b></li>`).join('')}</ul>` : '';
+  root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle} · RESULTS`, `${team(teams[0]).country} wins`, `${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)} of fighting${mult !== 1 ? ` · round points ×${mult.toFixed(2).replace(/0$/, '')}` : ''}`)}
+    ${why ? `<p class="why rv" style="--d:.3s">${esc(why)}</p>` : ''}
+    ${booth}${clauseHtml}
     <div class="res-grid">
-      <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th class="c-bot">Bot</th><th class="c-fate">Fate</th><th class="r" title="Placement">PL</th><th class="r" title="Knockouts">KO</th><th class="r" title="Damage pool">DMG</th><th class="r" title="Bounty">BTY</th><th class="r">PTS</th></tr></thead><tbody>${rows}</tbody></table>`)}
+      <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th class="c-bot">Bot</th><th class="c-fate">Fate</th><th class="r">Place</th><th class="r">KOs</th><th class="r">Damage</th><th class="r">Bounty</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody></table>${legend}`)}
         ${awards}${deals}${pacts}</div>
       <div>${section('Damage matrix', matrix)}${s.standings?.length ? section('Season standings', standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined })) : ''}</div>
     </div>`;
@@ -638,8 +810,9 @@ function finale(s: Extract<Scene, { type: 'season_finale' }>, show: Show): Scene
   const root = el('section', 'scene sc-finale');
   const champ = s.standings[0];
   const t = champ ? team(champ.team) : null;
+  const why = finaleWhy(s, show);
   root.innerHTML = `
-    ${t ? `<div class="champ" style="--tc:${esc(t.color)};--ta:${esc(t.accent)}"><div class="champ-flag">${flagSvg(t.id)}</div><div><span class="sc-kick">SEASON CHAMPION</span><h1>${esc(t.teamName)}</h1><p>${fmtPts(champ.score)} points · ${champ.wins} win${champ.wins === 1 ? '' : 's'} · ${champ.kills} knockout${champ.kills === 1 ? '' : 's'} · ${cr(champ.funds)} in the bank</p></div></div>` : ''}
+    ${t ? `<div class="champ" style="--tc:${esc(t.color)};--ta:${esc(t.accent)}"><div class="champ-flag">${flagSvg(t.id)}</div><div><span class="sc-kick">SEASON CHAMPION</span><h1>${esc(t.teamName)}</h1><p>${fmtPts(champ.score)} points · ${champ.wins} win${champ.wins === 1 ? '' : 's'} · ${champ.kills} knockout${champ.kills === 1 ? '' : 's'} · ${cr(champ.funds)} in the bank</p>${why ? `<p class="why">${esc(why)}</p>` : ''}</div></div>` : ''}
     <div class="res-grid">
       <div>${section('Final standings', standingsTable(s.standings, { funds: true, show }))}${section('Season awards', `<div class="awards">${s.awards.map((a, i) => `<div class="award rv" style="--tc:${esc(tcolor(a.team))};--d:${(0.8 + i * 0.3).toFixed(2)}s"><span>${esc(a.title)}</span>${chip(a.team)}<em>${esc(a.text)}</em></div>`).join('')}</div>`)}</div>
       <div>${section('The season in one chart', standingsChart(s.standings, { battlesPerRound: show.meta?.battlesPerRound }))}</div>
@@ -656,8 +829,8 @@ export function renderScene(s: Scene, i: number, ctx: SceneCtx): SceneView {
     case 'workshop': return workshop(s, ctx.show);
     case 'battle_intro': return battleIntro(s);
     case 'pit': return pit(s, ctx.show, i);
-    case 'diplomacy': return diplomacy(s);
-    case 'battle': return battleScene(s, ctx);
+    case 'diplomacy': return diplomacy(s, ctx.show, i);
+    case 'battle': return battleScene(s, ctx, i);
     case 'battle_results': return battleResults(s, ctx.show, i);
     case 'round_results': return roundResults(s, ctx.show, i);
     case 'season_finale': return finale(s, ctx.show);
