@@ -266,3 +266,26 @@ The analysis also claims 10 of 60 eliminations paid nobody. That is wrong: all 4
 - Published: artifact version 1796917584-62d5 with both seasons (30 files, new `seasons/<id>/` layout, Season 2 opens by default).
 
 Open after Season 2: the Doorstop is still the default pick; part trading and loans barely happen (sellers refuse to part with gear they use); the wager was never used; no team changed chassis in twelve battles.
+
+## Season 3 pass: work order (written 08:05 PST, to run when the 10:30 window opens)
+
+Evidence is in docs/SEASON2-ANALYSIS.md. The leader numbers below are from my own check of show.json (points include the round multiplier).
+
+**Problem 1: leading the table is a curse.** Season 2 leaders averaged 3.3 points per battle against a field average of 11.8 and placed 4,6,5,5,6,6,3,5,5,6,6. Season 1: 9.5 against 11.5, placing 5,6,6,1,2,4,4,6,3,4,6. Contract money aimed at the leader reached 900 and 1,300 cr per battle in rounds 5 and 6 (Season 1 peak: 650). The champion led after none of rounds 1 to 5. Changes:
+- A1. A damage or kill contract is at most 150 cr, and at most two such contracts may target the same team in one battle; the largest stand, the rest are void with a reason. (Owner: council/trading builder.)
+- A2. The "Bounty hunt" council motion doubles the leader bounty instead of tripling it.
+
+**Problem 2: four of six teams sit on the Doorstop** although it scored least per battle (Brawler 9.9, Wasp 8.5, Doorstop 8.1, analyst's figures) and cannot mount size-3 weapons; only 3 of 18 auction lots drew bids and 9,399 cr was never spent. Changes:
+- B1. Selling a chassis refunds what was paid for it, so switching costs nothing extra. (Owner: season builder.)
+- B2. The workshop briefing shows results by chassis for this season so far and for last season.
+- F. A venue hosts at most two rounds per season (Colosseum hosted 6 of 12 battles and 8 of 10 pit deaths).
+
+**Problem 3: part offers fail** (14 of 15 refused: 6 asked for mounted parts, 7 offered something the buyer already owned). Change:
+- C. The parts-market block lists only rivals' spare parts, marks what the reader already owns, and says mounted parts are rarely sold. (Owner: council/trading builder.)
+
+**Problem 4: nobody noticed the wager** (the word appears in none of 192 decision files). Change:
+- D. One wager example in the pit decision example and one line at the top of the deal rules. If Season 3 still has none, delete the wager.
+
+**Also:** E. say in the briefing that "spare us" payments are paid in proportion to the time the payer stayed in the fight, and state the league-match cap. Viewer builder: shorten the workshop scene.
+
+**Not doing:** a late money sink (one-battle boosts bought in the pit). It is the right next feature for the unspent cash, but it touches the same files as A to F and there is no time to test it before Season 3.
