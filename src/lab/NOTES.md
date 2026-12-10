@@ -208,13 +208,23 @@ shoves produce wall slams, little hazard damage. Briefing advice: use `target: e
 ## Dead counters — UNTESTED this window (mirror vs laser, lidar vs trapper, EMP vs milspec).
 
 ## Rulebook (current engine)
-Sudden death: when the ring starts closing, all damage climbs (+20%/s, up to ×8) and nothing heals (repair
-modules, pads and shield regeneration stop). Passivity: a bot that has dealt no damage for 15 s takes rising extra
-damage (+8%/s, up to ×3) until it lands a hit; camping (staying within 2 m of one spot for 15 s while 3+ bots are
-alive) runs the same clock until it moves on. Count-out: a bot that cannot move, or lies flipped, for 8 s is out;
-without a self-righter a flipped non-invertible bot takes 3–11 s to right itself. Wall pin: a bot lifted on a
-wedge and pressed into a wall or block takes 45 damage/s, credited to the lifter. Hazards deal exactly the damage
-listed in the arena briefing; crushers hit anything under them during the down-stroke.
+Scoring: placement 10/6/4/2/1/0, 2 per knockout credited to you, a 10-point pool split by damage dealt, bounty
++3/+1 for finishing the standings leader/runner-up, and +2 to the team that scores the battle's first credited
+knockout ("first blood"; a self-inflicted fall does not count, the next credited knockout does); all × the round
+multiplier. Sudden death: when the ring starts closing, all damage climbs by 20% per second up to ×8, and nothing
+heals (repair modules, repair pads and shield regeneration stop). Passivity: a bot that has dealt no damage for
+15 s takes rising extra damage (+8% per second, up to ×3) until it lands a hit; camping (staying within 2 m of one
+spot for 15 s while three or more bots are alive) runs the same clock until the bot moves on. Count-out: a bot
+that cannot move, or lies flipped, for 8 s is out; without a self-righter a flipped non-invertible bot takes
+3–11 s to right itself. Wall pin: a bot lifted on a wedge and pressed into a wall or block takes 45 damage per
+second, credited to the lifter. Hazards deal exactly the damage listed in the arena briefing; crushers hit
+anything under them during the down-stroke. Stuns: a bot that has just recovered from a stun cannot be stunned
+again for 2 s (prods, coils, rams and crushers alike). A tesla coil deals full damage to one or two bots in reach;
+with more in reach the same total is shared equally among them. Sponsor perks change a bot's stats by fixed
+multipliers (speed and acceleration, plate HP, hull HP, battery, self-righting time, hazard damage taken, reload
+time, pushing power), each between ×0.5 and ×1.5. The league council may change, for a single battle, the hazard
+damage scale, the sudden-death start, the first-blood bonus, the leader bounty, plate wear and the passivity clock
+length; the battle's replay records any such change. Each bot's distance driven under its own power is recorded.
 
 ## gridshock (reh rehearsal "The Grid": brawler, tesla top, two prods, rubber front, srimech + hardener)
 150 battles each. Rehearsal-like field (`tmp/lab/grid_field.txt`: cheap flipper, sawflail, sawhammer, nailer,
@@ -251,3 +261,13 @@ plateworks 1.2 +0.06 ± 0.06, ironframe 1.12 +0.72 ± 0.29, deepcells 1.25 +0.03
 insurance 0.5 +0.21 ± 0.21, quickdraw 0.88 +0.24 ± 0.51, bulldozer 1.25 +0.72 ± 0.61.
 Small perks change a battle's whole trajectory (chaotic), so the paired error is large; perks that only act in
 some situations (plates breaking, energy running dry, flips, hazards) leave most battles identical.
+Second pass, 300 battles (paired vs `pk3_base`): overdrive 1.15 −0.11 ± 0.36; 1.25 −0.10 ± 0.39 ·
+plateworks 1.4 +0.15 ± 0.09; 1.5 +0.16 ± 0.06 · ironframe 1.12 +0.63 ± 0.20 · deepcells 1.5 −0.00 ± 0.03 (energy
+never binds in the mid pool); energy 1.5 + hull 1.06 +0.21 ± 0.19 · gyro 0.5 +0.23 ± 0.09 · insurance 0.5
++0.06 ± 0.14 (all venues; hazard venues only would be higher) · quickdraw 0.85 −0.06 ± 0.30; 0.75 −0.26 ± 0.27 ·
+bulldozer 1.25 +0.19 ± 0.41; 1.4 +0.40 ± 0.43.
+Provisional magnitudes in perks.ts: overdrive 1.2/1.2, plateworks 1.5, ironframe 1.12, deepcells energy 1.5 +
+hull 1.06, gyro 0.5, insurance 0.5, quickdraw 0.8, bulldozer 1.4. Only ironframe is clearly measurable; speed and
+reload perks show no measurable average gain for the scripted archetypes (their brains don't exploit speed), and
+plates/gyro/insurance are situational (+0.15–0.23 overall). None is dominant; the +0.5–1.5 target is met only by
+ironframe. Needs a better estimator (perk on every slot in turn, ≥600 battles) or archetype-specific tests.

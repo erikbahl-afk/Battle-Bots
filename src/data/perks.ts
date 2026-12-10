@@ -11,13 +11,13 @@ export interface PerkDef {
 }
 
 export const PERKS: PerkDef[] = [
-  { id: 'overdrive', name: 'Overdrive', desc: 'Your bot is 25% faster and accelerates 25% harder.', mods: { speed: 1.25, accel: 1.25 } },
+  { id: 'overdrive', name: 'Overdrive', desc: 'Your bot is 20% faster and accelerates 20% harder.', mods: { speed: 1.2, accel: 1.2 } },
   { id: 'plateworks', name: 'Plateworks', desc: 'Every armour plate on your bot has 50% more HP.', mods: { armourHp: 1.5 } },
   { id: 'ironframe', name: 'Iron Frame', desc: 'Your bot\'s hull has 12% more HP.', mods: { hull: 1.12 } },
   { id: 'deepcells', name: 'Deep Cells', desc: 'Your bot\'s battery holds 50% more energy and its hull has 6% more HP.', mods: { energy: 1.5, hull: 1.06 } },
   { id: 'gyro', name: 'Gyro Rig', desc: 'Your bot rights itself in half the time after being flipped.', mods: { rightTime: 0.5 } },
   { id: 'insurance', name: 'Hazard Insurance', desc: 'Arena hazards deal half damage to your bot.', mods: { hazardDamage: 0.5 } },
-  { id: 'quickdraw', name: 'Quickdraw', desc: 'Your weapons reload 25% faster.', mods: { weaponCooldown: 0.75 } },
+  { id: 'quickdraw', name: 'Quickdraw', desc: 'Your weapons reload 20% faster.', mods: { weaponCooldown: 0.8 } },
   { id: 'bulldozer', name: 'Bulldozer', desc: 'Your bot pushes 40% harder in shoving matches.', mods: { push: 1.4 } },
 ];
 
