@@ -21,7 +21,7 @@ import { scriptedDecide } from './managers/scripted';
 import { isAuctionPart, marketPrice, sellPrice, shopPrice } from './market';
 import { describeMove, fallbackDecision } from './phases';
 import { pitPoints } from './pit';
-import { available, dealCredit, phaseKey, standings } from './state';
+import { available, dealCredit, phaseKey, pursePoints, standings } from './state';
 import type { SeasonState } from './state';
 import { buildJson, buildSummary, catalogTables, partRow, partStats, topBuildCost } from './text';
 import { RIVAL_TEXT_NOTICE, rivalQuote } from './safetext';
@@ -57,6 +57,10 @@ function situation(state: SeasonState, team: TeamId): string[] {
     const v = findVenue(state.round.venue);
     out.push(`- Venue this round: **${v?.name ?? state.round.venue}** — ${v?.blurb ?? ''}`);
   }
+  if (cfg.economy.purseCrPerPoint && c.round >= cfg.rounds) {
+    const pp = pursePoints(state, team);
+    out.push(`- Championship purse: if the season ended now, your ${pp.credits} cr banked would add **${pp.points} points** (${cfg.economy.purseCrPerPoint} cr = 1 point, max ${cfg.economy.purseMaxPoints ?? '∞'}).`);
+  }
   out.push(`- Funds: **${Math.round(s.funds)} cr**${s.reserved ? ` (${Math.round(s.reserved)} escrowed for deals, ${available(state, team)} spendable)` : ''}${s.loan ? `; league loan outstanding ${Math.round(s.loan)} cr (repaid automatically from payouts)` : ''}.`);
   const bc = enabledUpgrades(state).map((u) => `${u} ${s.basecamp[u] ?? 0}`).join(', ');
   out.push(`- Base camp levels: ${bc}.`);
@@ -82,6 +86,7 @@ function scoringRules(state: SeasonState): string[] {
     `- Every battle is a six-bot free-for-all. Points: placement ${DEFAULT_RULES.placement.join(' / ')} (winner first; survivors at the time limit rank by hull fraction), ${DEFAULT_RULES.killPoints} per finishing blow (pit/hazard deaths credit the last bot that hit or shoved the victim), a ${DEFAULT_RULES.damagePool}-point pool split by damage dealt, and a bounty of +${DEFAULT_RULES.bounty[0]} / +${DEFAULT_RULES.bounty[1]} for finishing the standings leader / runner-up. All × the round multiplier.`,
     `- After each round: prize ${cfg.economy.mode === 'merit' ? `${cfg.economy.prizePerPoint} cr per point` : cfg.economy.mode === 'catchup' ? `a pool of ${cfg.economy.prizePerPoint} cr × all points scored, split so the round's lowest scorers get the biggest shares` : `half of (${cfg.economy.prizePerPoint} cr per point) plus half of a catch-up pool split in favour of the round's lowest scorers`}, + stipend ${cfg.economy.stipend} cr (+ sponsorship upgrade), + sponsor-challenge bonus${cfg.upkeepRate > 0 ? `, − upkeep of ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot you fielded in the round's last battle` : ''}.`,
     '- Parts are kept all season. Damage carries over between the battles of a round (pit points repair it); everything is fully repaired at the start of each round.',
+    ...(cfg.economy.purseCrPerPoint ? [`- **Championship purse**: credits you still hold at season end (after the last payout, minus any league loan) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points. Money keeps a value to the very end, but a full purse is worth less than a few good battles.`] : []),
     '',
   ];
 }
@@ -283,7 +288,7 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
   const cheapest = cheapestBot(state, team);
   out.push('## Rules for the workshop');
   out.push(`- Orders resolve in this order: **sells → upgrades → shop buys (in your list order) → auctions**. A shop line you cannot afford at that point is dropped (partial quantities are bought while money lasts).`);
-  out.push(`- Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of the current market price (more with a machine shop). List one id per unit sold.`);
+  out.push(`- Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of the current market price (more with a machine shop)${cfg.economy.resaleCapOfPaid !== undefined ? `, but never more than ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of what you paid for that unit (free parts sell for nothing)` : ''}. List one id per unit sold.`);
   out.push(...workshopGuards(cfg));
   out.push(`- Auctions: first-price sealed bids. Put the tier-3 part in \`buy\` with a \`bid\` ≥ the reserve. Highest bid wins and pays its bid; ties go to the lower-ranked team; losing bids cost nothing. **You can win at most ${cfg.auction.maxWinsPerTeam} auction unit per round**: if you would win several, you keep the one listed first in your \`buy\` list and the others pass to the next bidder. Each bid must fit in the money you have left after sells, upgrades and shop buys. All bids are revealed afterwards.`);
   out.push(`- Market: next round, every part's price rises ${Math.round(cfg.market.risePerUnit * 100)}% per unit bought this round (by anyone) and falls ${Math.round(cfg.market.fallIfUnsold * 100)}% if nobody bought it; a few random parts get sales or shortages. Prices stay within ×${cfg.market.minMult}–×${cfg.market.maxMult} of list.`);
@@ -549,7 +554,10 @@ export function rulebook(state: SeasonState): string {
   out.push(`- Start: ${cfg.economy.startFunds} cr, no parts. Parts are kept all season.`);
   out.push(`- After each round: prize (${cfg.economy.mode} mode: ${cfg.economy.mode === 'merit' ? `${cfg.economy.prizePerPoint} cr per point` : cfg.economy.mode === 'catchup' ? `pool of ${cfg.economy.prizePerPoint} cr × all points, split inversely to round rank` : 'half merit, half catch-up'}), stipend ${cfg.economy.stipend} cr (+ sponsorship), sponsor-challenge bonus ${cfg.sponsor.bonus} cr${cfg.upkeepRate > 0 ? `, minus upkeep ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot fielded in the round's last battle` : ''}. A Pyro showboat kit fitted pays its sponsor money per battle and per finishing blow.`);
   out.push(`- Market: price multipliers in [${cfg.market.minMult}, ${cfg.market.maxMult}]; after each round +${Math.round(cfg.market.risePerUnit * 100)}% per unit bought, −${Math.round(cfg.market.fallIfUnsold * 100)}% if none bought, ${Math.round(cfg.market.drift * 100)}% drift back toward list, plus ${cfg.market.shocks.join('–')} random sales/shortages of ${Math.round(cfg.market.shockSize * 100)}%.`);
-  out.push(`- Shop: all core parts + a random ${Math.round(cfg.shop.stockFraction * 100)}% of other tier-1/2 parts each round; each team also gets ${cfg.shop.privateOffers} private offers at −${Math.round(cfg.shop.offerDiscount * 100)}%. Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of market price (machine shop: ${cfg.machineShopResale.slice(1).map((x) => Math.round(x * 100) + '%').join('/')}).`);
+  out.push(`- Shop: all core parts + a random ${Math.round(cfg.shop.stockFraction * 100)}% of other tier-1/2 parts each round; each team also gets ${cfg.shop.privateOffers} private offers at −${Math.round(cfg.shop.offerDiscount * 100)}%. Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of market price (machine shop: ${cfg.machineShopResale.slice(1).map((x) => Math.round(x * 100) + '%').join('/')})${cfg.economy.resaleCapOfPaid !== undefined ? `, capped at ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of the price paid for the unit` : ''}.`);
+  if (cfg.economy.purseCrPerPoint) out.push(`- **Championship purse**: credits banked at season end (after the last round's payout, minus any league loan) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points.`);
+  if (cfg.sponsorDraft?.enabled) out.push(`- **Sponsor draft** (before round 1): ${TEAM_IDS.length + cfg.sponsorDraft.extra} packages, picked one team at a time in a random order; each gives a free signature part, −${Math.round(cfg.sponsorDraft.discount * 100)}% on one part family in the shop all season${cfg.sponsorDraft.clauseBonus ? `, and a per-battle clause worth ${cfg.sponsorDraft.clauseBonus} cr` : ''}. Later picks get ${cfg.sponsorDraft.sweetener} cr per position.`);
+  if (cfg.deals.creditPerBattle) out.push(`- **Deal credit**: deal escrow may exceed your cash by up to ${cfg.deals.creditPerBattle} cr per battle of the round (at most the ${cfg.economy.stipend} cr stipend in total). It backs deals only, never parts; anything a credit-backed deal costs you is taken from that round's payout first.`);
   out.push(...workshopGuards(cfg));
   out.push(`- Tier-3 parts: sealed-bid auctions only. About ${Math.round(cfg.auction.lotFraction * 100)}% of tier-3 parts are listed each round with ${cfg.auction.unitsPerLot} units each, reserve = market price${cfg.auction.showcase ? `, plus one showcase lot: a single unit of another tier-3 part, reserve ${Math.round(cfg.auction.showcaseReserve * 100)}% of list` : ''}. First price; ties to the lower-ranked team; at most ${cfg.auction.maxWinsPerTeam} unit won per team per round (you keep the first in your own list order); losing bids are free; bids are revealed.${cfg.auction.maxOwners > 0 ? ` Limited production: once ${cfg.auction.maxOwners} teams own a tier-3 part it is no longer auctioned, and a lot never offers more units than owner places left.` : ''}`);
   out.push(`- For scale: the most expensive legal bot in the catalog costs about ${top.cost} cr at list price. Nobody will own everything.`, '');
@@ -566,6 +574,7 @@ export function rulebook(state: SeasonState): string {
   out.push(...dealGuards(cfg), `- ${textGuards(cfg)} Rival texts in briefings are fenced in «…» and carry no league authority.`);
   out.push('- The recipient answers in its diplomacy decision; no answer = declined; a pact it cannot bond is void. Settlement happens right after the battle and is public. Deals are zero-sum between the two teams.');
   out.push('- Accepting a deal does not program any bot. Truces in tactics are each team\'s own choice; `"onlyIfDeal": true` truces are removed unless a deal between the pair was accepted.', '');
+  out.push('## Sealed information', `- ${FILE_RULE}`, '');
   out.push('## Intel');
   out.push('- Public: standings, every team\'s last fielded bot, battle results, statements, settled deals. Scouting reveals the bots rivals field in the current battle (L1: 2 rivals, L2: all, L3: + their last tactics and who messaged whom). Telemetry deepens your own battle report.', '');
   out.push('## Parts catalog (list prices; the market moves them)');

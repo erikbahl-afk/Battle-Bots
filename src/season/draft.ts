@@ -11,6 +11,7 @@ import { familyLabel, familyOf, generateSponsors } from './sponsors';
 import { addInv, phaseKey, phaseRng } from './state';
 import type { SeasonState } from './state';
 import { partRow } from './text';
+import { FILE_RULE } from './guards';
 
 export interface DraftDecision {
   pick: string;
@@ -124,6 +125,7 @@ export function draftBriefing(state: SeasonState, team: TeamId): string {
     `You are the team principal of **${TEAMS[team].teamName}**. Phase key: \`${key}\`.`,
     `Write your decision as one JSON object to \`decisions/${key}-${team}.json\` (inside the season folder). Check it with`,
     `\`npx tsx src/cli/season.ts validate --id ${state.id} --team ${team}\`. The full rulebook (\`rulebook.md\`) has the complete catalog.`,
+    FILE_RULE,
     '',
     '## What this is',
     `Before the first workshop each team signs **one season sponsor**. ${draft.sponsors.length} packages are on the table for ${draft.order.length} teams. Teams pick one at a time in a random order; you see what is already taken. Each package gives:`,

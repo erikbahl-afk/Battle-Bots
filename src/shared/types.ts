@@ -929,7 +929,8 @@ export type Scene =
   | { type: 'battle'; round: number; battle: number; title: string; replay: string }
   | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; deals: DealRecord[]; standings: StandingRow[]; commentary?: string[]; clauses?: { team: TeamId; sponsor: string; desc: string; bonus: number }[] }
   | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, RoundPayout>; standings: StandingRow[]; challenge?: SponsorChallenge }
-  | { type: 'season_finale'; standings: StandingRow[]; awards: { title: string; team: TeamId; text: string }[]; reflections: { team: TeamId; text: string }[] };
+  /** `purse`: championship purse (seasons with `economy.purseCrPerPoint`): banked credits converted to season points, already included in `standings`. */
+  | { type: 'season_finale'; standings: StandingRow[]; awards: { title: string; team: TeamId; text: string }[]; reflections: { team: TeamId; text: string }[]; purse?: { team: TeamId; credits: number; points: number }[] };
 
 export interface Show {
   version: 1;

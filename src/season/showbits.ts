@@ -56,13 +56,18 @@ export const CHALLENGES: ChallengeDef[] = [
     },
   },
   {
-    key: 'word_is_bond', title: 'Word Is Bond', desc: 'Most deals honoured this round (pacts kept, payments earned).', metric: (s) => {
-      const out: Partial<Record<TeamId, number>> = {};
+    key: 'word_is_bond', title: 'Word Is Bond', desc: 'Most different partners whose deal you honoured this round (pacts kept, payments earned), counting only deals put to the test: both bots in the fight with 3+ bots left for at least 15 s.', metric: (s) => {
+      // Distinct partners and "at risk" only, so two teams cannot farm it by swapping token pacts.
+      const partners: Partial<Record<TeamId, Set<TeamId>>> = {};
+      const add = (t: TeamId, p: TeamId) => { (partners[t] ??= new Set()).add(p); };
       for (const d of s.round.deals) {
-        if (d.outcome === 'honored') { out[d.from] = (out[d.from] ?? 0) + 1; out[d.to] = (out[d.to] ?? 0) + 1; }
-        if (d.outcome === 'paid') out[d.to] = (out[d.to] ?? 0) + 1;
+        if (d.outcome !== 'honored' && d.outcome !== 'paid') continue;
+        const res = s.round.results.find((r) => d.id.startsWith(`${r.id}-`));
+        if (!res || atRiskSeconds(res, d.from, d.to, s.config.deals.minBots) < 15) continue;
+        if (d.outcome === 'honored') { add(d.from, d.to); add(d.to, d.from); }
+        else add(d.to, d.from);
       }
-      return out;
+      return Object.fromEntries(Object.entries(partners).map(([t, set]) => [t, set!.size])) as Partial<Record<TeamId, number>>;
     },
   },
   { key: 'survivor', title: 'Still Standing', desc: 'Most total time alive across the round.', metric: (s) => sumOver(s, (r, t) => r.stats[t].timeAlive) },
@@ -212,4 +217,14 @@ export function commentaryLines(state: SeasonState, res: BattleResult, deals: De
   }
   void describeOffer;
   return out.slice(0, 8);
+}
+
+/** Seconds both teams were in the fight while minBots+ bots remained (how long a deal between them was at risk). */
+export function atRiskSeconds(res: import('../shared/types').BattleResult, a: TeamId, b: TeamId, minBots: number): number {
+  const outAt = (t: TeamId) => { const e = res.eliminations.find((x) => x.team === t); return !e || e.cause === 'survived' ? res.duration : e.t; };
+  const order = res.eliminations.filter((e) => e.cause !== 'survived').sort((x, y) => x.t - y.t);
+  const n = res.placements.length;
+  const crowdIdx = n - minBots; // the elimination that leaves fewer than minBots
+  const crowdEnd = crowdIdx >= 0 && order[crowdIdx] ? order[crowdIdx].t : res.duration;
+  return Math.max(0, Math.min(crowdEnd, outAt(a), outAt(b)));
 }

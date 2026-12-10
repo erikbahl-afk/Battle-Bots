@@ -31,4 +31,4 @@ export function textGuards(cfg: SeasonConfig): string {
   return `Words are counted as runs of letters or digits ("a-b-c" is three words); public texts are reduced to one plain line (line breaks, invisible characters and markup removed) and limited to ${m.charsPerWord ?? 12} characters per allowed word.`;
 }
 
-export const FILE_RULE = 'League integrity rule: read only this briefing and `rulebook.md`. Every other file in the season folder (state.json, show.json, replays, other teams\' briefings and decisions) is off-limits; decisions are simultaneous and sealed.';
+export const FILE_RULE = 'League integrity rule: you may open only your own briefing, `rulebook.md` and your own decision file. Every other file in the season folder (state.json, show.json, replays, other teams\' briefings and decisions) is off-limits; decisions are simultaneous and sealed. **The league audits file access: opening any other season file forfeits your team\'s points for that battle.**';

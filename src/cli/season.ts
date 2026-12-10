@@ -93,7 +93,7 @@ try {
   else if (cmd === 'validate') process.exitCode = cmdValidate(arg('id') ?? 's1', (arg('team') ?? '') as TeamId, arg('file'));
   else if (cmd === 'report') process.exitCode = cmdReport(arg('id') ?? 's1', arg('battle') ?? '');
   else if (cmd === 'commentary') process.exitCode = cmdCommentary(arg('id') ?? 's1', arg('battle') ?? '', arg('file'));
-  else if (cmd === 'sim') cmdSim({ n: parseInt(arg('n', '10')!, 10), from: parseInt(arg('from', '1')!, 10), raw: arg('raw'), agg: arg('agg'), cfg: configFromArgs() });
+  else if (cmd === 'sim') cmdSim({ n: parseInt(arg('n', '10')!, 10), from: parseInt(arg('from', '1')!, 10), raw: arg('raw'), agg: arg('agg'), cfg: configFromArgs(), hoarder: arg('hoarder') as TeamId | undefined });
   else {
     console.log('usage: season.ts run|init|step|status|validate|report|commentary|sim [options] (see the header of src/cli/season.ts)');
     process.exitCode = cmd ? 1 : 0;

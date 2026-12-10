@@ -173,6 +173,8 @@ export interface SeasonState {
   replays: boolean;
   /** Phase keys already resolved, in order. */
   log: string[];
+  /** Championship purse paid at the end of the last round (seasons with `economy.purseCrPerPoint`). */
+  purse?: { team: TeamId; credits: number; points: number }[];
   /** Sponsor draft (seasons created with `sponsorDraft.enabled`; absent in older seasons). */
   draft?: DraftState;
 }
@@ -291,6 +293,15 @@ export function dealCredit(state: SeasonState, team: TeamId): number {
 /** What a team can put into deal escrow right now: spendable cash + open deal credit. */
 export function dealBudget(state: SeasonState, team: TeamId): number {
   return available(state, team) + dealCredit(state, team);
+}
+
+/** Season points a team's banked credits would be worth in the championship purse (0 when the purse is off). */
+export function pursePoints(state: SeasonState, team: TeamId): { credits: number; points: number } {
+  const e = state.config.economy;
+  const s = state.teams[team];
+  const credits = Math.max(0, Math.round(s.funds - s.reserved - s.loan));
+  if (!e.purseCrPerPoint || e.purseCrPerPoint <= 0) return { credits, points: 0 };
+  return { credits, points: Math.min(e.purseMaxPoints ?? Infinity, Math.floor((credits / e.purseCrPerPoint) * 100) / 100) };
 }
 
 export function r2(n: number): number {

@@ -41,6 +41,10 @@ export interface SeasonConfig {
      * shop buys are dropped from the end of the list (no free league loans by spending on extras). Undefined = off.
      */
     leagueIssueFirst?: boolean;
+    /** Championship purse: credits banked at season end (funds − loan) convert to season points at this rate. Undefined = off. */
+    purseCrPerPoint?: number;
+    /** Most season points the purse can add. */
+    purseMaxPoints?: number;
   };
 
   market: {
@@ -178,7 +182,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   rounds: 6,
   battlesPerRound: 3,
   roundMultiplierStep: 0.15,
-  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true },
+  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, purseCrPerPoint: 100, purseMaxPoints: 10 },
   market: { minMult: 0.6, maxMult: 1.8, risePerUnit: 0.08, fallIfUnsold: 0.06, drift: 0.1, shocks: [2, 3], shockSize: 0.25 },
   shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.5, maxWinsPerTeam: 1, maxOwners: 2 },
@@ -211,8 +215,8 @@ export const DEFAULT_CONFIG: SeasonConfig = {
       ], cost: UP_COST, enabled: true,
     },
     machine_shop: {
-      id: 'machine_shop', name: 'Machine shop', desc: 'Cheaper shop parts and better resale.',
-      levels: ['shop prices −8%, resale 60%', 'shop prices −16%, resale 70%', 'shop prices −24%, resale 80%'], cost: UP_COST, enabled: true,
+      id: 'machine_shop', name: 'Machine shop', desc: 'Cheaper shop parts; resale up to a higher share of market price (a part never sells for more than 90% of what you paid for it).',
+      levels: ['shop prices −8%; resale up to 60% of market', 'shop prices −16%; resale up to 70% of market', 'shop prices −24%; resale up to 80% of market'], cost: UP_COST, enabled: true,
     },
     sponsorship: {
       id: 'sponsorship', name: 'Sponsorship', desc: 'Bigger stipend every round.',

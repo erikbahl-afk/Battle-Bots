@@ -37,15 +37,27 @@ export interface SimRecord {
   pay?: { prize: Record<string, number>; clause: Record<string, number>; challenge: Record<string, number> };
   /** Sponsor clause hits per clause id, and battles × teams holding that clause. */
   clauseHits?: Record<string, { hits: number; chances: number }>;
+  /** Team that hoarded (sim --hoarder). */
+  hoarder?: string;
+  /** Championship purse points per team. */
+  purse?: Record<string, number>;
 }
 
-export function simulate(seed: number, cfg: SeasonConfig, topKit: number): SimRecord {
+export function simulate(seed: number, cfg: SeasonConfig, topKit: number, hoarder?: TeamId): SimRecord {
   const t0 = Date.now();
   const state = newState(`sim${seed}`, seed, cfg, 'scripted');
   state.replays = false;
   const ranks: Record<string, number>[] = [];
   const funds: Record<string, number>[] = [];
-  runSeason(state, scriptedDecide, {
+  // --hoarder: one team buys nothing (the league issues its cheapest legal bot) and offers no deals, to test the purse.
+  const decide = (st: SeasonState, t: TeamId): unknown => {
+    const d = scriptedDecide(st, t) as Record<string, unknown> | undefined;
+    if (t !== hoarder || !d) return d;
+    if (st.cursor.phase === 'workshop') return { buy: [], sell: [], upgrades: [], statement: '', notes: '' };
+    if (st.cursor.phase === 'pit') return { ...d, message: null };
+    return d;
+  };
+  runSeason(state, decide, {
     log: (k) => {
       if (k.endsWith('-results')) {
         const st = standings(state);
@@ -54,7 +66,10 @@ export function simulate(seed: number, cfg: SeasonConfig, topKit: number): SimRe
       }
     },
   });
-  return record(state, seed, ranks, funds, topKit, Date.now() - t0);
+  const rec = record(state, seed, ranks, funds, topKit, Date.now() - t0);
+  if (hoarder) rec.hoarder = hoarder;
+  rec.purse = Object.fromEntries((state.purse ?? []).map((p) => [p.team, p.points]));
+  return rec;
 }
 
 function record(state: SeasonState, seed: number, ranks: Record<string, number>[], funds: Record<string, number>[], topKit: number, ms: number): SimRecord {
@@ -135,7 +150,7 @@ function spearman(a: Record<string, number>, b: Record<string, number>): number 
 export function aggregate(recs: SimRecord[]): string {
   const groups = new Map<string, SimRecord[]>();
   for (const r of recs) {
-    const k = `${r.mode} upkeep=${r.upkeep} lots=${r.lotFraction} ${r.rounds}x${r.battles}`;
+    const k = `${r.mode} upkeep=${r.upkeep} lots=${r.lotFraction} ${r.rounds}x${r.battles}${r.hoarder ? ` hoarder=${r.hoarder}` : ''}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(r);
   }
@@ -178,13 +193,21 @@ export function aggregate(recs: SimRecord[]): string {
       for (const r of withPay) for (const [k, v] of Object.entries(r.clauseHits ?? {})) { hits[k] ??= { hits: 0, chances: 0 }; hits[k].hits += v.hits; hits[k].chances += v.chances; }
       if (Object.keys(hits).length) out.push(`- clause hit rate per battle: ${Object.entries(hits).map(([k, v]) => `${k} ${((v.hits / Math.max(1, v.chances)) * 100).toFixed(0)}%`).join(', ')}`);
     }
+    if (rs.some((r) => r.purse && Object.keys(r.purse).length)) {
+      out.push(`- championship purse points per team: mean ${f2(mean(rs.flatMap((r) => Object.values(r.purse ?? {}))))}, max ${f2(Math.max(...rs.flatMap((r) => Object.values(r.purse ?? {}))))}`);
+      for (const t of TEAM_IDS) {
+        const fin = rs.map((r) => r.final[t]);
+        const rk = rs.map((r) => 1 + TEAM_IDS.filter((u) => r.final[u] > r.final[t]).length);
+        out.push(`  - ${t}${rs[0].hoarder === t ? ' (HOARDER)' : ''}: final score mean ${f2(mean(fin))} (purse ${f2(mean(rs.map((r) => r.purse?.[t] ?? 0)))}), final rank mean ${f2(mean(rk))}`);
+      }
+    }
     out.push(`- fallbacks per season ${f2(mean(rs.map((r) => r.fallbacks)))}; ${f2(mean(rs.map((r) => r.ms)) / 1000)} s per season`);
     out.push('');
   }
   return out.join('\n');
 }
 
-export function cmdSim(o: { n: number; from: number; raw?: string; agg?: string; cfg: SeasonConfig }): void {
+export function cmdSim(o: { n: number; from: number; raw?: string; agg?: string; cfg: SeasonConfig; hoarder?: TeamId }): void {
   if (o.agg) {
     const recs: SimRecord[] = [];
     for (const f of o.agg.split(',')) for (const line of readFileSync(f, 'utf8').split('\n')) if (line.trim()) recs.push(JSON.parse(line));
@@ -194,7 +217,7 @@ export function cmdSim(o: { n: number; from: number; raw?: string; agg?: string;
   const top = topBuildCost().cost;
   const recs: SimRecord[] = [];
   for (let i = 0; i < o.n; i++) {
-    const r = simulate(o.from + i, o.cfg, top);
+    const r = simulate(o.from + i, o.cfg, top, o.hoarder);
     recs.push(r);
     if (o.raw) appendFileSync(o.raw, JSON.stringify(r) + '\n');
     process.stderr.write(`seed ${r.seed} done in ${(r.ms / 1000).toFixed(1)} s\n`);

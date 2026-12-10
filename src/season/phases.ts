@@ -24,7 +24,7 @@ import { runSimLab } from './simlab';
 import { judgeClauses } from './sponsors';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
-  AGENT_PHASES, addInv, available, battleRanks, dealBudget, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
+  AGENT_PHASES, addInv, available, battleRanks, dealBudget, pursePoints, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
 } from './state';
 import type { SeasonState, TeamState } from './state';
 
@@ -580,13 +580,14 @@ function roundResults(state: SeasonState): void {
       const value = slotIds(s.lastBuild).reduce((a, id) => a + marketPrice(state, id), 0);
       upkeep = Math.min(Math.round(value * cfg.upkeepRate), Math.max(0, Math.round(s.funds - s.reserved + income)));
     }
+    // Deal credit drawn this round (negative funds) is settled first: it is capped at the stipend, so it always fits.
+    const debt = Math.max(0, Math.round(-s.funds));
     let loan = 0;
     if (s.loan > 0) {
-      loan = Math.min(s.loan, Math.max(0, income - upkeep));
+      loan = Math.min(s.loan, Math.max(0, income - upkeep - debt));
       s.loan -= loan;
       s.ledger.repaid += loan;
     }
-    const debt = Math.max(0, Math.round(-s.funds));
     const deals = state.round.deals.reduce((a, d) => a + (d.transfer ? (d.transfer.to === t ? d.transfer.amount : d.transfer.from === t ? -d.transfer.amount : 0) : 0) - (d.fine && d.brokenBy === t ? d.fine : 0), 0);
     s.funds += income - upkeep - loan;
     s.ledger.income += income;
@@ -598,6 +599,11 @@ function roundResults(state: SeasonState): void {
     };
   }
   state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined });
+  if (r >= cfg.rounds && cfg.economy.purseCrPerPoint) {
+    // Championship purse: banked credits become season points (money is otherwise worthless after the last round).
+    state.purse = TEAM_IDS.map((t) => ({ team: t, ...pursePoints(state, t) }));
+    for (const p of state.purse) state.teams[p.team].score = r2(state.teams[p.team].score + p.points);
+  }
   if (r >= cfg.rounds) state.cursor = { phase: 'finale', round: r, battle: 0 };
   else state.cursor = { phase: 'round_intro', round: r + 1, battle: 0 };
 }
@@ -617,6 +623,7 @@ function resolveFinale(state: SeasonState, decisions: Record<TeamId, FinaleDecis
   state.scenes.push({
     type: 'season_finale', standings: standings(state), awards: seasonAwards(state),
     reflections: TEAM_IDS.map((t) => ({ team: t, text: decisions[t].reflection })),
+    ...(state.purse ? { purse: state.purse } : {}),
   });
   state.cursor = { phase: 'done', round: state.cursor.round, battle: 0 };
 }

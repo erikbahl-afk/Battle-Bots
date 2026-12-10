@@ -37,7 +37,7 @@ The arena test pins the sudden-death schedule (start 70–80 s) so the ring timi
 | **OT 0.2/s, cap 8 (kept)** | **89 s** | **2%** |
 Round 6 arenas: same (95 s at 0.12). Budget median 53 → 52 s (p90 85 → 76), mid 77 → 76 s (p90 122 → 104).
 
-## Current tables (after priority 1; 150 battles each)
+## Tables right after priority 1 (historical; see "Current tables" below)
 - budget: unchanged from baseline within noise.
 - mid: drum 12.2 / crusher 11.9 / disc 10.3 / laser 9.7 / trapper 6.4 / sniper 6.1 / turret 5.8 / shell 5.5 / flipper 4.5 / tesla 3.9 / harpoon 2.0.
 - high: bar 11.6 (53% wins) / plasma 8.5 / inferno 8.2 / railgun 7.7 / forklift 7.5 / artillery 6.5 / emp 6.5 / catapult 5.4 / reaper 4.6 / lancer 4.5.
@@ -96,6 +96,43 @@ More changes (measured):
 10. Replay `hit` events now cover all credited damage (burn, overheating, caltrops, ring burn credit), aggregated per
    attacker/victim/source/facing every `HIT_FLUSH` 0.5 s; amounts below 0.5 carry over instead of being dropped;
    test 7 checks per-pair event sums against `result.damage` (season/viewer request).
+
+11. **Round-1 saw-brawler scrum** (reh1 request). New archetypes `sawflail`, `sawhammer`, `sawnailer` (the
+   rehearsal builds: brawler/4WD/brushless/lead/club, front steel, top foam, front saw + top flail/hammer/nailgun;
+   1070–1150 cr, so they land in the mid pool). Fixed field of six (the three plus heatsink/extinguisher/srimech
+   copies), 150 battles each:
+   | change | median | p10 / p90 |
+   |---|---|---|
+   | baseline | 25 s | ? / 32 s |
+   | saw 28 → 18 pierce/s, shred 2.5 → 4 (armour-eater, slow on bare hull) | 29 s | |
+   | + flail retain 0.6 → 0.3, nailgun 5 → 4 pierce | 36.5 s | 28 / 46 |
+   | + saw heat 6 → 12 (tried, saw damage unchanged, reverted) | 38 s | |
+   | **+ saw `exposed: 0.4` (front hits can wreck the blade; blades clash) — kept** | **41.3 s** | **32 / 53** |
+   | saw exposed 0.7 (not kept, saturates) | 41.8 s | |
+   | flail retain 0.45 instead of 0.3 (not kept: scrum back to 36.5 s; budget flail 6.6 instead of 5.4) | 36.5 s | |
+   | brawler hull 340 → 420 (measured, NOT applied: makes the most-picked chassis better still and feeds turtle) | 45.6 s | 35 / 54 |
+   No 20 s wipes any more (p10 ≥ 30 s); target 45–70 s not reached without a hull buff.
+   Counters at round-1 money (1200 cr), one candidate in a field of five saw brawlers, 150 battles, avg pts (field
+   average ≈ 7): **cheap flipper (doorstop, lead, front steel, 1140 cr) 12.4 pts / 55% wins**, **cheap drum (1230 cr)
+   13.5 / 48%**, sawflail with AR500 front 9.1 / 31%. Every budget archetype loses: prodder 6.2, wedge 5.8, nailer 4.8,
+   flamer 4.7, bruiser 4.0, hammer 3.3. Armour shuffles inside the mirror (side steel, top steel, rubber/foam front)
+   move ±1 pt (noise). So the brawler-saw crowd's counter is *flip it* (non-invertible, no srimech → count-out) —
+   flipper/drum are tier 2 and only in stock some rounds; srimech (core, 90 cr) is the answer to that answer.
+   Descriptions changed so principals can read this: brawler ("cannot drive upside down… can be counted out"),
+   flipper, drum, srimech ("waits 3–11 s and can be counted out (8 s)"), saw (exposed blade), flail (sheds spin per
+   hit), steel ("saws chew through it").
+
+## Current tables (end of window 3; 150–165 battles each)
+- budget (with turtle/runner, after item 11): median 81 s. turtle 11.9 (62% wins) / prodder 10.3 / hammer 10.2 /
+  wedge 8.3 / nailer 7.0 / bruiser 6.6 / flamer 6.6 / runner 6.2 / flail 5.4 / rammer 3.1 / saw 2.5.
+  Before item 11: flail 8.2, nailer 8.5 (the flail and nailgun cuts cost them ~1.5–2.8 pts here).
+  Without turtle/runner (before item 11): median 56 s; nailer 9.9 / hammer 9.3 / flail 9.2 / prodder 8.0 / wedge 7.9 /
+  flamer 6.4 / bruiser 6.2 / saw 3.3 / rammer 3.2.
+- mid (now includes the three saw brawlers): median 59 s. drum 12.6 / turret 9.3 / flipper 9.0 / laser 8.9 /
+  disc 7.5 / crusher 6.9 / shell 6.9 / sniper 6.6 / sawnailer 6.1 / trapper 5.8 / harpoon 5.4 / sawhammer 5.1 /
+  tesla 4.9 / sawflail 4.4.
+- high: median 89 s, p90 113 s, 2% at limit. bar 10.3 (44% wins) / catapult 9.5 / artillery 7.7 / emp 7.5 /
+  plasma 7.5 / inferno 6.5 / railgun 6.1 / forklift 5.5 / lancer 5.2 / reaper 5.1.
 
 ## Degenerate strategies (priority 4)
 - `turtle` (brawler, steel on all six faces, a saw, holds a corner, bites what touches it): **dominant in the budget
