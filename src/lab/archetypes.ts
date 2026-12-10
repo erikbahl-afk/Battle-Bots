@@ -230,6 +230,42 @@ export const ARCHETYPES: Archetype[] = [
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Drill nearest' },
     ]),
   },
+  // ───────── round-1 builds the LLM principals actually made in rehearsal reh1 (brawler + saw crowd) ─────────
+  {
+    id: 'sawflail', plan: 'Rehearsal build (Samba Sawblade): brawler, saw in front, flail on top, finish the weak.',
+    build: { name: 'Samba Sawblade', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', armor: { front: 'ar_steel', top: 'ar_foam' }, mounts: { front: ['wp_saw'], top: ['wp_flail'] }, bays: [] },
+    tactics: T('Samba Finisher', [
+      { if: 'sd == 1 && ring_dist < 1.5', do: { move: 'goto', to: 'center' }, label: 'Stay in ring' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Punish the helpless' },
+      { if: 'hull < 0.2 && enemies >= 3 && sd == 0', do: { move: 'evade' }, label: 'Catch breath' },
+      { if: 'has(prey) && hull(prey) < 0.45', do: { move: 'charge', target: 'prey' }, label: 'Finishing blow' },
+      { if: 'has(engaged) && dist(engaged) < 9', do: { move: 'flank', target: 'engaged', side: 'any' }, label: 'Join the dance' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Samba charge' },
+    ]),
+  },
+  {
+    id: 'sawhammer', plan: 'Rehearsal build (Gavel Proto): brawler, saw in front, hammer on top.',
+    build: { name: 'Gavel Proto', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', armor: { front: 'ar_steel', top: 'ar_foam' }, mounts: { front: ['wp_saw'], top: ['wp_hammer'] }, bays: [] },
+    tactics: T('Gavel Protocol', [
+      { if: 'sd == 1 && ring_dist < 2', do: { move: 'goto', to: 'center' }, label: 'Stay inside ring' },
+      { if: 'hull < 0.25 && enemies >= 3', do: { move: 'retreat', to: 'far' }, label: 'Recess' },
+      { if: 'has(helpless) && dist(helpless) < 8', do: { move: 'charge', target: 'helpless' }, label: 'Punish helpless' },
+      { if: 'has(prey)', do: { move: 'charge', target: 'prey' }, label: 'Finish the weak' },
+      { if: 'has(engaged) && dist(engaged) < 10', do: { move: 'flank', target: 'engaged', side: 'any' }, label: 'Third party' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Hammer nearest' },
+    ]),
+  },
+  {
+    id: 'sawnailer', plan: 'Rehearsal build (Katana Brawler): brawler, saw in front, nail gun on top, picks the wounded.',
+    build: { name: 'Katana Brawler', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', armor: { front: 'ar_steel', left: 'ar_foam' }, mounts: { front: ['wp_saw'], top: ['wp_nailgun'] }, bays: [] },
+    tactics: T('Katana Finish', [
+      { if: 'sd == 1 && ring_dist < 2', do: { move: 'goto', to: 'center' }, label: 'Stay in the ring' },
+      { if: 'hull < 0.25 && hostiles >= 2', do: { move: 'retreat', to: 'cover' }, label: 'Withdraw with honour' },
+      { if: 'has(helpless)', do: { move: 'charge', target: 'helpless' }, label: 'Finish the fallen' },
+      { if: 'has(prey) && hull(prey) < 0.5', do: { move: 'charge', target: 'prey' }, label: 'Take the wounded' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Advance' },
+    ]),
+  },
   // ───────── degenerate-strategy probes (window 3): passivity must not outscore fighting ─────────
   {
     id: 'turtle', plan: 'Plate on every face, a token saw, sit in a corner and only bite what touches it.',
