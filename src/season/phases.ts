@@ -240,7 +240,7 @@ function seasonIntroScene(state: SeasonState): Scene {
       'Tier-3 parts are sold only by sealed-bid auction, at most one unit per team per round.',
       ...(cfg.sponsorDraft?.enabled ? [`Before round 1 every team drafts a season sponsor: a free signature part and ${cfg.sponsorDraft.perks ? 'a unique perk and style goal' : `${Math.round(cfg.sponsorDraft.discount * 100)}% off one family of parts all season`}.`] : []),
       'Damage carries over between the battles of a round; everything is repaired between rounds.',
-      'One 10-word message per battle, optionally carrying a deal: a conditional payment or a pact with bonds, settled by the league.',
+      `One 10-word message per battle, optionally carrying a deal the league settles: a conditional payment, a pact with bonds or a wager.${cfg.trades?.enabled ? ' Teams can also sell or lend each other parts.' : ''}${cfg.council?.enabled ? ' Each round the league council votes on a rule change, and votes can be bought.' : ''}`,
     ],
   };
 }

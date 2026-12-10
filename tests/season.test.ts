@@ -1297,6 +1297,20 @@ test('trade: second offer slot — one payment/pact and one part deal from the s
   for (const t of TEAM_IDS) assert.equal(st.teams[t].reserved, 0);
 });
 
+test('trade: with two offers from one sender, "part": false accepts the payment and leaves the part deal declined (Season 1 lost 6 accepted payments here)', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  gift(st, 'USA', 'wp_drum', 400);
+  ctStep(st, { USA: { message: { to: 'GER', text: 'Spare us.', deal: { kind: 'payment', amount: 100, condition: { type: 'spare' } } }, partDeal: { to: 'GER', kind: 'trade', give: ['wp_drum'], want: [], amount: 120, payer: 'recipient' } } });
+  assert.equal(st.battle.deals.length, 2);
+  const chk = checkDiplomacy(st, 'GER', { ...(scriptedDecide(st, 'GER') as object), deals: [{ from: 'USA', accept: true, part: false }, { from: 'USA', accept: false, part: true }] });
+  assert.ok(!chk.warnings.some((w) => w.includes('counts as declined')), chk.warnings.join('\n'));
+  ctStep(st, { GER: { deals: [{ from: 'USA', accept: true, part: false }, { from: 'USA', accept: false, part: true }] } });
+  const recs = st.dealLog.filter((d) => d.from === 'USA' && d.to === 'GER');
+  assert.equal(recs.find((d) => d.offer.kind === 'payment')!.status, 'accepted');
+  assert.equal(recs.find((d) => d.offer.kind === 'trade')!.status, 'declined');
+});
+
 test('trade: wrong kind in the wrong slot is dropped with a message pointing to the right slot', () => {
   const st = ctPit();
   st.teams.USA.funds = 3000;

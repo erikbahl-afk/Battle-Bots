@@ -409,7 +409,7 @@ export function checkDiplomacy(state: SeasonState, team: TeamId, raw: unknown): 
       if (part === undefined) { warnings.push(`deals: ${a.from} sent you two offers; add "part": true to answer its part deal or "part": false for its other deal; answer ignored`); continue; }
       if (!mine.some((x) => isPartDeal(x) === part)) { warnings.push(`deals: ${a.from} sent you no ${part ? 'part deal' : 'payment/pact'} this battle; answer ignored`); continue; }
       if (deals.some((x) => x.from === a.from && !!x.part === part)) continue;
-      deals.push({ from: a.from, accept: a.accept === true, ...(part ? { part: true } : {}) });
+      deals.push({ from: a.from, accept: a.accept === true, part });
     }
   }
   for (const x of incoming) if (!deals.some((d) => d.from === x.from && !!d.part === isPartDeal(x))) warnings.push(`deals: no answer to ${x.from}'s offer (${describeOffer(x.offer)}): it counts as declined`);

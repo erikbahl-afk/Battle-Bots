@@ -145,7 +145,7 @@ function previousCard(s: Scene): string {
   if (!pv || (!pv.champion && !pv.table?.length)) return '';
   const rows = (pv.table ?? []).slice().sort((a, b) => b.score - a.score);
   const top = rows[0]?.score || 1;
-  return `<div class="prev-season rv" style="--d:1.2s"><b class="sc-kick">${icon('trophy')} LAST SEASON${pv.id ? ` · ${esc(pv.id)}` : ''}</b>
+  return `<div class="prev-season rv" style="--d:1.2s"><b class="sc-kick">${icon('trophy')} LAST SEASON${pv.id ? ` · ${esc(/^s\d+$/.test(pv.id) ? `Season ${pv.id.slice(1)}` : pv.id)}` : ''}</b>
     ${pv.champion ? `<div class="ps-champ">${flagSvg(pv.champion as TeamId)}<span><b>${esc(pv.champion)}</b> ${esc(team(pv.champion).teamName ?? '')}</span><em>defending champion</em></div>` : ''}
     ${rows.length ? `<ol class="ps-table">${rows.map((r, i) => `<li><span class="n">${i + 1}</span>${flagSvg(r.team as TeamId)}<b style="color:${tcolor(r.team)}">${esc(r.team)}</b><i style="width:${Math.max(3, (100 * r.score) / top).toFixed(0)}%;background:${tcolor(r.team)}"></i><span class="v">${Number(r.score).toFixed(1)}</span></li>`).join('')}</ol>` : ''}</div>`;
 }

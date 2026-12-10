@@ -242,7 +242,7 @@ export function newState(id: string, seed: number, config: SeasonConfig, manager
   const market: Record<string, number> = {};
   for (const id of Object.keys(CATALOG)) market[id] = 1;
   return {
-    version: 1, id, title: `Iron Summit — ${id}`, seed, config, managers,
+    version: 1, id, title: `Iron Summit — ${/^s\d+$/.test(id) ? `Season ${id.slice(1)}` : id}`, seed, config, managers,
     cursor: { phase: 'round_intro', round: 1, battle: 0 },
     teams, tiebreak: rng.shuffle([...TEAM_IDS]), market,
     round: emptyRound(), battle: emptyBattle(), dealLog: [], publicBattles: [], lastResult: null, scenes: [], replays: true, log: [],
