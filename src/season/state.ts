@@ -295,13 +295,25 @@ export function dealBudget(state: SeasonState, team: TeamId): number {
   return available(state, team) + dealCredit(state, team);
 }
 
-/** Season points a team's banked credits would be worth in the championship purse (0 when the purse is off). */
-export function pursePoints(state: SeasonState, team: TeamId): { credits: number; points: number } {
+/** Purse points for a credit amount (0 when the purse is off). */
+export function purseFor(state: SeasonState, credits: number): { credits: number; points: number } {
   const e = state.config.economy;
+  const c = Math.max(0, Math.round(credits));
+  if (!e.purseCrPerPoint || e.purseCrPerPoint <= 0) return { credits: c, points: 0 };
+  return { credits: c, points: Math.min(e.purseMaxPoints ?? Infinity, Math.floor((c / e.purseCrPerPoint) * 100) / 100) };
+}
+
+/**
+ * Championship purse estimate right now: the credits a team holds at the end of the last battle count, i.e. cash
+ * (after deal settlements and fines, debt from deal credit included) plus sponsor clause bonuses earned this round.
+ * The final round's prize, stipend, challenge and showboat payouts do not count. The final payout repays any league
+ * loan first; only the part of the loan it cannot cover (estimated with the stipend alone) reduces the purse.
+ */
+export function pursePoints(state: SeasonState, team: TeamId): { credits: number; points: number } {
   const s = state.teams[team];
-  const credits = Math.max(0, Math.round(s.funds - s.reserved - s.loan));
-  if (!e.purseCrPerPoint || e.purseCrPerPoint <= 0) return { credits, points: 0 };
-  return { credits, points: Math.min(e.purseMaxPoints ?? Infinity, Math.floor((credits / e.purseCrPerPoint) * 100) / 100) };
+  const clauses = state.round.clauses?.[team] ?? 0;
+  const loanLeft = Math.max(0, s.loan - state.config.economy.stipend);
+  return purseFor(state, s.funds - s.reserved + clauses - loanLeft);
 }
 
 export function r2(n: number): number {

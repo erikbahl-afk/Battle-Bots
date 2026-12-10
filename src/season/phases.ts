@@ -24,7 +24,7 @@ import { runSimLab } from './simlab';
 import { judgeClauses } from './sponsors';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
-  AGENT_PHASES, addInv, available, battleRanks, dealBudget, pursePoints, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
+  AGENT_PHASES, addInv, available, battleRanks, dealBudget, purseFor, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
 } from './state';
 import type { SeasonState, TeamState } from './state';
 
@@ -568,6 +568,9 @@ function roundResults(state: SeasonState): void {
   const winner = judgeChallenge(state);
   if (state.round.challenge) state.round.challenge.winner = winner;
   const payouts = {} as Record<TeamId, RoundPayout>;
+  // Championship purse (last round): credits held when the last battle ends, before this payout.
+  const lastRound = r >= cfg.rounds && !!cfg.economy.purseCrPerPoint;
+  const heldAtEnd = Object.fromEntries(TEAM_IDS.map((t) => [t, state.teams[t].funds - state.teams[t].reserved])) as Record<TeamId, number>;
   for (const t of TEAM_IDS) {
     const s = state.teams[t];
     const stipend = cfg.economy.stipend + (cfg.sponsorshipBonus[s.basecamp.sponsorship ?? 0] ?? 0);
@@ -599,9 +602,10 @@ function roundResults(state: SeasonState): void {
     };
   }
   state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined });
-  if (r >= cfg.rounds && cfg.economy.purseCrPerPoint) {
-    // Championship purse: banked credits become season points (money is otherwise worthless after the last round).
-    state.purse = TEAM_IDS.map((t) => ({ team: t, ...pursePoints(state, t) }));
+  if (lastRound) {
+    // Championship purse: credits held at the end of the last battle (+ clause bonuses) become season points. The final
+    // prize/stipend/challenge/showboat are excluded (they could never be spent); a loan the payout could not cover counts against it.
+    state.purse = TEAM_IDS.map((t) => ({ team: t, ...purseFor(state, heldAtEnd[t] + Math.round(state.round.clauses?.[t] ?? 0) - state.teams[t].loan) }));
     for (const p of state.purse) state.teams[p.team].score = r2(state.teams[p.team].score + p.points);
   }
   if (r >= cfg.rounds) state.cursor = { phase: 'finale', round: r, battle: 0 };

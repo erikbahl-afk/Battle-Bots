@@ -497,7 +497,19 @@ export class Sim {
 
   applyStatus(target: Bot, kind: StatusKind, dur: number, power = 1, by = -1) {
     if (!target.alive || dur <= 0) return;
-    if (kind === 'stun') { dur *= 1 - target.d.hardening; if (dur < 0.1) return; }
+    if (kind === 'stun') {
+      dur *= 1 - target.d.hardening;
+      if (dur < 0.1) return;
+      // stun immunity: a bot that has just come out of a stun cannot be stunned again for STUN_IMMUNE s
+      const cur = target.status.get('stun');
+      if (!(cur && cur.t > 0)) {
+        if (this.t < target.stunImmuneUntil) {
+          if (!target.stunImmuneNoted) { target.stunImmuneNoted = true; this.note(`${target.team} shrugs off a stun: bots are stun-immune for ${C.STUN_IMMUNE} s after recovering`); }
+          return;
+        }
+        target.stunImmuneUntil = this.t + dur + C.STUN_IMMUNE;
+      }
+    }
     if (kind === 'flipped' && target.invertible) return;
     if (kind === 'burn') { const ex = target.mod('extinguisher'); if (ex) dur *= 1 - ex.def.p.burnCut; }
     if ((kind === 'jam' || kind === 'blind') && target.sensor && !target.sensor.dead) power *= 1;

@@ -135,6 +135,8 @@ export class Bot {
   lastDealtT = 0;
   passiveNoted = false;
   crushedAt = -1;
+  stunImmuneUntil = 0;
+  stunImmuneNoted = false;
   campTrail: number[] = []; campAcc = 0; campT = 0; campNoted = false;
   lastFoughtWith = -1;
   immobileT = 0;

@@ -108,6 +108,7 @@ export const C = {
   OT_MAX: 8,
   // Passivity: a bot that has dealt no damage for PASSIVE_GRACE s takes 1 + PASSIVE_RAMP × extra seconds more
   // damage (up to PASSIVE_MAX) until it lands a hit. Hiding is allowed; hiding for free is not.
+  STUN_IMMUNE: 2, // after a stun ends the bot cannot be stunned again for this many seconds
   PASSIVE_GRACE: 15,
   PASSIVE_RAMP: 0.08,
   PASSIVE_MAX: 3,

@@ -46,7 +46,7 @@ export interface SeasonConfig {
      * so a round's prize pool does not shrink when a round has fewer battles. Undefined = rate used as is.
      */
     prizeRefBattles?: number;
-    /** Championship purse: credits banked at season end (funds − loan) convert to season points at this rate. Undefined = off. */
+    /** Championship purse: credits held when the last battle ends (+ clause bonuses, excluding the final prize/stipend/challenge/showboat, − unpaid loan) convert to season points at this rate. Undefined = off. */
     purseCrPerPoint?: number;
     /** Most season points the purse can add. */
     purseMaxPoints?: number;

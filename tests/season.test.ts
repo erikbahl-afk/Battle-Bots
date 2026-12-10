@@ -554,13 +554,21 @@ test('deal credit in the final round: the payout settles the debt first and fund
   for (const t of TEAM_IDS) assert.ok(rr.payouts[t].total >= 0);
 });
 
-test('championship purse: banked credits become season points at the end, capped', () => {
+test('championship purse: credits held when the last battle ends become season points (final payout excluded), capped', () => {
   const st = runShort(5);
   const fin = st.scenes.find((s) => s.type === 'season_finale')!;
   if (fin.type !== 'season_finale') throw new Error();
   assert.ok(fin.purse && fin.purse.length === TEAM_IDS.length);
   const e = st.config.economy;
+  const rr = st.scenes.filter((s) => s.type === 'round_results').pop()!;
+  if (rr.type !== 'round_results') throw new Error();
   for (const p of fin.purse!) {
+    const s = st.teams[p.team];
+    const pay = rr.payouts[p.team];
+    // funds after the payout minus the non-clause payout lines = cash at the end of the last battle + clause bonuses
+    const held = s.funds - s.reserved - pay.prize - pay.stipend - pay.bonus - (pay.showboat ?? 0) + pay.upkeep + (pay.loan ?? 0) - s.loan;
+    assert.equal(p.credits, Math.max(0, Math.round(held)), p.team);
+    assert.ok(p.credits < s.funds || s.funds <= 0, 'the final payout is not in the purse');
     assert.ok(p.points >= 0 && p.points <= e.purseMaxPoints!);
     assert.ok(Math.abs(p.points - Math.min(e.purseMaxPoints!, Math.floor((p.credits / e.purseCrPerPoint!) * 100) / 100)) < 1e-9);
     const row = fin.standings.find((r) => r.team === p.team)!;
@@ -568,6 +576,7 @@ test('championship purse: banked credits become season points at the end, capped
     assert.ok(Math.abs(row.score - (battles + p.points)) < 0.02, `${p.team}: ${row.score} vs ${battles} + ${p.points}`);
   }
   assert.ok(rulebook(st).includes('Championship purse'));
+  assert.ok(rulebook(st).includes('prize, stipend, challenge or showboat'));
   assert.ok(rulebook(st).includes('audits file access'));
 });
 

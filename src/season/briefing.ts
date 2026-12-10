@@ -60,7 +60,7 @@ function situation(state: SeasonState, team: TeamId): string[] {
   }
   if (cfg.economy.purseCrPerPoint && c.round >= cfg.rounds) {
     const pp = pursePoints(state, team);
-    out.push(`- Championship purse: if the season ended now, your ${pp.credits} cr banked would add **${pp.points} points** (${cfg.economy.purseCrPerPoint} cr = 1 point, max ${cfg.economy.purseMaxPoints ?? '∞'}).`);
+    out.push(`- Championship purse: if the last battle ended now, the ${pp.credits} cr you hold would add **${pp.points} points** (${cfg.economy.purseCrPerPoint} cr = 1 point, max ${cfg.economy.purseMaxPoints ?? '∞'}). The final round's prize, stipend and challenge do not count, so every credit you win or lose in a deal this round moves your purse.`);
   }
   out.push(`- Funds: **${Math.round(s.funds)} cr**${s.reserved ? ` (${Math.round(s.reserved)} escrowed for deals, ${available(state, team)} spendable)` : ''}${s.loan ? `; league loan outstanding ${Math.round(s.loan)} cr (repaid automatically from payouts)` : ''}.`);
   const bc = enabledUpgrades(state).map((u) => `${u} ${s.basecamp[u] ?? 0}`).join(', ');
@@ -87,7 +87,7 @@ function scoringRules(state: SeasonState): string[] {
     `- Every battle is a six-bot free-for-all. Points: placement ${DEFAULT_RULES.placement.join(' / ')} (winner first; survivors at the time limit rank by hull fraction), ${DEFAULT_RULES.killPoints} per finishing blow (pit/hazard deaths credit the last bot that hit or shoved the victim), a ${DEFAULT_RULES.damagePool}-point pool split by damage dealt, and a bounty of +${DEFAULT_RULES.bounty[0]} / +${DEFAULT_RULES.bounty[1]} for finishing the standings leader / runner-up. All × the round multiplier.`,
     `- After each round: prize ${cfg.economy.mode === 'merit' ? `${prizeRate(cfg)} cr per point` : cfg.economy.mode === 'catchup' ? `a pool of ${prizeRate(cfg)} cr × all points scored, split so the round's lowest scorers get the biggest shares` : `half of (${prizeRate(cfg)} cr per point) plus half of a catch-up pool split in favour of the round's lowest scorers`}, + stipend ${cfg.economy.stipend} cr (+ sponsorship upgrade), + sponsor-challenge bonus${cfg.upkeepRate > 0 ? `, − upkeep of ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot you fielded in the round's last battle` : ''}.`,
     '- Parts are kept all season. Damage carries over between the battles of a round (pit points repair it); everything is fully repaired at the start of each round.',
-    ...(cfg.economy.purseCrPerPoint ? [`- **Championship purse**: credits you still hold at season end (after the last payout, minus any league loan) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points. Money keeps a value to the very end, but a full purse is worth less than a few good battles.`] : []),
+    ...(cfg.economy.purseCrPerPoint ? [`- **Championship purse**: the credits you hold when the season's last battle ends (cash carried out of the final workshop, plus or minus final-round deals and fines, plus sponsor clause bonuses; the final round's prize, stipend, challenge and showboat do not count) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points. Money and final-round deals keep a value to the very end, but a full purse is worth less than a few good battles.`] : []),
     '',
   ];
 }
@@ -455,6 +455,7 @@ export function diplomacyBriefing(state: SeasonState, team: TeamId): string {
     '  "deals": [{ "from": "USA", "accept": true }],',
     '  "reactions": [{ "about": "USA", "stance": "accept", "comment": "≤25 words" }],',
     '  "notes": "private notebook, returned verbatim"', '}', '```', '');
+  out.push(...hazardShoveBlock());
   out.push(...exampleBlock(state, team));
   out.push(...styleExamplesBlock(build, team, `${state.seed}:${phaseKey(state.cursor)}`, (x) => compactJson(x)));
   out.push('## Common mistakes');
@@ -559,7 +560,7 @@ export function rulebook(state: SeasonState): string {
   out.push(`- After each round: prize (${cfg.economy.mode} mode: ${cfg.economy.mode === 'merit' ? `${prizeRate(cfg)} cr per point` : cfg.economy.mode === 'catchup' ? `pool of ${prizeRate(cfg)} cr × all points, split inversely to round rank` : 'half merit, half catch-up'}), stipend ${cfg.economy.stipend} cr (+ sponsorship), sponsor-challenge bonus ${cfg.sponsor.bonus} cr${cfg.upkeepRate > 0 ? `, minus upkeep ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot fielded in the round's last battle` : ''}. A Pyro showboat kit fitted pays its sponsor money per battle and per finishing blow.`);
   out.push(`- Market: price multipliers in [${cfg.market.minMult}, ${cfg.market.maxMult}]; after each round +${Math.round(cfg.market.risePerUnit * 100)}% per unit bought, −${Math.round(cfg.market.fallIfUnsold * 100)}% if none bought, ${Math.round(cfg.market.drift * 100)}% drift back toward list, plus ${cfg.market.shocks.join('–')} random sales/shortages of ${Math.round(cfg.market.shockSize * 100)}%.`);
   out.push(`- Shop: all core parts + a random ${Math.round(cfg.shop.stockFraction * 100)}% of other tier-1/2 parts each round; each team also gets ${cfg.shop.privateOffers} private offers at −${Math.round(cfg.shop.offerDiscount * 100)}%. Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of market price (machine shop: ${cfg.machineShopResale.slice(1).map((x) => Math.round(x * 100) + '%').join('/')})${cfg.economy.resaleCapOfPaid !== undefined ? `, capped at ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of the price paid for the unit` : ''}.`);
-  if (cfg.economy.purseCrPerPoint) out.push(`- **Championship purse**: credits banked at season end (after the last round's payout, minus any league loan) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points.`);
+  if (cfg.economy.purseCrPerPoint) out.push(`- **Championship purse**: credits held when the season's last battle ends (cash carried out of the final workshop ± final-round deal settlements and fines + sponsor clause bonuses; NOT the final round's prize, stipend, challenge or showboat; minus any league loan the final payout cannot repay) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points.`);
   if (cfg.sponsorDraft?.enabled) out.push(`- **Sponsor draft** (before round 1): ${TEAM_IDS.length + cfg.sponsorDraft.extra} packages, picked one team at a time in a random order; each gives a free signature part, −${Math.round(cfg.sponsorDraft.discount * 100)}% on one part family in the shop all season${cfg.sponsorDraft.clauseBonus ? `, and a per-battle clause worth ${cfg.sponsorDraft.clauseBonus} cr` : ''}. Later picks get ${cfg.sponsorDraft.sweetener} cr per position.`);
   if (cfg.deals.creditPerBattle) out.push(`- **Deal credit**: deal escrow may exceed your cash by up to ${cfg.deals.creditPerBattle} cr per battle of the round (at most the ${cfg.economy.stipend} cr stipend in total). It backs deals only, never parts; anything a credit-backed deal costs you is taken from that round's payout first.`);
   out.push(...workshopGuards(cfg));
@@ -589,3 +590,15 @@ export function rulebook(state: SeasonState): string {
 }
 
 void isAuctionPart; void marketPrice; void starterBuild; void partStats;
+
+/** Measured guidance on shoving and hazards (balance-lab measurements), for the tactics briefing. */
+function hazardShoveBlock(): string[] {
+  return [
+    '### Shoving and hazards (measured by the league lab)',
+    '- With a **wedge or lifter**, `{ "move": "shove", "target": "edge", "to": "hazard" }` (pick the rival already nearest a hazard and push it in) produces the most hazard damage and the most pit kills.',
+    '- `{ "move": "shove", "target": "nearest", "to": "hazard" }` mostly ends as a **wall pin** instead: 45 damage per second, credited to the lifter. Still good, but it is not a pit plan.',
+    '- `{ "move": "shove", "target": "nearest", "to": "wall" }` gives the **most wall-pin damage**.',
+    '- **Without a wedge or lifter**, shoving mostly produces wall slams and little hazard damage: use your weapons instead.',
+    '',
+  ];
+}
