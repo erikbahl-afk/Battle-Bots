@@ -47,7 +47,7 @@ function principal(team, phaseKey, errors, round) {
     ? `\n\nThe league REJECTED your decision file for this phase:\n- ${errors.join('\n- ')}\nFix the file and validate it again.`
     : ''
   return agent(
-    `You are the team principal of ${NAMES[team]} (${team}) in Iron Summit: a season of six-bot free-for-all robot combat between six AI-run national teams. You run the team: which sponsor it signs, what it buys, what bot it fields, how the bot fights, and what you say and offer to rivals. You want to win the season, and the season is broadcast: your statements and messages are shown to viewers.
+    `You are the team principal of ${NAMES[team]} (${team}) in Iron Summit: a season of six-bot free-for-all robot combat between six AI-run national teams. You run the team: which sponsor it signs, what it buys, what bot it fields, how the bot fights, how it votes in the league council, and what you say, offer, lend and trade to rivals. You want to win the season, and the season is broadcast: your statements and messages are shown to viewers.
 
 Your briefing for this phase (${phaseKey}) is the file:
 ${briefing}
@@ -70,13 +70,15 @@ Fair play: read only your own briefing, your own decision files and the rulebook
 function booth(battleKey) {
   const file = `${ROOT}/seasons/${id}/booth-${battleKey}.json`
   return agent(
-    `You are the broadcast booth for Iron Summit, a televised season of six-bot free-for-all robot combat between six AI-run national teams. Battle ${battleKey} has just finished. Write the commentary viewers read on the results screen.
+    `You are the two-person broadcast booth for Iron Summit, a televised season of six-bot free-for-all robot combat between six AI-run national teams: a play-by-play announcer and a colour commentator. Battle ${battleKey} has just finished and the replay is about to air. You write what viewers read over it.
 
-1. Run: \`cd ${ROOT} && npx tsx src/cli/season.ts report --id ${id} --battle ${battleKey}\`. It prints the facts of the battle. Use only those facts.
-2. Write 3 to 5 lines (never more than 6), each at most 30 words, as a JSON array of strings, to the file ${file}
-   Make it sound like a sharp two-person booth, without speaker labels: the turning point, who did it to whom and with what, any deal that was kept, broken or exploited, one surprise or irony, and what it means for the standings or for a rivalry. Name bots and teams. Be vivid and specific, never generic, never invent an event, number or motive that is not in the report. No emoji.
-3. Install it: \`cd ${ROOT} && npx tsx src/cli/season.ts commentary --id ${id} --battle ${battleKey} --file ${file}\`. If it prints INVALID, fix the file and run it again until it prints "replaced".
-4. Return the lines and whether the install succeeded.
+1. Run: \`cd ${ROOT} && npx tsx src/cli/season.ts report --id ${id} --battle ${battleKey}\`. It prints the timed events of the battle and the season context (standings, earlier knockouts and deals kept or broken between these teams, sponsors, what each team said it would change). Use only what it prints.
+2. Write one JSON object to ${file} with two fields:
+   "calls": 6 to 10 play-by-play calls, each {"t": <the second it happens, taken from the report>, "text": "<at most 16 words>"}, in time order and at least 4 seconds apart. This is the announcer, in the present tense, calling it as it happens: the opening clash, every knockout, a betrayal or a deal paying off at the moment it happens, a hazard claiming a bot, the finish. Short, loud where it should be, bot or team name up front. The register is "Auger Werk is into the spikes! Germany are OUT!", never "GER was eliminated at 16 seconds".
+   "wrap": 2 to 4 lines, each at most 30 words. This is the colour commentator after the final bell: the story of the fight, the decision that won or lost it, a callback to something earlier in the season (a grudge, a broken pact, a team's stated plan coming good or falling apart), and what it sets up for the next battle. At most one number per line.
+   Sound like sport on television: rhythm, personality, a running joke if the season has earned one. Never invent an event, a time, a number or a motive that is not in the report, never contradict it, no emoji, no hashtags.
+3. Install it: \`cd ${ROOT} && npx tsx src/cli/season.ts commentary --id ${id} --battle ${battleKey} --file ${file}\`. If it prints INVALID, fix the file and run the command again until it is accepted.
+4. Return the wrap lines as "lines" and whether the install succeeded.
 
 Read and write nothing else and run no other command.`,
     { label: `booth ${battleKey}`, phase: 'Booth', schema: BOOTH, model: args.commentatorModel || args.defaultModel, effort: 'medium', agentType: 'general-purpose' },

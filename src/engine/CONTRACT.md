@@ -1,0 +1,33 @@
+# Engine contract for Season 1 (additive fields; all types in `src/shared/types.ts`)
+
+## Inputs
+- `Entrant.mods?: BotMods` — stat multipliers per bot (sponsor perks). Fields, all optional numbers, clamped by the
+  engine to `[C.MOD_MIN, C.MOD_MAX]` = [0.5, 1.5] (non-finite values ignored):
+  `speed` (top speed), `accel` (motor force), `push` (traction in shoving contests), `armourHp` (plate max HP),
+  `hull` (hull max HP), `energy` (battery capacity), `hazardDamage` (damage taken from arena hazards),
+  `rightTime` (time to self-right, with or without srimech; <1 = faster), `weaponCooldown` (<1 = faster reload).
+  Applied when the bot is created. No `mods` (or all 1) gives exactly the same battle as before.
+  Combine several perks by multiplying their mods per key, then pass the product (the engine clamps it).
+  Catalog of sponsor perks: `src/data/perks.ts` (`PERKS: PerkDef[]`, `PERK_BY_ID`, `combinePerks(ids)`).
+- `BattleConfig.rules` (existing `BattleRules`) is unchanged. Council overrides: see "Council rules" below.
+
+## Outputs (`BattleResult`)
+- `firstBlood?: TeamId | null` — team credited with the battle's first knockout that had a credited attacker
+  (self-inflicted pit falls / uncredited count-outs are skipped; the next credited knockout counts). Always set
+  by the engine (null if no credited knockout).
+- `points[team].first?: number` — first-knockout bonus = `C.FIRST_BLOOD` (2) × `rules.multiplier` for that team,
+  0 for others. Included in `points[team].total` (total = placement + kills + damage + bounty + first).
+- `distance?: Record<TeamId, number>` — metres driven under the bot's own power while alive (counted only while
+  its drive is pushing and it is not lifted, airborne, flipped or stunned; being shoved while driving still
+  counts). `stats[team].distance` (all movement, shoves included) is unchanged.
+- Highlight text: "`<TEAM>` draws first blood". Also: "`<TEAM>` shrugs off a stun…", "`<TEAM>` is warned for
+  camping…", "`<TEAM>`'s tesla arc splits across n bots…".
+
+## Replay header
+- `Replay.bots[i].mods?: BotMods` — the mods that bot carried, after clamping; absent when none.
+- `Replay.council?` — see below (only when council rules were given).
+
+## Follow-ups for other streams
+- season: `briefing.ts:164`, `report.ts:41` list point components without `first`; scoring text in
+  `briefing.ts:87/555`, `phases.ts:225` should mention first blood (+2 × multiplier).
+- viewer: `battle.ts:659`, `scenes.ts:662` build point breakdowns without `first`.
