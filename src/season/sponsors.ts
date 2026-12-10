@@ -163,8 +163,8 @@ export function familyDamage(result: import('../shared/types').BattleResult, tea
 
 export const CLAUSES: Record<string, ClauseDef> = {
   family_top: {
-    id: 'family_top', desc: 'deal at least 200 damage with {family}',
-    met: ({ team, result, family }) => familyDamage(result, team, family) >= 200,
+    id: 'family_top', desc: 'deal at least 250 damage with {family}',
+    met: ({ team, result, family }) => familyDamage(result, team, family) >= 250,
   },
   arena_kill: {
     id: 'arena_kill', desc: 'finish a rival by pit or count-out (credited to you)',
@@ -178,10 +178,10 @@ export const CLAUSES: Record<string, ClauseDef> = {
     },
   },
   iron_hull: {
-    id: 'iron_hull', desc: 'survive to the end with at least 50% hull',
+    id: 'iron_hull', desc: 'survive to the end with at least 35% hull',
     met: ({ team, result, hullMax }) => {
       const el = result.eliminations.find((e) => e.team === team);
-      return !!el && el.cause === 'survived' && (result.condition[team]?.hull ?? 0) >= 0.5 * hullMax;
+      return !!el && el.cause === 'survived' && (result.condition[team]?.hull ?? 0) >= 0.35 * hullMax;
     },
   },
   final_two: {

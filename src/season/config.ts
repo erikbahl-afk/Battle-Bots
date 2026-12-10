@@ -187,7 +187,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   upkeepRate: 0,
   venueDraft: true,
   sponsorDraft: { enabled: true, extra: 2, discount: 0.2, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50 },
-  sponsor: { bonus: 250 },
+  sponsor: { bonus: 150 },
   messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {
     pit_crew: {
