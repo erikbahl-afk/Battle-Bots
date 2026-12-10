@@ -342,6 +342,7 @@ import { checkOffer } from '../src/season/decisions';
 import { available, dealBudget, dealCredit } from '../src/season/state';
 import { applyCommentary, battleDigest, checkCommentary } from '../src/season/report';
 import { atRiskSeconds } from '../src/season/showbits';
+import { rulebook } from '../src/season/briefing';
 
 test('sponsor draft: one pick per phase, distinct packages, free signature part, sweetener, family discount without a resale pump', () => {
   const st = newState('sp', 12, short(), 'scripted');
@@ -566,7 +567,8 @@ test('championship purse: banked credits become season points at the end, capped
     const battles = st.teams[p.team].history[st.teams[p.team].history.length - 1];
     assert.ok(Math.abs(row.score - (battles + p.points)) < 0.02, `${p.team}: ${row.score} vs ${battles} + ${p.points}`);
   }
-  assert.ok(briefingFor(st, 'USA').length > 0);
+  assert.ok(rulebook(st).includes('Championship purse'));
+  assert.ok(rulebook(st).includes('audits file access'));
 });
 
 test('Word Is Bond counts only deals that were at risk (both in the fight with 3+ bots left)', () => {
