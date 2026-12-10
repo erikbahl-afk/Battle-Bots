@@ -271,3 +271,7 @@ hull 1.06, gyro 0.5, insurance 0.5, quickdraw 0.8, bulldozer 1.4. Only ironframe
 reload perks show no measurable average gain for the scripted archetypes (their brains don't exploit speed), and
 plates/gyro/insurance are situational (+0.15–0.23 overall). None is dominant; the +0.5–1.5 target is met only by
 ironframe. Needs a better estimator (perk on every slot in turn, ≥600 battles) or archetype-specific tests.
+
+Turtle with first-blood scoring (current engine, budget pool, 150, one shard): 49% wins / 10.6 pts (hammer 11.2,
+prodder 9.2), median 72 s. Still above 35%; plate-stacking penalty (≤0.15/face) not applied — engine frozen for
+Season 1. Mirror/lidar/EMP counters not worked on (note: beams already count as projectiles for the mirror).
