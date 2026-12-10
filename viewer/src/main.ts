@@ -105,6 +105,8 @@ class Player {
       if (q) q.classList.toggle('open');
       const mo = (e.target as HTMLElement).closest('.sc-workshop .motion');
       if (mo) mo.classList.toggle('open');
+      const pp = (e.target as HTMLElement).closest('.pit-plan');
+      if (pp) pp.classList.toggle('open');
     });
     document.addEventListener('keydown', (e) => this.key(e));
     window.addEventListener('hashchange', () => {
@@ -254,7 +256,7 @@ class Player {
     this.els.hold.style.transform = `scaleX(${prog})`;
     // Long scenes scroll themselves while autoplaying, so every card gets screen time.
     const st = this.els.stage, over = st.scrollHeight - st.clientHeight;
-    if (over > 8) {
+    if (over > 8 && !this.view.noAutoScroll) {
       const target = over * clamp((prog - 0.12) / 0.76, 0, 1);
       st.scrollTop += (target - st.scrollTop) * Math.min(1, dt * 2.5);
     }

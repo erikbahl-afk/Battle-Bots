@@ -1,0 +1,54 @@
+{
+ "build": {
+  "name": "Iron Wall Mk.IV",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_torque",
+  "power": "pw_lead",
+  "controller": "ct_pro",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "left": "ar_steel",
+   "right": "ar_steel",
+   "rear": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_spikes"
+   ],
+   "top": [
+    "wp_flamer",
+    null
+   ]
+  },
+  "bays": [
+   "md_ammo",
+   "md_extinguisher"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 143
+  },
+  {
+   "slot": "controller",
+   "points": 7
+  }
+ ],
+ "message": {
+  "to": "JPN",
+  "text": "Pact: we stay under thirty. Touch us once. Vote A.",
+  "deal": {
+   "kind": "pact",
+   "amount": 25
+  }
+ },
+ "boost": null,
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Mk.IV stays as built: 773 damage last time, the most work on the deck. Every pit point goes into the hull. The Wall owes Brazil an apology and the Bell a reply.",
+ "lesson": "We keep the flamer-and-spikes Wall but put every repair into hull and charge later: top two needs a bot standing at the end.",
+ "notes": "S3 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR Juniper: flamer (lend-only), Bulldozer +40% shove, 50 cr per TOP-TWO finish.\nRIVAL SPONSORS: BRA Zephyr (tesla+forks Doorstop, hazard insurance, wants pit kills). JPN Saltmarsh (harpoon+laser 'Kaze Ni', 6.3 m/s, titanium nose, steel flanks, nanites; wants 25 dmg on 4 rivals). FRA Quarry (flamer F, shock prods L/R, oil, hammer T, ECM, AR500 nose; killed us both R1 battles). USA Bluefin (disc+flipper 'Liberty Bell', titanium all round incl belly, nanites; rushes first 20s; LEADER 53.81, killed us R2B1 at 58s). GER Umber (Wasp 'Wanderfalke II' 10 m/s, twin nails+mines, kites, nanites; 2nd 27.02, 379 cr).\nR1: 5th, 6th (pitted by FRA). Early scrum = early death; no-wedge shoves near pits get US pitted.\nR2B1: 4th, 12.07 pts (best yet). Dealt 773 (flamer 347 + burn 102 = main gun; spikes 156; wall slam 71), took 468 (thermal 169 = JPN laser/FRA flame/vents). Kills: BRA 22s, JPN 60s; first blood. Out at 58s, ko by USA. Rule time: 'Advance on the weak' (prey) 35s dominant; 'Wall falls back' 13s. Pit-avoid fine (never pitted).\n!! R2B1 WE BROKE THE BRA PACT at 9 s (50 cr bond lost: 25 to BRA, 25 fine) and then killed BRA at 22s. Truce with onlyIfDeal was in the plan, yet it broke - suspect: two pacts with same rival (both sides sent pact offers) or a selector like helpless/prey/edge/engaged ignoring the truce. FIX in diplomacy: if pact, add explicit early rule avoiding partner and never use broad selectors right at spawn near partner; or keep pacts with bots we rarely meet. BRA reputation damaged: expect hostility.\nR2B2 PIT: same Mk.IV; hull 0->65 free +143 = 208/260; controller +7. Funds 41, no boost. Message: pact 25 to JPN (they need 25 dmg on us for their sponsor - pact limit 30 lets them; we must aim <30 at JPN) + lobby vote A.\nR2B2 ARENA Cracker Basin 38x23: pits r1.8 at W and E (mid-sides!); oil W, centre, E (around pits/centre - torque hates oil); flame vents W, E, S x2; hazard surge ~30s 15s; slick ~1:40; SD from 75s to centre r4.9 (contains centre oil + 4 pillars + 2 barriers). Supply drops x3.\nTACTICS IDEAS R2B2: avoid W/E (pit+oil+vent), work north-centre lanes; dodge USA front first 20s again (it killed us); flamer on bots on oil (lights oil); third-party; truce JPN onlyIfDeal; hull<0.35 cover; survival >> kills for top-two 50 cr. SD ring early (75s) but off centre oil.\nDEALS LEDGER: BRA kept 2 pacts (25,40); R2B1 WE broke the 3rd (our fault). GER paid spare deal R1 (honest), kept pacts with JPN and FRA R2B1. JPN kept pact with GER. FRA kept pact with GER. USA leader -> deals unmatched; +3 bounty for finishing USA.\nCOUNCIL R3: vote A (Assist split) - rewards our burn/chip work. Oppose B (Opening bell = USA rush).\nBENCH: nothing spare. Flamer lend-only, we need it.\nNEXT WORKSHOP: sensor, more speed or a wedge."
+}

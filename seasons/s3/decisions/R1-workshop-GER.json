@@ -1,0 +1,18 @@
+{
+  "buy": [
+    {"part": "ch_wasp", "qty": 1},
+    {"part": "dr_4wd", "qty": 1},
+    {"part": "mo_brushless", "qty": 1},
+    {"part": "pw_lipo", "qty": 1},
+    {"part": "ct_club", "qty": 1},
+    {"part": "wp_turret", "qty": 1},
+    {"part": "wp_nailgun", "qty": 1},
+    {"part": "sn_cam", "qty": 1},
+    {"part": "ar_ceramic", "qty": 1},
+    {"part": "ar_steel", "qty": 1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "Germany defends with Praezision vor Bravado: a nimble Wasp that shoots in every direction and leaves surprises in its wake. Chase us if you like. Ehrensache, and our word is bond.",
+  "notes": "S3 R1-WORKSHOP. Sponsor Umber (Iron Frame hull +12%; 50 cr/battle if we DRIVE FURTHEST among bots dealing >=10% of dmg). Free wp_mines (rear, 6 ammo, every 4 s, hits bottom, invisible to weak sensors).\nBUILD 'Messlatte S3 / Wanderfalke' (bought R1, 1340 cr, ~60 cr left): ch_wasp (invertible, F[2] T[1] Rr[1], 85 kg payload, plate<=14 kg) + dr_4wd (grip for Refinery oil) + mo_brushless + pw_lipo + ct_club (8 rules) + sn_cam (hull/status 12 m, mines 3 m) + wp_turret TOP (360 deg, 20 m, 11 pierce/0.3 s: shoots while driving away = sponsor distance + damage) + wp_nailgun FRONT (22 m, 23 deg) + wp_mines REAR + ar_ceramic (pierce/thermal/laser: put FRONT or vs flamer side) + ar_steel (kinetic; rear/side vs rams). Mass ~80/85 kg. No srimech needed (invertible).\nWHY: break from s2 pure-cannon Messlatte (predictable). Turret lets us kite in wide loops and still deal damage from any facing; mines punish chasers (JPN wasp/harpoon, USA rush, KOR bulldozer). Ceramic covers s2 weakness vs lasers/flame.\nTACTIC PLAN R1 Refinery: keep moving in big loops 9-14 m from targets (outside KOR flamer 4.5 m, FRA ECM 9 m, JPN harpoon 12 m when possible, BRA tesla 3.2 m); avoid pit edges (BRA pit goal); avoid oil (flame turns slick to fire). Targets: attacker > helpless/low hull (cam works within 12 m) > engaged > leader. Kite away from USA opening rush first 20 s. Late: centre only if hull fraction is good.\nIDEAS NEXT: sim_lab L1 (300) when funds allow; titanium plates; md_repair; consider swapping nailgun for cannon (needs money). Watch the market: turret price will rise if others buy.\nIDENTITY/VOICE: defending champion, calm, 'Praezision vor Bravado', 'Ehrensache', 'Word Is Bond'. Honour every bonded pact/payment. Pact truce rule forever: 'until hostiles <= 1' + escape dmg_from(X) > 0.15.\nRIVALS: KOR (Juniper flamer, Bulldozer, top-two goal) was trustworthy in s2 -> seek pact early. JPN (Overdrive, harpoon 12 m) killed us in s2 with fast laser wasp -> danger. FRA (ECM 9 m, most-damage goal). USA (Plateworks, flipper, first-20 s damage rush). BRA (tesla, hazard insurance, pit kills). No deals or messages yet in s3."
+}

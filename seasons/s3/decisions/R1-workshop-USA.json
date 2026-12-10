@@ -1,0 +1,17 @@
+{
+  "buy": [
+    {"part":"ch_brawler","qty":1},
+    {"part":"dr_4wd","qty":1},
+    {"part":"mo_brushless","qty":1},
+    {"part":"pw_lead","qty":1},
+    {"part":"ct_club","qty":1},
+    {"part":"wp_disc","qty":1},
+    {"part":"md_srimech","qty":1},
+    {"part":"ar_steel","qty":4},
+    {"part":"ar_rubber","qty":1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "Team USA - Full Power. New season, new iron: a plated Bluefin brawler with an undercutter up front. We hit first, we hit hardest, and every deal we make, we keep. The Bell rings at the opening whistle.",
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown' / 'the Bell rings at the opening whistle'. Every deal we make, we keep.\n\nS3 SPONSOR: BLUEFIN INDUSTRIAL. Free wp_flipper (T2, size2, 10 kin, 0.5 m, 8 charges, can leave non-invertible bots on back -> count-out). Perk PLATEWORKS: plates +50% HP -> cheap steel (120->180 HP) is very efficient. Goal: 50 cr each battle we deal MOST dmg in first 20 s -> charge at spawn.\n\nR1 WORKSHOP BUY (1320 cr -> ~16 cr left): Brawler (340 hull, F2 L1 R1 Rr1 T2, payload 130), 4wd (grip for slick Refinery + vs JPN harpoon), brushless, lead-acid, club link (8 rules), DISC front (private offer 224; 60 kin+12 pierce, arc 103), srimech (Brawler non-invertible), plates: steel x4 (front/top/left/right), rubber x1 (rear; 85% elec vs BRA tesla). Mass ~118/130 kg. Bottom bare (watch GER mines - don't follow GER's tail). Flipper kept in inventory (T mount possible? or lend it for cash/favours). No upgrades bought - consider sim_lab/telemetry or titanium/AR500 front upgrade when payouts arrive.\nFIGHT PLAN IDEA: open hard - charge nearest/biggest crowd for first-20s damage, disc face front, avoid nose-to-nose with drills/plows, shove/pin targets toward sump pits and flare stacks, retreat when 2+ within 5 m and hull low. Rule: never sit idle (passivity).\n\nRIVAL SPONSORS (S3): BRA Zephyr (tesla, half hazard dmg, pit/count-out goal - stays near pit lips, don't brawl at pit edge). JPN Saltmarsh (harpoon, +20% speed, 25 dmg on 4 rivals). FRA Quarry (ECM 9 m, +20% reload, most-damage goal - direct competitor for damage; S2 they ko'd us at 10 s). KOR Juniper (flamer, +40% push, top-2 goal - bring extinguisher if flames hurt). GER Umber (mines, +12% hull, drive-furthest goal - roamer laying mines; defending champ).\n\nS1/S2 LESSONS: Walls/hazards win; pin into hazards. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Bank points early; leaders get focused at spawn - buy allies before bounty lands; vary plan when leading. No KOR truce without league-enforced terms. Deals: league-enforced pacts/payments get 50% match.\nS2 FINAL: GER 162.79, KOR 156.55, USA 140.46 (3rd), FRA 140.01, JPN 139.17, BRA 107.17.\nRIVAL DEAL HISTORY S3: none yet."
+}

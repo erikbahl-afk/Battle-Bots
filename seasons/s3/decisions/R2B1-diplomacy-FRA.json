@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Feu de Raffinerie",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "has(helpless) && dist(helpless) < 5", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Hammer the fallen"},
+      {"if": "has(USA) && dist(USA) < 5 && facing_me(USA)", "do": {"move": "flank", "target": "USA", "side": "rear", "fire": "all"}, "label": "Dodge the disc, burn the Bell's back"},
+      {"if": "has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Into the abyss"},
+      {"if": "ammo < 0.05", "do": {"move": "charge", "target": "weakest", "fire": "all"}, "label": "Dry tanks: hammer and prods"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Strike the busy flank"},
+      {"if": "has(prey)", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Roast the weak"},
+      {"if": "true", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Come close"}
+    ],
+    "truces": [{"with": "GER", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {"wp_oil": "count(5) >= 1"}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S3 R2B1-DIP (x1.15, Refinery: pits NW/NE, 5 flame vents, oil N+centre, surge 0:35, blackout 1:05, shrink from 78s). Funds 293 (50 escrowed GER bond).\nFIELDED R2B1 'La Flamme VIII' (Brawler,4wd,brushless,lead,club): front flamer (4.5m, 14s fuel) + AR500 front; top hammer (0.9m, top armour) + mild steel top; L/R prods (0.6m, stun); rear oil + rubber rear; bays ECM (9m aim jam) + srimech. Hull 340, armour 390, 5.8 m/s.\nPLAN R2B1 'Feu de Raffinerie': ring safety > punish helpless > flank USA if its disc faces us > shove edge bot into hazard (no wedge, opportunistic) > dry tanks ram weakest > flank engaged > charge prey > charge nearest. Oil drops when a hostile within 5 m. Truce GER onlyIfDeal until hostiles<=2.\nDEAL R2B1: offered GER 50 cr bond pact (anti-USA). Honour it. Check ledger next phase: if GER kept it, continue alliance vs USA.\nR1 RESULTS: R1B1 2nd 10.19 (565 dealt, KO by USA 51s). R1B2 5th 6.04 (pit KOR 12s = first blood, KO by BRA 16s, bare front). Total 16.23, 3rd. USA 30.31 leads, GER 19.64.\nLESSONS: charge plan earns damage+kills; bare front dies fast; stay out of USA disc face; BRA forks+tesla killed us when weakened. Flame+oil combo = identity. Oil+flame lights fire. No camping in force (8s passivity) -> keep fighting. Shove without wedge = mostly wall slams.\nSPONSOR Quarry: 50 cr per battle MOST damage. Keep aggression.\nRIVALS R2 claims: USA Liberty Bell titanium skin, plated belly, nanites (disc+flipper, srimech, ~5.7). GER Wanderfalke II faster, twin nailguns, nanites, mines. KOR Iron Wall Mk.IV wedge + gearbox, pro controller, pit-pusher -> stay off pit edges near KOR. JPN Kaze Ni harpoon+laser, titanium+steel, nanites; broke (39 cr). BRA Carrinho Mk2 forks+tesla, AR500 nose, steel flanks, downforce fan, half hazard dmg.\nDEALS: KOR-BRA pacts honored twice (allied bloc). GER paid KOR spare (partial). GER says 'we keep our word'. S2 history: KOR broke a pact, GER/JPN pay contracts, BRA and USA keep pacts. Nobody messaged us R2B1.\nCOUNCIL R3: prefer A (Assist split; we do the damage). B (opening bell) favours USA's first-20s style -> oppose.\nNEXT BUYS: telemetry L1 (300); flamer fuel (ammo rack) - 14s fuel is short; consider wedge for pit plans.\nVOICE: cool, elegant, French. Motto: 'Come close, and the lights go out.'"
+}

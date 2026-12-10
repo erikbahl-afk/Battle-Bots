@@ -30,6 +30,8 @@ export interface SceneView {
   hold?: number;
   /** Extra seconds on top of the reading time (staged reveals). */
   extraHold?: number;
+  /** Autoplay must not scroll this scene (its lower part is reference only). */
+  noAutoScroll?: boolean;
   /** Media scenes run on their own clock and call ctx.ended(). */
   media?: boolean;
   progress?(): number;
@@ -168,14 +170,15 @@ function seasonIntro(s: Extract<Scene, { type: 'season_intro' }>, show: Show, ct
   const extra = rules.filter((r) => !format.some(([, , txt]) => txt === esc(r)));
   root.innerHTML = `
     <div class="hero"><div class="hero-stripe"></div><span class="sc-kick">${m ? `${m.rounds} ROUNDS · ${m.rounds * m.battlesPerRound} BATTLES` : 'SEASON'}</span><h1 class="hero-title">${esc(s.title)}</h1><p class="hero-blurb">${esc(s.blurb)}</p>${ctx?.seasonPicker?.() ?? ''}</div>
+    <div class="teams6">${s.teams.map((t, i) => `<div class="team-card rv" style="--tc:${esc(t.color)};--ta:${esc(t.accent)};--d:${(0.5 + i * 0.12).toFixed(2)}s"><div class="team-flag">${flagSvg(t.id)}</div><b>${esc(t.id)}</b><span>${esc(t.teamName)}</span></div>`).join('')}</div>
     ${ctx?.leagueHistory?.() || previousCard(s)}
     <div class="format">${format.map(([ic, h, txt], i) => `<div class="fmt ${rv(i, 0.35, 0.5)}"><i class="fmt-ic">${ic}</i><b>${h}</b><p>${txt}</p></div>`).join('')}</div>
-    <div class="teams6">${s.teams.map((t, i) => `<div class="team-card rv" style="--tc:${esc(t.color)};--ta:${esc(t.accent)};--d:${(2.4 + i * 0.12).toFixed(2)}s"><div class="team-flag">${flagSvg(t.id)}</div><b>${esc(t.id)}</b><span>${esc(t.teamName)}</span></div>`).join('')}</div>
     <div class="cols2">
       ${extra.length ? section('Fine print', `<ul class="rules">${extra.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`) : ''}
       ${m ? section('This season', `<dl class="facts"><dt>Rounds</dt><dd>${m.rounds}</dd><dt>Battles per round</dt><dd>${m.battlesPerRound}</dd><dt>Economy</dt><dd>${esc(m.economy)}</dd><dt>Team principals</dt><dd>${esc(m.managers)}</dd><dt>Seed</dt><dd>${m.seed}</dd></dl>`) : ''}
     </div>`;
-  return { el: root, extraHold: 4 };
+  // autoplay: hero + team cards for ~9 s, no slow scroll through the rules (they stay for anyone scrolling by hand)
+  return { el: root, hold: 9, noAutoScroll: true };
 }
 
 // ───────── sponsor draft ─────────
@@ -318,7 +321,7 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
       ${leadQuote(c.statement, 'ws-q')}
       <div class="funds"><span>${cr(c.fundsBefore)}</span><i class="arrow">→</i><b>${cr(c.fundsAfter)}</b><em class="${spent >= 0 ? 'neg' : 'pos'}">${spent >= 0 ? '−' : '+'}${cr(Math.abs(spent))}</em>${camp ? `<span class="camp-row" title="${nInv} parts in store">${camp}</span>` : ''}</div>
       <div class="fundbar"><i style="width:${pct(c.fundsBefore ? c.fundsAfter / Math.max(c.fundsBefore, c.fundsAfter) : 0)}"></i></div>
-      ${bought}${sold}${ups}
+      ${c.bought.length ? `<details class="buy-fold"><summary>${icon('gear', 'Parts bought')}<b>${c.bought.length}</b> part${c.bought.length === 1 ? '' : 's'} bought${own.some((b) => (buyers.get(b.id)?.size ?? 0) === 1 && s.cards.length > 2) ? ` ${icon('star', 'Includes a part only this team bought')}` : ''}<em>${cr(c.bought.reduce((x, b) => x + b.price, 0))}</em></summary>${bought}</details>` : bought}${sold}${ups}
     </article>`;
   };
   const lot = (a: AuctionLot, i: number) => {
@@ -451,7 +454,7 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     if (df.first) return '';
     const n = df.added.size + df.changed.size + df.dropped.length;
     const tip = n ? `Battle plan vs last battle: ${df.added.size} new, ${df.changed.size} changed, ${df.dropped.length} dropped rules` : 'Same battle plan as last battle';
-    return `<p class="pit-plan${n ? ' has' : ''}" title="${tip}">${icon('plan', tip)}${n ? `${df.added.size ? `<span class="pp-new">+${df.added.size}</span>` : ''}${df.changed.size ? `<span class="pp-chg">~${df.changed.size}</span>` : ''}${df.dropped.length ? `<span class="pp-drop">−${df.dropped.length}</span>` : ''}` : '<span>same</span>'}</p>`;
+    return `<p class="pit-plan${n ? ' has' : ''}" title="${tip}">${icon('plan', tip)}<span class="pp-lbl">plan rules</span>${n ? `${df.added.size ? `<span class="pp-new">+${df.added.size}</span>` : ''}${df.changed.size ? `<span class="pp-chg">~${df.changed.size}</span>` : ''}${df.dropped.length ? `<span class="pp-drop">−${df.dropped.length}</span>` : ''}` : '<span>same plan</span>'}<span class="pp-tip">${tip}</span></p>`;
   };
   let changed = 0, lessons = 0;
   const card = (c: PitCard, i: number) => {
@@ -942,6 +945,7 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
   const kos = (t: TeamId) => r.eliminations.filter((e) => e.by === t && e.cause !== 'survived').length;
   const mult = multiplierFor(show, s.round);
   const multTxt = mult !== 1 ? `×${mult.toFixed(2).replace(/0$/, '')}` : '';
+  const topScorer = [...teams].sort((a, b) => (r.points[b]?.total ?? 0) - (r.points[a]?.total ?? 0))[0];
   const rows = teams.map((t, i) => {
     const e = elim.get(t), p = r.points[t];
     const out = e && e.cause !== 'survived';
@@ -953,11 +957,11 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
       <span class="rr-fate">${fate}<small>${out ? fmtClock(e!.t) : fmtClock(r.duration)}</small></span>
       <span class="rr-bar" title="Damage dealt: ${Math.round(dealt(t))}"><i style="width:${pct(dealt(t) / maxD)}"></i><em>${Math.round(dealt(t))}</em></span>
       <span class="rr-ko">${k ? `${icon('skull')}<b>${k}</b>` : ''}${first === t ? icon('knife', 'First knockout of the battle', 'knife') : ''}</span>
-      <b class="rr-pts">${fmtPts(p?.total ?? 0)}</b>
+      <b class="rr-pts">${t === topScorer && i > 0 ? `<i class="rr-top" title="Most points this battle">${icon('star', 'Most points this battle')}</i>` : ''}${fmtPts(p?.total ?? 0)}</b>
       <span class="rr-brk">${brk}</span>
     </li>`;
   }).join('');
-  const chart = `<div class="rchart"><div class="rr-head"><span></span><span></span><span title="Out at / time survived">${icon('clock')}</span><span title="Damage dealt">${icon('dmg')} damage</span><span title="Knockouts">${icon('skull')}</span><span class="r">pts${multTxt ? ` <i class="mult" title="Every point this round counts ${multTxt}">${multTxt}</i>` : ''}</span></div><ol class="rrows">${rows}</ol><p class="rr-tip">Tap a row for the points breakdown</p></div>`;
+  const chart = `<div class="rchart"><div class="rr-cap"><b>Finish order</b> · last bot standing on top${multTxt ? ` · <span class="mult-note">round ${s.round} counts <i class="mult">${multTxt}</i></span>` : ''}</div><div class="rr-head"><span></span><span></span><span title="Out at / time survived">${icon('clock')}</span><span title="Damage dealt">${icon('dmg')} damage</span><span title="Knockouts">${icon('skull')}</span><span class="r" title="Points earned in this battle${multTxt ? ` (already ${multTxt})` : ''}">pts</span></div><ol class="rrows">${rows}</ol><p class="rr-tip">Tap a row for the points breakdown</p></div>`;
   const why = battleWhy(r);
   const commLines = (s.commentary ?? []).map((c) => c.trim()).filter(Boolean);
   const booth = commLines.length ? `<div class="booth clamp rv" style="--d:.5s">${icon('mic', 'From the booth')}<div class="booth-txt">${commLines.map((c) => `<p>${esc(c)}</p>`).join('')}</div><button type="button" class="booth-more">more</button></div>` : '';
@@ -979,7 +983,8 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
   const prev = [...show.scenes.slice(0, idx)].reverse().find((x): x is Extract<Scene, { type: 'battle_results' | 'round_intro' | 'round_results' }> => x.type === 'battle_results' || x.type === 'round_intro' || x.type === 'round_results');
   const awards = s.awards?.length ? `<div class="awards">${s.awards.map((a) => `<div class="award" style="--tc:${esc(tcolor(a.team))}"><span>${esc(a.title)}</span>${chip(a.team)}<em>${esc(a.text)}</em></div>`).join('')}</div>` : '';
   const more = `<details class="more-blk"><summary>Awards &amp; season standings</summary>${awards}${s.standings?.length ? standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined }) : ''}</details>`;
-  root.innerHTML = `${head(`R${s.round} · B${s.battle}`, `${team(teams[0]).country} wins`, `${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)}`)}
+  const topNote = topScorer && topScorer !== teams[0] ? ` · ${icon('star', 'Most points this battle')} ${esc(topScorer)} scored most (${fmtPts(r.points[topScorer]?.total ?? 0)})` : '';
+  root.innerHTML = `${head(`R${s.round} · B${s.battle}`, `${team(teams[0]).country} wins`, `${icon('trophy', 'Winner = last bot standing')} last bot standing · ${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)}${topNote}`)}
     ${why ? `<p class="why rv" style="--d:.3s">${esc(why)}</p>` : ''}
     <div class="res2">
       <div>${chart}</div>

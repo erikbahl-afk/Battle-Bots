@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "La Lanterne Rouge",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Inside the ring"},
+      {"if": "near(pit) < 2.6 && !has(helpless)", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Mind the sumps"},
+      {"if": "has(helpless) && dist(helpless) < 10", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Lights out"},
+      {"if": "hull < 0.22 && hostiles >= 3", "do": {"move": "retreat", "to": "cover", "fire": "all"}, "label": "Fade to cover"},
+      {"if": "has(USA) && dist(USA) < 6 && facing_me(USA) && !fighting(USA)", "do": {"move": "flank", "target": "USA", "side": "rear", "fire": "all"}, "label": "Never the Bell's face"},
+      {"if": "has(engaged) && dist(engaged) < 11", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Burn the busy"},
+      {"if": "has(prey)", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Roast the weak"},
+      {"if": "true", "do": {"move": "charge", "target": "lightest", "fire": "all"}, "label": "Hunt the light"}
+    ],
+    "truces": [],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S3 R1B2-DIPLOMACY (Refinery Vapour Yard, x1). Funds 20 (cannot fund deals, min 25). Bot fixed: La Flamme VII, hull 185/340, front rubber 2/100 (bare), ECM 17/40.\nR1B2 PLAN 'La Lanterne Rouge' (8 rules): SD ring-first (ring_dist<2 -> centre); pit avoid near(pit)<2.6; charge helpless <10m; retreat to cover if hull<0.22 & 3+ hostiles; if USA within 6m facing me and not fighting -> flank its rear (avoid disc+flipper face); flank rear of engaged <11m; charge prey; catch-all charge lightest. No truces. Evaluate after battle: did avoiding USA face help survival? Did we keep top damage?\nR1B1 RESULT: place 2, 10.19 pts, 1 kill (KOR at 24s), dealt 565 took 568, KO'd by USA at 51s. Order USA,FRA,BRA,JPN,KOR,GER. Charge plan worked for damage, but USA Liberty Bell (580 armour, disc+flipper, self-righter) outlasted us. USA leads 17.93 vs our 10.19. USA claims 1016 dmg R1B1 -> we lose Demolition Derby unless big battle 2.\nMESSAGES R1B2: we sent GER 'Liberty Bell leads. We burn it first; you nail it.' Nobody messaged us. GER reply none yet.\nCOUNCIL (vote in R2 workshop as \"council\"): vote A (No camping) fits our charge; B (hazard double) favours heavy pushers USA/KOR - avoid B. Vote payments possible (kind payment, condition vote).\nSPONSOR Quarry: 50 cr per battle MOST damage. Challenge R1 Demolition Derby +150 => stay aggressive.\nRIVAL SPONSORS: BRA Zephyr (tesla, half hazard, pit/count-out kills). JPN Saltmarsh (harpoon, +20% speed, 25 dmg on 4 rivals). USA Bluefin (flipper, plates +50%, top dmg first 20s). KOR Juniper (flamer, +40% push, top-2). GER Umber (mines, +12% hull, furthest drive).\nRIVAL BUILDS R1B1 (all say unchanged R1B2): KOR Iron Wall (Doorstop, lances, roof flamer, 470 armour, says will hold and survive). JPN Kaze (harpoon, laser, 60 armour). GER Wanderfalke (Wasp, nail gun, mines, ceramic front, 230 armour, says will keep distance). USA Liberty Bell (Brawler, undercutter disc, flipper, 580 armour, self-righter, 'every deal we keep'). BRA Carrinho (forks, tesla, 100 armour, 4.5 m/s, pit hunter on this map).\nRIVAL FUNDS: BRA 90, GER 60, KOR 46, JPN 40, FRA 20, USA 16. GER has spare Twin auto-turret.\nDEALS S3: KOR-BRA pact R1B1 honored. No FRA deals yet.\nNEXT BUYS (R2 workshop): front armour FIRST (steel vs disc - bare front cost us), srimech 90 (USA flipper), extinguisher 70 or faraday 90, telemetry L1 300 later. Consider a bond-pact with GER or BRA vs USA once funds >= 25.\nS2 LESSONS: hammer+flamer+oil engine. Charge, do not wait. Approach GER from rear. KOR pierce+tesla killed us.\nDEALS HISTORY (S2): KOR BROKE a pact: demand bond. GER honours contracts. BRA kept pact, paid. JPN pays contracts. USA keeps pacts.\nVOICE: cool, elegant, French. Motto: 'Come close, and the lights go out.' Bot: La Flamme VII."
+}

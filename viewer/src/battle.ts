@@ -379,6 +379,9 @@ function buildMeta(bot: ReplayBot): Meta {
 
 export class BattleView {
   playing = false;
+  private legendOpen = false;
+  private liveBox: { x0: number; y0: number; x1: number; y1: number } | null = null;
+  private legendBtn!: HTMLElement;
   speed = 1;
   t = 0;
   readonly duration: number;
@@ -457,6 +460,7 @@ export class BattleView {
         <div class="bt-feed"></div>
         <div class="bt-countin" hidden></div>
         <div class="bt-legend" hidden><b>HOW TO READ THE PANELS</b><span><i class="lg-hull"></i>hull left</span><span class="lg-x"><i class="lg-en"></i>energy</span><span class="lg-x"><i class="lg-heat"></i>heat</span><span class="lg-x"><i class="lg-pip"></i>parts (dim = damaged, crossed = lost)</span><span><em>≥4.2</em>points banked so far, counting the worst place still possible</span><span><em>⇄</em>mutual truce · <em>→</em>one-way truce</span></div>
+        <button class="bt-legend-btn" type="button" hidden title="How to read the panels" aria-label="How to read the panels">?</button>
         <button class="bt-paused" type="button" hidden>❚❚ PAUSED · tap to resume</button>
         <div class="bt-winner" hidden></div>
         <div class="bt-callout" hidden><span class="co-kick"></span><span class="co-text"></span></div>
@@ -469,6 +473,8 @@ export class BattleView {
     const q = (s: string) => this.root.querySelector(s) as HTMLElement;
     this.canvas = q('canvas') as HTMLCanvasElement;
     this.c = this.canvas.getContext('2d')!;
+    this.legendBtn = q('.bt-legend-btn');
+    this.legendBtn.addEventListener('click', (e) => { e.stopPropagation(); this.legendOpen = !this.legendOpen; });
     this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), countIn: q('.bt-countin'), time: q('.bt-time'), scrub: q('.bt-scrub input'), legend: q('.bt-legend'), paused: q('.bt-paused'), winner: q('.bt-winner'), call: q('.bt-call'), callTxt: q('.bt-call span') };
     this.el.winner.innerHTML = this.winnerHtml();
     this.root.querySelectorAll<HTMLElement>('.tp').forEach((p) => {
@@ -854,6 +860,7 @@ export class BattleView {
       c.x = lerp(c.x, tx, k); c.y = lerp(c.y, ty, k); c.s = lerp(c.s, ts, k);
     }
     // hard rule: the easing may lag, but every live bot stays in frame (2 m margin for the body and its name tag)
+    this.liveBox = n > 0 ? { x0, y0, x1, y1 } : null;
     if (n > 0) {
       const m = 2.2;
       const bw = x1 - x0 + m * 2, bh = y1 - y0 + m * 2;
@@ -872,13 +879,23 @@ export class BattleView {
     c.fillStyle = '#07090b'; c.fillRect(0, 0, W, H);
     const pad = W < 600 ? 8 : 22;
     const cam = this.camera(W, H, pad);
-    const S = Math.min(cam.s * (1 + 0.6 * fz), Math.max(cam.s, Math.min(W, H) / 9));
+    let S = Math.min(cam.s * (1 + 0.6 * fz), Math.max(cam.s, Math.min(W, H) / 9));
     let cx = lerp(cam.x, this.focus?.x ?? cam.x, fz * 0.6), cy = lerp(cam.y, this.focus?.y ?? cam.y, fz * 0.6);
     if (!this.debugCam) {
       // never show empty floor beyond the walls when the view is smaller than the arena (punch-ins near an edge included)
       const vw = W / S, vh = H / S, mg = 0.8;
       cx = vw >= A.width + mg * 2 ? A.width / 2 : clamp(cx, vw / 2 - mg, A.width - vw / 2 + mg);
       cy = vh >= A.height + mg * 2 ? A.height / 2 : clamp(cy, vh / 2 - mg, A.height - vh / 2 + mg);
+      // every living bot stays in view, punch-ins included (a 2.5 m margin covers the body and its name tag)
+      const lb = this.liveBox;
+      if (lb) {
+        const m = 2.5, bw = lb.x1 - lb.x0 + m * 2, bh = lb.y1 - lb.y0 + m * 2;
+        const fitS = Math.min((W - pad * 2) / bw, (H - pad * 2) / bh);
+        if (S > fitS) S = Math.max(fitS, cam.s * 0.98 > fitS ? fitS : cam.s);
+        const vw2 = (W - pad * 2) / S, vh2 = (H - pad * 2) / S;
+        if (bw <= vw2) cx = clamp(cx, lb.x1 + m - vw2 / 2, lb.x0 - m + vw2 / 2); else cx = (lb.x0 + lb.x1) / 2;
+        if (bh <= vh2) cy = clamp(cy, lb.y1 + m - vh2 / 2, lb.y0 - m + vh2 / 2); else cy = (lb.y0 + lb.y1) / 2;
+      }
     }
     this.shake *= 0.88;
     const shx = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0), shy = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0);
@@ -1270,7 +1287,12 @@ export class BattleView {
     if (document.activeElement !== this.el.scrub || this.playing) (this.el.scrub as HTMLInputElement).value = String(t);
     this.el.big.hidden = this.playing || t > 0.05;
     const ended = t >= this.duration - 0.05;
-    this.el.legend.hidden = ended || t > 7 || (t > 0.05 && !this.playing);
+    // the panel key shows only before the replay starts; afterwards a small "?" chip opens it (top-left, clear of banners)
+    const pre = t <= 0.05 && !this.playing;
+    this.el.legend.hidden = ended || !(pre || this.legendOpen);
+    this.el.legend.classList.toggle('pre-on', pre && !ended);
+    this.el.legend.classList.toggle('lg-open', !pre && this.legendOpen);
+    this.legendBtn.hidden = pre || ended;
     this.el.paused.hidden = this.playing || t <= 0.05 || ended;
     const showWin = ended && !!this.el.winner.innerHTML;
     if (this.el.winner.hidden === showWin) { this.el.winner.hidden = !showWin; if (!showWin) this.el.winner.classList.remove('dim'); }
@@ -1278,7 +1300,7 @@ export class BattleView {
     // play-by-play caption: the latest call within 4.5 s; sits above the lower-third when both are up
     let call: { t: number; text: string } | null = null;
     for (const c of this.calls) { if (c.t > t) break; if (t - c.t < 4.5) call = c; }
-    const callOn = !!call && !showWin;
+    const callOn = !!call && !showWin && !this.el.legend.classList.contains('pre-on');
     if (this.el.call.hidden === callOn) this.el.call.hidden = !callOn;
     if (call && this.el.callTxt.textContent !== call.text) this.el.callTxt.textContent = call.text;
     this.el.call.classList.toggle('lift', callOn && !this.el.callout.hidden);

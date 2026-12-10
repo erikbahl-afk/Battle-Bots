@@ -1,0 +1,16 @@
+{
+  "calls": [
+    {"t": 0, "text": "Six bots, one refinery floor, round one battle two, and they are underway!"},
+    {"t": 12, "text": "Iron Wall Mk.III is into the pit! La Flamme VII draws first blood, Korea OUT!"},
+    {"t": 16, "text": "Carrinho Eletrico strikes back! La Flamme VII is finished, France are OUT!"},
+    {"t": 20, "text": "Liberty Bell flattens the Brazilian wedge! Brazil OUT as the twenty-second mark ticks by!"},
+    {"t": 24.2, "text": "Kaze flagged for passivity, and Liberty Bell pounces! Japan are OUT!"},
+    {"t": 30.4, "text": "Wanderfalke lands the last blow! Liberty Bell is down! Germany win it!"}
+  ],
+  "wrap": [
+    "Germany said keep the mines, stay wide and pay Korea to look elsewhere. Korea never laid a glove on them, and Wanderfalke picked up the pieces.",
+    "Kaze did the most damage on the floor, then got flagged for passivity. Japan wanted to survive past thirty seconds and never got there.",
+    "Liberty Bell took two finishing blows and still tops the table, but that patched hull ran out of road right at the bell.",
+    "Korea and Brazil keep their pact again, Germany leap off the bottom of the table, and next time we learn if anyone can get inside those six metres."
+  ]
+}

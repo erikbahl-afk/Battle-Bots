@@ -1,0 +1,59 @@
+{
+ "build": {
+  "name": "Liberty Bell",
+  "chassis": "ch_brawler",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lead",
+  "controller": "ct_club",
+  "sensor": null,
+  "armor": {
+   "front": "ar_steel",
+   "left": "ar_steel",
+   "right": "ar_steel",
+   "top": "ar_steel",
+   "rear": "ar_rubber"
+  },
+  "mounts": {
+   "front": [
+    "wp_disc"
+   ],
+   "top": [
+    "wp_flipper",
+    null
+   ]
+  },
+  "bays": [
+   "md_srimech"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 125
+  },
+  {
+   "slot": "bay.0",
+   "points": 15
+  },
+  {
+   "slot": "motor",
+   "points": 9
+  },
+  {
+   "slot": "controller",
+   "points": 1
+  }
+ ],
+ "message": {
+  "to": "GER",
+  "text": "Vote A. Fight fair. Liberty Bell rings for every challenger.",
+  "deal": null
+ },
+ "boost": null,
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Same Bell, patched hull, same opening whistle. We dealt 1016 last time and we're coming for Demolition Derby. Team USA - Full Power. Every deal we make, we keep.",
+ "lesson": "We keep the disc-and-flipper Bell but nurse a patched hull: hit early for the sponsor, then avoid pit edges.",
+ "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown' / 'the Bell rings at the opening whistle'. Bot name: LIBERTY BELL. Every deal we make, we keep.\n\nS3 SPONSOR: BLUEFIN INDUSTRIAL. Free wp_flipper. Perk PLATEWORKS: plates +50% HP (steel 120->180). Goal: 50 cr each battle we deal MOST dmg in first 20 s -> charge at spawn, hit nearest bot immediately.\n\nR1B1 RESULT: 1st place, 17.93 pts, 2 kills (BRA 39s, FRA 51s), dealt 1016, took 508. Survived. Plan 'Opening Whistle' WORKED. Unknown whether 20s bonus hit. Standings after R1B1: USA 17.93, FRA 10.19, KOR 6.79, BRA 4.19, JPN 3.01, GER 2.89. We are LEADER: deals with us get no league match; bounty +3 on us -> expect focus.\nR1B2 PIT: kept identical build (no bench parts, 16 cr, can't afford anything). Hull carried 85/340 -> repaired hull +125 (~210/235 of 340), srimech +15 (to 40), motor +9, ctrl +1. Top armour left at 55/120 (risk vs FRA hammer/flipper).\nR1B2 TACTICS PLAN: same core but more caution given low hull: avoid pit edges (Refinery has 4 pits N/S, oil N/S, flame vents), early charge for sponsor 20s goal, then pick helpless/engaged targets; ring escape in sudden death (77s). Consider retreat/orbit when hull low.\n\nBUILD (172 kg, 5.7 m/s): Brawler/4wd/brushless/lead/club, DISC front, FLIPPER top, srimech, steel F/L/R/top, rubber rear, bottom bare.\nR1B1 TACTICS 'Opening Whistle': ring escape > charge helpless <6m > shove bot into hazard > t<20 charge nearest > disc spin-up orbit > flank exposed > crash engaged > charge nearest.\nCOUNCIL R2: lobbying for A (No camping). FRA publicly backs A, JPN publicly backs A. R1B2 msg to GER: 'Vote A. Fight fair.' B helps BRA (half hazard dmg) and KOR heavy pushers - vote against B.\n\nRIVAL SPONSORS (S3): BRA Zephyr (tesla, half hazard dmg, pit/count-out goal - forks+tesla, slow, hazard-hunter, richest). JPN Saltmarsh (harpoon, +20% speed, 25 dmg on 4 rivals - 'Kaze' wedge, laser, harpoon, only 60 armour - fragile). FRA Quarry (ECM, +20% reload, most-damage goal - flamer, oil, hammer, jammer; direct damage competitor; 2nd place, main chaser). KOR Juniper (flamer, +40% push, top-2 goal - 'Iron Wall Mk.III' wedge+lances+roof flamer, AR500 front; 'Contracts, not promises'; kept pact with BRA R1B1). GER Umber (mines, +12% hull, drive-furthest - 'Wanderfalke' light, nails, mines behind, ceramic; don't chase its tail).\n\nS1/S2 LESSONS: Walls/hazards win; pin into hazards. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Bank points early; leaders get focused - buy allies before bounty lands; vary plan when leading. No KOR truce without league-enforced terms. League-enforced pacts/payments get 50% match (not for leader).\nRIVAL DEAL HISTORY S3: KOR-BRA pact R1B1 honored by both. No deals with USA yet. FRA friendly message R1B1 (A vote), no deal.\nNEXT ROUND: stipend 450 + prize -> consider telemetry L1 (300) or a better controller/armour; bottom plate missing (wedges/forks get under us)."
+}

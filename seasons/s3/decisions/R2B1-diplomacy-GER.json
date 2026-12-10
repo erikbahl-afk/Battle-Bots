@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "Langer Atem II - Raffinerie",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Back inside the ring"},
+      {"if": "dist(nearest) < 6.5", "do": {"move": "evade", "fire": "all"}, "label": "Too close: break away"},
+      {"if": "hull < 0.3 && enemies >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Lick wounds, keep shooting"},
+      {"if": "has(helpless) && dist(helpless) < 14", "do": {"move": "kite", "target": "helpless", "range": 9, "fire": "all"}, "label": "Punish the helpless"},
+      {"if": "near(crate) < 6 && threats == 0", "do": {"move": "goto", "to": "crate", "fire": "all"}, "label": "Grab the crate"},
+      {"if": "alive(USA) && hostiles >= 2", "do": {"move": "kite", "target": "USA", "range": 12, "fire": "all"}, "label": "Chip the Bell at 12 m"},
+      {"if": "has(prey)", "do": {"move": "kite", "target": "prey", "range": 11, "fire": "all"}, "label": "Chip the weak"},
+      {"if": "true", "do": {"move": "kite", "target": "nearest", "range": 12, "fire": "all"}, "label": "Never stand still"}
+    ],
+    "truces": [
+      {"with": "JPN", "until": "hostiles <= 1", "onlyIfDeal": true},
+      {"with": "FRA", "until": "hostiles <= 1", "onlyIfDeal": true}
+    ],
+    "modules": {
+      "wp_mines": "threats >= 1 || dist(nearest) < 7"
+    }
+  },
+  "deals": [
+    {"from": "JPN", "accept": true, "part": false},
+    {"from": "FRA", "accept": true, "part": false}
+  ],
+  "reactions": [
+    {"about": "JPN", "stance": "accept", "comment": "Kaze and Falke share the sky. Bond sealed, Ehrensache. Our nails fly elsewhere."},
+    {"about": "FRA", "stance": "accept", "comment": "Agreed, France. Word Is Bond. The Bell rings loudest; we chip it from twelve metres."}
+  ],
+  "notes": "S3 GER notebook (after R2B1-diplomacy).\nIDENTITY/VOICE: defending champion, calm, 'Praezision vor Bravado', 'Ehrensache', 'Word Is Bond'. Honour every bonded pact/payment. Light ranged harasser that never stands still (sponsor Umber pays 50 cr if we DRIVE FURTHEST among bots dealing >=10% dmg; Iron Frame hull +12%).\nR1: B1 6th 2.89 (ko by KOR at 15 s, dealt 231: evade 4.5 m too tight). B2 1st 16.75 (plan 'Langer Atem': evade <6.5 m, retreat if hull<0.3, kite 9-13 m, all fire; killed USA at 30 s). After R1: 2nd 19.64 vs USA 30.31.\nR2 WORKSHOP BUYS: sold wp_turret, mo_brushless; bought mo_race, 2nd wp_nailgun (top), md_repair (bay), ar_foam.\nR2B1 BOT: Wanderfalke II = Wasp 4wd race LiPo club cam (10 m/s); nailgun front + nailgun top (range 22 m, arc 23 deg, 160 ammo), mines rear (6, hit bottom); ceramic front, steel rear, foam top; repair nanites (3 HP/s, 150/battle). 109 kg, hull 270, armour 290.\nR2B1 TACTICS 'Langer Atem II': 8 rules = SD ring-return; evade <6.5 m; retreat far hull<0.3; kite helpless 9 m; crate grab if <6 m & no threats; kite USA 12 m while hostiles>=2; kite prey 11 m; catch-all kite nearest 12 m. All fire:all. Mines when threats>=1 or nearest<7 m. Truces JPN+FRA onlyIfDeal until hostiles<=1.\nARENA R2B1 Refinery: pits NW & NE, flame vents NW NE SW S SE, oil N + centre, grip 0.83, surge ~35 s, blackout ~65 s, SD 78 s -> r4.7 by 115 s. No camping: passivity clock 8 s.\nDEALS R2B1: accepted JPN pact (25 bond) and FRA pact (50 bond); our own 60 cr pact offer to JPN pending (if both JPN pacts agreed, larger bond stands; max 2 pacts). Check ledger next phase: did JPN/FRA keep it?\nPRIOR DEALS: R1B2 40 cr spare to KOR -> paid 20 (KOR kept it). KOR-BRA pacted twice, both honoured.\nCOUNCIL R3 lobbying: prefer A (assist split - rewards our chip damage); vote against B (opening bell feeds USA first-20s rush + their sponsor).\nRIVALS: KOR 'Iron Wall' -> Mk.IV heavy wedge, gearbox, lances, roof flamer, Bulldozer, wants to pit bots; keeps deals; killed us R1B1. JPN 'Kaze Ni' harpoon+laser, Overdrive, titanium nose/steel flanks/nanites; friendly, broke (39 cr); offered pact. FRA 'La Flamme VIII' flame + 2 shock prods, AR500 nose, steel roof, ECM, Quickdraw; offered 50 cr pact to gang on USA. USA 'Liberty Bell' leader 30.31, titanium, plated belly (mines weak vs it), nanites, rushes at whistle. BRA 'Carrinho Mk2' forks+tesla, AR500, steel flanks, downforce fan, pit hunter, pacts with KOR.\nIDEAS NEXT: telemetry L1 next workshop; lend/sell to whoever can hurt USA; keep pacts with JPN/FRA if honoured; if anyone betrays, record it and drop them."
+}

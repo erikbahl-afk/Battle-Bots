@@ -213,3 +213,12 @@ Left: phone portrait still shows the band in the first 1.5 s. Two reh2 pits are 
   - Row: name, champion (trophy, flag, points), six flags in finishing order, chassis stacked bar (colour key in the head; % in the tooltip).
   - Chips: clock = mean length, skull = KOs, coin = paid contracts, handshake/broken = pacts kept/broken, swap = part deals, dice = wagers, boost, and crown = leader's average place.
   - On phone each row stacks into three lines.
+
+## Round 9 (first-time-viewer critique)
+- **Battle:** the panel key shows only before play (paused at 0:00). After that a "?" chip at the bottom right opens it at the top left, clear of banners. The commentary caption is hidden while the pre-play key is up. Living bots stay in view through punch-ins (`liveBox` containment, applied after the arena clamp).
+- **Battle results:** under the headline, "last bot standing", plus "★ X scored most (n)" when the top scorer is not the winner. The chart is captioned "Finish order · last bot standing on top · round N counts ×M", and the top scorer's row gets a star.
+- **Season intro:** team cards come first, autoplay holds 9 s with no auto-scroll (`SceneView.noAutoScroll`).
+- **Workshop:** quote and lesson clamp at 3 lines (4 on phone). Purchases fold into "⚙ N parts bought ★ total ▸".
+- **Pit:** the plan counter reads "plan rules +n ~n −n"; tap or hover gives the words. On phone the diplomacy key row is hidden; the "?" legend has the symbols.
+- **Results on phone:** each deal's money sits on its own line. The booth shows 4 lines before "more".
+- Not done: round intro left column (item 8).

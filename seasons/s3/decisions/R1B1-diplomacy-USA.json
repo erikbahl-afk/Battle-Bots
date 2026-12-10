@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Opening Whistle",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Beat the ring"},
+      {"if": "has(helpless) && dist(helpless) < 6", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Ring the Bell on the flipped"},
+      {"if": "has(edge) && dist(edge) < 4 && hazard_dist(edge) < 2.5", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Into the sump"},
+      {"if": "time < 20", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Opening whistle: hit first"},
+      {"if": "!ready(wp_disc) && dist(nearest) < 3 && hit > 0.08", "do": {"move": "orbit", "target": "nearest", "range": 4, "fire": "all"}, "label": "Spin the disc back up"},
+      {"if": "has(exposed) && dist(exposed) < 6", "do": {"move": "flank", "target": "exposed", "side": "rear", "fire": "all"}, "label": "Take the open back"},
+      {"if": "has(engaged) && dist(engaged) < 8", "do": {"move": "charge", "target": "engaged", "fire": "all"}, "label": "Crash the scrum"},
+      {"if": "true", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Full Power"}
+    ],
+    "truces": [],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [
+    {"about": "FRA", "stance": "accept", "comment": "Agreed on A. Chargers both - but the opening twenty seconds belong to the Bell, mes amis."}
+  ],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown' / 'the Bell rings at the opening whistle'. Bot name: LIBERTY BELL. Every deal we make, we keep.\n\nS3 SPONSOR: BLUEFIN INDUSTRIAL. Free wp_flipper. Perk PLATEWORKS: plates +50% HP (steel 120->180). Goal: 50 cr each battle we deal MOST dmg in first 20 s -> charge at spawn, hit nearest bot immediately.\n\nR1B1 BUILD (Liberty Bell, 172 kg, hull 340, armour 580, 5.7 m/s, push 1100 N, 8 rules): Brawler, 4wd, brushless, lead-acid, club link, DISC front, FLIPPER top, srimech bay, steel F/L/R/top, rubber rear. Bottom bare.\nR1B1 TACTICS 'Opening Whistle' (8 rules): ring escape (sd && ring_dist<1.5 -> center) > charge helpless <6m > shove edge bot into hazard if <4m and it is <2.5m from hazard > time<20 charge nearest (sponsor goal) > disc spin-up orbit 4m if disc not ready and taking hits > flank exposed <6m > crash engaged <8m > charge nearest. All fire:all. No truces, no deals (France only sent a message, no league deal offered).\nCHECK AFTER BATTLE: did we win the 20s-damage bonus? Did the orbit/spin-up rule help or waste time? Did shove-to-hazard with flipper land anything?\nCOUNCIL R2: lobbying for A (No camping). FRA publicly backs A too (msg: 'Chargers both. Vote A'). JPN publicly backs A. B helps BRA (half hazard dmg) and KOR heavy pushers - vote against B.\n\nRIVAL SPONSORS (S3): BRA Zephyr (tesla, half hazard dmg, pit/count-out goal - 'Carrinho Eletrico' titanium forks + tesla, hazard-hunter; don't brawl at pit edge). JPN Saltmarsh (harpoon, +20% speed, 25 dmg on 4 rivals - 'Kaze' low wedge, turret laser, harpoon). FRA Quarry (ECM, +20% reload, most-damage goal - 'La Flamme VII' oil dropper behind, flamer front, hammer top, jammer; direct damage competitor; S2 they ko'd us at 10 s). KOR Juniper (flamer, +40% push, top-2 goal - 'Iron Wall Mk.III' low wedge + lances + roof flamer; 'Contracts, not promises'). GER Umber (mines, +12% hull, drive-furthest - 'Wanderfalke' light, nails front, mines behind, ceramic armour, always moving; defending champ, don't chase its tail).\nStarting funds: BRA 84, GER 60, JPN 40, KOR 40, FRA 20, USA 16 (poorest - need sponsor bonuses + Demolition Derby 150 cr round challenge).\n\nS1/S2 LESSONS: Walls/hazards win; pin into hazards. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Bank points early; leaders get focused - buy allies before bounty lands; vary plan when leading. No KOR truce without league-enforced terms. League-enforced pacts/payments get 50% match.\nS2 FINAL: GER 162.79, KOR 156.55, USA 140.46 (3rd), FRA 140.01, JPN 139.17, BRA 107.17.\nRIVAL DEAL HISTORY S3: none yet. FRA friendly message R1B1 (A vote alignment), no deal."
+}

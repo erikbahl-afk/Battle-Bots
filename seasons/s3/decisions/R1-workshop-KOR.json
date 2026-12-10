@@ -1,0 +1,19 @@
+{
+  "buy": [
+    {"part": "ch_doorstop", "qty": 1},
+    {"part": "dr_4wd", "qty": 1},
+    {"part": "mo_brushless", "qty": 1},
+    {"part": "pw_lead", "qty": 1},
+    {"part": "ct_club", "qty": 1},
+    {"part": "wp_spikes", "qty": 1},
+    {"part": "md_ammo", "qty": 1},
+    {"part": "md_extinguisher", "qty": 1},
+    {"part": "ar_ar500", "qty": 1},
+    {"part": "ar_steel", "qty": 2},
+    {"part": "ar_foam", "qty": 1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "The Iron Wall returns low, heavy and lit. A wedge to get under you, lances to finish it, fire to make sure. Contracts, not promises. Refinery, we have arrived.",
+  "notes": "S3 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nS3 SPONSOR: Juniper Labs. Free wp_flamer (no resale). Perk Bulldozer +40% shove. Goal: 50 cr per battle we finish TOP TWO -> survive to the end, hull fraction matters at time limit; avoid sudden-death KOs. R1 challenge Demolition Derby (most damage, 150 cr).\nRIVAL SPONSORS S3: BRA Zephyr (tesla, hazard insurance, pit kills - beware their pushes near pits), JPN Saltmarsh (harpoon, +20% speed, wants 25 dmg on 4 rivals - expect harpoon drags; our grip+bulldozer should win drags), FRA Quarry (ECM, +20% reload, most-damage goal - aggressive), USA Bluefin (flipper, +50% plate HP, first-20s damage - early rush; we are invertible so flips only move us), GER Umber (mines - bottom armour hits, Iron Frame +12% hull, wants to drive far = kiter).\nS2 LESSONS: pure armour only absorbs; commit to damage early; 'Direct' charge plan beat others; took thermal+pierce; KO'd in sudden death by JPN. md_repair/md_ecm not triggerable. Never trust a truce without a league contract. GER kept pacts in S2.\nR1 WORKSHOP BUILD 'Iron Wall Mk.III' (bought, ~1260 cr, ~100 cr left): ch_doorstop (low wedge, invertible, clearance 0.12, gets under tall bots) + dr_4wd + mo_brushless (speed 7.1 for USA rush / closing to flamer range; brushless+bulldozer ~1540N equiv) + pw_lead + ct_club (8 rules). Weapons: FRONT F[2] wp_spikes (x2.3 collision, AP); TOP T[2] wp_flamer (4.5 m cone, 14s fuel, +60% via md_ammo -> ~22s). Bays: md_ammo, md_extinguisher (refinery flare stacks/oil fires, FRA/BRA heat). Rear Rr[1] empty. Plates: ar_ar500 FRONT (18kg), ar_steel x2 (left/right or top vs mortar/hammer), ar_foam (rear). Mass ~118/120 - FULL, no more parts without removing.\nFIGHT PLAN IDEA: ring/pit safety first; charge nearest/weakest, pin against walls/pits with bulldozer shove, flame while pinned (fire only inside 4.5 m to save fuel). Push prey into sump pits for finishing blows. Oil spills + flamer = fire - avoid driving through burning oil ourselves. Avoid being the bot BRA pits.\nNEXT: consider telemetry L1 or sim_lab L1 once funds allow; scouting L1 to see 2 rival builds. Upgrade motor to torque if shoving matches lost, tracks if harpoons drag us.\nDEALS: none yet. Only sign league-enforced contracts."
+}

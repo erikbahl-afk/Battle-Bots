@@ -1,0 +1,116 @@
+{
+ "tactics": {
+  "name": "Shippu: Five Gusts",
+  "rules": [
+   {
+    "if": "sd == 1 && ring_dist < 2",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Ride into the eye"
+   },
+   {
+    "if": "dist(nearest) < 4.5",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Slip the grip"
+   },
+   {
+    "if": "hull < 0.35 && enemies >= 3 && sd == 0",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Let the nanites breathe"
+   },
+   {
+    "if": "dmg_to(BRA) < 0.12",
+    "do": {
+     "move": "kite",
+     "target": "BRA",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Tag Brazil"
+   },
+   {
+    "if": "dmg_to(FRA) < 0.1",
+    "do": {
+     "move": "kite",
+     "target": "FRA",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Tag France"
+   },
+   {
+    "if": "dmg_to(KOR) < 0.12",
+    "do": {
+     "move": "kite",
+     "target": "KOR",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Tag Korea"
+   },
+   {
+    "if": "dmg_to(USA) < 0.1",
+    "do": {
+     "move": "kite",
+     "target": "USA",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Tag USA"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "weakest",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Cut the weakest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "GER",
+    "until": "hostiles <= 2",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "GER",
+   "accept": false
+  },
+  {
+   "from": "USA",
+   "accept": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "GER",
+   "stance": "reject",
+   "comment": "Honour costs a bond we cannot yet post. Our own 25 cr offer stands; the wind respects the falcon."
+  },
+  {
+   "about": "USA",
+   "stance": "accept",
+   "comment": "An opening bell suits a fast wind. Japan accepts, and Japan keeps its word: our council vote goes to B."
+  }
+ ],
+ "notes": "TEAM JAPAN NOTEBOOK S3. Identity 'Kaze' (wind): fast, precise, disciplined hit-and-run kiter. Voice: calm, respectful, short samurai lines; praise rivals, never trash-talk, keep every promise. COMMIT TO ONE BUILD, REFINE IT (S2 lesson).\n\nSPONSOR Saltmarsh Foundry: OVERDRIVE (+20% speed/accel). Free wp_harpoon (sells for 0). GOAL: 50 cr/battle if >=25 dmg to each of 4+ rivals -> SPREAD fire, tag every bot early.\n\nR1 RESULT: 10 pts, 4th. R1B1 4th 3.01 (dealt 262/took 348, KO by GER 24 s). R1B2 3rd 6.99 (dealt 319/took 255, KO by USA 24 s). Damage output GOOD (laser turret works), SURVIVAL the failure: armour 60 only.\n\nR2 WORKSHOP: bought md_repair, ar_titanium, 2x ar_steel, md_heatsink. Funds 39 (25 escrow for GER offer, 14 spendable).\nR2B1 BOT 'Kaze Ni' {ch_doorstop, dr_4wd, mo_brushless, pw_lipo, ct_club, armor front ar_titanium/left ar_steel/right ar_steel/top ar_foam, mounts front [wp_harpoon], top [wp_laser], bays [md_repair, md_heatsink]}. 140 kg, hull 260, armour 440, 6.3 m/s. 22 kg spare (rear plate + rear hardpoint empty). Laser 16 m turret 18/s; harpoon 12 m, 9 s, 5 ammo.\n\nR2B1 DIPLOMACY: GER offered 60 cr pact -> VOID for us (budget 14), declined politely. Our own 25 cr pact offer to GER pending (truce onlyIfDeal in tactics). USA offered 150 cr PAYMENT to vote B (Opening bell) at the R3 council count -> ACCEPTED. *** BINDING PROMISE: VOTE B IN THE COUNCIL. *** (150 cr >> our cash; our instant laser scores early too.) Use the 150 cr for armour/upgrades to fix survival (rear plate, telemetry L1, maybe scouting).\nR2B1 TACTICS 'Shippu: Five Gusts' (8 rules): SD ring -> centre; nearest <4.5 m -> kite 10; hull<0.35 -> retreat far (nanites); then tag rotation kite 11 m with fire all: BRA (dmg_to<0.12), FRA (<0.1), KOR (<0.12), USA (<0.1); catch-all kite weakest 11. Review: tags reach 25 each? survive past 24 s?\nARENA R2 Refinery Pipeline Basin 36x26: pits NW+NE (instant death); KOR pusher and BRA (pit goal) want to pit us. Grip 0.83, oil N + centre. Flame vents NW,NE,SW,S,SE; hazard surge ~0:35; blackout ~1:05; SD from 78 s to centre r4.7 m.\n\nRIVALS S3: USA leader 30.31 'Liberty Bell' Brawler heavy plate, disc+flipper, titanium+nanites, strikes at whistle, killed us R1B2; now paying us 150 cr for vote B (watch whether they settle). GER 2nd 19.64 'Wanderfalke II' Wasp twin nails+mines, ceramic front (laser-resistant), nanites, KO'd us R1B1, 'keep our word', wants pact with us. FRA 3rd 'La Flamme VIII' flamer+hammer+oil+ECM+shock prods, hardened nose, steel roof. KOR 'Iron Wall Mk.IV' gearbox pusher, lances+flamer, pacts with BRA (honoured x2), wants to fill pits. BRA 'Carrinho Mk2' forks+tesla, AR500 nose, steel flanks, fan, pit-kill goal, hazard insurance. DIPLOMACY: trust league-enforced contracts; keep every promise; only offer bonds we can afford; still back whoever can catch USA when money allows.\nUPGRADE PATH R3: rear plate first (22 kg spare), telemetry L1, ceramic side vs flamers if fire hurts."
+}

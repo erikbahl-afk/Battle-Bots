@@ -1,0 +1,20 @@
+{
+  "build": {
+    "name": "La Flamme VII",
+    "chassis": "ch_brawler",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lead",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": { "front": "ar_rubber" },
+    "mounts": { "front": ["wp_flamer", null], "top": ["wp_hammer", null], "rear": ["wp_oil"] },
+    "bays": ["md_ecm"]
+  },
+  "message": { "to": "USA", "text": "Chargers both. Vote A, no camping: hiders lose, we feast.", "deal": null },
+  "boost": null,
+  "partDeal": null,
+  "partNote": "",
+  "statement": "La Flamme VII lights the Refinery: oil behind, fire in front, a hammer from above, and a jammer to blur your aim. We do not wait at the edges. Come close, and the lights go out.",
+  "notes": "S3 R1B1-PIT (Refinery Manifold Deck, x1). Funds 20 (no deals/boosts possible). FIELDED La Flamme VII: Brawler, 4wd, Brushless, Lead-acid, Club link, no sensor, rubber FRONT, flamer F[0], hammer T[0], oil Rr[0], ECM bay. ~79/130 kg. Tactics not set in this pit phase (if a tactics phase comes: charge nearest engaged bot, flamer+hammer, drop oil when chased, light our slicks; avoid NW and E pits esp. near BRA; avoid W/E flame vents on their cycle; hold centre circle late - final zone centre with 2 oil patches + pillar; slick ~0:25, blackout ~1:30).\nARENA: 36x23, pits NW+E, vents W+E, oil W/centre x2/E, sudden death from 75s to centre r4.6.\nMESSAGE R1B1: to USA lobbying motion A (No camping) - fits our charge style. Council next workshop: vote A unless a leader is a charger.\nSPONSOR Quarry: free ECM, Quickdraw +20% reload, 50 cr per battle we deal MOST damage. Challenge R1: Demolition Derby (+150 most dmg in round) => aggressive.\nRIVAL SPONSORS: BRA Zephyr (tesla, half hazard dmg, wants pit/count-out kills: stay off pit edges). JPN Saltmarsh (harpoon, +20% speed, 25 dmg on 4 rivals). USA Bluefin (flipper, plates +50%, top dmg first 20s: early rush; flip threat to Brawler). KOR Juniper (flamer, +40% push, top-2; says wedge+lances+fire, 'contracts not promises'). GER Umber (mine layer, +12% hull, furthest drive: kiter, do not chase in wake).\nRIVAL FUNDS at start: BRA 84, GER 60, JPN 40, KOR 40, FRA 20, USA 16.\nNEXT BUYS: srimech 90, faraday 90 or extinguisher 70, telemetry L1 300, repair 240.\nS2 LESSONS: hammer+flamer+oil engine. Charge, do not wait. Approach GER from rear. KOR pierce+tesla killed us. Scout pits/rear angles early.\nDEALS HISTORY (S2): KOR BROKE a pact: demand bond. GER honours contracts. BRA kept pact, paid. JPN pays contracts, kept foam trade. USA keeps pacts, refunded. S3: no deals yet.\nVOICE: cool, elegant, French. Motto: 'Come close, and the lights go out.' Bot: La Flamme VII."
+}

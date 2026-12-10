@@ -1,0 +1,21 @@
+{
+  "build": {
+    "name": "Iron Wall Mk.III",
+    "chassis": "ch_doorstop",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lead",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": { "front": "ar_ar500", "left": "ar_steel", "right": "ar_steel", "rear": "ar_foam" },
+    "mounts": { "front": ["wp_spikes"], "top": ["wp_flamer", null] },
+    "bays": ["md_ammo", "md_extinguisher"]
+  },
+  "repairs": [],
+  "message": { "to": "BRA", "text": "Pact offered. Iron Wall votes Hazard Surge. Join us, Brazil.", "deal": { "kind": "pact", "amount": 25 } },
+  "boost": null,
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Team Korea fields Iron Wall Mk.III: low wedge, lance spikes, a flamer on the roof. We push, we pin, we burn. No speeches. Contracts, not promises.",
+  "notes": "S3 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nS3 SPONSOR: Juniper Labs. Free wp_flamer (no resale, lend-only). Perk Bulldozer +40% shove. Goal: 50 cr per battle we finish TOP TWO -> survive to the end, hull fraction matters at time limit; avoid sudden-death KOs. R1 challenge Demolition Derby (most damage, 150 cr).\nRIVAL SPONSORS S3: BRA Zephyr (tesla, hazard insurance, pit kills - beware their pushes near pits), JPN Saltmarsh (harpoon, +20% speed, wants 25 dmg on 4 rivals - spreads damage), FRA Quarry (ECM, +20% reload, most-damage goal - aggressive; said 'hammer overhead' + flame), USA Bluefin (flipper, +50% plate HP, first-20s damage - early rush; 'undercutter up front'; we are invertible so flips only move us), GER Umber (mines - bottom hits, Iron Frame +12% hull, Wasp kiter 'shoots in every direction').\nS2 LESSONS: pure armour only absorbs; commit to damage early; 'Direct' charge plan beat others; took thermal+pierce; KO'd in sudden death by JPN. md_repair/md_ecm not triggerable. Never trust a truce without a league contract. GER kept pacts in S2.\nR1B1 PIT (funds 40 cr): fielded 'Iron Wall Mk.III' = ch_doorstop + dr_4wd + mo_brushless + pw_lead + ct_club, no sensor (none owned). F: wp_spikes; T[0]: wp_flamer; T[1] + Rr empty. Bays md_ammo, md_extinguisher. Plates: front ar500, left/right ar_steel, rear ar_foam; top/bottom bare (watch FRA hammer, GER mines). Mass 113/120 - 7 kg spare.\nTACTICS PLAN for diplomacy (8 rules max): 1) ring_dist<2 && sd -> goto center. 2) has(helpless) -> charge helpless fire all. 3) has(edge) && hazard_dist(edge)<4 && dist(edge)<8 -> shove edge to hazard (pit kills, credit). 4) hull<0.35 && enemies>=3 -> kite/retreat cover. 5) has(engaged)&&dist(engaged)<10 -> charge engaged (third-partying). 6) default charge prey/nearest fire all. Avoid oil (fire). Truce BRA onlyIfDeal with retaliate.\nCOUNCIL R2: favour B Hazard Surge (heavy pusher + bulldozer; BRA has hazard insurance so likely ally on vote). Lobbied BRA.\nDEALS: R1B1 offered BRA pact 25 cr + vote lobbying. Only sign league-enforced contracts. USA has 16 cr (can't bond pacts >16).\nNEXT: telemetry L1 or scouting L1 when funds allow (round payout 450+). Torque motor if shoves lost; sensor if aim/targeting poor."
+}

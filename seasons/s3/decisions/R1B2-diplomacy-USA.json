@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Second Peal",
+    "rules": [
+      {"if":"sd && ring_dist < 2.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Beat the ring"},
+      {"if":"hull < 0.22 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Live to ring again"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless"},"label":"Punish the flipped"},
+      {"if":"time < 20","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Opening whistle"},
+      {"if":"has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.5","do":{"move":"shove","target":"edge","to":"hazard"},"label":"Into the sump"},
+      {"if":"has(exposed) && dist(exposed) < 7","do":{"move":"flank","target":"exposed","side":"rear"},"label":"Take the open back"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"charge","target":"engaged","fire":"all"},"label":"Crash the scrum"},
+      {"if":"true","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Ring the Bell"}
+    ],
+    "truces": [],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown' / 'the Bell rings at the opening whistle'. Bot name: LIBERTY BELL. Every deal we make, we keep.\n\nS3 SPONSOR: BLUEFIN INDUSTRIAL. Free wp_flipper. Perk PLATEWORKS: plates +50% HP (steel 120->180). Goal: 50 cr each battle we deal MOST dmg in first 20 s -> charge at spawn, hit nearest bot immediately.\n\nR1B1 RESULT: 1st place, 17.93 pts, 2 kills (BRA 39s, FRA 51s), dealt 1016, took 508. Survived. Plan 'Opening Whistle' WORKED. Standings after R1B1: USA 17.93, FRA 10.19, KOR 6.79, BRA 4.19, JPN 3.01, GER 2.89. We are LEADER: deals with us get no league match; bounty on us -> expect focus.\nR1B2 (Refinery/Vapour Yard: 4 pits N/S, oil N/S, 6 flame vents, surge ~40s, SD 77s->4.5m by 113s, final circle has pits+vents): same build, start hull 210/340, top armour 55/120. No messages received, no deals offered. Plan 'Second Peal': ring escape > retreat if hull<0.22 & 2+ threats > charge helpless <7m > t<20 charge nearest (sponsor) > shove edge bot into hazard (<5m, bot within 2.5m of hazard) > flank exposed <7m > crash engaged <10m > charge nearest. Variation vs R1B1: added low-hull retreat, earlier ring margin, tighter shove trigger. CHECK RESULT next phase.\nRivals all fielding unchanged bots in R1B2 (per their statements): FRA La Flamme VII (says 'come close, lights go out' - targeting us), BRA Carrinho (forks under steel, pit-hunting), KOR Iron Wall Mk.III, JPN Kaze, GER Wanderfalke.\n\nBUILD (172 kg, 5.7 m/s): Brawler/4wd/brushless/lead/club, DISC front, FLIPPER top, srimech, steel F/L/R/top, rubber rear, bottom bare.\nCOUNCIL R2: lobbying for A (No camping). FRA, JPN publicly back A. Msg to GER R1B2: 'Vote A. Fight fair.' Vote against B (helps BRA half-hazard + KOR pushers).\n\nRIVAL SPONSORS (S3): BRA Zephyr (tesla, half hazard dmg, pit/count-out goal, slow, richest 90cr). JPN Saltmarsh (harpoon, +20% speed, 25 dmg on 4 rivals; Kaze only 60 armour - fragile). FRA Quarry (ECM, +20% reload, most-damage goal; direct competitor, main chaser). KOR Juniper (flamer, +40% push, top-2 goal; Iron Wall AR500 front; kept pact with BRA R1B1). GER Umber (mines, +12% hull, drive-furthest; Wanderfalke light nailgun+mines; don't chase its tail).\n\nS1/S2 LESSONS: Walls/hazards win; pin into hazards. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Bank points early; leaders get focused - buy allies before bounty lands; vary plan when leading. No KOR truce without league-enforced terms. League-enforced pacts get 50% match (not for leader).\nRIVAL DEAL HISTORY S3: KOR-BRA pact R1B1 honored by both. No deals with USA yet. FRA friendly msg R1B1 (A vote), no deal.\nNEXT ROUND: stipend 450 + prize -> priorities: bottom plate (wedges/forks get under us), repair hull fully, telemetry L1 (300) or better controller. Consider offering a pact with a mid-table team to blunt focus-fire on the leader."
+}
