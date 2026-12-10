@@ -7,6 +7,8 @@
 //   validate --id s1 --team USA [--file path]      check a decision file (exit 1 on errors)
 //   sim      --n N --from S --mode M --raw out.jsonl  economy sims (no replays), one JSON line per season
 //   sim      --agg a.jsonl,b.jsonl                   aggregate raw sim files
+//   report     --id s1 --battle R1B1                 factual digest of a finished battle (for an external commentator)
+//   commentary --id s1 --battle R1B1 --file l.json   replace that battle's commentary (≤6 lines, ≤30 words each)
 import { buildStats } from '../engine/index';
 import { TEAM_IDS } from '../shared/types';
 import type { TeamId } from '../shared/types';
@@ -19,6 +21,7 @@ import { newState, standings } from '../season/state';
 import type { SeasonState } from '../season/state';
 import { cmdInit, cmdStatus, cmdStep, cmdValidate } from '../season/external';
 import { cmdSim } from '../season/sim';
+import { cmdCommentary, cmdReport } from '../season/report';
 
 function arg(name: string, dflt?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -88,9 +91,11 @@ try {
   else if (cmd === 'step') cmdStep(arg('id') ?? 's1', flag('force'));
   else if (cmd === 'status') cmdStatus(arg('id') ?? 's1');
   else if (cmd === 'validate') process.exitCode = cmdValidate(arg('id') ?? 's1', (arg('team') ?? '') as TeamId, arg('file'));
+  else if (cmd === 'report') process.exitCode = cmdReport(arg('id') ?? 's1', arg('battle') ?? '');
+  else if (cmd === 'commentary') process.exitCode = cmdCommentary(arg('id') ?? 's1', arg('battle') ?? '', arg('file'));
   else if (cmd === 'sim') cmdSim({ n: parseInt(arg('n', '10')!, 10), from: parseInt(arg('from', '1')!, 10), raw: arg('raw'), agg: arg('agg'), cfg: configFromArgs() });
   else {
-    console.log('usage: season.ts run|init|step|status|validate|sim [options] (see the header of src/cli/season.ts)');
+    console.log('usage: season.ts run|init|step|status|validate|report|commentary|sim [options] (see the header of src/cli/season.ts)');
     process.exitCode = cmd ? 1 : 0;
   }
 } catch (e) {

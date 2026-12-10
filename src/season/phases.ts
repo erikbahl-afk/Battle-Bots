@@ -21,9 +21,10 @@ import { buildChanges, planPit } from './pit';
 import { draftEnabled, fallbackDraft, initDraft, resolveDraft, waitingTeams } from './draft';
 import type { DraftDecision } from './draft';
 import { runSimLab } from './simlab';
+import { judgeClauses } from './sponsors';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
-  AGENT_PHASES, addInv, available, battleRanks, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
+  AGENT_PHASES, addInv, available, battleRanks, dealBudget, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
 } from './state';
 import type { SeasonState, TeamState } from './state';
 
@@ -353,7 +354,7 @@ function resolvePit(state: SeasonState, decisions: Record<TeamId, PitDecision>):
       state.battle.messages.push({ from: t, to: d.message.to, text: d.message.text, deal: d.message.deal ?? null });
       if (d.message.deal) {
         const esc = senderEscrow(d.message.deal);
-        if (esc <= available(state, t)) {
+        if (esc <= dealBudget(state, t)) {
           s.reserved += esc;
           state.battle.deals.push({ id: `R${c.round}B${c.battle}-${t}-${d.message.to}`, from: t, to: d.message.to, offer: d.message.deal, status: 'declined' });
         }
@@ -383,7 +384,7 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
     const sender = state.teams[deal.from];
     if (ans?.accept) {
       const need = recipientEscrow(deal.offer);
-      if (need > available(state, deal.to)) {
+      if (need > dealBudget(state, deal.to)) {
         deal.status = 'void';
         sender.reserved -= senderEscrow(deal.offer);
       } else {
@@ -515,6 +516,11 @@ function fight(state: SeasonState, hooks: RunHooks): void {
     state.round.deals.push(out);
   }
   for (const t of TEAM_IDS) state.teams[t].reserved = Math.max(0, Math.round(state.teams[t].reserved));
+  const clauses = judgeClauses(state, result);
+  for (const c of clauses) {
+    state.round.clauses ??= {};
+    state.round.clauses[c.team] = (state.round.clauses[c.team] ?? 0) + c.bonus;
+  }
   state.round.results.push(result);
   state.lastResult = result;
   state.publicBattles.push({
@@ -528,7 +534,7 @@ function fight(state: SeasonState, hooks: RunHooks): void {
   state.scenes.push({ type: 'battle', round: c.round, battle: c.battle, title: `Round ${c.round} · Battle ${c.battle} — ${arena.name}`, replay: `replays/${key}.json` });
   state.scenes.push({
     type: 'battle_results', round: c.round, battle: c.battle, result, awards: battleAwards(state, result, settled), deals: settled,
-    standings: standings(state), commentary: commentaryLines(state, result, settled),
+    standings: standings(state), commentary: commentaryLines(state, result, settled), ...(clauses.length ? { clauses } : {}),
   });
   if (c.battle >= cfg.battlesPerRound) state.cursor = { phase: 'round_results', round: c.round, battle: 0 };
   else state.cursor = { phase: 'battle_intro', round: c.round, battle: c.battle + 1 };
@@ -567,7 +573,8 @@ function roundResults(state: SeasonState): void {
     const stipend = cfg.economy.stipend + (cfg.sponsorshipBonus[s.basecamp.sponsorship ?? 0] ?? 0);
     const bonus = winner === t ? state.round.challenge?.bonus ?? 0 : 0;
     const showboat = Math.round(state.round.showboat[t] ?? 0);
-    const income = prize[t] + stipend + bonus + showboat;
+    const clause = Math.round(state.round.clauses?.[t] ?? 0);
+    const income = prize[t] + stipend + bonus + showboat + clause;
     let upkeep = 0;
     if (cfg.upkeepRate > 0 && s.lastBuild) {
       const value = slotIds(s.lastBuild).reduce((a, id) => a + marketPrice(state, id), 0);
@@ -579,6 +586,7 @@ function roundResults(state: SeasonState): void {
       s.loan -= loan;
       s.ledger.repaid += loan;
     }
+    const debt = Math.max(0, Math.round(-s.funds));
     const deals = state.round.deals.reduce((a, d) => a + (d.transfer ? (d.transfer.to === t ? d.transfer.amount : d.transfer.from === t ? -d.transfer.amount : 0) : 0) - (d.fine && d.brokenBy === t ? d.fine : 0), 0);
     s.funds += income - upkeep - loan;
     s.ledger.income += income;
@@ -586,7 +594,7 @@ function roundResults(state: SeasonState): void {
     s.roundScores.push(scores[t]);
     payouts[t] = {
       prize: prize[t], stipend, bonus, upkeep, deals, total: income - upkeep - loan + deals,
-      ...(showboat ? { showboat } : {}), ...(loan ? { loan } : {}),
+      ...(showboat ? { showboat } : {}), ...(loan ? { loan } : {}), ...(clause ? { clause } : {}), ...(debt ? { dealCredit: debt } : {}),
     };
   }
   state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined });

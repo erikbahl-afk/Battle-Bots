@@ -1,5 +1,6 @@
 // Pre-season sponsor draft: phases draft-1 … draft-N between the round-1 intro and the round-1 workshop.
 // One team picks per phase (seeded random order); each pick = a free signature part + a season-long family discount.
+import { limitText, rivalQuote } from './safetext';
 import { findVenue } from '../arena/venues';
 import { CATALOG } from '../data/catalog';
 import { TEAMS } from '../shared/teams';
@@ -67,9 +68,9 @@ export function checkDraft(state: SeasonState, team: TeamId, raw: unknown): { ok
   const words = (s: string) => s.trim().split(/\s+/).filter(Boolean);
   if (raw.comment !== undefined && typeof raw.comment !== 'string') warnings.push('comment must be a string; ignored');
   else if (typeof raw.comment === 'string') {
-    const w = words(raw.comment);
-    if (w.length > 25) warnings.push(`comment has ${w.length} words; truncated to 25`);
-    d.comment = w.slice(0, 25).join(' ');
+    const { text, notes } = limitText(raw.comment, 25, state.config.messages.charsPerWord ?? 12);
+    for (const n of notes) warnings.push(`comment: ${n}`);
+    d.comment = text;
   }
   const max = state.config.messages.notesChars;
   if (raw.notes !== undefined && typeof raw.notes !== 'string') warnings.push('notes must be a string; ignored');
@@ -126,8 +127,9 @@ export function draftBriefing(state: SeasonState, team: TeamId): string {
     '',
     '## What this is',
     `Before the first workshop each team signs **one season sponsor**. ${draft.sponsors.length} packages are on the table for ${draft.order.length} teams. Teams pick one at a time in a random order; you see what is already taken. Each package gives:`,
-    `- a free **signature part** (yours from now on, usable from battle 1; it can be sold like any part), and`,
+    `- a free **signature part** (yours from now on, usable from battle 1${state.config.economy.resaleCapOfPaid !== undefined ? '; free parts have no resale value' : ''}),`,
     `- **−${Math.round(dc.discount * 100)}% on one part family in the shop, all season** (shop stock and private offers; not auctions). It does not stack with the private-offer discount: you get the larger of the two.`,
+    ...(dc.clauseBonus ? [`- a **per-battle clause**: the sponsor pays ${dc.clauseBonus} cr (with the round payout) for every battle in which you meet its condition. Each sponsor rewards a different style, so it is worth picking one that matches the bot you want to build.`] : []),
     `Later picks get a cash sweetener of ${dc.sweetener} cr per position (pick 1: 0 cr, pick ${draft.order.length}: ${pickBonus(state, draft.order.length)} cr). **You pick ${ordinal(myOrder)}: +${pickBonus(state, myOrder)} cr.**`,
     'Sponsors are public: every briefing shows every team\'s sponsor. Six teams reading the same shop tend to build the same bot, and identical bots split the same points: a sponsor that pushes you away from the crowd is worth more than its list price.',
     '',
@@ -135,13 +137,13 @@ export function draftBriefing(state: SeasonState, team: TeamId): string {
     draft.order.map((t, i) => `${i + 1}. ${NAME(t)}${t === team ? ' **(you)**' : ''}`).join('  '),
     '',
     '## Packages',
-    '| id | sponsor | signature part (free) | list | discount family | status |',
-    '|---|---|---|---|---|---|',
+    '| id | sponsor | signature part (free) | list | discount family | per-battle clause | status |',
+    '|---|---|---|---|---|---|---|',
   ];
   for (const sp of draft.sponsors) {
     const p = draft.picks.find((x) => x.sponsor.id === sp.id);
     const part = CATALOG[sp.part];
-    out.push(`| \`${sp.id}\` | ${sp.name} | ${part?.name ?? sp.part} (\`${sp.part}\`) | ${part?.cost ?? '?'} cr | −${Math.round(sp.discount * 100)}% ${sp.familyLabel} | ${p ? `taken by ${p.team}${p.comment ? `: "${p.comment}"` : ''}` : '**available**'} |`);
+    out.push(`| \`${sp.id}\` | ${sp.name} | ${part?.name ?? sp.part} (\`${sp.part}\`) | ${part?.cost ?? '?'} cr | −${Math.round(sp.discount * 100)}% ${sp.familyLabel} | ${sp.clause ? `${sp.clause.bonus} cr each battle you ${sp.clause.desc}` : '—'} | ${p ? `taken by ${p.team}${p.comment ? ` (rival words): ${rivalQuote(p.comment, 300)}` : ''}` : '**available**'} |`);
   }
   out.push('');
   for (const sp of draft.sponsors) out.push(`- ${sp.blurb}`);

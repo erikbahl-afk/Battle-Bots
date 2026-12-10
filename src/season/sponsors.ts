@@ -105,6 +105,7 @@ export function generateSponsors(state: SeasonState, n: number): SponsorInfo[] {
       family: fam,
       familyLabel: f.label,
       discount: cfg.discount,
+      ...(cfg.clauseBonus ? { clause: clauseFor(fam, cfg.clauseBonus) } : {}),
     });
   });
   return out;
@@ -126,5 +127,95 @@ export function sponsorDiscount(state: SeasonState, team: TeamId, id: string): n
 /** One line per team: who is sponsored by whom (empty before the draft). */
 export function sponsorLines(state: SeasonState, label: (t: TeamId) => string): string[] {
   if (!state.draft?.picks.length) return [];
-  return state.draft.picks.map((p) => `- ${label(p.team)}: **${p.sponsor.name}** — free ${CATALOG[p.sponsor.part]?.name ?? p.sponsor.part}, −${Math.round(p.sponsor.discount * 100)}% on ${p.sponsor.familyLabel}`);
+  return state.draft.picks.map((p) => `- ${label(p.team)}: **${p.sponsor.name}** — free ${CATALOG[p.sponsor.part]?.name ?? p.sponsor.part}, −${Math.round(p.sponsor.discount * 100)}% on ${p.sponsor.familyLabel}${p.sponsor.clause ? `; clause: ${p.sponsor.clause.bonus} cr per battle to ${p.sponsor.clause.desc}` : ''}`);
+}
+
+// ───────────── sponsor clauses (per-battle bonus, computed exactly from the battle result) ─────────────
+
+export interface ClauseDef {
+  id: string;
+  /** Text after "pays you N cr for each battle in which you …". */
+  desc: string;
+  met: (ctx: ClauseCtx) => boolean;
+}
+
+export interface ClauseCtx {
+  team: TeamId;
+  result: import('../shared/types').BattleResult;
+  /** Chassis max HP of the bot the team fielded. */
+  hullMax: number;
+  /** Family this package discounts (for "most damage with …" clauses). */
+  family: string;
+}
+
+const NAME_TO_ID: Record<string, string> = Object.fromEntries(PARTS.map((p) => [p.name, p.id]));
+
+/** Damage a team dealt with weapons of one family (from the result's per-source breakdown). */
+export function familyDamage(result: import('../shared/types').BattleResult, team: TeamId, family: string): number {
+  const by = result.stats[team]?.bySource ?? {};
+  let sum = 0;
+  for (const [src, v] of Object.entries(by)) {
+    const id = NAME_TO_ID[src] ?? (CATALOG[src] ? src : null);
+    if (id && familyOf(id) === family) sum += v;
+  }
+  return sum;
+}
+
+export const CLAUSES: Record<string, ClauseDef> = {
+  family_top: {
+    id: 'family_top', desc: 'deal at least 200 damage with {family}',
+    met: ({ team, result, family }) => familyDamage(result, team, family) >= 200,
+  },
+  arena_kill: {
+    id: 'arena_kill', desc: 'finish a rival by pit or count-out (credited to you)',
+    met: ({ team, result }) => result.eliminations.some((e) => e.by === team && e.team !== team && (e.cause === 'pit' || e.cause === 'countout')),
+  },
+  first_ko: {
+    id: 'first_ko', desc: 'land the first finishing blow of the battle',
+    met: ({ team, result }) => {
+      const first = result.eliminations.filter((e) => e.cause !== 'survived' && e.by).sort((a, b) => a.t - b.t)[0];
+      return !!first && first.by === team;
+    },
+  },
+  iron_hull: {
+    id: 'iron_hull', desc: 'survive to the end with at least 50% hull',
+    met: ({ team, result, hullMax }) => {
+      const el = result.eliminations.find((e) => e.team === team);
+      return !!el && el.cause === 'survived' && (result.condition[team]?.hull ?? 0) >= 0.5 * hullMax;
+    },
+  },
+  final_two: {
+    id: 'final_two', desc: 'finish in the top two',
+    met: ({ team, result }) => result.placements.indexOf(team) >= 0 && result.placements.indexOf(team) < 2,
+  },
+  spread: {
+    id: 'spread', desc: 'deal at least 25 damage to each of 4 or more different rivals',
+    met: ({ team, result }) => Object.entries(result.damage[team] ?? {}).filter(([t, v]) => t !== team && v >= 25).length >= 4,
+  },
+};
+
+/** Clause per discount family: brand-matching, and each rewards a different style. */
+export const FAMILY_CLAUSE: Record<string, string> = {
+  spinners: 'family_top', cutters: 'family_top', guns: 'family_top', thermal: 'family_top', electric: 'family_top',
+  pushers: 'arena_kill', traps: 'spread', armour: 'iron_hull', drives: 'first_ko', modules: 'final_two',
+};
+
+export function clauseFor(family: string, bonus: number): SponsorInfo['clause'] {
+  const def = CLAUSES[FAMILY_CLAUSE[family] ?? 'final_two'];
+  return { id: def.id, desc: def.desc.replace('{family}', familyLabel(family)), bonus };
+}
+
+/** Sponsor clause payouts for one battle: [{team, sponsor, desc, bonus}] for every team whose clause was met. */
+export function judgeClauses(state: SeasonState, result: import('../shared/types').BattleResult): { team: TeamId; sponsor: string; desc: string; bonus: number }[] {
+  const out: { team: TeamId; sponsor: string; desc: string; bonus: number }[] = [];
+  for (const p of state.draft?.picks ?? []) {
+    const c = p.sponsor.clause;
+    if (!c || !c.bonus) continue;
+    const def = CLAUSES[c.id];
+    const build = state.teams[p.team].build;
+    if (!def || !build) continue;
+    const hullMax = CATALOG[build.chassis]?.hp ?? 1;
+    if (def.met({ team: p.team, result, hullMax, family: p.sponsor.family })) out.push({ team: p.team, sponsor: p.sponsor.name, desc: c.desc, bonus: c.bonus });
+  }
+  return out;
 }

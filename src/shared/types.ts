@@ -874,6 +874,10 @@ export interface RoundPayout {
   showboat?: number;
   /** League loan repaid out of this payout (subtracted), when any. */
   loan?: number;
+  /** Sponsor clause money earned in this round's battles (included in total). */
+  clause?: number;
+  /** Deal credit used this round and covered by this payout (informational: it was already deducted when the deal settled). */
+  dealCredit?: number;
 }
 
 export interface SponsorChallenge {
@@ -897,6 +901,8 @@ export interface SponsorInfo {
   familyLabel: string;
   /** Season-long shop discount on that family (0.2 = −20%). */
   discount: number;
+  /** Per-battle sponsor clause: paid (with the round payout) for each battle the condition is met. */
+  clause?: { id: string; desc: string; bonus: number };
 }
 
 export interface DraftPick {
@@ -921,7 +927,7 @@ export type Scene =
   /** `deals` here carry status only; the settled copies are in the following battle_results scene. */
   | { type: 'diplomacy'; round: number; battle: number; messages: DiploMessage[]; deals: DealRecord[]; reactions: DiploReaction[]; plans: PlanCard[] }
   | { type: 'battle'; round: number; battle: number; title: string; replay: string }
-  | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; deals: DealRecord[]; standings: StandingRow[]; commentary?: string[] }
+  | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; deals: DealRecord[]; standings: StandingRow[]; commentary?: string[]; clauses?: { team: TeamId; sponsor: string; desc: string; bonus: number }[] }
   | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, RoundPayout>; standings: StandingRow[]; challenge?: SponsorChallenge }
   | { type: 'season_finale'; standings: StandingRow[]; awards: { title: string; team: TeamId; text: string }[]; reflections: { team: TeamId; text: string }[] };
 
@@ -929,7 +935,11 @@ export interface Show {
   version: 1;
   season: string;
   title: string;
-  meta: { rounds: number; battlesPerRound: number; economy: string; managers: string; seed: number };
+  meta: {
+    rounds: number; battlesPerRound: number; economy: string; managers: string; seed: number;
+    /** Deal settlement parameters of this season (spare/pact tolerance and "while N+ bots remain"). */
+    deals?: { tolerance: number; minBots: number };
+  };
   teams: TeamInfo[];
   /** Display info for every part referenced anywhere in the show. */
   parts: Record<string, { name: string; category: PartCategory; kind?: string; desc: string; cost: number; tier: number }>;

@@ -97,7 +97,13 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
   rank), `hybrid` (half each). Default `merit`.
 - **Upkeep** (optional money sink, OFF by default): `upkeepRate` (e.g. 0.08) × current market value of the parts of the
   bot fielded in the round's last battle, charged at round end.
-- **Selling**: 50% of the current market price (machine shop: 60/70/80%).
+- **Selling**: 50% of the current market price (machine shop: 60/70/80%), but never more than
+  `economy.resaleCapOfPaid` (90%) of the price actually paid for that unit (cost basis per unit in `TeamState.paid`;
+  free parts sell for 0; the highest-basis unit is sold first). Buying to resell can never make money.
+- **Quantity**: at most `shop.maxQty` (4) units of one part per team per round, summed over all order lines.
+- **League issue first** (`economy.leagueIssueFirst`): if the orders would leave no legal bot, the league issue is costed
+  in the plan and paid before shop buys (dropped from the end of the list) and bids, so the zero-interest loan only
+  covers teams that truly cannot pay.
 - **Market**: price multiplier per part in [0.6, 1.8]. At each round intro (rounds 2+): +8% per unit bought last round,
   −6% if nobody bought it, then 10% drift back toward 1.0; every round 2–3 random parts get a shock (sale −25% /
   shortage +25%).
@@ -131,7 +137,9 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
 
 Pit points per battle break come from `pit_crew`. Each slot whose part changes versus the bot fielded last battle costs
 40 points (free before battle 1 of a round); swaps are paid first, an unaffordable set of swaps makes the build invalid.
-A part moved to another slot keeps its damage; a part taken from storage is fresh. Then 1 point restores 1 HP; reviving
+A part moved to another slot keeps its damage; a part taken from storage is fresh unless it was benched damaged earlier in
+the same round (`pit.benchKeepsDamage`: benched HP kept in `TeamState.benched`, cleared at round start; fresh units are
+used first). Then 1 point restores 1 HP; reviving
 a destroyed part costs +30. Points not assigned in `repairs` are auto-spent hull → drive → motor → power → controller →
 sensor → weapons → modules → armour. After that the league tops up, for free, the hull and each core part (drive,
 motor, power, controller) to at least 25% HP (`pit.hullFloor`, `pit.coreFloor`), so a bot never starts a battle unable
@@ -142,13 +150,20 @@ to move.
 A message may carry one `DealOffer`; there are no unconditional gifts. Lifecycle: offered in the **pit** decision (the
 amount is reserved from the sender's spendable funds; it must be covered and ≤ `deals.maxAmount`), answered in the
 recipient's **diplomacy** decision (`deals: [{from, accept}]`; no answer = declined; a pact the recipient cannot bond =
-`void`; declined/void releases the reservation), settled right after the battle. Deals are zero-sum between the two teams.
+`void`; declined/void releases the reservation), settled right after the battle. Deals are zero-sum between the two teams,
+except the league fine on a broken pact. Every deal carries ≥ `deals.minAmount` (25); `damage`/`kill` targets must be a
+third team (not the sender or the recipient) and `damage` needs `min` ≥ `deals.minDamage` (100): trivially true
+conditions would be gifts in disguise.
 
 - `payment`: paid to the recipient if the condition holds, else refunded. `spare`: the recipient deals ≤
   `deals.tolerance` (30) effective damage to the sender while 3+ bots remain; `damage`: `result.damage[recipient][target]`
-  ≥ `min`; `kill`: the recipient has finisher credit on `target`.
+  ≥ `min`; `kill`: the recipient has finisher credit on `target`. With `deals.spareProRata`, a spare payment is
+  pro-rated by the share of the sparing window (until the sender is out or fewer than 3 bots remain) the recipient was
+  still in the fight.
 - `pact`: both escrow `amount`. The betrayer is the first whose cumulative damage to the other passes the tolerance while
-  3+ bots remain; its bond goes to the victim, the victim's bond is returned; nobody → both returned (`honored`).
+  3+ bots remain; it forfeits its whole bond, `deals.pactVictimShare` (50%) goes to the victim and the rest is a league
+  fine (`DealRecord.fine`, in the betrayer's `RoundPayout.deals`), so a staged betrayal is not a free transfer; the
+  victim's bond is returned; nobody → both returned (`honored`).
   Retaliation after being betrayed is free.
 - "While 3+ bots remain" = up to the time of the elimination that leaves two bots. Per-pair damage over time is summed
   from the replay's `hit` events, scaled up (at most ×1.5) toward the `result.damage` total because hit events omit
@@ -161,6 +176,13 @@ recipient's **diplomacy** decision (`deals: [{from, accept}]`; no answer = decli
 `season.ts step` writes `seasons/<id>/briefings/<phase-key>-<TEAM>.md` and expects
 `seasons/<id>/decisions/<phase-key>-<TEAM>.json`. Phase keys: `R1-workshop`, `R1B1-pit`, `R1B1-diplomacy`, …, `finale`.
 Agents may read only their own briefing and `seasons/<id>/rulebook.md` (full rules, catalog tables, tactics manual).
+Every briefing states this rule, but the CLI cannot enforce it: `state.json`, `show.json` and the `decisions/` folder (scripted
+teams' decisions are written as soon as a phase opens) reveal sealed information, so the harness must sandbox each agent.
+
+Public texts (messages, statements, reactions, reflections, bot names, plan names, rule labels) are cleaned to one plain line
+(`src/season/safetext.ts`): control/invisible characters and line breaks removed, markup neutralised, words counted as runs
+of letters/digits, at most `messages.charsPerWord` (12) characters per allowed word. Briefings print every rival-written
+text fenced as `«…»` under a notice that it is untrusted and carries no league authority.
 
 ```jsonc
 // workshop

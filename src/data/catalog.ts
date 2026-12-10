@@ -37,7 +37,7 @@ chassis('ch_wasp', 'Wasp', {
 chassis('ch_brawler', 'Brawler', {
   cost: 240, mass: 45, hp: 340, tier: 1, core: true, shape: 'box', length: 1.4, width: 1.1, payload: 130,
   mounts: { front: [2], left: [1], right: [1], rear: [1], top: [2] }, bays: 2, armorCap: 22, invertible: false, clearance: 0.5, stability: 1.0,
-  desc: 'All-round box with a hardpoint on every side.',
+  desc: 'All-round box with a hardpoint on every side. Cannot drive upside down: flipped without a self-righter it can be counted out.',
 });
 chassis('ch_doorstop', 'Doorstop', {
   cost: 260, mass: 42, hp: 300, tier: 1, core: true, shape: 'wedge', length: 1.5, width: 1.1, payload: 120,
@@ -125,7 +125,7 @@ sensor('sn_radar', 'Phased radar', { cost: 340, mass: 3, hp: 35, tier: 3, range:
 // ───────────────────────── Armour ─────────────────────────
 const R = (kinetic: number, pierce: number, thermal: number, electric: number) => ({ kinetic, pierce, thermal, electric });
 armor('ar_foam', 'Ablative foam', { cost: 60, mass: 4, hp: 60, tier: 1, core: true, resist: R(0.8, 0.8, 0.8, 0.5), desc: 'Blocks almost everything, briefly. A one-hit buffer.' });
-armor('ar_steel', 'Mild steel', { cost: 50, mass: 12, hp: 120, tier: 1, core: true, resist: R(0.5, 0.45, 0.3, 0.1), desc: 'Cheap, heavy, honest.' });
+armor('ar_steel', 'Mild steel', { cost: 50, mass: 12, hp: 120, tier: 1, core: true, resist: R(0.5, 0.45, 0.3, 0.1), desc: 'Cheap, heavy, honest. Good against blunt hits; saws chew through it.' });
 armor('ar_rubber', 'Rubber bumper', { cost: 80, mass: 7, hp: 100, tier: 1, core: true, resist: R(0.6, 0.15, 0.05, 0.85), wear: { thermal: 2, pierce: 1.5 }, desc: 'Soaks impacts and shocks. Saws and fire destroy it.' });
 armor('ar_ar500', 'AR500 hardened', { cost: 130, mass: 18, hp: 170, tier: 2, resist: R(0.65, 0.6, 0.35, 0.1), desc: 'Serious kinetic/pierce protection; very heavy.' });
 armor('ar_titanium', 'Titanium', { cost: 210, mass: 8, hp: 140, tier: 2, resist: R(0.6, 0.55, 0.4, 0.15), desc: 'Steel-class protection at a fraction of the weight.' });
@@ -160,7 +160,7 @@ weapon('wp_forks', 'Titanium forks', {
 weapon('wp_flipper', 'Pneumatic flipper', {
   cost: 260, mass: 14, hp: 100, tier: 2, kind: 'flipper', size: 2, arc: 1.2, range: 0.5, dmg: { kinetic: 10 }, knockback: 500, cooldown: 3, ammo: 8,
   launch: { vz: 6.5, flip: 1.0 }, wedge: 0.5,
-  desc: 'Tosses a bot through the air and may leave it on its back. 8 gas charges.',
+  desc: 'Tosses a bot through the air and may leave it on its back, where non-invertible bots without a self-righter risk a count-out. 8 gas charges.',
 });
 weapon('wp_catapult', 'Catapult flipper', {
   cost: 450, mass: 24, hp: 120, tier: 3, kind: 'flipper', size: 3, arc: 1.1, range: 0.6, dmg: { kinetic: 18 }, knockback: 950, cooldown: 5, ammo: 5,
@@ -185,7 +185,7 @@ weapon('wp_axe', 'Overhead axe', {
 });
 weapon('wp_saw', 'Circular saw', {
   cost: 120, mass: 7, hp: 70, tier: 1, core: true, kind: 'saw', size: 1, arc: 0.9, range: 0.4, dmg: { pierce: 18 }, shred: 4, energy: 3, heat: 6, exposed: 0.4,
-  desc: 'Armour-eater: shreds plates very fast while in contact, but cuts bare hull slowly and heats up. Rubber goes fastest; AR500 holds longest.',
+  desc: 'Armour-eater: shreds plates very fast while in contact, but cuts bare hull slowly. Exposed blade: hits on its side can wreck it. Rubber goes fastest; AR500 holds longest.',
 });
 weapon('wp_drill', 'Auger drill', {
   cost: 210, mass: 11, hp: 80, tier: 2, kind: 'saw', size: 2, arc: 0.6, range: 0.5, dmg: { pierce: 30 }, ap: 0.7, energy: 5,
@@ -193,8 +193,8 @@ weapon('wp_drill', 'Auger drill', {
 });
 weapon('wp_flail', 'Chain flail', {
   cost: 110, mass: 6, hp: 50, tier: 1, core: true, kind: 'spinner', size: 1, arc: 3.2, range: 0.9, dmg: { kinetic: 24 }, knockback: 250, energy: 0,
-  spin: { up: 1.2, retain: 0.45, recoil: 0.1, gyro: 0.05, idle: 1.5 }, exposed: 0.3,
-  desc: 'Light, wide-arc spinner. Quick to spin back up; cuts nets.',
+  spin: { up: 1.2, retain: 0.3, recoil: 0.1, gyro: 0.05, idle: 1.5 }, exposed: 0.3,
+  desc: 'Light, wide-arc spinner: hits often but sheds most of its spin on each hit. Quick to spin back up; cuts nets.',
 });
 weapon('wp_disc', 'Undercutter disc', {
   cost: 280, mass: 15, hp: 110, tier: 2, kind: 'spinner', size: 2, arc: 1.8, range: 0.5, dmg: { kinetic: 60, pierce: 12 }, knockback: 700,
@@ -204,7 +204,7 @@ weapon('wp_disc', 'Undercutter disc', {
 weapon('wp_drum', 'Vertical drum', {
   cost: 300, mass: 16, hp: 130, tier: 2, kind: 'spinner', size: 2, arc: 1.0, range: 0.35, dmg: { kinetic: 50 }, knockback: 350,
   spin: { up: 2.2, retain: 0.5, recoil: 0.15, gyro: 0.5, idle: 3 }, launch: { vz: 3.6, flip: 0.45 }, exposed: 0.25,
-  desc: 'Pops victims into the air, little recoil. Its gyro makes turning sluggish.',
+  desc: 'Pops victims into the air and can turn them over; brutal on boxy melee bots. Its gyro makes turning sluggish.',
 });
 weapon('wp_bar', 'Horizontal bar spinner', {
   cost: 420, mass: 24, hp: 160, tier: 2, kind: 'spinner', size: 3, arc: 2.4, range: 0.7, dmg: { kinetic: 105 }, knockback: 1300,
@@ -327,7 +327,7 @@ weapon('wp_smoke', 'Smoke generator', {
 });
 
 // ───────────────────────── Modules ─────────────────────────
-mod('md_srimech', 'Self-righting arm', { cost: 90, mass: 5, hp: 50, tier: 1, core: true, kind: 'srimech', size: 1, slot: 'any', p: { time: 1.2 }, desc: 'Back on your wheels 1.2 s after a flip (otherwise ~6 s).' });
+mod('md_srimech', 'Self-righting arm', { cost: 90, mass: 5, hp: 50, tier: 1, core: true, kind: 'srimech', size: 1, slot: 'any', p: { time: 1.2 }, desc: 'Back on your wheels 1.2 s after a flip. Without one a flipped bot waits 3-11 s and can be counted out (8 s).' });
 mod('md_booster', 'Nitro booster', { cost: 150, mass: 6, hp: 40, tier: 1, core: true, kind: 'booster', size: 1, slot: 'bay', active: true, cooldown: 8, ammo: 6, duration: 1.2, p: { force: 1100 }, desc: 'Burst of thrust for rams and escapes. 6 charges. Needs a trigger in tactics.modules.' });
 mod('md_heatsink', 'Heat sinks', { cost: 90, mass: 4, hp: 40, tier: 1, core: true, kind: 'heatsink', size: 1, slot: 'bay', p: { cool: 8, cap: 40 }, desc: 'Sheds heat faster and tolerates more of it.' });
 mod('md_ammo', 'Ammo rack', { cost: 80, mass: 6, hp: 40, tier: 1, core: true, kind: 'ammo', size: 1, slot: 'bay', p: { mult: 1.6, volatile: 30 }, desc: '+60% ammo, fuel and charges for every weapon. Cooks off if destroyed.' });

@@ -1,4 +1,5 @@
 // Text helpers shared by briefings, the rulebook and the CLI: one-line part stats, build summaries, tables.
+import { rivalQuote } from './safetext';
 import { CATALOG, PARTS } from '../data/catalog';
 import { buildStats, slotList } from '../engine/index';
 import type {
@@ -94,7 +95,7 @@ export function buildSummary(b: BotBuild): string {
   const nm = (id: string | null | undefined) => (id ? CATALOG[id]?.name ?? id : '—');
   const weapons = slotList(b).filter((s) => s.key.startsWith('mount.')).map((s) => `${s.def.name} (${s.key.split('.')[1]})`);
   const armor = slotList(b).filter((s) => s.key.startsWith('armor.')).map((s) => `${s.key.split('.')[1]}: ${s.def.name}`);
-  return `"${b.name}": ${nm(b.chassis)}, ${nm(b.drive)}, ${nm(b.motor)}, ${nm(b.power)}, ${nm(b.controller)}${b.sensor ? ', ' + nm(b.sensor) : ''}; ` +
+  return `${rivalQuote(b.name, 24)}: ${nm(b.chassis)}, ${nm(b.drive)}, ${nm(b.motor)}, ${nm(b.power)}, ${nm(b.controller)}${b.sensor ? ', ' + nm(b.sensor) : ''}; ` +
     `weapons/mounts: ${weapons.join(', ') || 'none'}; armour: ${armor.join(', ') || 'none'}; bays: ${b.bays.map(nm).join(', ') || 'none'}. ` +
     `${st.mass} kg, hull ${st.hullHp}, armour ${st.armorHp} HP, top speed ${st.topSpeed} m/s, push ${st.pushForce} N, ${st.maxRules} rules, list value ${st.cost} cr.`;
 }

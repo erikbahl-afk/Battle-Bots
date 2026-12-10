@@ -117,6 +117,8 @@ export interface RoundState {
   showboat: Record<string, number>;
   /** League auto-buys / loans this round, per team (shown on the workshop card). */
   autoBuys: Record<string, string[]>;
+  /** Sponsor clause money earned this round, per team (paid with the round payout). */
+  clauses?: Record<string, number>;
   /** Units bought per part in the previous round (the "what the field bought" table; rounds 2+). */
   lastBought?: Record<string, number>;
 }
@@ -270,6 +272,25 @@ export function battleRanks(state: SeasonState): Partial<Record<TeamId, number>>
 export function available(state: SeasonState, team: TeamId): number {
   const s = state.teams[team];
   return Math.max(0, s.funds - s.reserved);
+}
+
+/**
+ * League deal credit still open to a team: deal escrow may go beyond cash by up to `deals.creditPerBattle` × the
+ * battle number of the round (capped at the stipend so the round payout always covers it). Credit backs escrow only:
+ * it never adds to `available` (parts), and a deal lost on credit leaves the team's funds negative until the payout.
+ */
+export function dealCredit(state: SeasonState, team: TeamId): number {
+  const per = state.config.deals.creditPerBattle ?? 0;
+  if (per <= 0 || state.cursor.battle < 1 || state.cursor.phase === 'draft') return 0;
+  const s = state.teams[team];
+  const limit = Math.min(per * state.cursor.battle, state.config.economy.stipend);
+  const outstanding = Math.max(0, s.reserved - s.funds);
+  return Math.max(0, Math.round(limit - outstanding));
+}
+
+/** What a team can put into deal escrow right now: spendable cash + open deal credit. */
+export function dealBudget(state: SeasonState, team: TeamId): number {
+  return available(state, team) + dealCredit(state, team);
 }
 
 export function r2(n: number): number {

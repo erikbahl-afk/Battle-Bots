@@ -57,3 +57,59 @@ so real agents probably spend more. If they do not, raise `startFunds` 1200 → 
 - Defaults changed after sims: prizePerPoint 20→12, stipend 350→550, auction.maxOwners 0→2. Seasons store their
   config, so `seasons/ext1` keeps the old values; dry1/dry6 were regenerated with the new ones.
 - Bot names come from the lab archetypes; shared rungs get a team name via `Personality.names` (KOR bar = Tiger Sweep).
+
+## Red team (pre-LLM-season audit)
+Rule changes that alter the economy are behind optional config fields that `DEFAULT_CONFIG` sets and older
+`state.json` files lack (undefined = old behaviour), so `seasons/reh1` keeps its rules; pure bug fixes apply to every
+season. Each finding has a `red team:` test in `tests/season.test.ts`.
+
+1. **Prototype keys printed money (critical, all seasons).** `sell: ["constructor"]` passed `CATALOG[id]`/`inv[id]`
+   checks via `Object.prototype`, sold for `NaN`, made funds `NaN`; every later `price > funds` test was false →
+   unlimited buys/upgrades/bids (and `null` funds after JSON). Fix: `isPart()` (own-property) for every part id,
+   own-property check for upgrades and inventory. Test: `"constructor"/"__proto__" part ids…`.
+2. **Duplicate order lines bypassed `shop.maxQty` (all seasons).** The cap is now per part per round over all lines;
+   a non-integer / non-positive qty drops the line instead of buying 1. Test: `per-part quantity limit…`.
+3. **Buy-to-resell money pump (new seasons: `economy.resaleCapOfPaid` 0.9).** machine_shop L3 bought at 0.76 and resold
+   at 0.80 of market; offers (−15/−20%), sponsor discounts, the showcase reserve (50% of list) and the +8%/unit demand
+   bump (unbounded with duplicate lines) made it 50–90% per round, risk-free. Fix: per-unit cost basis
+   (`TeamState.paid`), a unit sells for min(resale rate × market, 90% of what was paid); free parts sell for 0.
+   Speculation for use (buy cheap now, field later; deny rivals) is untouched. Test: `buy-to-resell never returns…`,
+   `free parts…`.
+4. **Free league loans (new seasons: `economy.leagueIssueFirst`).** Spend everything on extras, own no core parts →
+   the league issued core parts (even a Bastion when the extras were heavy) on a zero-interest loan, never repaid if
+   done in the final round. Fix: the league issue is costed in the plan and paid first; shop buys are dropped from the
+   end of the list until it is covered. Test: `spending everything on extras…`.
+5. **Gift deals (target fix all seasons; floors new seasons).** `damage`/`kill` contracts could target the sender
+   (pay me to hit me = gift); `min: 1` damage and 1-cr deals were trivially true (also farm *Word Is Bond*). Fix:
+   target must be a third team; `deals.minDamage` 100, `deals.minAmount` 25. Test: `deals — no target equal…`.
+6. **Pact betrayal as a free transfer (new seasons: `deals.pactVictimShare` 0.5).** Colluders could move a whole bond
+   by a deliberate 31-damage "betrayal". Now the betrayer still forfeits the full bond but the victim gets half; the
+   rest is a league fine (`DealRecord.fine`, counted in `RoundPayout.deals`). Test: `deliberate pact "betrayal"…`.
+7. **Spare paid to a bot knocked out in seconds (new seasons: `deals.spareProRata`).** Payment is pro-rated by the
+   share of the sparing window (until the sender is out or < minBots remain) the recipient was still in the fight.
+   Same test as 6.
+8. **Free mid-round heal by benching (new seasons: `pit.benchKeepsDamage`).** Condition was tracked only for the bot
+   fielded last, so B2 swap drive A→B (40 pts) and B3 swap back gave A full HP. Benched damaged units are remembered
+   (`TeamState.benched`, cleared at round start); storage hands out fresh units first. Test: `benching a damaged part…`.
+9. **Prompt injection / smuggled paragraphs (all seasons).** Messages and statements kept newlines (fake `## Rules`
+   sections in rivals' briefings), words were whitespace-split (`a-b-c-…` = 1 word), no char budget, invisible
+   characters passed. Fix (`safetext.ts`): one clean line, words = letter/digit runs, budget `maxWords ×
+   messages.charsPerWord` (12); bot names, plan names and rule labels cleaned too. Briefings print every rival text as
+   `«…»` with a notice that it carries no league authority (also re-cleans text stored before the fix).
+   Test: `rival texts cannot smuggle…`.
+10. **Draft comment** (new `draft.ts`): was whitespace-word clipped with no char budget and printed raw inside a table
+    cell of rivals' briefings (`|` broke the table). Now `limitText` + `«…»` fencing.
+11. **Sealed information on disk (open, harness).** Every briefing now states the integrity rule (read only your
+    briefing and `rulebook.md`), but `state.json`/`show.json` (pit scene = every rival's build during diplomacy, i.e.
+    free scouting L2; tactics; notes; offers) and `decisions/` (scripted teams' decisions are written when the phase
+    opens) are readable by any agent with folder access. The harness must give each agent only its own briefing,
+    the rulebook and its own decision path.
+
+Checked and sound (red team): auction funding (a bid must fit after sells/upgrades/buys and is re-checked at
+resolution; losing bids cannot block lots because a team keeps only its first win and the rest pass on), escrow (one
+deal per battle, pact acceptance checked in order against what is left), deal settlement conserves credits (except
+the explicit fine), repairs capped at max HP and pit points, fitting more units than owned (engine `validateBuild`),
+prototype keys in build/repairs/deals/reactions/truces (rejected or ignored, no crash), simultaneous phases (no
+briefing reads a same-phase decision; scripted examples use only the team's own state), atomic state writes and
+deterministic re-resolution after a crash. Economy sim after the fixes (10 seeds): spend 53.5% of top kit, income
+leader/last 1.76, tier-3 owners 2.0, 0 fallbacks.

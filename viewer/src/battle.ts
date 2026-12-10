@@ -551,7 +551,8 @@ export class BattleView {
         else if (ty === 'electric') this.burst(e.x, e.y, n, '#9fd4ff', 0, 5, 0.25, 0.035);
         else this.burst(e.x, e.y, n, ty === 'pierce' ? '#fff2c2' : '#ffd166', 0, 6, 0.35, 0.03);
         const now = performance.now(), cur = this.nums.get(e.to);
-        if (cur && now - cur.w < 700) { cur.v += e.dmg; cur.w = now; } else this.nums.set(e.to, { v: e.dmg, w: now, w0: now });
+        // one number per victim: hits within ~0.4 s merge; a long scrum starts a fresh number every 1.6 s
+        if (cur && now - cur.w < 400 / Math.max(1, this.speed * 0.5) && now - cur.w0 < 1600) { cur.v += e.dmg; cur.w = now; } else this.nums.set(e.to, { v: e.dmg, w: now, w0: now });
         if (e.dmg >= 25) this.shake = Math.min(0.5, this.shake + e.dmg / 220);
         // a brief, light push-in on the biggest hits (at most one every 8 s of battle time; KOs take priority)
         if (e.dmg >= 45 && !this.focus && e.t - this.lastBigHit > 8) { this.lastBigHit = e.t; this.focus = { x: e.x, y: e.y, w0: now, dur: 1100 / Math.max(1, this.speed * 0.6), amp: 0.45 }; }
@@ -761,12 +762,15 @@ export class BattleView {
       else if (fxe.kind === 'overdrive' || fxe.kind === 'hazard_surge') { c.strokeStyle = fxe.kind === 'overdrive' ? `rgba(255,138,31,${0.35 + 0.3 * Math.sin(t * 9)})` : `rgba(245,179,1,${0.35 + 0.3 * Math.sin(t * 9)})`; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6); }
     }
     const wall = performance.now();
+    const dmgLabels: { x: number; y: number; txt: string; size: number; alpha: number }[] = [];
+    const tagRects: { x0: number; x1: number; y0: number; y1: number }[] = [];
     c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let i = 0; i < this.meta.length; i++) {
       const m = this.meta[i], s = this.cur[i], alive = (s.flags & 1) !== 0;
       const sx = ox + s.x * S, sy = oy + (s.y - s.z * 0.3) * S, top = sy - m.r * S - 11;
       if (!alive && this.st.ko[m.team]?.cause === 'pit') continue;
       c.globalAlpha = alive ? (s.flags & BotFlag.cloaked ? 0.4 : 1) : 0.4;
+      tagRects.push({ x0: sx - 22, x1: sx + 24, y0: top - 7, y1: top + 11 });
       const img = flagImage(m.team);
       if (img.complete && img.naturalWidth) { c.drawImage(img, sx - 21, top - 5, 15, 10); c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1; c.strokeRect(sx - 21.5, top - 5.5, 16, 11); }
       c.font = `700 12px ${FONT}`; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(m.team, sx + 8, top + 0.5); c.fillStyle = alive ? '#fff' : '#9aa4b1'; c.fillText(m.team, sx + 8, top + 0.5);
@@ -776,7 +780,30 @@ export class BattleView {
       if (num) {
         const age = (wall - num.w) / 1000;
         if (age > 1.1) this.nums.delete(m.team);
-        else { const rise = ((wall - num.w0) / 1000) * 14; c.globalAlpha = clamp(1.6 - age * 1.5, 0, 1); c.font = `800 ${Math.round(clamp(13 + num.v / 7, 13, 30))}px ${FONT}`; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.8)'; const txt = `-${Math.round(num.v)}`; c.strokeText(txt, sx + m.r * S + 16, sy - rise); c.fillStyle = '#ffd166'; c.fillText(txt, sx + m.r * S + 16, sy - rise); c.globalAlpha = 1; }
+        else {
+          const rise = Math.min(1.1, (wall - num.w0) / 1000) * 14; // bounded: the number stays beside its victim
+          const size = Math.round(clamp(13 + num.v / 7, 13, 28));
+          dmgLabels.push({ x: sx + m.r * S + 16, y: sy - rise, txt: `-${Math.round(num.v)}`, size, alpha: clamp(1.6 - age * 1.5, 0, 1) });
+        }
+      }
+    }
+    // damage numbers: keep them inside the arena frame and on screen, and push overlapping ones apart
+    {
+      const fx0 = Math.max(4, ox), fx1 = Math.min(W - 4, ox + A.width * S), fy0 = Math.max(4, oy), fy1 = Math.min(H - 4, oy + A.height * S);
+      const placed: { x0: number; x1: number; y0: number; y1: number }[] = [...tagRects];
+      dmgLabels.sort((a, b) => a.y - b.y);
+      for (const d of dmgLabels) {
+        c.font = `800 ${d.size}px ${FONT}`;
+        const w = c.measureText(d.txt).width + 4, h = d.size + 2;
+        let x = clamp(d.x, fx0 + w / 2, Math.max(fx0 + w / 2, fx1 - w / 2)), y = clamp(d.y, fy0 + h / 2, Math.max(fy0 + h / 2, fy1 - h / 2));
+        for (let k = 0; k < 12; k++) {
+          const hit = placed.find((r) => x - w / 2 < r.x1 && x + w / 2 > r.x0 && y - h / 2 < r.y1 && y + h / 2 > r.y0);
+          if (!hit) break;
+          y = hit.y1 + h / 2 + 1;
+          if (y + h / 2 > fy1) { y = clamp(d.y, fy0 + h / 2, fy1 - h / 2); x = hit.x1 + w / 2 + 2; }
+        }
+        placed.push({ x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 });
+        c.globalAlpha = d.alpha; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(d.txt, x, y); c.fillStyle = '#ffd166'; c.fillText(d.txt, x, y); c.globalAlpha = 1;
       }
     }
     this.pops = this.pops.filter((p) => wall - p.w0 < 1300);

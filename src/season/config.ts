@@ -105,6 +105,11 @@ export interface SeasonConfig {
     minBots: number;
     /** Largest amount one deal may carry. */
     maxAmount: number;
+    /**
+     * League deal credit: deal escrow may exceed cash by this much per battle of the round (cumulative, capped at the
+     * stipend), repaid from the round payout. Backs escrow only, never parts. Undefined/0 = off (older seasons).
+     */
+    creditPerBattle?: number;
     /** Red team: smallest amount one deal may carry (no free 1-cr deals). Undefined = 1. */
     minAmount?: number;
     /** Red team: smallest `min` for a damage contract (a 1-damage contract is a gift). Undefined = 1. */
@@ -139,6 +144,8 @@ export interface SeasonConfig {
     partMax: number;
     /** Cash sweetener per later pick position (pick k gets (k−1) × this). */
     sweetener: number;
+    /** Per-battle sponsor clause bonus (cr; 0 or undefined = no clauses). */
+    clauseBonus?: number;
   };
 
   sponsor: {
@@ -176,10 +183,10 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.5, maxWinsPerTeam: 1, maxOwners: 2 },
   pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25, coreFloor: 0.25, benchKeepsDamage: true },
-  deals: { tolerance: 30, minBots: 3, maxAmount: 600, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true },
+  deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 100, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true },
   upkeepRate: 0,
   venueDraft: true,
-  sponsorDraft: { enabled: true, extra: 2, discount: 0.2, partMin: 180, partMax: 290, sweetener: 40 },
+  sponsorDraft: { enabled: true, extra: 2, discount: 0.2, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50 },
   sponsor: { bonus: 250 },
   messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {

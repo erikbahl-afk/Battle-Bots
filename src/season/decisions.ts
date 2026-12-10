@@ -13,7 +13,7 @@ import { leagueIssueNeed } from './pit';
 import { cleanLine, limitText } from './safetext';
 import { planPit } from './pit';
 import type { PitPlan } from './pit';
-import { available } from './state';
+import { available, dealBudget, dealCredit } from './state';
 import type { SeasonState } from './state';
 
 // ───────────── schemas ─────────────
@@ -284,8 +284,8 @@ export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: un
   const minAmount = cfg.deals.minAmount ?? 1;
   if (!Number.isFinite(amount) || amount < minAmount) { warnings.push(`message.deal.amount must be a whole number of credits, at least ${minAmount}; deal dropped`); return null; }
   if (amount > cfg.deals.maxAmount) { warnings.push(`message.deal.amount ${amount} is above the league maximum of ${cfg.deals.maxAmount}; deal dropped`); return null; }
-  const avail = available(state, team);
-  if (amount > avail) { warnings.push(`message.deal.amount ${amount} is more than the ${avail} cr you have available to escrow; deal dropped`); return null; }
+  const avail = dealBudget(state, team);
+  if (amount > avail) { warnings.push(`message.deal.amount ${amount} is more than your deal budget of ${avail} cr (cash ${available(state, team)} + league deal credit ${dealCredit(state, team)}); deal dropped`); return null; }
   if (raw.kind === 'pact') {
     if (raw.condition !== undefined) warnings.push('message.deal.condition is ignored for pacts');
     return { kind: 'pact', amount };

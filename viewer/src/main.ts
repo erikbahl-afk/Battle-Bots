@@ -45,7 +45,7 @@ class Player {
       list: q('.btn-list'), drawer: q('.drawer'), dlist: q('.drawer-list'), hold: q('.progress-hold i'), dots: q('.progress-scenes'), counter: q('.counter'), speed: q('.speed'), cd: q('.next-cd'),
     };
     this.els.prev.addEventListener('click', () => this.go(this.i - 1));
-    this.els.next.addEventListener('click', () => this.go(this.i + 1));
+    this.els.next.addEventListener('click', () => this.next());
     this.els.play.addEventListener('click', () => this.toggle());
     this.els.list.addEventListener('click', () => this.drawer(!!this.els.drawer.hidden));
     q('.btn-close').addEventListener('click', () => this.drawer(false));
@@ -136,6 +136,9 @@ class Player {
     }
   }
 
+  /** Next: multi-step scenes (the sponsor draft) reveal their next step first. */
+  next() { if (this.view?.step?.()) return; this.go(this.i + 1); }
+
   toggle() { this.setPlaying(!this.playing); }
 
   setPlaying(on: boolean) {
@@ -162,7 +165,7 @@ class Player {
     if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); this.toggle(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.i + 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); this.next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.i - 1); }
     else if (e.key === 'Escape') this.drawer(false);
   }

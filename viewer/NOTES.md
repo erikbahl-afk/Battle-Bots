@@ -26,7 +26,24 @@
   stats, +/− change chips parsed from `changes`, wear (damaged parts only, worst first, 3 rows), lineage strip of
   earlier distinct builds from earlier pit scenes (`lineage()`; reused as each team's evolution in the finale).
   `dealsFor()` hands the battle its accepted deals (diplomacy scene) with settled copies (results scene).
-- `battle.ts` — canvas battle renderer + HUD. Camera: eases towards the live bots' bounding box, then a hard
+- Sponsor draft (`draft` scene): picks revealed one at a time in pick order (1.2 s, then 3 s per pick at 1× on
+  autoplay; Next / → reveals the next pick and only leaves the scene after the last — via the generic
+  `SceneView.step()` hook in main.ts). Card: pick number, flag, sponsor name, tagline (blurb minus the name and the
+  "Free …" sentence, which the card shows itself), free part with a glyph (`partGlyphSvg`), "−20% on <family> all
+  season", comment, cash sweetener. Unpicked packages greyed as "Left on the table" once the board is full.
+- Sponsors after the draft (`Show.sponsors`): tag on workshop cards, on the pit blueprint (bottom-left), and in the
+  finale standings. Workshop purchases are marked "−20% SPONSOR" when bought from the shop or a private offer and
+  `familyOf(part)` (src/season/sponsors.ts) equals the sponsor family: the rule the season layer applies (not
+  auctions), not a price comparison.
+- Diplomacy: transmissions on the left, six compact plans on the right (name, truce tags, first 3 rules; click a
+  plan for every rule with its condition). Autoplay dwell = 6 + 4.5 s per message + 2 s per deal + 2.5 s per
+  reaction (10–60 s at 1×), at least the staged reveal time + 4 s.
+- Battle results: `commentary` is a "FROM THE BOOTH" strip right under the headline (19 px); more than 4 lines or
+  ~330 characters clamps to 3 lines with "read all".
+- Deal rules for the live tracker: `Show.meta.deals` when present, else `DEFAULT_CONFIG.deals`.
+- `battle.ts` — canvas battle renderer + HUD. Damage numbers: one per victim, hits within ~0.4 s merge, a fresh
+  number every 1.6 s in a long scrum, bounded rise; laid out after the bots so they stay inside the arena frame and
+  on screen and do not overlap each other or the name tags. Camera: eases towards the live bots' bounding box, then a hard
   containment step keeps every live bot in frame (2.2 m margin); only KOs (strong) and hits ≥ 45 (light, ≤ 1 per
   8 s) push in briefly. 3·2·1·FIGHT count-in when play starts at 0:00. Team panels list live deals.
 - `livedeals.ts` — `DealTracker`: per-team HUD lines (pact + bond, paid to hit X with damage progress, paying X to
@@ -51,6 +68,9 @@
 5. Round 2 (coordinator items 0–6) — left/right re-verified, quotes lead, pit fits one screen with chips and
    lineage, live deals in the HUD with lower-thirds, camera containment, intro explainer, autoplay countdown,
    count-in card. Not done: sound effects (optional item).
+6. Round 3 — sponsor draft scene, sponsor tags + discount marks, meta.deals, pit names no longer truncated (badge
+   moved onto the blueprint; long names shrink then wrap to two lines), damage numbers, compact diplomacy plans and
+   dwell, commentary strip.
 
 ## Verified (how)
 - Round 2: fixture FRA bot with a saw on the left mount only: battle frame (heading −2.19 rad, zoomed on FRA)
@@ -69,6 +89,14 @@
   hash navigation + hashchange, speed persistence, space toggles autoplay, text scene auto-advances at 4×, battle
   auto-advances after its end (R1B2 at 4×: 10 s), drawer jump, progress-dot jump. Visiting all 110 scenes of
   `dry6` (every replay loaded) produced no console errors.
+
+- Round 3: `vw3` (`season.ts run --id vw3 --seed 31 --rounds 2 --battles 2`, has a real draft scene) and `reh1`:
+  tsc, check-show (now knows `draft` and checks `Show.sponsors` against the picks), every scene visited with no
+  console errors (also vw2, dry6, _fixture). Draft fits 1280×720 with six picks + two unpicked (measured); autoplay
+  at 4×: one pick per 0.75 s, scene left 1.7 s after the last pick; the 7th Next leaves the scene. Every pit of reh1,
+  vw3, vw2, dry6 and _fixture fits 1280×720; reh1 diplomacy plans fit (scene with 5 messages: the transmission
+  column runs ~20 px past the fold, auto-scrolled on autoplay). reh1 R2B1 0:12 re-checked: the "-525" was KOR's
+  number merging every hit of a long scrum with an unbounded rise, so it drifted up and away; now fixed.
 
 ## Known problems / notes
 - Left/right: fixed at the source (engine 'left' = local −y). Replays recorded before that change (dry1, dry6 and

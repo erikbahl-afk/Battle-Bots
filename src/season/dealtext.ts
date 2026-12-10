@@ -2,7 +2,7 @@
 import { TEAMS } from '../shared/teams';
 import { TEAM_IDS } from '../shared/types';
 import type { DealOffer, TeamId } from '../shared/types';
-import { available, standings } from './state';
+import { available, dealBudget, dealCredit, standings } from './state';
 import type { SeasonState } from './state';
 
 const NAME = (t: TeamId) => `${TEAMS[t].country} (${t})`;
@@ -25,7 +25,7 @@ const round10 = (x: number) => Math.round(x / 10) * 10;
 /** Pit briefing block: three concrete deals priced against the team's free funds. */
 export function dealIdeas(state: SeasonState, team: TeamId): string[] {
   const L = limits(state);
-  const free = available(state, team);
+  const free = dealBudget(state, team);
   const st = standings(state);
   const me = st.find((r) => r.team === team)!;
   const leader = st.find((r) => r.team !== team)!.team;
@@ -37,7 +37,7 @@ export function dealIdeas(state: SeasonState, team: TeamId): string[] {
   const victim = TEAM_IDS.filter((t) => t !== team && t !== hitter && t !== leader)[0] ?? leader;
   const price = (f: number) => Math.min(L.max, Math.max(L.min, round10(free * f)));
   const out = ['### What a deal can do for you'];
-  out.push(`You have **${free} cr** free. Deals carry ${L.min}–${L.max} cr${L.minDamage > 1 ? `; a damage contract needs \`min\` ≥ ${L.minDamage}` : ''}. The amount is escrowed now and **comes back to you if the condition fails** (or if the offer is declined), so an offer costs nothing unless it buys what you asked for.`);
+  out.push(`**Deal budget this battle: cash ${available(state, team)} + league credit ${dealCredit(state, team)} = ${free} cr.**${dealCredit(state, team) ? ' The credit backs deal escrow only (never parts); if a deal you funded on credit pays out, the amount is taken from your round payout.' : ''} Deals carry ${L.min}–${L.max} cr${L.minDamage > 1 ? `; a damage contract needs \`min\` ≥ ${L.minDamage}` : ''}. The amount is escrowed now and **comes back to you if the condition fails** (or if the offer is declined), so an offer costs nothing unless it buys what you asked for.`);
   if (free < L.min) {
     out.push(`- Right now you cannot fund a deal (minimum ${L.min} cr). You can still send a plain message, or accept offers made to you: payments cost the recipient nothing.`, '');
     return out;
@@ -55,11 +55,11 @@ export function dealIdeas(state: SeasonState, team: TeamId): string[] {
 /** Diplomacy briefing: what an incoming offer asks of the team, what it earns and what it risks. */
 export function incomingOffer(state: SeasonState, offer: DealOffer, from: TeamId, team: TeamId): string {
   const L = limits(state);
-  const free = available(state, team);
+  const free = dealBudget(state, team);
   if (offer.kind === 'pact') {
     const toMe = Math.round(offer.amount * L.victimShare);
-    const cant = offer.amount > free ? ` **You only have ${free} cr free: accepting will be void.**` : '';
-    return `PACT, ${offer.amount} cr bond each. **You must:** deal at most ${L.tol} damage to ${from} while ${L.minBots}+ bots remain (declare a truce with ${from} in your tactics). **You earn:** ${toMe} cr of ${from}'s bond if ${from} strikes first; otherwise your bond simply comes back. **You risk:** your ${offer.amount} cr bond (escrowed now) if you strike first, and the damage points you give up on ${from}.${cant}`;
+    const cant = offer.amount > free ? ` **Your deal budget is only ${free} cr (cash + league credit): accepting will be void.**` : '';
+    return `PACT, ${offer.amount} cr bond each. **You must:** deal at most ${L.tol} damage to ${from} while ${L.minBots}+ bots remain (declare a truce with ${from} in your tactics). **You earn:** ${toMe} cr of ${from}'s bond if ${from} strikes first; otherwise your bond simply comes back. **You risk:** your ${offer.amount} cr bond (escrowed now from your deal budget: cash ${available(state, team)} + credit ${dealCredit(state, team)}) if you strike first, and the damage points you give up on ${from}.${cant}`;
   }
   const c = offer.condition ?? { type: 'spare' as const };
   if (c.type === 'spare') return `PAYMENT ${offer.amount} cr. **You must:** deal at most ${L.tol} damage to ${from} while ${L.minBots}+ bots remain. **You earn:** ${offer.amount} cr${L.proRata ? ' (pro-rated if you are knocked out early)' : ''}. **You risk:** no money (nothing is escrowed from you); only the damage points you give up on ${from}.`;

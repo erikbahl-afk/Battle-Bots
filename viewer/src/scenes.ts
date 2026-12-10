@@ -1,10 +1,11 @@
 // Scene renderers: one function per Scene type, each returning a SceneView the player can drive.
 import type {
-  AuctionLot, BattleResult, BotBuild, DealOffer, DealRecord, DiploMessage, DiploReaction, PitCard, PlanCard, Replay, RoundPayout,
-  Scene, Show, StandingRow, TeamId, VenueTheme, WorkshopCard,
+  AuctionLot, BattleResult, BotBuild, DealOffer, DealRecord, DiploMessage, DiploReaction, DraftPick, PitCard, PlanCard, Replay, RoundPayout,
+  Scene, Show, SponsorInfo, StandingRow, TeamId, VenueTheme, WorkshopCard,
 } from '../../src/shared/types';
+import { familyOf } from '../../src/season/sponsors';
 import { BattleView, renderArenaPreview } from './battle';
-import { blueprintSvg, buildSlots, fitBlueprintLabels, freshSlots, type PartLookup } from './blueprint';
+import { blueprintSvg, buildSlots, fitBlueprintLabels, freshSlots, partGlyphSvg, type PartLookup } from './blueprint';
 import { standingsChart } from './charts';
 import { flagSvg } from './flags';
 import { chip, clamp, cr, el, esc, fmtClock, ordinal, pct, team, tcolor, venueByKey } from './util';
@@ -29,12 +30,15 @@ export interface SceneView {
   progress?(): number;
   setPlaying?(on: boolean): void;
   setSpeed?(s: number): void;
+  /** Multi-step scenes: reveal the next step on Next; return false when there is nothing left (the player then advances). */
+  step?(): boolean;
   destroy?(): void;
 }
 
 export function sceneKicker(s: Scene): string {
   switch (s.type) {
     case 'season_intro': return 'SEASON';
+    case 'draft': return 'PRE-SEASON';
     case 'season_finale': return 'FINALE';
     case 'round_intro': return `ROUND ${s.round}`;
     case 'workshop': return `ROUND ${s.round} · WORKSHOP`;
@@ -46,6 +50,7 @@ export function sceneKicker(s: Scene): string {
 export function sceneLabel(s: Scene): string {
   switch (s.type) {
     case 'season_intro': return s.title;
+    case 'draft': return 'Sponsor draft';
     case 'round_intro': return s.venue ? `Round ${s.round} of ${s.rounds} — ${s.venue.name}` : `Round ${s.round} of ${s.rounds} — venue draft`;
     case 'workshop': return 'Base camps: buying and building';
     case 'battle_intro': return s.arena?.name ?? 'Arena reveal';
@@ -64,6 +69,11 @@ const head = (kick: string, title: string, sub = '') =>
   `<header class="sc-head"><span class="sc-kick">${esc(kick)}</span><h1>${esc(title)}</h1>${sub ? `<p class="sc-sub">${sub}</p>` : ''}</header>`;
 const section = (title: string, body: string, cls = '') => `<section class="blk ${cls}"><h2 class="blk-h">${esc(title)}</h2>${body}</section>`;
 const rv = (i: number, step = 0.12, base = 0.1) => `rv" style="--d:${(base + i * step).toFixed(2)}s`;
+
+/** The team's season sponsor (seasons with a sponsor draft only). */
+const sponsorOf = (show: Show, t: TeamId): SponsorInfo | undefined => show.sponsors?.[t];
+const sponsorTag = (show: Show, t: TeamId, cls = '') => { const sp = sponsorOf(show, t); return sp ? `<span class="spons ${cls}" title="${esc(sp.name)}: ${esc(offLabelText(sp))}">${esc(sp.name)}</span>` : ''; };
+const offLabelText = (sp: SponsorInfo) => `−${Math.round(sp.discount * 100)}% on ${sp.familyLabel} all season`;
 
 function partsLookup(show: Show): PartLookup {
   return (id) => {
@@ -101,13 +111,13 @@ export function dealWords(from: TeamId, to: TeamId, d: DealOffer | null | undefi
   return `${pay} to finish off ${c.target}`;
 }
 
-function standingsTable(rows: StandingRow[], opts: { funds?: boolean; prev?: StandingRow[]; compact?: boolean } = {}): string {
+function standingsTable(rows: StandingRow[], opts: { funds?: boolean; prev?: StandingRow[]; compact?: boolean; show?: Show } = {}): string {
   const prevRank = new Map((opts.prev ?? []).map((r) => [r.team, r.rank]));
   return `<table class="tbl standings${opts.compact ? ' compact' : ''}"><thead><tr><th>#</th><th>Team</th><th class="r">Pts</th><th class="r">Wins</th><th class="r">KOs</th>${opts.funds ? '<th class="r">Funds</th>' : ''}</tr></thead><tbody>${rows
     .map((r, i) => {
       const pr = prevRank.get(r.team);
       const mv = pr === undefined ? '' : pr > r.rank ? `<i class="mv up">▲${pr - r.rank}</i>` : pr < r.rank ? `<i class="mv dn">▼${r.rank - pr}</i>` : '';
-      return `<tr class="rv" style="--tc:${esc(tcolor(r.team))};--d:${(0.1 + i * 0.06).toFixed(2)}s"><td class="rk">${r.rank}${mv}</td><td>${chip(r.team, { name: !opts.compact })}</td><td class="r b">${fmtPts(r.score)}</td><td class="r">${r.wins}</td><td class="r">${r.kills}</td>${opts.funds ? `<td class="r">${cr(r.funds)}</td>` : ''}</tr>`;
+      return `<tr class="rv" style="--tc:${esc(tcolor(r.team))};--d:${(0.1 + i * 0.06).toFixed(2)}s"><td class="rk">${r.rank}${mv}</td><td>${chip(r.team, { name: !opts.compact })}${opts.show ? sponsorTag(opts.show, r.team, 'in-tbl') : ''}</td><td class="r b">${fmtPts(r.score)}</td><td class="r">${r.wins}</td><td class="r">${r.kills}</td>${opts.funds ? `<td class="r">${cr(r.funds)}</td>` : ''}</tr>`;
     })
     .join('')}</tbody></table>`;
 }
@@ -143,6 +153,69 @@ function seasonIntro(s: Extract<Scene, { type: 'season_intro' }>, show: Show): S
   return { el: root, extraHold: 4 };
 }
 
+// ───────── sponsor draft ─────────
+const PICK_SECS = 3;
+/** "Name: tagline. Free X, 20% off Y all season." → "tagline." (the card shows the part and discount itself). */
+function sponsorTagline(sp: SponsorInfo): string {
+  let t = sp.blurb ?? '';
+  if (t.toLowerCase().startsWith(sp.name.toLowerCase())) t = t.slice(sp.name.length).replace(/^\s*[:—-]\s*/, '');
+  t = t.replace(/\s*Free\s.*$/s, '').trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : '';
+}
+const offLabel = (sp: SponsorInfo) => `−${Math.round(sp.discount * 100)}% on ${esc(sp.familyLabel)} all season`;
+
+function draft(s: Extract<Scene, { type: 'draft' }>, show: Show): SceneView {
+  const root = el('section', 'scene sc-draft');
+  const lookup = partsLookup(show);
+  const picks = [...s.picks].sort((a, b) => a.order - b.order);
+  const card = (p: DraftPick) => {
+    const t = team(p.team), sp = p.sponsor;
+    return `<article class="pick" style="--tc:${esc(t.color)}" data-order="${p.order}">
+      <div class="pick-wait"><span class="pick-no">PICK ${p.order}</span>${flagSvg(t.id)}<b>${esc(t.id)}</b><em>on the clock</em></div>
+      <div class="pick-body">
+        <header><span class="pick-no">${p.order}</span>${flagSvg(t.id)}<b>${esc(t.id)}</b><i class="pick-arrow">signs</i>${p.bonus ? `<span class="sweet">+${cr(p.bonus)}</span>` : ''}</header>
+        <h3>${esc(sp.name)}</h3>
+        <p class="tagline">${esc(sponsorTagline(sp))}</p>
+        <div class="perks"><div class="perk part">${partGlyphSvg(sp.part, lookup)}<span><small>FREE PART</small>${esc(partName(show, sp.part))}</span></div><div class="perk off"><b>−${Math.round(sp.discount * 100)}%</b><span>on ${esc(sp.familyLabel)} <small>ALL SEASON</small></span></div></div>
+        ${p.comment ? `<blockquote class="pick-q">“${esc(p.comment)}”</blockquote>` : ''}
+      </div>
+    </article>`;
+  };
+  const unpicked = s.unpicked?.length
+    ? `<div class="unpicked"><span class="sub-h">Left on the table</span>${s.unpicked.map((sp) => `<div class="left-pkg">${partGlyphSvg(sp.part, lookup)}<b>${esc(sp.name)}</b><span>${esc(partName(show, sp.part))} · ${offLabel(sp)}</span></div>`).join('')}</div>`
+    : '';
+  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">PRE-SEASON</span><h1>Sponsor draft</h1><p class="sc-sub">One season sponsor per team: a free signature part and a shop discount on one part family. Later picks get a cash sweetener.</p></header>
+    <div class="picks">${picks.map(card).join('')}</div>${unpicked}`;
+  const els = [...root.querySelectorAll<HTMLElement>('.pick')];
+  const left = root.querySelector<HTMLElement>('.unpicked');
+  let shown = 0, playing = false, speed = 1, acc = 0, last = 0, raf = 0;
+  const reveal = (n: number) => {
+    shown = clamp(n, 0, els.length);
+    els.forEach((e, i) => { e.classList.toggle('in', i < shown); e.classList.toggle('next', i === shown); });
+    left?.classList.toggle('in', shown >= els.length);
+    // small screens: bring the newest pick into view
+    const st = root.parentElement;
+    if (shown > 0 && st && st.scrollHeight > st.clientHeight + 8) els[shown - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  reveal(0);
+  const loop = (now: number) => {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.25, (now - last) / 1000 || 0); last = now;
+    if (!playing || shown >= els.length) return;
+    acc += dt * speed;
+    if (acc >= (shown === 0 ? 1.2 : PICK_SECS)) { acc = 0; reveal(shown + 1); }
+  };
+  raf = requestAnimationFrame(loop);
+  return {
+    el: root,
+    hold: 1.2 + PICK_SECS * (els.length - 1) + 7,
+    setPlaying(on) { playing = on; },
+    setSpeed(n) { speed = n; },
+    step() { if (shown >= els.length) return false; acc = 0; reveal(shown + 1); return true; },
+    destroy() { cancelAnimationFrame(raf); },
+  };
+}
+
 // ───────── round intro ─────────
 function roundIntro(s: Extract<Scene, { type: 'round_intro' }>, show: Show): SceneView {
   const root = el('section', 'scene sc-round');
@@ -172,16 +245,17 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
   const card = (c: WorkshopCard, i: number) => {
     const t = team(c.team);
     const spent = c.fundsBefore - c.fundsAfter;
+    const sp = sponsorOf(show, c.team);
     const via: Record<string, string> = { shop: 'SHOP', offer: 'PRIVATE OFFER', auction: 'AUCTION' };
     const bought = c.bought.length
-      ? `<ul class="buys">${c.bought.map((b) => `<li class="via-${b.via}"><span class="nm">${esc(b.name)}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}</ul>`
+      ? `<ul class="buys">${c.bought.map((b) => `<li class="via-${b.via}"><span class="nm">${esc(b.name)}${sp && b.via !== 'auction' && familyOf(b.id) === sp.family ? ` <i class="tag spons-off" title="Sponsor discount (${esc(sp.name)}): shop and private offers, not auctions">−${Math.round(sp.discount * 100)}% SPONSOR</i>` : ''}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}</ul>`
       : '<p class="note">Bought nothing.</p>';
     const sold = c.sold.length ? `<div class="sub-h">Sold</div><ul class="buys sold">${c.sold.map((b) => `<li><span class="nm">${esc(b.name)}</span><span class="pr">+${cr(b.price)}</span></li>`).join('')}</ul>` : '';
     const ups = c.upgrades.length ? `<div class="sub-h">Base camp upgrades</div><ul class="buys ups">${c.upgrades.map((u) => `<li><span class="nm">${esc(u.name)} → level ${u.level}</span><span class="pr">${cr(u.price)}</span></li>`).join('')}</ul>` : '';
     const camp = Object.entries(c.basecamp ?? {}).filter(([, lv]) => lv > 0).map(([k, lv]) => `<span class="camp" title="${esc(bc[k]?.desc ?? '')}">${esc(bc[k]?.name ?? k)} ${'<i></i>'.repeat(Math.min(5, lv))}${'<i class="off"></i>'.repeat(Math.max(0, 3 - lv))}</span>`).join('');
     const nInv = Object.values(c.inventory ?? {}).reduce((a, b) => a + b, 0);
     return `<article class="camp-card rv" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.18).toFixed(2)}s">
-      <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span>${esc(t.country)} base camp</span></header>
+      <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span>${esc(t.country)}${sp ? '' : ' base camp'}</span>${sponsorTag(show, c.team)}</header>
       ${leadQuote(c.statement)}
       <div class="funds"><span>${cr(c.fundsBefore)}</span><i class="arrow">→</i><b>${cr(c.fundsAfter)}</b><em class="${spent >= 0 ? 'neg' : 'pos'}">${spent >= 0 ? '−' : '+'}${cr(Math.abs(spent))}</em></div>
       <div class="fundbar"><i style="width:${pct(c.fundsBefore ? c.fundsAfter / Math.max(c.fundsBefore, c.fundsAfter) : 0)}"></i></div>
@@ -290,7 +364,7 @@ function lineageStrip(show: Show, idx: number, t: TeamId, color: string, max = 5
 const leadQuote = (text: string | undefined, cls = '') => {
   if (!text) return '';
   const t = text.trim().replace(/^["“]|["”]$/g, '');
-  const size = t.length > 125 ? ' xl' : t.length > 62 ? ' long' : '';
+  const size = t.length > 165 ? ' xxl' : t.length > 105 ? ' xl' : t.length > 62 ? ' long' : '';
   return `<blockquote class="lead-q${size} ${cls}">“${esc(t)}”</blockquote>`;
 };
 
@@ -325,12 +399,16 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
         ? `${adds.length || mods.length ? `<ul class="chips">${adds.slice(0, NCH).map((x) => `<li class="ch-add" title="${esc(x.slot ?? '')}"><b>+</b>${esc(x.text)}</li>`).join('')}${adds.length > NCH ? `<li class="ch-more">+${adds.length - NCH} more</li>` : ''}${adds.length ? '' : mods.map((x) => `<li class="ch-mod">${esc(x.text)}</li>`).join('')}</ul>` : ''}${rems.length ? `<p class="ch-rems"><b>−</b>${rems.slice(0, 2).map((x) => `<s>${esc(x.text)}</s>`).join(', ')}${rems.length > 2 ? ` <span>+${rems.length - 2} more</span>` : ''}</p>` : ''}`
         : '<div class="changes same">= unchanged</div>';
     const badge = debut ? '<i class="badge">NEW BOT</i>' : rebuilt ? '<i class="badge hot">REBUILT</i>' : fresh.size ? `<i class="badge hot">${fresh.size} NEW PART${fresh.size > 1 ? 'S' : ''}</i>` : '';
-    return `<article class="pit-card rv${fresh.size ? ' evolved' : ''}" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.2).toFixed(2)}s">
-      <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span class="bot">${esc(c.build.name)}</span>${badge}</header>
+    // the lineage goes under whichever column is likely shorter: the info column when there is no change list
+    const linLeft = !debut && chips.length > 0;
+    const lin = lineageStrip(show, idx, c.team, t.color, linLeft ? 4 : 3);
+    const qLong = (c.statement ?? '').length > 105;
+    return `<article class="pit-card rv${fresh.size ? ' evolved' : ''}${qLong ? ' q-long' : ''}" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.2).toFixed(2)}s">
+      <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span class="bot${c.build.name.length > 24 ? ' xl' : c.build.name.length > 17 ? ' long' : ''}">${esc(c.build.name)}</span></header>
       ${leadQuote(c.statement)}
       <div class="pit-body">
-        <div class="pit-left"><div class="pit-bp">${blueprintSvg(c.build, { fresh, cond: c.after, color: t.color, parts: lookup, labels: true })}</div>${kstats}${lineageStrip(show, idx, c.team, t.color, 4)}</div>
-        <div class="pit-info">${chg}<div class="sub-h">Wear ${repairs}</div>${condRows}</div>
+        <div class="pit-left"><div class="pit-bp">${blueprintSvg(c.build, { fresh, cond: c.after, color: t.color, parts: lookup, labels: true })}${sponsorTag(show, c.team, 'bp-spons')}${badge}</div>${kstats}${linLeft ? lin : ''}</div>
+        <div class="pit-info">${chg}<div class="sub-h">Wear ${repairs}</div>${condRows}${linLeft ? '' : lin}</div>
       </div>
     </article>`;
   };
@@ -377,14 +455,33 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>): SceneView {
   const msgs = s.messages.map(msg).join('');
   const loose = s.reactions.filter((r) => !used.has(r));
   const looseHtml = loose.length ? section('Other private thoughts', `<div class="rx-list">${loose.map((r) => reaction(r, (d += 0.4))).join('')}</div>`) : '';
-  const plan = (p: PlanCard, i: number) => `<article class="plan rv" style="--tc:${esc(tcolor(p.team))};--d:${(1 + i * 0.12).toFixed(2)}s">
-      <header>${chip(p.team)}<b>${esc(p.tacticsName)}</b>${p.truces?.length ? `<span class="truce">TRUCE ${p.truces.map((x) => esc(x)).join(' · ')}</span>` : ''}</header>
-      <ol>${p.rules.map((r) => `<li><b>${esc(r.label)}</b><code>${esc(r.if)}</code><span>${esc(r.move)}</span></li>`).join('')}</ol>
+  const NRULES = 3;
+  const plan = (p: PlanCard, i: number) => {
+    const rule = (r: PlanCard['rules'][number], j: number, full: boolean) => `<li class="${j >= NRULES ? 'extra' : ''}" title="${esc(r.if)}"><b>${esc(r.label)}</b><span>${esc(r.move)}</span>${full ? `<code>${esc(r.if)}</code>` : ''}</li>`;
+    const more = p.rules.length - NRULES;
+    return `<article class="plan rv" style="--tc:${esc(tcolor(p.team))};--d:${(1 + i * 0.12).toFixed(2)}s">
+      <header>${chip(p.team)}<b>${esc(p.tacticsName)}</b>${p.truces?.length ? p.truces.map((x) => `<span class="truce">TRUCE ${esc(x)}</span>`).join('') : ''}${(() => { const lbl = more > 0 ? `+${more} more` : 'details'; return `<button type="button" class="plan-more" data-lbl="${lbl}">${lbl}</button>`; })()}</header>
+      <ol class="short">${p.rules.slice(0, NRULES).map((r, j) => rule(r, j, false)).join('')}</ol>
+      <ol class="full" hidden>${p.rules.map((r, j) => rule(r, j, true)).join('')}</ol>
     </article>`;
-  root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle} · DIPLOMACY`, 'Intercepted transmissions', 'One message each, ten words at most. Deals are escrowed by the league. Below each message: what its recipient privately decided.')}
-    ${msgs ? `<div class="txs">${msgs}</div>` : '<p class="note">Radio silence: nobody sent a message before this battle.</p>'}${looseHtml}
-    ${s.plans?.length ? section('Battle plans', `<p class="note">Rules run top to bottom; the first true condition wins.</p><div class="plans">${s.plans.map(plan).join('')}</div>`) : ''}`;
-  return { el: root, extraHold: d + 1 };
+  };
+  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">R${s.round} · BATTLE ${s.battle} · DIPLOMACY</span><h1>Intercepted transmissions</h1><p class="sc-sub">Ten words each; deals escrowed by the league; under each, the recipient's private verdict.</p></header>
+    <div class="dip-grid">
+      <div class="dip-tx">${msgs ? `<div class="txs">${msgs}</div>` : '<p class="note">Radio silence: nobody sent a message before this battle.</p>'}${looseHtml}</div>
+      ${s.plans?.length ? `<div class="dip-plans"><h2 class="blk-h">Battle plans <small>first true rule wins · click a plan for all rules</small></h2><div class="plans">${s.plans.map(plan).join('')}</div></div>` : ''}
+    </div>`;
+  root.addEventListener('click', (e) => {
+    const card = (e.target as HTMLElement).closest('.plan');
+    if (!card) return;
+    const open = card.classList.toggle('open');
+    (card.querySelector('.short') as HTMLElement).hidden = open;
+    (card.querySelector('.full') as HTMLElement).hidden = !open;
+    const btn = card.querySelector('.plan-more') as HTMLElement | null;
+    if (btn) btn.textContent = open ? 'show less' : btn.dataset.lbl ?? '';
+  });
+  // Dwell scales with what there is to read: transmissions, deals and private reactions (the plans are skimmed).
+  const hold = clamp(6 + s.messages.length * 4.5 + s.deals.length * 2 + s.reactions.length * 2.5, 10, 60);
+  return { el: root, hold: Math.max(hold, d + 4) };
 }
 
 // ───────── battle intro ─────────
@@ -418,6 +515,12 @@ function battleIntro(s: Extract<Scene, { type: 'battle_intro' }>): SceneView {
 }
 
 // ───────── battle ─────────
+/** Deal tolerance / minBots from `Show.meta.deals` when the season records them; else the live tracker's defaults. */
+function dealRulesOf(show: Show): { tolerance: number; minBots: number } | undefined {
+  const d = (show.meta as { deals?: { tolerance?: unknown; minBots?: unknown } } | undefined)?.deals;
+  return d && typeof d.tolerance === 'number' && typeof d.minBots === 'number' ? { tolerance: d.tolerance, minBots: d.minBots } : undefined;
+}
+
 /** Deals in force for a battle: accepted in its diplomacy scene, with settled copies from its results scene when present. */
 function dealsFor(show: Show, round: number, battle: number): DealRecord[] {
   const dip = show.scenes.find((x): x is Extract<Scene, { type: 'diplomacy' }> => x.type === 'diplomacy' && x.round === round && x.battle === battle);
@@ -436,7 +539,7 @@ function battleScene(s: Extract<Scene, { type: 'battle' }>, ctx: SceneCtx): Scen
       if (dead) return;
       root.innerHTML = '';
       const venue = venueByKey(rep.arena?.theme);
-      view = new BattleView(root, rep, { palette: venue ?? null, onEnd: () => ctx.ended(), onPlayRequest: () => ctx.requestPlay(), deals: dealsFor(ctx.show, s.round, s.battle) });
+      view = new BattleView(root, rep, { palette: venue ?? null, onEnd: () => ctx.ended(), onPlayRequest: () => ctx.requestPlay(), deals: dealsFor(ctx.show, s.round, s.battle), dealRules: dealRulesOf(ctx.show) });
       view.setSpeed(speed);
       if (playing) view.play();
     },
@@ -485,14 +588,23 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
   const pactLbl: Record<string, string> = { honored: 'HONOURED', betrayed: 'BETRAYED', expired: 'EXPIRED', exploited: 'EXPLOITED' };
   const pacts = r.pacts?.length ? section('Truce ledger', `<ul class="pacts">${r.pacts.map((p) => `<li class="pc-${p.outcome}">${chip(p.a)}<i>${p.kind === 'mutual' ? '⟷' : '▶'}</i>${chip(p.b)}<b class="stamp">${pactLbl[p.outcome] ?? p.outcome}</b><span>${p.kind === 'mutual' ? 'mutual truce' : 'one-sided truce'}${p.by ? ` · ${esc(p.by)} struck first` : ''}${p.t !== undefined ? ` at ${fmtClock(p.t)}` : ''}</span></li>`).join('')}</ul>`) : '';
   const prev = [...show.scenes.slice(0, idx)].reverse().find((x): x is Extract<Scene, { type: 'battle_results' | 'round_intro' | 'round_results' }> => x.type === 'battle_results' || x.type === 'round_intro' || x.type === 'round_results');
-  const comm = s.commentary?.length ? section('From the booth', `<ul class="news">${s.commentary.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`) : '';
+  // Commentary (an external commentator writes 2–4 lines) gets a booth strip right under the headline; long text clamps.
+  const commLines = (s.commentary ?? []).map((c) => c.trim()).filter(Boolean);
+  const commLong = commLines.join(' ').length > 330 || commLines.length > 4;
+  const booth = commLines.length ? `<div class="booth rv${commLong ? ' clamp' : ''}" style="--d:.5s"><span class="booth-lbl">FROM THE BOOTH</span><div class="booth-txt">${commLines.map((c) => `<p>${esc(c)}</p>`).join('')}</div>${commLong ? '<button type="button" class="booth-more">read all</button>' : ''}</div>` : '';
   root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle} · RESULTS`, `${team(teams[0]).country} wins`, `${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)} of fighting`)}
+    ${booth}
     <div class="res-grid">
       <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th>Bot</th><th>Fate</th><th class="r" title="Placement">PL</th><th class="r" title="Knockouts">KO</th><th class="r" title="Damage pool">DMG</th><th class="r" title="Bounty">BTY</th><th class="r">PTS</th></tr></thead><tbody>${rows}</tbody></table>`)}
         ${awards}${deals}${pacts}</div>
-      <div>${section('Damage matrix', matrix)}${s.standings?.length ? section('Season standings', standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined })) : ''}${comm}</div>
+      <div>${section('Damage matrix', matrix)}${s.standings?.length ? section('Season standings', standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined })) : ''}</div>
     </div>`;
-  return { el: root, extraHold: 3 };
+  root.querySelector('.booth-more')?.addEventListener('click', (e) => {
+    const b = root.querySelector('.booth')!;
+    const open = b.classList.toggle('clamp') === false;
+    (e.target as HTMLElement).textContent = open ? 'show less' : 'read all';
+  });
+  return { el: root, extraHold: 3 + commLines.length * 2.5 };
 }
 
 // ───────── round results ─────────
@@ -529,7 +641,7 @@ function finale(s: Extract<Scene, { type: 'season_finale' }>, show: Show): Scene
   root.innerHTML = `
     ${t ? `<div class="champ" style="--tc:${esc(t.color)};--ta:${esc(t.accent)}"><div class="champ-flag">${flagSvg(t.id)}</div><div><span class="sc-kick">SEASON CHAMPION</span><h1>${esc(t.teamName)}</h1><p>${fmtPts(champ.score)} points · ${champ.wins} win${champ.wins === 1 ? '' : 's'} · ${champ.kills} knockout${champ.kills === 1 ? '' : 's'} · ${cr(champ.funds)} in the bank</p></div></div>` : ''}
     <div class="res-grid">
-      <div>${section('Final standings', standingsTable(s.standings, { funds: true }))}${section('Season awards', `<div class="awards">${s.awards.map((a, i) => `<div class="award rv" style="--tc:${esc(tcolor(a.team))};--d:${(0.8 + i * 0.3).toFixed(2)}s"><span>${esc(a.title)}</span>${chip(a.team)}<em>${esc(a.text)}</em></div>`).join('')}</div>`)}</div>
+      <div>${section('Final standings', standingsTable(s.standings, { funds: true, show }))}${section('Season awards', `<div class="awards">${s.awards.map((a, i) => `<div class="award rv" style="--tc:${esc(tcolor(a.team))};--d:${(0.8 + i * 0.3).toFixed(2)}s"><span>${esc(a.title)}</span>${chip(a.team)}<em>${esc(a.text)}</em></div>`).join('')}</div>`)}</div>
       <div>${section('The season in one chart', standingsChart(s.standings, { battlesPerRound: show.meta?.battlesPerRound }))}</div>
     </div>
     ${s.reflections?.length ? section('Team principals look back', `<div class="refl">${s.reflections.map((r, i) => `<article class="refl-card rv" style="--tc:${esc(tcolor(r.team))};--d:${(1.5 + i * 0.4).toFixed(2)}s"><header>${chip(r.team, { name: true })}<span>${ordinal(s.standings.find((x) => x.team === r.team)?.rank ?? 0)}</span></header>${leadQuote(r.text)}${evolution(show, r.team)}</article>`).join('')}</div>`) : ''}`;
@@ -540,6 +652,7 @@ export function renderScene(s: Scene, i: number, ctx: SceneCtx): SceneView {
   switch (s.type) {
     case 'season_intro': return seasonIntro(s, ctx.show);
     case 'round_intro': return roundIntro(s, ctx.show);
+    case 'draft': return draft(s, ctx.show);
     case 'workshop': return workshop(s, ctx.show);
     case 'battle_intro': return battleIntro(s);
     case 'pit': return pit(s, ctx.show, i);
