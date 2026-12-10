@@ -253,13 +253,16 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
     const spent = c.fundsBefore - c.fundsAfter;
     const sp = sponsorOf(show, c.team);
     const via: Record<string, string> = { shop: 'SHOP', offer: 'PRIVATE OFFER', auction: 'AUCTION' };
-    const own = c.bought.filter((b) => !standard.has(b.id)), kit = c.bought.filter((b) => standard.has(b.id));
+    // duplicates collapse into one row ("Mild steel ×2")
+    const grouped: (WorkshopCard['bought'][number] & { n: number })[] = [];
+    for (const b of c.bought) { const g = grouped.find((x) => x.id === b.id && x.via === b.via); if (g) { g.n++; g.price += b.price; } else grouped.push({ ...b, n: 1 }); }
+    const own = grouped.filter((b) => !standard.has(b.id)), kit = c.bought.filter((b) => standard.has(b.id));
     // rarer buys first: what only this team bought leads
     own.sort((a, b) => (buyers.get(a.id)?.size ?? 0) - (buyers.get(b.id)?.size ?? 0) || b.price - a.price);
     const kitLine = kit.length ? `<li class="kit-line"><span class="nm">+ standard kit · ${kit.length} item${kit.length > 1 ? 's' : ''}</span><span class="pr">${cr(kit.reduce((a, b) => a + b.price, 0))}</span></li>` : '';
     const lesson = (c as { lesson?: string }).lesson?.trim();
     const bought = c.bought.length
-      ? `<ul class="buys">${own.map((b) => `<li class="${(buyers.get(b.id)?.size ?? 0) === 1 ? 'only ' : ''} class="via-${b.via}"><span class="nm">${esc(b.name)}${sp && b.via !== 'auction' && familyOf(b.id) === sp.family ? ` <i class="tag spons-off" title="Sponsor discount (${esc(sp.name)}): shop and private offers, not auctions">−${Math.round(sp.discount * 100)}% SPONSOR</i>` : ''}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}${kitLine}</ul>`
+      ? `<ul class="buys">${own.slice(0, own.length > 5 ? 4 : 5).map((b) => `<li class="${(buyers.get(b.id)?.size ?? 0) === 1 && s.cards.length > 2 ? 'only ' : ''}via-${b.via}"><span class="nm">${(buyers.get(b.id)?.size ?? 0) === 1 && s.cards.length > 2 ? '<i class="tag only-tag" title="No other team bought this">ONLY THEM</i> ' : ''}${esc(b.name)}${b.n > 1 ? ` ×${b.n}` : ''}${sp && b.via !== 'auction' && familyOf(b.id) === sp.family ? ` <i class="tag spons-off" title="Sponsor discount (${esc(sp.name)}): shop and private offers, not auctions">−${Math.round(sp.discount * 100)}% SPONSOR</i>` : ''}</span><i class="tag">${via[b.via] ?? b.via}</i><span class="pr">${cr(b.price)}</span></li>`).join('')}${own.length > 5 ? `<li class="kit-line more-line"><span class="nm">+ ${own.length - 4} more parts</span><span class="pr">${cr(own.slice(4).reduce((x, y) => x + y.price, 0))}</span></li>` : ''}${kitLine}</ul>`
       : '<p class="note">Bought nothing.</p>';
     const sold = c.sold.length ? `<div class="sub-h">Sold</div><ul class="buys sold">${c.sold.map((b) => `<li><span class="nm">${esc(b.name)}</span><span class="pr">+${cr(b.price)}</span></li>`).join('')}</ul>` : '';
     const ups = c.upgrades.length ? `<div class="sub-h">Base camp upgrades</div><ul class="buys ups">${c.upgrades.map((u) => `<li><span class="nm">${esc(u.name)} → level ${u.level}</span><span class="pr">${cr(u.price)}</span></li>`).join('')}</ul>` : '';
@@ -272,7 +275,7 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
       <div class="funds"><span>${cr(c.fundsBefore)}</span><i class="arrow">→</i><b>${cr(c.fundsAfter)}</b><em class="${spent >= 0 ? 'neg' : 'pos'}">${spent >= 0 ? '−' : '+'}${cr(Math.abs(spent))}</em></div>
       <div class="fundbar"><i style="width:${pct(c.fundsBefore ? c.fundsAfter / Math.max(c.fundsBefore, c.fundsAfter) : 0)}"></i></div>
       ${bought}${sold}${ups}
-      <div class="camp-row">${camp || '<span class="camp none">No base camp upgrades</span>'}<span class="inv">${nInv} parts in store</span></div>
+      ${camp ? `<div class="camp-row">${camp}<span class="inv">${nInv} parts in store</span></div>` : ''}
     </article>`;
   };
   const lot = (a: AuctionLot, i: number) => {
@@ -293,8 +296,8 @@ function workshop(s: Extract<Scene, { type: 'workshop' }>, show: Show): SceneVie
     return `<div class="auction-house"><h2 class="blk-h">Sealed-bid auctions</h2>${live.length ? `<div class="lots">${live.map(lot).join('')}</div>` : ''}${unsold}</div>`;
   };
   const picked = s.venuePickedBy ? `<span class="picked">picked by ${chip(s.venuePickedBy)}</span>` : '';
-  root.innerHTML = `${head(`ROUND ${s.round} · WORKSHOP`, 'Base camps', '')}
-    ${kitRow}
+  // no scene header (the top bar names the scene): six cards should fit one 720p screen
+  root.innerHTML = `${kitRow}
     <div class="camps">${s.cards.map(card).join('')}</div>
     <div class="ws-top">${venueCard(s.venue, picked)}${auctionHouse()}</div>`;
   return { el: root, extraHold: 3 };

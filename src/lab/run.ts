@@ -14,7 +14,7 @@ import { C } from '../engine/constants';
 import { CATALOG } from '../data/catalog';
 
 interface Row { id: string; place: number; pts: number; dealt: number; taken: number; cause: string; alive: number; kills: number; by?: string | null; lost?: string[]; src?: Record<string, number> }
-interface Rec { seed: number; theme: string; dur: number; rows: Row[]; ms: number }
+interface Rec { seed: number; theme: string; dur: number; rows: Row[]; ms: number; hz?: Record<string, number> }
 
 function arg(name: string, dflt?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -64,7 +64,11 @@ export function runOne(seed: number, ids: string[], theme?: string, round = 1, r
   const entrants: Entrant[] = picks.map((id, i) => ({ team: TEAM_IDS[i], build: ARCH[id].build, tactics: ARCH[id].tactics }));
   const arena = generateArena({ theme: th, seed, entrants: 6, round });
   const t0 = performance.now();
-  const { result, replay } = runBattle({ id: `lab-${seed}`, seed, arena, entrants, rules: DEFAULT_RULES, record: !!replayOut });
+  const haz = process.argv.includes('--haz');
+  const { result, replay } = runBattle({ id: `lab-${seed}`, seed, arena, entrants, rules: DEFAULT_RULES, record: !!replayOut || haz });
+  // --haz: all damage by source from the replay hit events, environment (uncredited) included
+  let hz: Record<string, number> | undefined;
+  if (haz && replay) { hz = {}; for (const e of replay.events as any[]) if (e.e === 'hit') hz[e.src] = Math.round(((hz[e.src] ?? 0) + e.dmg) * 10) / 10; }
   if (replayOut && replay) { writeFileSync(replayOut, JSON.stringify(replay)); console.log(`replay of seed ${seed} [${th}] ${picks.join(',')} → ${replayOut}`); }
   const rows: Row[] = picks.map((id, i) => {
     const t = TEAM_IDS[i];
@@ -75,7 +79,7 @@ export function runOne(seed: number, ids: string[], theme?: string, round = 1, r
       by: el.by ? picks[TEAM_IDS.indexOf(el.by)] : null, lost: result.stats[t].partsLost, src: result.stats[t].bySource,
     };
   });
-  return { seed, theme: th, dur: result.duration, rows, ms: performance.now() - t0 };
+  return { seed, theme: th, dur: result.duration, rows, ms: performance.now() - t0, ...(hz ? { hz } : {}) };
 }
 
 export function report(recs: Rec[]): string {
