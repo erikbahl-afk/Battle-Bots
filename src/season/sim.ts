@@ -33,6 +33,10 @@ export interface SimRecord {
   fallbacks: number;
   topKit: number;
   ms: number;
+  /** Season totals per team from round payouts (newer records only). */
+  pay?: { prize: Record<string, number>; clause: Record<string, number>; challenge: Record<string, number> };
+  /** Sponsor clause hits per clause id, and battles × teams holding that clause. */
+  clauseHits?: Record<string, { hits: number; chances: number }>;
 }
 
 export function simulate(seed: number, cfg: SeasonConfig, topKit: number): SimRecord {
@@ -74,7 +78,36 @@ function record(state: SeasonState, seed: number, ranks: Record<string, number>[
       volume: d.reduce((a, x) => a + (x.transfer?.amount ?? 0), 0),
     },
     fallbacks: TEAM_IDS.reduce((a, t) => a + state.teams[t].fallbacks.length, 0), topKit, ms,
+    pay: payTotals(state),
+    clauseHits: clauseStats(state),
   };
+}
+
+function payTotals(state: SeasonState): NonNullable<SimRecord['pay']> {
+  const z = () => Object.fromEntries(TEAM_IDS.map((t) => [t, 0])) as Record<string, number>;
+  const out = { prize: z(), clause: z(), challenge: z() };
+  for (const sc of state.scenes) {
+    if (sc.type !== 'round_results') continue;
+    for (const t of TEAM_IDS) {
+      out.prize[t] += sc.payouts[t].prize;
+      out.clause[t] += sc.payouts[t].clause ?? 0;
+      out.challenge[t] += sc.payouts[t].bonus;
+    }
+  }
+  return out;
+}
+
+function clauseStats(state: SeasonState): NonNullable<SimRecord['clauseHits']> {
+  const out: Record<string, { hits: number; chances: number }> = {};
+  const battles = state.scenes.filter((s) => s.type === 'battle_results');
+  for (const p of state.draft?.picks ?? []) {
+    const id = p.sponsor.clause?.id;
+    if (!id) continue;
+    out[id] ??= { hits: 0, chances: 0 };
+    out[id].chances += battles.length;
+    for (const b of battles) if (b.type === 'battle_results' && b.clauses?.some((c) => c.team === p.team)) out[id].hits++;
+  }
+  return out;
 }
 
 // ───────────── aggregation ─────────────
@@ -136,6 +169,15 @@ export function aggregate(recs: SimRecord[]): string {
     out.push(`- tier-3: max teams owning one tier-3 part: mean ${f2(mean(t3max))} (target ≤2); parts owned by >2 teams per season: mean ${f2(mean(t3over2))}`);
     out.push(`- lifetime income, final leader ÷ last: median ${f2(median(incomeRatio))}, mean ${f2(mean(incomeRatio))} (target ≤1.8 in merit)`);
     out.push(`- deals per season: offered ${f2(mean(rs.map((r) => r.deals.offered)))}, accepted ${f2(mean(rs.map((r) => r.deals.accepted)))}, paid ${f2(mean(rs.map((r) => r.deals.paid)))}, pacts honoured ${f2(mean(rs.map((r) => r.deals.honored)))}, broken ${f2(mean(rs.map((r) => r.deals.broken)))}, volume ${f2(mean(rs.map((r) => r.deals.volume)))} cr`);
+    const withPay = rs.filter((r) => r.pay);
+    if (withPay.length) {
+      const per = (f: (r: SimRecord) => Record<string, number>) => mean(withPay.flatMap((r) => Object.values(f(r))));
+      const maxClause = mean(withPay.map((r) => Math.max(...Object.values(r.pay!.clause))));
+      out.push(`- payouts per team-season: prize ${f2(per((r) => r.pay!.prize))} cr, sponsor clauses ${f2(per((r) => r.pay!.clause))} cr (best team ${f2(maxClause)}), round challenge ${f2(per((r) => r.pay!.challenge))} cr`);
+      const hits: Record<string, { hits: number; chances: number }> = {};
+      for (const r of withPay) for (const [k, v] of Object.entries(r.clauseHits ?? {})) { hits[k] ??= { hits: 0, chances: 0 }; hits[k].hits += v.hits; hits[k].chances += v.chances; }
+      if (Object.keys(hits).length) out.push(`- clause hit rate per battle: ${Object.entries(hits).map(([k, v]) => `${k} ${((v.hits / Math.max(1, v.chances)) * 100).toFixed(0)}%`).join(', ')}`);
+    }
     out.push(`- fallbacks per season ${f2(mean(rs.map((r) => r.fallbacks)))}; ${f2(mean(rs.map((r) => r.ms)) / 1000)} s per season`);
     out.push('');
   }

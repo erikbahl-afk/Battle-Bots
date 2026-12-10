@@ -337,6 +337,7 @@ test('limited production: a tier-3 part owned by maxOwners teams is not listed; 
 
 // ───────────── sponsor draft, offers, clauses, deal credit, commentator hook ─────────────
 import { CLAUSES, familyOf } from '../src/season/sponsors';
+import { checkDraft } from '../src/season/draft';
 import { checkOffer } from '../src/season/decisions';
 import { available, dealBudget, dealCredit } from '../src/season/state';
 import { applyCommentary, battleDigest, checkCommentary } from '../src/season/report';
@@ -358,7 +359,15 @@ test('sponsor draft: one pick per phase, distinct packages, free signature part,
   const first = waitingTeams(st)[0];
   const other = TEAM_IDS.find((t) => t !== first)!;
   assert.deepEqual(waitingTeams(st), [first]);
-  assert.ok(!resolveAgent(st, { [first]: { pick: 'nope' } })[0].errors.length === false);
+  const firstPick = d.sponsors[0].id;
+  assert.ok(!checkDraft(st, first, { pick: 'nope' }).ok);
+  assert.ok(!checkDraft(st, other, { pick: firstPick }).ok, 'not your turn');
+  assert.ok(checkDraft(st, first, { pick: firstPick, comment: 'ours' }).ok);
+  resolveAgent(st, { [first]: { pick: firstPick, comment: 'ours' } });
+  const second = waitingTeams(st)[0];
+  assert.notEqual(second, first);
+  const taken = checkDraft(st, second, { pick: firstPick });
+  assert.ok(!taken.ok && taken.errors[0].includes('already taken'));
   throughDraft(st);
   assert.equal(st.cursor.phase, 'workshop');
   assert.equal(new Set(d.picks.map((p) => p.sponsor.id)).size, TEAM_IDS.length);
@@ -367,7 +376,6 @@ test('sponsor draft: one pick per phase, distinct packages, free signature part,
     assert.ok((st.teams[p.team].inventory[p.sponsor.part] ?? 0) >= 1);
     assert.equal(p.bonus, (p.order - 1) * st.config.sponsorDraft!.sweetener);
   }
-  void other;
   assert.equal(st.scenes.filter((s) => s.type === 'draft').length, 1);
   assert.ok(buildShow(st).sponsors![first]);
   // Discount: a family part in stock is cheaper for the sponsored team, and resale never reaches the price paid.
@@ -375,8 +383,10 @@ test('sponsor draft: one pick per phase, distinct packages, free signature part,
     const id = st.round.stock.find((x) => familyOf(x) === p.sponsor.family);
     if (!id) continue;
     const otherTeam = d.picks.find((q) => q.sponsor.family !== p.sponsor.family)!.team;
+    for (const t of TEAM_IDS) st.teams[t].basecamp.machine_shop = 0;
     assert.ok(shopPrice(st, p.team, id) < shopPrice(st, otherTeam, id));
     st.teams[p.team].basecamp.machine_shop = 3;
+    st.teams[otherTeam].basecamp.machine_shop = 3;
     const paid = shopPrice(st, p.team, id, true);
     const plan = planWorkshop(st, p.team, { buy: [{ part: id }], sell: [], upgrades: [], statement: '', notes: '' });
     assert.ok(plan.buys.length === 1);
@@ -470,22 +480,21 @@ test('deal credit: a broke team can back a deal, but credit never buys parts or 
   assert.ok(st.teams.KOR.funds >= -per, 'a deal can never cost more than the credit line');
   assert.ok(st.teams.BRA.funds - braBefore <= per, 'the accomplice gains at most the credit line');
   // Finish the round: the payout covers the debt and every team ends with non-negative funds.
-  while (st.cursor.phase !== 'round_intro' && st.cursor.phase !== 'finale') {
+  const korAfterBattle = st.teams.KOR.funds;
+  const hasResults = () => st.scenes.some((s) => s.type === 'round_results' && s.round === 1);
+  for (let guard = 0; !hasResults() && guard < 20; guard++) {
     const x: Partial<Record<TeamId, unknown>> = {};
     for (const t of waitingTeams(st)) x[t] = scriptedDecide(st, t);
-    if (st.cursor.phase === 'pit' || st.cursor.phase === 'diplomacy') resolveAgent(st, x);
+    resolveAgent(st, x);
     runSystem(st);
   }
-  const rr = [...st.scenes].reverse().find((s) => s.type === 'round_results')!;
+  const rr = st.scenes.find((s) => s.type === 'round_results' && s.round === 1)!;
   if (rr.type !== 'round_results') throw new Error('no round results');
   for (const t of TEAM_IDS) {
     assert.ok(rr.payouts[t].total >= 0, `${t} payout negative`);
     assert.ok(st.teams[t].funds >= 0, `${t} still in debt after the payout`);
   }
-  // Pair total: start (with KOR zeroed) + payouts, deals net out — credit created nothing.
-  const pairAfter = st.teams.KOR.funds + st.teams.BRA.funds;
-  assert.ok(Math.abs(pairAfter - (pairBefore - (pairBefore - st.teams.BRA.funds - st.teams.KOR.funds) )) < 1e-6);
-  void pairAfter;
+  if (korAfterBattle < 0) assert.equal(rr.payouts.KOR.dealCredit, Math.round(-korAfterBattle));
 });
 
 test('commentator hook: digest of a finished battle; commentary is validated and replaces the templated lines', () => {
