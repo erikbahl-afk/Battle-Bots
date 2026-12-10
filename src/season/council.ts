@@ -2,6 +2,7 @@
 // lobby during round r (messages, `vote` payments), vote `council: "A" | "B"` in the round r+1 workshop, majority wins,
 // ties go to the lowest-ranked team that voted. The winning motion is in force for every battle of round r+1.
 // Motions change how a round is played for everybody; none names a team or hands it points or money.
+import { CATALOG } from '../data/catalog';
 import { TEAMS } from '../shared/teams';
 import { TEAM_IDS } from '../shared/types';
 import type { ArenaDef, BattleRules, CouncilMotion, CouncilRules, CouncilVote, DealCondition, DealRecord, TeamId } from '../shared/types';
@@ -22,21 +23,29 @@ export interface MotionDef extends CouncilMotion {
   solidarity?: boolean;
 }
 
+/**
+ * Ballots are opposed pairs: two rule changes that favour different styles or table positions, so the vote splits.
+ * Lean pit (worse for everyone) stays in MOTIONS for seasons that already tabled it but is not drawn.
+ */
+export const PAIRS: [string, string][] = [
+  ['headhunter', 'grinder'], ['hazard_surge', 'no_camping'], ['early_overtime', 'soft_plates'], ['bounty_hunt', 'solidarity'], ['first_blood', 'open_garage'],
+];
+
 export const MOTIONS: MotionDef[] = [
-  { id: 'bounty_hunt', title: 'Bounty hunt', scope: 'battle', text: 'The bounty for finishing the standings leader is tripled.', engine: () => ({ leaderBounty: 3 }) },
-  { id: 'hazard_surge', title: 'Hazard surge', scope: 'battle', text: 'Arena hazards (pits aside) deal double damage.', engine: () => ({ hazardScale: 2 }) },
+  { id: 'bounty_hunt', title: 'Bounty hunt', scope: 'battle', text: 'The bounty for finishing the standings leader is tripled, which helps the teams chasing the leader.', engine: () => ({ leaderBounty: 3 }) },
+  { id: 'hazard_surge', title: 'Hazard surge', scope: 'battle', text: 'Arena hazards (pits aside) deal double damage, which favours heavy, pushing bots over light ones.', engine: () => ({ hazardScale: 2 }) },
   {
-    id: 'early_overtime', title: 'Early overtime', scope: 'battle', text: 'Sudden death starts 20 seconds earlier.',
+    id: 'early_overtime', title: 'Early overtime', scope: 'battle', text: 'Sudden death starts 20 seconds earlier, which favours durable bots with a big hull.',
     engine: (a) => ({ suddenDeathStart: Math.max(40, (a?.suddenDeath.start ?? 75) - 20) }),
   },
-  { id: 'first_blood', title: 'First blood premium', scope: 'battle', text: 'The first knockout of each battle is worth 4 bonus points instead of 2.', engine: () => ({ firstBlood: 4 }) },
-  { id: 'soft_plates', title: 'Soft plates', scope: 'battle', text: 'Armour plates wear twice as fast.', engine: () => ({ plateWear: 2 }) },
-  { id: 'no_camping', title: 'No camping', scope: 'battle', text: 'The passivity clock starts after 8 seconds without dealing damage instead of 15.', engine: () => ({ passiveGrace: 8 }) },
-  { id: 'headhunter', title: 'Headhunter', scope: 'battle', text: 'Every finishing blow is worth double points.', rules: (r) => ({ ...r, killPoints: r.killPoints * 2 }) },
-  { id: 'grinder', title: 'Grinder', scope: 'battle', text: 'The damage pool is doubled, so every point of damage dealt scores twice as much.', rules: (r) => ({ ...r, damagePool: r.damagePool * 2 }) },
+  { id: 'first_blood', title: 'First blood premium', scope: 'battle', text: 'The first knockout of each battle is worth 4 bonus points instead of 2, which favours fast knockout bots.', engine: () => ({ firstBlood: 4 }) },
+  { id: 'soft_plates', title: 'Soft plates', scope: 'battle', text: 'Armour plates wear twice as fast, which favours hard hitters over heavily armoured bots.', engine: () => ({ plateWear: 2 }) },
+  { id: 'no_camping', title: 'No camping', scope: 'battle', text: 'The passivity clock starts after 8 seconds without dealing damage instead of 15, which punishes bots that hang back.', engine: () => ({ passiveGrace: 8 }) },
+  { id: 'headhunter', title: 'Headhunter', scope: 'battle', text: 'Every finishing blow is worth double points, which favours teams that score knockouts over teams that spread damage.', rules: (r) => ({ ...r, killPoints: r.killPoints * 2 }) },
+  { id: 'grinder', title: 'Grinder', scope: 'battle', text: 'The damage pool is doubled, which favours teams that deal steady damage over teams that land knockouts.', rules: (r) => ({ ...r, damagePool: r.damagePool * 2 }) },
   { id: 'lean_pit', title: 'Lean pit', scope: 'season', text: 'Pit points per battle break are halved.', pitMult: 0.5 },
-  { id: 'open_garage', title: 'Open garage', scope: 'season', text: 'Changing parts between battles costs no pit points.', swapFree: true },
-  { id: 'solidarity', title: 'Solidarity fund', scope: 'season', text: 'The two lowest-ranked teams at the start of the round each get a stipend bonus with the round payout.', solidarity: true },
+  { id: 'open_garage', title: 'Open garage', scope: 'season', text: 'Changing parts between battles costs no pit points, which favours teams with spare parts on the bench.', swapFree: true },
+  { id: 'solidarity', title: 'Solidarity fund', scope: 'season', text: 'The two lowest-ranked teams at the start of the round each get a stipend bonus with the round payout, which helps the bottom of the table.', solidarity: true },
 ];
 
 const BY_ID: Record<string, MotionDef> = Object.fromEntries(MOTIONS.map((m) => [m.id, m]));
@@ -81,11 +90,15 @@ export function tableMotions(state: SeasonState): void {
   const r = state.cursor.round;
   c.tabled = null;
   if (r >= state.config.rounds) return;
-  const pool = MOTIONS.map((m) => m.id).filter((id) => (state.config.council!.pool ?? MOTIONS.map((m) => m.id)).includes(id) && id !== c.votingOn?.A && id !== c.votingOn?.B);
+  const allowed = state.config.council!.pool ?? MOTIONS.map((m) => m.id);
+  const last = [c.votingOn?.A, c.votingOn?.B, ...(c.votes.slice(-1)[0] ? [c.votes.slice(-1)[0].motions.A.id, c.votes.slice(-1)[0].motions.B.id] : [])];
+  let pairs = PAIRS.filter(([x, y]) => allowed.includes(x) && allowed.includes(y));
+  if (pairs.length > 1) pairs = pairs.filter(([x, y]) => !last.includes(x) && !last.includes(y));
   const rng = phaseRng(state, `R${r}-council`);
-  rng.shuffle(pool);
-  if (pool.length < 2) return;
-  c.tabled = { forRound: r + 1, A: pool[0], B: pool[1] };
+  if (!pairs.length) return;
+  const pair = [...rng.pick(pairs)];
+  rng.shuffle(pair);
+  c.tabled = { forRound: r + 1, A: pair[0], B: pair[1] };
 }
 
 /** Motions to vote on in this round's workshop (tabled last round), or null. */
@@ -203,6 +216,30 @@ export function deferVoteDeal(state: SeasonState, d: DealRecord): void {
   cs(state).pending.push({ ...d });
 }
 
+/** Up to two teams most likely to gain from a motion, from simple public facts. */
+export function likelyGainers(state: SeasonState, motion: string): TeamId[] {
+  const ranks = rankMap(state);
+  const byRank = [...TEAM_IDS].sort((x, y) => ranks[x] - ranks[y]);
+  const tot = (t: TeamId, k: 'kills' | 'dealt') => state.teams[t].results.reduce((a, r) => a + (r[k] ?? 0), 0);
+  const top = (f: (t: TeamId) => number) => [...TEAM_IDS].sort((x, y) => f(y) - f(x) || ranks[x] - ranks[y]).slice(0, 2);
+  const hull = (t: TeamId) => { const b = state.teams[t].lastBuild; return b ? ((CATALOG[b.chassis] as { hp?: number })?.hp ?? 0) : 0; };
+  const armour = (t: TeamId) => { const b = state.teams[t].lastBuild; return b ? Object.values(b.armor ?? {}).filter(Boolean).length : 0; };
+  const bench = (t: TeamId) => Object.values(state.teams[t].inventory).reduce((a, n) => a + n, 0);
+  const share = (t: TeamId) => tot(t, 'kills') * 100 / Math.max(1, tot(t, 'dealt'));
+  switch (motion) {
+    case 'bounty_hunt': return byRank.slice(1, 3);
+    case 'solidarity': return byRank.slice(-2);
+    case 'headhunter': return top(share);
+    case 'grinder': return top((t) => tot(t, 'dealt') - tot(t, 'kills') * 50);
+    case 'first_blood': return top((t) => tot(t, 'kills'));
+    case 'no_camping': return top((t) => tot(t, 'dealt'));
+    case 'hazard_surge': case 'early_overtime': return top(hull);
+    case 'soft_plates': return top((t) => -armour(t));
+    case 'open_garage': return top(bench);
+    default: return [];
+  }
+}
+
 // ───────────── effects ─────────────
 
 export function councilRules(state: SeasonState, r: BattleRules): BattleRules {
@@ -246,7 +283,8 @@ export function councilBriefing(state: SeasonState, team: TeamId, phase: 'worksh
     const ranks = rankMap(state);
     const last = [...TEAM_IDS].sort((x, y) => ranks[y] - ranks[x])[0];
     out.push('## League council vote (this workshop)', `Vote \`"council": "A"\` or \`"B"\`. The winning motion applies to **every battle of this round**. Majority of votes cast wins; a tie goes to the vote of the lowest-ranked team that voted (now ${NAME(last)}${last === team ? ', you' : ''}); nobody voting = A. Votes are revealed after the count; vote payments promised to you are paid only if you vote as agreed.`);
-    out.push(`- **A — ${b.A.title}:** ${b.A.text}`, `- **B — ${b.B.title}:** ${b.B.text}`, '');
+    out.push(`- **A — ${b.A.title}:** ${b.A.text}`, `- **B — ${b.B.title}:** ${b.B.text}`);
+    out.push(`Likely to gain: A → ${likelyGainers(state, b.A.id).join(', ') || '—'}; B → ${likelyGainers(state, b.B.id).join(', ') || '—'} (from standings, knockouts and damage so far). Votes can be bought: a vote payment in a pit message is paid at the count only if the recipient voted as agreed.`, '');
   }
   const l = phase !== 'workshop' ? lobbying(state) : null;
   if (l) {
@@ -291,6 +329,9 @@ const CATCH_UP = new Set(['bounty_hunt', 'solidarity', 'headhunter', 'first_bloo
 
 /** A scripted team's preferred motion: teams chasing the leader prefer catch-up motions; the leader the others. */
 export function scriptedPreference(state: SeasonState, team: TeamId, m: { A: CouncilMotion; B: CouncilMotion }): Side {
+  const ga = likelyGainers(state, m.A.id).includes(team);
+  const gb = likelyGainers(state, m.B.id).includes(team);
+  if (ga !== gb) return ga ? 'A' : 'B';
   const leader = rankMap(state)[team] === 1;
   const score = (x: CouncilMotion) => (CATCH_UP.has(x.id) ? 1 : 0) * (leader ? -1 : 1);
   const a = score(m.A);
