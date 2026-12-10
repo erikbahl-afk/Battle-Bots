@@ -147,3 +147,26 @@ Verified this round: tsc; reh1 build; no console errors on the screenshot runs. 
 Screenshots looked at: 1280×720, 390×844 and 844×390 for reh1 (all scene types); 1280×720 for vw3 and dry6 pits.
 Not yet re-run: check-show, visitall on vw3/reh1, vw3 phone sizes.
 Open question: one e2e check (winner card visible after a local 4× play, without autoplay) read false after 7 s and has not been looked into yet.
+
+## Round 5 (owner: fewer words, symbols, simple results chart)
+
+Done:
+- **Icons** (`src/icons.ts`). Inline SVG with a 24-unit viewBox and a currentColor stroke: knife (first KO), skull (KO), out (circle-x), handshake (pact), broken (betrayal), coin (payment), swap (trade), hourglass (loan), tag (sponsor), ballot (council), flame, shield, wrench, bolt, trophy, clock, dmg, peace (truce), league, speech (promise), plan, mic (booth) and more. `iconLegend()` feeds a SYMBOLS list in the `?` overlay. Each icon has a `<title>`, so hovering or a long press gives the word.
+- **Results v2.** The damage matrix and the wide placings table are gone. One chart has a row per team in order of how long it lasted: rank, team, fate icon + time, damage bar, skull + KO count, knife for first blood, and points. Tapping a row opens its points breakdown. The side column holds a short booth wrap (with "more"), sponsor bonuses, compact deals (icon · short text · stamp · transfer · "+N league" · fine) and truces. Awards and season standings sit in a `<details>`.
+- **Play-by-play.** `battle_results.calls` (read by cast, since it is not in the types yet) shows as a lower-third caption (`.bt-call`, latest call within 4.5 s). It rises above the KO callout, hides behind the winner card, and works on phone. `commentary` remains the results wrap.
+- **New data**, all optional and read by name:
+  - Sponsor `perk` (cast) is the headline on draft cards, the unpicked strip and sponsor tags. The discount block shows only when a discount exists.
+  - `firstBlood`, plus a `first` points component, gives a knife in the chart and HUD panel and a "FIRST KO" arena callout. Without it, the viewer falls back to the earliest credited KO.
+  - DealRecord `match` gives a "+N league" tag.
+  - Trade and loan deals render in diplomacy and the ledger (`dealShort`). DealTracker skips trade, loan and vote-condition deals.
+  - Council: motions A/B in the round intro; the vote (team chips per motion, tally, result, how, vote deals) at the top of the workshop; a "Council" row in the battle intro; a ballot rule chip in the HUD.
+- **Pit fit.** With a lesson, the lesson comes first with an inline label, the statement is clamped to 2 lines and the lineage is hidden. The plan line is icons (`+N ~N −N`), the no-damage note is gone and the weapon key is capped at 4. reh2 pits fit 1280×720, except scenes 11 and 24, which are about 9 px over (they scroll, with nothing cut off).
+- **Camera.** On phone portrait the arena uses min(cover, contain×1.8) once the fight starts, so the empty band above the panels is gone mid-battle. The first 1.5 s still uses contain.
+- **Declutter.** With two or more distant groups (9 m single linkage), the smaller group's tags are dimmed, its truce tags are hidden and only damage numbers of 15 or more show. Groups of equal size are left alone.
+- **check-show** also checks perk, deal kinds/parts/loan/match/fine, firstBlood + `first`, that the points sum to the total, calls (≤10), clauses, and the council fields (round intro, workshop tally against votes, battle-intro rule).
+- **Fixture.** `node viewer/fixtures/make-round5.mjs [seasons/reh2]` writes `seasons/_fixture/round5/`. It is hand-built from reh2 and adds perks, a council, firstBlood, calls, a match, and a trade and a loan. No scripted season with these fields existed when this was written.
+- The winner card at 4× with autoplay off works. It appears about 13 s after play on reh2 B1: slow-mo stretches the run, so the earlier 7 s check was too short.
+
+Verified: viewer tsc. check-show OK on reh2, vw3, reh1, _fixture and _fixture/round5. Every scene visited with battles seeked, with no console errors at 1280×720 and 390×844, on reh2, vw3 and round5. Screenshots looked at, both sizes: results, pit, draft, diplomacy and battle (reh2), plus round5 draft perks, council, trade/loan, league tag, calls captions and battle intro.
+Assumed: the shapes of `perk` and `calls` (not in shared types yet), and that `result.council` (cast) carries CouncilRules.
+Left: phone portrait still shows the band in the first 1.5 s. Two reh2 pits are 9 px over. Round intro, round results and finale were not cut down further with icons. The declutter has been seen only in passing.

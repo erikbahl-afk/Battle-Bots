@@ -79,11 +79,15 @@ export function timeline(state: SeasonState, key: string): { t: number; text: st
   if (!sc) return [];
   const r = sc.result;
   const ev: { t: number; text: string }[] = [];
-  for (const e of r.eliminations) if (e.cause !== 'survived') ev.push({ t: e.t, text: `${e.team} is out (${e.cause})${e.by ? `, credited to ${e.by}` : ''}` });
-  for (const p of r.pacts) if (p.by && p.t !== undefined) ev.push({ t: p.t, text: `${p.by} breaks the truce between ${p.a} and ${p.b}` });
+  const outs = r.eliminations.filter((e) => e.cause !== 'survived');
+  for (const e of outs) ev.push({ t: e.t, text: `${e.team} is out (${e.cause})${e.by ? `, credited to ${e.by}` : ''}` });
+  const betrayals = r.highlights.some((h) => /BETRAYS/.test(h.text));
+  if (!betrayals) for (const p of r.pacts) if (p.by && p.t !== undefined) ev.push({ t: p.t, text: `${p.by} breaks the truce between ${p.a} and ${p.b}` });
   const seen = new Set(ev.map((e) => `${Math.round(e.t)}|${e.text}`));
   for (const h of r.highlights) {
     if (/overheats$/.test(h.text)) continue;
+    // the elimination line above already says it
+    if (outs.some((e) => Math.abs(e.t - h.t) < 0.6 && h.text.startsWith(`${e.team} `) && /destroyed|finished|counted out|falls|pit|eliminated/i.test(h.text))) continue;
     const k = `${Math.round(h.t)}|${h.text}`;
     if (!seen.has(k)) { seen.add(k); ev.push({ t: h.t, text: h.text }); }
   }

@@ -967,7 +967,7 @@ test('commentary v2: timed calls and wrap lines; old array still accepted; the r
 
 // ───────────── league council and part trades/loans ─────────────
 import { MOTIONS, ballot, countVotes, councilEngine, councilPitMult, councilRules, councilStipend, councilSwapFree, lobbying } from '../src/season/council';
-import { checkPartOffer, ownInventory, returnLoans, settlePartDeal } from '../src/season/trades';
+import { giveProblem, ownInventory, returnLoans, settlePartDeal } from '../src/season/trades';
 
 /** Resolve the current agent phase with scripted decisions, no messages and no deals accepted, unless patched. */
 function ctStep(st: SeasonState, patch: Partial<Record<TeamId, Record<string, unknown>>> = {}): void {
@@ -1069,7 +1069,7 @@ test('council: a vote payment is escrowed across the round boundary and paid onl
   ctStep(st, { GER: { deals: [{ from: 'USA', accept: true }] } });
   assert.equal(st.council!.pending.length, 1, 'held until the count');
   assert.ok(st.teams.USA.reserved >= 150);
-  while (!(st.cursor.phase === 'workshop' && st.cursor.round === 2)) ctStep(st);
+  while (!((st.cursor.phase as string) === 'workshop' && st.cursor.round === 2)) ctStep(st);
   assert.ok(st.teams.USA.reserved >= 150, 'escrow still reserved at the round boundary');
   const keep = structuredClone(st);
   ctStep(st, { GER: { council: 'A' } });
@@ -1121,15 +1121,12 @@ test('trade: offers are checked for ownership, the parts-out cap and a fieldable
   const three = w({ kind: 'trade', give: ['wp_drum', 'wp_drum', 'wp_drum'], want: [], amount: 0 });
   assert.equal(three.decision.message!.deal, null);
   assert.ok(three.warnings.some((x) => x.includes('more part')), three.warnings.join('\n'));
-  const chassis = st.teams.USA.lastBuild?.chassis ?? Object.keys(st.teams.USA.inventory).find((id) => CATALOG[id].category === 'chassis')!;
-  if ((st.teams.USA.inventory[chassis] ?? 0) === 1 && Object.keys(st.teams.USA.inventory).filter((id) => CATALOG[id].category === 'chassis').length === 1) {
-    const r = w({ kind: 'trade', give: [chassis], want: [], amount: 0 });
-    assert.equal(r.decision.message!.deal, null);
-    assert.ok(r.warnings.some((x) => x.includes('legal bot')));
-  }
-  // The recipient must own what is wanted and keep a legal bot.
-  const gch = Object.keys(st.teams.GER.inventory).filter((id) => CATALOG[id].category === 'chassis');
-  if (gch.length === 1 && st.teams.GER.inventory[gch[0]] === 1) assert.equal(w({ kind: 'trade', give: [], want: [gch[0]], amount: 0 }).decision.message!.deal, null);
+  // Giving away every chassis (or every core part of a kind) leaves no legal bot: refused for either side.
+  const cfg = st.config.trades!; const cap = cfg.maxPartsOut; cfg.maxPartsOut = 99;
+  const allOf = (t: TeamId, cat: string) => Object.entries(ownInventory(st, t)).filter(([id]) => CATALOG[id].category === cat).flatMap(([id, n]) => Array(n).fill(id) as string[]);
+  assert.match(giveProblem(st, 'USA', 'GER', allOf('USA', 'chassis'), false) ?? '', /legal bot/);
+  assert.match(giveProblem(st, 'GER', 'USA', allOf('GER', 'motor'), true) ?? '', /legal bot/);
+  cfg.maxPartsOut = cap;
   // A sender-paid price must fit the escrow budget; recipient-paid prices are checked at acceptance.
   assert.equal(w({ kind: 'trade', give: ['wp_drum'], want: [], amount: st.config.deals.maxAmount + 1 }).decision.message!.deal, null);
   // Season without trades: dropped.
@@ -1239,7 +1236,7 @@ test('trade: a loan crosses the round boundary, cannot be sold, traded or lent o
   assert.equal(rec.transfer!.amount, 40);
   assert.deepEqual(units(st), u0);
   // Through round results into the round 2 workshop: still borrowed.
-  while (st.cursor.phase !== 'workshop') ctStep(st);
+  while ((st.cursor.phase as string) !== 'workshop') ctStep(st);
   assert.equal(st.cursor.round, 2);
   assert.equal(st.teams.GER.borrowed!.sn_cam, 1);
   assert.equal(ownInventory(st, 'GER').sn_cam ?? 0, (st.teams.GER.inventory.sn_cam ?? 0) - 1);
@@ -1249,17 +1246,20 @@ test('trade: a loan crosses the round boundary, cannot be sold, traded or lent o
   assert.ok(sold.plan!.sells.length <= n - 1, 'the borrowed unit cannot be sold');
   ctStep(st);
   assert.equal(st.cursor.phase, 'pit');
-  if (!ownInventory(st, 'GER').sn_cam) {
-    assert.equal(offerOf(st, 'GER', 'KOR', { kind: 'loan', part: 'sn_cam', amount: 0 }).decision.message!.deal, null, 'cannot lend it on');
-    assert.equal(offerOf(st, 'GER', 'KOR', { kind: 'trade', give: ['sn_cam'], want: [], amount: 0 }).decision.message!.deal, null, 'cannot trade it');
-  }
+  const own = ownInventory(st, 'GER').sn_cam ?? 0;
+  assert.ok(own <= 1);
+  const on = offerOf(st, 'GER', 'KOR', { kind: 'trade', give: Array(own + 1).fill('sn_cam'), want: [], amount: 0 });
+  assert.equal(on.decision.message!.deal, null, 'cannot trade the borrowed unit');
+  assert.ok(on.warnings.some((x) => x.includes('outright')), on.warnings.join('\n'));
+  if (!own) assert.equal(offerOf(st, 'GER', 'KOR', { kind: 'loan', part: 'sn_cam', amount: 0 }).decision.message!.deal, null, 'cannot lend it on');
   const usa0 = st.teams.USA.inventory.sn_cam ?? 0;
+  const u1 = units(st);
   ctStep(st); ctStep(st); // R2B1 pit, diplomacy, fight
   assert.equal(st.cursor.battle, 2);
   assert.equal(st.teams.USA.inventory.sn_cam, usa0 + 1, 'returned to the lender');
   assert.equal(st.teams.GER.borrowed?.sn_cam ?? 0, 0);
   assert.equal(st.loans!.length, 0);
-  assert.deepEqual(units(st), u0, 'no part created or destroyed by the loan');
+  assert.deepEqual(units(st), u1, 'no part created or destroyed by the return');
   // Damage travels with a returned unit mid-round (direct check).
   const s2 = ctPit();
   delete s2.teams.GER.inventory.sn_cam;
