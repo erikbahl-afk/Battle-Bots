@@ -1055,3 +1055,34 @@ details.unsold>summary::before{content:'▸ '}details.unsold[open]>summary::befo
 @media (max-width:700px){.payouts .stp{display:none}.payouts td{white-space:nowrap}}
 @media (max-width:700px){.sc-rres .tbl.payouts{display:table;width:100%;font-size:11px}.payouts td:first-child,.payouts th:first-child{padding-right:0}}
 @media (max-width:700px){.sc-rres .section:has(.payouts){overflow-x:auto}.payouts th,.payouts td{padding-left:2px;padding-right:2px}}
+/* league history strip */
+.league-hist{background:#141922;border:1px solid #2a313c;border-left:3px solid #f5b301;padding:8px 12px;margin:10px 0}
+.lh-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.lh-head .sc-kick{display:flex;align-items:center;gap:6px}
+.lh-head .sc-kick .ic{width:15px;height:15px}
+.lh-key{display:flex;gap:10px;font-size:11px;color:#8a93a3;flex-wrap:wrap}
+.lh-key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.lh-rows{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.lh-row{display:grid;grid-template-columns:110px 120px 150px 140px 1fr;align-items:center;gap:12px;padding:4px 8px;background:#10141b;cursor:pointer;font-size:13px;border-left:3px solid transparent}
+.lh-row:hover{background:#18202b}
+.lh-row.on{border-left-color:#f5b301;background:#1d2430}
+.lh-name{font-family:var(--cond);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lh-champ{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.lh-champ svg:not(.ic){width:22px;height:15px}
+.lh-champ em{font-style:normal;color:#8a93a3}
+.lh-champ .ic{width:15px;height:15px;color:#f5b301}
+.lh-order{display:flex;gap:3px}
+.lh-order svg{width:20px;height:13px}
+.lh-mix{display:flex;height:10px;border-radius:2px;overflow:hidden;background:#222}
+.lh-mix i{display:block;height:100%}
+.lh-chips{display:flex;flex-wrap:wrap;gap:4px 12px}
+.lh-chip{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;color:#c9d1da}
+.lh-chip .ic{width:15px;height:15px;color:#8a93a3}
+.lh-chip .ic-crown{color:#f5b301}
+@media (max-width:700px){
+  .lh-row{grid-template-columns:auto 1fr;gap:4px 10px;padding:6px 8px}
+  .lh-name{grid-column:1}.lh-champ{grid-column:2;justify-self:end}
+  .lh-order{grid-column:1}.lh-mix{grid-column:2;align-self:center}
+  .lh-chips{grid-column:1/-1;gap:3px 10px}
+  .lh-key{display:none}
+}

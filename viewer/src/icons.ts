@@ -29,6 +29,7 @@ const P: Record<string, string> = {
   plan: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/>',
   wager: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1.4" class="f"/><circle cx="15.5" cy="15.5" r="1.4" class="f"/><circle cx="12" cy="12" r="1.4" class="f"/>',
   boost: '<path d="M12 2c3 2.5 4.5 6 4.5 10v4h-9v-4c0-4 1.5-7.5 4.5-10z"/><circle cx="12" cy="10" r="1.6" class="f"/><path d="M7.5 14L5 17v2h2.5M16.5 14L19 17v2h-2.5M10 19l2 3 2-3"/>',
+  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
 };
@@ -39,7 +40,7 @@ export const ICON_WORDS: Record<string, string> = {
   coin: 'Payment (held by the league)', swap: 'Part trade', hourglass: 'Part loan', tag: 'Sponsor perk', ballot: 'League council vote',
   flame: 'Hazard', shield: 'Armour', wrench: 'Repairs', bolt: 'Electric', trophy: 'Winner / placement points', target: 'Bounty on a leader',
   clock: 'Time survived', dmg: 'Damage dealt', pit: 'Fell in a pit', peace: 'Truce (a plan refuses to attack)', league: 'League match bonus',
-  gear: 'Part', wager: 'Wager (stake on outlasting / out-damaging)', bell: 'Opening bell points', boost: 'Pit boost (bought for this battle only)', only: 'Only this team bought it', offer: 'Bought on a private offer', auction: 'Won at auction', speech: 'Promise (words only)', plan: 'Battle plan', mic: 'Commentary',
+  gear: 'Part', wager: 'Wager (stake on outlasting / out-damaging)', bell: 'Opening bell points', crown: "Leader's fate: average place of the table leader in the next battle", boost: 'Pit boost (bought for this battle only)', only: 'Only this team bought it', offer: 'Bought on a private offer', auction: 'Won at auction', speech: 'Promise (words only)', plan: 'Battle plan', mic: 'Commentary',
 };
 
 export function icon(name: string, title?: string, cls = ''): string {

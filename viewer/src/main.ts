@@ -2,10 +2,17 @@
 import type { Replay, Scene, Show } from '../../src/shared/types';
 import { renderScene, sceneLabel, sceneKicker, type SceneView } from './scenes';
 import { clamp, el, esc, setShowTeams, storage, words } from './util';
-import { iconLegend } from './icons';
+import { icon, iconLegend } from './icons';
+import { flagSvg } from './flags';
+import type { TeamId } from '../../src/shared/types';
 
 /** Seasons this page offers (from seasons/index.json); a single-season build lists one. */
-export interface SeasonEntry { id: string; title: string; path: string }
+export interface SeasonSummary {
+  champion?: string; table?: { team: string; score: number }[]; battles?: number; meanLength?: number; knockouts?: number;
+  deals?: { paid?: number; pactsKept?: number; pactsBroken?: number; partDeals?: number; wagers?: number };
+  leaderFate?: { places: number[]; avg: number }; chassis?: Record<string, number>; boosts?: number; motions?: string[];
+}
+export interface SeasonEntry { id: string; title: string; path: string; summary?: SeasonSummary }
 let SEASON = './season/';
 let SEASONS: SeasonEntry[] = [];
 let SEASON_ID = '';
@@ -151,6 +158,7 @@ class Player {
       replay: (p) => this.replay(p),
       requestPlay: () => this.setPlaying(true),
       seasonPicker: () => seasonPicker('sw-intro'),
+      leagueHistory,
       ended: () => { if (tok === this.token && this.playing) this.endWait = 6 * Math.min(this.speed, 2); }, // the winner card stays up ≥ 6 s
     });
     this.view = view;
@@ -263,6 +271,34 @@ export function seasonPicker(cls = ''): string {
   if (SEASONS.length < 2) return '';
   const b = SEASONS.map((s) => `<button type="button" class="sw-b${s.id === SEASON_ID ? ' on' : ''}" data-season="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title.replace(/^\s*iron summit\s*[—–:\-|·]*\s*/i, '') || s.id)}${s.id === DEFAULT_ID ? ' <i>latest</i>' : ''}</button>`).join('');
   return `<div class="season-sw ${cls}"><b>SEASON</b>${b}</div>`;
+}
+
+const CHASSIS_COL = ['#f5b301', '#4cc9f0', '#ff6b6b', '#7bd389', '#b39ddb', '#ff9f43', '#9aa5b1'];
+const chassisCol = new Map<string, string>();
+/** "LEAGUE HISTORY": one row per season (oldest first), symbols + numbers, tap a row to switch season. */
+export function leagueHistory(): string {
+  if (SEASONS.length < 2) return '';
+  const name = (e: SeasonEntry) => e.title.replace(/^\s*iron summit\s*[—–:\-|·]*\s*/i, '') || e.id;
+  for (const e of SEASONS) for (const k of Object.keys(e.summary?.chassis ?? {})) if (!chassisCol.has(k)) chassisCol.set(k, CHASSIS_COL[chassisCol.size % CHASSIS_COL.length]);
+  const chipH = (ic: string, n: number | string | undefined, tip: string) => (n === undefined ? '' : `<span class="lh-chip" title="${esc(tip)}">${icon(ic, tip)}<b>${n}</b></span>`);
+  const rows = SEASONS.map((e) => {
+    const m = e.summary ?? {};
+    const champ = m.table?.[0];
+    const mix = Object.entries(m.chassis ?? {}).sort((a, b) => b[1] - a[1]);
+    const tot = mix.reduce((a, [, n]) => a + n, 0) || 1;
+    const bar = mix.length ? `<span class="lh-mix" title="${esc(mix.map(([k, n]) => `${k} ${Math.round((100 * n) / tot)}%`).join(' · '))}">${mix.map(([k, n]) => `<i style="width:${((100 * n) / tot).toFixed(1)}%;background:${chassisCol.get(k)}"></i>`).join('')}</span>` : '<span class="lh-mix"></span>';
+    const d = m.deals;
+    const pacts = d && (d.pactsKept || d.pactsBroken) ? `<span class="lh-chip" title="Pacts kept / broken">${icon('handshake', 'Pacts kept')}<b>${d.pactsKept ?? 0}</b>${icon('broken', 'Pacts broken')}<b>${d.pactsBroken ?? 0}</b></span>` : '';
+    return `<li class="lh-row${e.id === SEASON_ID ? ' on' : ''}" data-season="${esc(e.id)}" title="${esc(e.title)}${m.motions?.length ? ` · council: ${esc(m.motions.join(', '))}` : ''}">
+      <b class="lh-name">${esc(name(e))}</b>
+      <span class="lh-champ" title="Champion">${champ ? `${icon('trophy', 'Champion')}${flagSvg(champ.team as TeamId)}<b>${esc(champ.team)}</b><em>${champ.score}</em>` : ''}</span>
+      <span class="lh-order" title="Final table: ${esc((m.table ?? []).map((r, i) => `${i + 1}. ${r.team} ${r.score}`).join(', '))}">${(m.table ?? []).map((r) => flagSvg(r.team as TeamId)).join('')}</span>
+      ${bar}
+      <span class="lh-chips">${chipH('clock', m.meanLength !== undefined ? `${m.meanLength}s` : undefined, `Mean battle length over ${m.battles ?? '?'} battles`)}${chipH('skull', m.knockouts, 'Knockouts')}${chipH('coin', d?.paid, 'Paid contracts')}${pacts}${d?.partDeals ? chipH('swap', d.partDeals, 'Part trades and loans completed') : ''}${d?.wagers ? chipH('wager', d.wagers, 'Wagers settled') : ''}${m.boosts ? chipH('boost', m.boosts, 'Pit boosts bought') : ''}${m.leaderFate ? chipH('crown', `${m.leaderFate.avg}`, `Leader's fate: the team leading the table finished on average ${m.leaderFate.avg} of 6 in the next battle`) : ''}</span>
+    </li>`;
+  }).join('');
+  const key = [...chassisCol].map(([k, c]) => `<span><i style="background:${c}"></i>${esc(k)}</span>`).join('');
+  return `<div class="league-hist rv" style="--d:1s"><div class="lh-head"><b class="sc-kick">${icon('league')} LEAGUE HISTORY</b><span class="lh-key">${key}</span></div><ol class="lh-rows">${rows}</ol></div>`;
 }
 
 async function loadIndex() {

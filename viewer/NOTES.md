@@ -202,3 +202,14 @@ Left: phone portrait still shows the band in the first 1.5 s. Two reh2 pits are 
 - **Void deals:** a void money deal that lands in the compact one-line rows shows `note` as its reason (`.tx-void`). Results list void deals too, taken from the diplomacy scene when the results do not record them, with "Void: …" under the row.
 - **Season switcher:** on phone the buttons stay on one line and scroll sideways if needed. Checked with three seasons (s1, s2, reh4).
 - **Pit boosts (round 7b):** a `PitCard.boost` chip (boost icon, name, price; tooltip and tap show the effect and "this battle only") on the pit card header. A boost icon sits beside the bot in the battle-intro lineup. The round-results payouts table gets a Boosts column only when some team spent `boosts` that round; on phone the Stipend column is hidden there. The "?" legend now lists boost, star (only this team), handshake (private offer) and ballot (auction). Fixture: `node viewer/fixtures/make-boosts.mjs [seasons/s2]`. Real data: seasons/int4 (pit 45, results 54).
+
+## Round 8: league history
+- `build.mjs` writes a `summary` for each season into `dist/seasons/index.json`, computed from show.json only; a field is left out when its data is missing.
+  - Champion and final table, battles, mean battle length (s) and knockouts.
+  - Deals settled in battle results: payments paid, pacts kept/broken, trades and loans done, wagers settled.
+  - Chassis mix (pit-card entries per chassis name), boosts bought, and council motions passed.
+  - `leaderFate {places, avg}`: for every battle after the first, the place of the team that led the table going in.
+- Season intro shows a LEAGUE HISTORY strip when the index has 2 or more seasons; it replaces the "Last season" card, which stays for a single season. One row per season in build order, with the current season highlighted; tap a row to switch season.
+  - Row: name, champion (trophy, flag, points), six flags in finishing order, chassis stacked bar (colour key in the head; % in the tooltip).
+  - Chips: clock = mean length, skull = KOs, coin = paid contracts, handshake/broken = pacts kept/broken, swap = part deals, dice = wagers, boost, and crown = leader's average place.
+  - On phone each row stacks into three lines.

@@ -62,6 +62,48 @@ function wrapReplays(files) {
 }
 
 const seasonsDir = path.join(dist, 'seasons');
+/** A small per-season summary for the league-history strip (from show.json only; missing data → field left out). */
+function summarize(show) {
+  const S = show.scenes ?? [];
+  const out = {};
+  const fin = S.find((s) => s.type === 'season_finale');
+  if (fin?.standings?.length) { out.champion = fin.standings[0].team; out.table = fin.standings.map((r) => ({ team: r.team, score: Math.round(r.score * 10) / 10 })); }
+  const res = S.filter((s) => s.type === 'battle_results' && s.result);
+  if (res.length) {
+    out.battles = res.length;
+    out.meanLength = Math.round(res.reduce((a, s) => a + (s.result.duration ?? 0), 0) / res.length);
+    out.knockouts = res.reduce((a, s) => a + (s.result.eliminations ?? []).filter((e) => e.cause !== 'survived').length, 0);
+    const deals = res.flatMap((s) => s.deals ?? []);
+    const k = (d) => d.offer?.kind;
+    if (deals.length) out.deals = {
+      paid: deals.filter((d) => k(d) === 'payment' && d.outcome === 'paid').length,
+      pactsKept: deals.filter((d) => k(d) === 'pact' && d.outcome === 'honored').length,
+      pactsBroken: deals.filter((d) => k(d) === 'pact' && d.outcome === 'broken').length,
+      partDeals: deals.filter((d) => (k(d) === 'trade' || k(d) === 'loan') && d.outcome === 'paid').length,
+      wagers: deals.filter((d) => k(d) === 'wager' && (d.outcome === 'paid' || d.outcome === 'refunded')).length,
+    };
+    // leader's fate: place of the team that led the table going into each battle after the first
+    const places = [];
+    res.forEach((s, i) => {
+      if (!i) return;
+      const lead = [...(res[i - 1].standings ?? [])].sort((a, b) => a.rank - b.rank)[0]?.team;
+      const pl = (s.result.placements ?? []).indexOf(lead);
+      if (lead && pl >= 0) places.push(pl + 1);
+    });
+    if (places.length) out.leaderFate = { places, avg: Math.round((places.reduce((a, b) => a + b, 0) / places.length) * 10) / 10 };
+  }
+  const pits = S.filter((s) => s.type === 'pit');
+  if (pits.length) {
+    const mix = {};
+    for (const p of pits) for (const c of p.cards ?? []) { const id = c.build?.chassis; if (!id) continue; const nm = show.parts?.[id]?.name ?? id; mix[nm] = (mix[nm] ?? 0) + 1; }
+    if (Object.keys(mix).length) out.chassis = mix;
+    const boosts = pits.reduce((a, p) => a + (p.cards ?? []).filter((c) => c.boost).length, 0);
+    if (boosts || pits.some((p) => (p.cards ?? []).some((c) => 'boost' in c))) out.boosts = boosts;
+  }
+  const votes = S.filter((s) => s.type === 'workshop' && s.council?.result && s.council.motions);
+  if (votes.length) out.motions = votes.map((s) => s.council.motions[s.council.result]?.title).filter(Boolean);
+  return Object.keys(out).length ? out : undefined;
+}
 /** Each season gets its own folder: dist/seasons/<id>/show.json + replays/, listed in dist/seasons/index.json. */
 function copySeasons(dirs) {
   rmSync(seasonsDir, { recursive: true, force: true });
@@ -77,9 +119,9 @@ function copySeasons(dirs) {
     copyFileSync(showFile, path.join(out, 'show.json'));
     const replays = path.join(dir, 'replays');
     if (existsSync(replays)) cpSync(replays, path.join(out, 'replays'), { recursive: true });
-    let title = id;
-    try { title = JSON.parse(readFileSync(showFile, 'utf8')).title ?? id; } catch { /* keep the id */ }
-    list.push({ id, title, path: `seasons/${id}/` });
+    let title = id, summary;
+    try { const show = JSON.parse(readFileSync(showFile, 'utf8')); title = show.title ?? id; summary = summarize(show); } catch { /* keep the id */ }
+    list.push({ id, title, path: `seasons/${id}/`, ...(summary ? { summary } : {}) });
   }
   writeFileSync(path.join(seasonsDir, 'index.json'), JSON.stringify({ default: list[list.length - 1].id, seasons: list }, null, 1));
   return list.map((s) => s.id).join(' + ');

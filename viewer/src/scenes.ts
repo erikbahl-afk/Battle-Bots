@@ -20,6 +20,8 @@ export interface SceneCtx {
   ended: () => void;
   /** Season switcher buttons (empty when the page offers one season). */
   seasonPicker?: () => string;
+  /** League-history strip (empty with fewer than two seasons). */
+  leagueHistory?: () => string;
 }
 
 export interface SceneView {
@@ -166,7 +168,7 @@ function seasonIntro(s: Extract<Scene, { type: 'season_intro' }>, show: Show, ct
   const extra = rules.filter((r) => !format.some(([, , txt]) => txt === esc(r)));
   root.innerHTML = `
     <div class="hero"><div class="hero-stripe"></div><span class="sc-kick">${m ? `${m.rounds} ROUNDS · ${m.rounds * m.battlesPerRound} BATTLES` : 'SEASON'}</span><h1 class="hero-title">${esc(s.title)}</h1><p class="hero-blurb">${esc(s.blurb)}</p>${ctx?.seasonPicker?.() ?? ''}</div>
-    ${previousCard(s)}
+    ${ctx?.leagueHistory?.() || previousCard(s)}
     <div class="format">${format.map(([ic, h, txt], i) => `<div class="fmt ${rv(i, 0.35, 0.5)}"><i class="fmt-ic">${ic}</i><b>${h}</b><p>${txt}</p></div>`).join('')}</div>
     <div class="teams6">${s.teams.map((t, i) => `<div class="team-card rv" style="--tc:${esc(t.color)};--ta:${esc(t.accent)};--d:${(2.4 + i * 0.12).toFixed(2)}s"><div class="team-flag">${flagSvg(t.id)}</div><b>${esc(t.id)}</b><span>${esc(t.teamName)}</span></div>`).join('')}</div>
     <div class="cols2">

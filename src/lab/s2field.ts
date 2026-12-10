@@ -19,6 +19,8 @@ const n = parseInt(arg('n', '100')!, 10);
 const from = parseInt(arg('from', '1')!, 10);
 const src = (id: string) => (id.startsWith('a:') ? { build: ARCH[id.slice(2)].build, tactics: ARCH[id.slice(2)].tactics } : { build: st.teams[id].build, tactics: st.teams[id].tactics });
 
+const mods = arg('mods') ? JSON.parse(arg('mods')!) : null;
+const raw: string[] = [];
 const by: Record<string, { pts: number[]; win: number; dealt: number }> = {};
 const durs: number[] = [];
 let sd = 0;
@@ -29,11 +31,15 @@ for (let s = from; s < from + n; s++) {
   const order = rng.shuffle(field.map((f, i) => i));
   const theme = VENUES[rng.int(0, VENUES.length - 1)].key;
   const entrants: Entrant[] = order.map((fi, slot) => ({ team: TEAM_IDS[slot], ...src(field[fi]) }));
+  // --mods JSON: given to field entry (seed % field size), cycling through the field; paired with a run without
+  const boosted = s % field.length;
+  if (mods) entrants[order.indexOf(boosted)].mods = mods;
   const arena = generateArena({ theme, seed: s, entrants: 6, round: 3 });
   const { result } = runBattle({ id: `s2-${s}`, seed: s, arena, entrants, rules: DEFAULT_RULES });
   durs.push(result.duration);
   if (result.duration > arena.suddenDeath.start) sd++;
   time += result.duration;
+  { const slot = order.indexOf(s % field.length); const t = TEAM_IDS[slot]; raw.push(JSON.stringify({ seed: s, who: field[s % field.length], pts: result.points[t].total, win: result.placements[0] === t })); }
   order.forEach((fi, slot) => {
     const t = TEAM_IDS[slot];
     const k = field[fi];
@@ -50,3 +56,4 @@ for (const [k, r] of Object.entries(by)) {
   const m = r.pts.length;
   console.log(`  ${k.padEnd(14)} n ${String(m).padStart(4)}  win ${((100 * r.win) / m).toFixed(0).padStart(3)}%  pts ${(r.pts.reduce((a, b) => a + b, 0) / m).toFixed(1).padStart(5)}  dealt ${(r.dealt / m).toFixed(0)}`);
 }
+if (arg('raw')) (await import('node:fs')).writeFileSync(arg('raw')!, raw.join('\n') + '\n');
