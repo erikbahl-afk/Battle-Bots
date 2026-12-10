@@ -541,6 +541,23 @@ export interface Entrant {
   rank?: number;
   /** Extra consumables/bonuses applied this battle (from base camp etc.). */
   perks?: Record<string, number>;
+  /** Stat multipliers (sponsor perks); each optional, clamped to 0.5–1.5. */
+  mods?: BotMods;
+}
+
+/** Per-bot stat multipliers applied when the bot is created. Every field optional; values clamped to 0.5–1.5. */
+export interface BotMods {
+  speed?: number;
+  accel?: number;
+  armourHp?: number;
+  hull?: number;
+  energy?: number;
+  /** Damage taken from arena hazards. */
+  hazardDamage?: number;
+  /** Time to self-right (with or without a srimech). */
+  rightTime?: number;
+  weaponCooldown?: number;
+  push?: number;
 }
 
 export interface BattleRules {
@@ -583,6 +600,8 @@ export interface PointsBreakdown {
   kills: number;
   damage: number;
   bounty: number;
+  /** First-blood bonus (FIRST_BLOOD × multiplier) for the team credited with the battle's first knockout. */
+  first?: number;
   total: number;
 }
 
@@ -631,6 +650,10 @@ export interface BattleResult {
   pacts: PactOutcome[];
   /** Human-readable timeline of the notable moments. */
   highlights: { t: number; text: string }[];
+  /** Team credited with the first knockout that had a credited attacker, or null. */
+  firstBlood?: TeamId | null;
+  /** Metres each bot's centre travelled under its own drive while alive. */
+  distance?: Record<TeamId, number>;
 }
 
 // ───────────────────────── Replay ─────────────────────────
@@ -668,6 +691,8 @@ export interface ReplayBot {
   /** Slot keys of weapons, in the order their state appears in frames. */
   weaponSlots: string[];
   rules: { label: string; if: string }[];
+  /** Stat multipliers this bot carried (as applied, after clamping). */
+  mods?: BotMods;
 }
 
 /**

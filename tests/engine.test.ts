@@ -53,7 +53,7 @@ test('results are well formed across venues and line-ups', () => {
       placement += p.placement;
       dmg += p.damage;
       assert.ok(Number.isFinite(p.total) && p.total >= 0, label);
-      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty)) < 0.02, label);
+      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0))) < 0.02, label);
       for (const hp of Object.values(result.condition[t])) assert.ok(Number.isFinite(hp) && hp >= 0, label);
     }
     assert.equal(placement, 23, label);
@@ -130,4 +130,48 @@ test('replay hit events add up to the damage ledger, burns and other damage over
       }
     }
   }
+});
+
+test('stat mods: neutral mods change nothing, speed mod scales top speed, out-of-range values are clamped', async () => {
+  const { Bot } = await import('../src/engine/bot');
+  const { C } = await import('../src/engine/constants');
+  const ids = pick6(21);
+  const plain = runBattle(config(21, ids)).result;
+  const cfg = config(21, ids);
+  cfg.entrants[0].mods = { speed: 1, accel: 1, armourHp: 1, hull: 1, energy: 1, hazardDamage: 1, rightTime: 1, weaponCooldown: 1, push: 1 };
+  assert.deepEqual(runBattle(cfg).result, plain, 'neutral mods must not change the battle');
+  const e = config(21, ids).entrants[0];
+  const base = new Bot(0, e);
+  const fast = new Bot(0, { ...e, mods: { speed: 1.3, hull: 1.2 } });
+  assert.ok(Math.abs(fast.d.topSpeed / base.d.topSpeed - 1.3) < 1e-9);
+  assert.ok(Math.abs(fast.hull.maxHp / base.hull.maxHp - 1.2) < 1e-9);
+  const wild = new Bot(0, { ...e, mods: { speed: 9, push: 0.01 } });
+  assert.equal(wild.mods.speed, C.MOD_MAX);
+  assert.equal(wild.mods.push, C.MOD_MIN);
+  const modCfg = config(21, ids, true);
+  modCfg.entrants[0].mods = { speed: 1.4 };
+  const out = runBattle(modCfg);
+  assert.deepEqual(out.replay!.bots[0].mods, { speed: 1.4 });
+  assert.equal(out.replay!.bots[1].mods, undefined);
+  assert.notDeepEqual(out.result, plain, 'a speed mod should change the battle');
+});
+
+test('first blood and driven distance', async () => {
+  const { C } = await import('../src/engine/constants');
+  let seen = 0;
+  for (const seed of [31, 32, 33, 34]) {
+    const { result } = runBattle(config(seed, pick6(seed)));
+    const first = [...result.eliminations].filter((e) => e.cause !== 'survived' && e.by && e.by !== e.team).sort((a, b) => a.t - b.t)[0];
+    assert.equal(result.firstBlood ?? null, first?.by ?? null, `seed ${seed} first blood`);
+    for (const t of result.placements) {
+      const p = result.points[t];
+      assert.equal(p.first, t === first?.by ? C.FIRST_BLOOD * DEFAULT_RULES.multiplier : 0);
+      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0))) < 0.021);
+      const d = result.distance![t];
+      assert.ok(d >= 0 && d <= result.stats[t].distance + 0.1, `seed ${seed} ${t} distance ${d} vs ${result.stats[t].distance}`);
+    }
+    assert.ok(result.placements.some((t) => result.distance![t] > 1), 'somebody drove');
+    if (first) { seen++; assert.ok(result.highlights.some((h) => h.text === `${first.by} draws first blood`)); }
+  }
+  assert.ok(seen > 0);
 });

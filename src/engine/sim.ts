@@ -64,6 +64,8 @@ export class Sim {
   ringR = Infinity;
   /** Overtime damage multiplier (1 until sudden death starts). */
   otMult = 1;
+  /** Index of the bot credited with the first knockout that had a credited attacker (-1 = none yet). */
+  firstBlood = -1;
   cx: number;
   cy: number;
 
@@ -236,7 +238,7 @@ export class Sim {
   /** Apply damage to a bot. Returns effective damage dealt (hull + plate + component). */
   damage(target: Bot, dmg: Dmg, o: DamageOpts): number {
     if (!target.alive) return 0;
-    let scale: number = o.hazard ? C.HAZARD_SCALE : C.DMG_SCALE;
+    let scale: number = o.hazard ? C.HAZARD_SCALE * target.mods.hazardDamage : C.DMG_SCALE;
     const attacker = o.from >= 0 ? this.bots[o.from] : null;
     if (attacker && attacker.overcharge > 0) scale *= 1.3;
     if (target.has('flipped')) scale *= C.TOP_FLIPPED_BONUS;
@@ -611,6 +613,7 @@ export class Sim {
     const how = cause === 'pit' ? 'drops into the pit' : cause === 'countout' ? 'is counted out' : cause === 'sudden_death' ? 'is consumed by the ring' : 'is destroyed';
     this.note(by >= 0 ? `${b.team} ${how} — finished by ${this.bots[by].team}` : `${b.team} ${how}`);
     if (by >= 0 && cause === 'pit') this.bots[by].stats.pitKills++;
+    if (by >= 0 && this.firstBlood < 0) { this.firstBlood = by; this.note(`${this.bots[by].team} draws first blood`); }
     releaseHolds(this, b);
     const dm = b.mod('deadman');
     this.world.destroyBody(b.body);
@@ -788,6 +791,8 @@ export class Sim {
       if (!b.alive) continue;
       this.updateAir(b, dt);
       b.stats.distance += b.speed * dt;
+      // driven distance: only while its own drive is pushing (not lifted, airborne, flipped or stunned)
+      if (b.canAct && b.mobile && !b.has('lifted') && !b.has('flipped') && b.z <= 0.05 && Math.abs(b.throttle) + Math.abs(b.strafe) > 0.05) b.driven += b.speed * dt;
       // count-out
       // a bot on its back is helpless too: if it cannot right itself it is counted out
       if (!b.mobile || (C.FLIP_COUNTS_OUT && b.has('flipped'))) b.immobileT += dt; else b.immobileT = 0;
@@ -988,7 +993,7 @@ export class Sim {
     if (flipped) grip *= C.FLIPPED_GRIP;
     if (b.anchored) grip *= b.mod('anchor')!.def.p.grip;
     const N = b.mass * C.G;
-    const traction = grip * N * (flipped ? 1 : Math.max(0.25, drivePerf));
+    const traction = grip * N * (flipped ? 1 : Math.max(0.25, drivePerf)) * b.mods.push;
     const canDrive = b.canAct && b.mobile && !b.anchored && !b.has('lifted');
     let slow = 1;
     slow *= 1 - Math.min(0.9, Math.max(b.power_('slow'), b.power_('snare')));
@@ -1015,7 +1020,7 @@ export class Sim {
     } else {
       const boosting = b.modules.some((m) => m.def.kind === 'booster' && m.on);
       const vmax = b.d.topSpeed * motorPerf * slow * (0.5 + 0.5 * drivePerf) * (boosting ? C.BOOST_SPEED : 1);
-      const motorF = b.d.mo.force * motorPerf * slow;
+      const motorF = b.d.mo.force * motorPerf * slow * b.mods.accel;
       if (canDrive && Math.abs(b.throttle) > 0.02) {
         const target = b.throttle * vmax * (b.throttle < 0 ? dr.reverse : 1);
         Ff = servo(vf, target, Math.min(motorF, traction));
@@ -1071,7 +1076,7 @@ export class Sim {
       b.pendingFlip = false;
       const sm = b.mod('srimech');
       // without a self-righting arm a bot rocks itself back over in its own time (sometimes too late)
-      this.applyStatus(b, 'flipped', sm ? sm.def.p.time : C.FLIP_TIME * this.rng.range(C.FLIP_RAND_MIN, C.FLIP_RAND_MAX), 1, b.lastPushBy);
+      this.applyStatus(b, 'flipped', (sm ? sm.def.p.time : C.FLIP_TIME * this.rng.range(C.FLIP_RAND_MIN, C.FLIP_RAND_MAX)) * b.mods.rightTime, 1, b.lastPushBy);
       this.note(`${b.team} is flipped${b.lastPushBy >= 0 ? ` by ${this.bots[b.lastPushBy].team}` : ''}`);
     }
     b.pendingFlip = false;

@@ -107,7 +107,7 @@ export function updateWeapons(sim: Sim, b: Bot, dt: number) {
     const def = w.def;
     if (w.part.dead) { w.firing = false; w.spin = 0; if (w.holding >= 0) release(sim, b, w); w.tether = -1; continue; }
     const perf = perfOf(w.part);
-    if (w.cooldown > 0) w.cooldown -= dt * rate;
+    if (w.cooldown > 0) w.cooldown -= (dt * rate) / b.mods.weaponCooldown;
     const ready = online && w.cooldown <= 0 && w.ammo > 0 && fire !== 'none';
 
     switch (def.kind) {

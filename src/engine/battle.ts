@@ -38,7 +38,10 @@ export function runBattleImpl(cfg: BattleConfig): { result: BattleResult; replay
   }
   const ranks: Partial<Record<TeamId, number>> = {};
   for (const b of sim.bots) if (b.rank > 0) ranks[b.team] = b.rank;
-  const points = scoreBattle(cfg.rules, placements, eliminations, damage, ranks);
+  const firstBlood = sim.firstBlood >= 0 ? sim.bots[sim.firstBlood].team : null;
+  const points = scoreBattle(cfg.rules, placements, eliminations, damage, ranks, firstBlood);
+  const distance = {} as Record<TeamId, number>;
+  for (const b of sim.bots) distance[b.team] = r1(b.driven);
 
   const condition = {} as Record<TeamId, BotCondition>;
   const stats = {} as Record<TeamId, TeamBattleStats>;
@@ -60,7 +63,7 @@ export function runBattleImpl(cfg: BattleConfig): { result: BattleResult; replay
 
   const result: BattleResult = {
     id: cfg.id, seed: cfg.seed, duration, placements, eliminations, damage, points, condition, stats,
-    pacts: pactOutcomes(sim), highlights: sim.highlights,
+    pacts: pactOutcomes(sim), highlights: sim.highlights, firstBlood, distance,
   };
   void n;
   if (!sim.record) return { result, replay: null };
@@ -93,6 +96,7 @@ function replayBot(b: Bot): ReplayBot {
     driveKind: b.d.dr.kind, mass: Math.round(b.mass), maxHull: b.hull.maxHp, maxEnergy: Math.round(b.d.energy), parts,
     weaponSlots: b.weapons.map((w) => w.part.key),
     rules: (b.tactics.rules ?? []).slice(0, b.d.ct.maxRules).map((r, i) => ({ label: r.label ?? `Rule ${i + 1}`, if: r.if })),
+    ...(b.modsApplied ? { mods: b.modsApplied } : {}),
   };
 }
 

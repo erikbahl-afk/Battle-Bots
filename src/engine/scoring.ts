@@ -13,9 +13,11 @@ export function scoreBattle(
   eliminations: Elimination[],
   damage: Record<string, Record<string, number>>,
   ranks: Partial<Record<TeamId, number>>,
+  firstBlood: TeamId | null = null,
 ): Record<TeamId, PointsBreakdown> {
   const out = {} as Record<TeamId, PointsBreakdown>;
-  for (const t of placements) out[t] = { placement: 0, kills: 0, damage: 0, bounty: 0, total: 0 };
+  for (const t of placements) out[t] = { placement: 0, kills: 0, damage: 0, bounty: 0, first: 0, total: 0 };
+  if (firstBlood && out[firstBlood]) out[firstBlood].first = C.FIRST_BLOOD;
   placements.forEach((t, i) => { out[t].placement = rules.placement[i] ?? 0; });
   for (const e of eliminations) {
     if (e.cause === 'survived' || !e.by || e.by === e.team || !out[e.by]) continue;
@@ -52,7 +54,8 @@ export function scoreBattle(
     p.kills = r2(p.kills * rules.multiplier);
     p.damage = r2(p.damage * rules.multiplier);
     p.bounty = r2(p.bounty * rules.multiplier);
-    p.total = r2(p.placement + p.kills + p.damage + p.bounty);
+    p.first = r2((p.first ?? 0) * rules.multiplier);
+    p.total = r2(p.placement + p.kills + p.damage + p.bounty + p.first);
   }
   return out;
 }

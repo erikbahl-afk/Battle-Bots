@@ -109,6 +109,9 @@ export const C = {
   // Passivity: a bot that has dealt no damage for PASSIVE_GRACE s takes 1 + PASSIVE_RAMP × extra seconds more
   // damage (up to PASSIVE_MAX) until it lands a hit. Hiding is allowed; hiding for free is not.
   TESLA_FULL_TARGETS: 2, // a coil arcing to more bots than this shares the same total damage equally
+  MOD_MIN: 0.5, // entrant stat multipliers (sponsor perks) are clamped to [MOD_MIN, MOD_MAX]
+  MOD_MAX: 1.5,
+  FIRST_BLOOD: 2, // points for the team credited with the battle's first knockout (× round multiplier)
   STUN_IMMUNE: 2, // after a stun ends the bot cannot be stunned again for this many seconds
   PASSIVE_GRACE: 15,
   PASSIVE_RAMP: 0.08,

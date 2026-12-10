@@ -2,7 +2,7 @@
 import type { Body } from 'planck';
 import { CATALOG } from '../data/catalog';
 import type {
-  ArmorDef, BotBuild, Catalog, DamageType, Entrant, Facing, ModuleDef, MountFacing, PartDef, StatusKind,
+  ArmorDef, BotBuild, BotMods, Catalog, DamageType, Entrant, Facing, ModuleDef, MountFacing, PartDef, StatusKind,
   Tactics, TeamBattleStats, TeamId, WeaponDef,
 } from '../shared/types';
 import { derive } from './build';
@@ -16,6 +16,8 @@ export interface PartState {
   facing?: Facing;
   dead: boolean;
 }
+
+export const MOD_KEYS = ['speed', 'accel', 'armourHp', 'hull', 'energy', 'hazardDamage', 'rightTime', 'weaponCooldown', 'push'] as const;
 
 export interface WeaponState {
   part: PartState;
@@ -137,6 +139,11 @@ export class Bot {
   lastDealtT = 0;
   passiveNoted = false;
   crushedAt = -1;
+  /** Stat multipliers (sponsor perks), 1 when absent; modsApplied = what the entrant carried, after clamping. */
+  mods: Required<BotMods> = { speed: 1, accel: 1, armourHp: 1, hull: 1, energy: 1, hazardDamage: 1, rightTime: 1, weaponCooldown: 1, push: 1 };
+  modsApplied?: BotMods;
+  /** Metres driven under its own power while alive. */
+  driven = 0;
   stunImmuneUntil = 0;
   stunImmuneNoted = false;
   campTrail: number[] = []; campAcc = 0; campT = 0; campNoted = false;
@@ -174,12 +181,24 @@ export class Bot {
     this.rank = e.rank ?? 0;
     this.d = derive(e.build, catalog);
     const d = this.d;
+    if (e.mods) {
+      const m: BotMods = {};
+      for (const k of MOD_KEYS) {
+        const v = e.mods[k];
+        if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+        m[k] = Math.min(C.MOD_MAX, Math.max(C.MOD_MIN, v));
+        this.mods[k] = m[k]!;
+      }
+      this.modsApplied = m;
+      d.topSpeed *= this.mods.speed;
+      d.energy *= this.mods.energy;
+    }
     this.halfL = d.ch.length / 2;
     this.halfW = d.ch.width / 2;
     this.radius = 0.5 * Math.hypot(d.ch.length, d.ch.width) * 0.85;
     this.mass = d.mass;
     for (const s of d.slots) {
-      const maxHp = s.def.hp;
+      const maxHp = s.def.hp * (s.key === 'hull' ? this.mods.hull : s.def.category === 'armor' ? this.mods.armourHp : 1);
       const hp = Math.max(0, Math.min(maxHp, e.condition?.[s.key] ?? maxHp));
       const ps: PartState = { key: s.key, def: s.def, hp, maxHp, facing: s.facing, dead: hp <= 0 && s.key !== 'hull' };
       this.parts.push(ps);

@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { VENUES, generateArena } from '../arena/generator';
 import { DEFAULT_RULES, runBattle, slotList, validateBuild, validateTactics } from '../engine/index';
+import { C } from '../engine/constants';
 import { ARCHETYPES } from './archetypes';
 import { extremeTactics, randomBuild, randomTactics } from './randgen';
 import { Rng } from '../shared/rng';
@@ -90,6 +91,11 @@ export function checkBattle(cfg: BattleConfig, result: BattleResult, replay: Rep
     const rk = ranks[e.team];
     if (rk && rules.bounty[rk - 1]) bounty[e.by] = (bounty[e.by] ?? 0) + rules.bounty[rk - 1];
   }
+  // first blood: the earliest elimination with a credited attacker
+  const fbElim = [...result.eliminations].filter((e) => e.cause !== 'survived' && e.by && e.by !== e.team).sort((x, y) => x.t - y.t)[0];
+  const fb = fbElim?.by ?? null;
+  if ((result.firstBlood ?? null) !== fb) f.push(`firstBlood ${result.firstBlood} expected ${fb}`);
+  for (const t of teams) if (!(result.distance && Number.isFinite(result.distance[t]) && result.distance[t] >= 0)) f.push(`distance ${t} missing or invalid`);
   const dealt: Record<string, number> = {}; let tot = 0;
   for (const a of teams) {
     dealt[a] = 0;
@@ -105,11 +111,12 @@ export function checkBattle(cfg: BattleConfig, result: BattleResult, replay: Rep
       kills: r2((kills[t] ?? 0) * rules.multiplier),
       damage: tot > 0 ? r2(((rules.damagePool * dealt[t]) / tot) * rules.multiplier) : 0,
       bounty: r2((bounty[t] ?? 0) * rules.multiplier),
+      first: r2((t === fb ? C.FIRST_BLOOD : 0) * rules.multiplier),
     };
-    for (const k of ['placement', 'kills', 'damage', 'bounty'] as const) {
-      if (Math.abs(p[k] - exp[k]) > 0.011) f.push(`points ${t}.${k}=${p[k]} expected ${exp[k]}`);
+    for (const k of ['placement', 'kills', 'damage', 'bounty', 'first'] as const) {
+      if (Math.abs((p[k] ?? 0) - exp[k]) > 0.011) f.push(`points ${t}.${k}=${p[k]} expected ${exp[k]}`);
     }
-    if (Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty)) > 0.021) f.push(`points ${t}.total=${p.total} != sum of parts`);
+    if (Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0))) > 0.021) f.push(`points ${t}.total=${p.total} != sum of parts`);
     dmgPts += p.damage;
   });
   if (tot > 0 && Math.abs(dmgPts - rules.damagePool * rules.multiplier) > 0.05) f.push(`damage pool ${dmgPts} != ${rules.damagePool * rules.multiplier}`);
