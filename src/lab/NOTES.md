@@ -215,3 +215,15 @@ alive) runs the same clock until it moves on. Count-out: a bot that cannot move,
 without a self-righter a flipped non-invertible bot takes 3–11 s to right itself. Wall pin: a bot lifted on a
 wedge and pressed into a wall or block takes 45 damage/s, credited to the lifter. Hazards deal exactly the damage
 listed in the arena briefing; crushers hit anything under them during the down-stroke.
+
+## gridshock (reh rehearsal "The Grid": brawler, tesla top, two prods, rubber front, srimech + hardener)
+150 battles each. Rehearsal-like field (`tmp/lab/grid_field.txt`: cheap flipper, sawflail, sawhammer, nailer,
+bruiser): 51% wins, 14.9 pts, 60 of 77 wins under 45 s, field median 40 s. Mid pool: 39% wins, 13.2 pts (top).
+- APPLIED stun immunity (`STUN_IMMUNE` 2 s after a stun ends; highlight "X shrugs off a stun"): field 47% /
+  14.3 pts (51 of 71 wins under 45 s); mid 33% / 11.6 pts. Stun-lock was not the main cause.
+- Tesla drain 28 → 14 (NOT applied): field 47% / 13.8, no change.
+- Tesla damage 16 → 12 electric/s (NOT applied): field 37% / 12.7. The coil's damage on every bot in 3.2 m is
+  the driver; cutting it would also hit the weak `tesla` archetype (3.7–5 pts) — decision pending.
+- Rubber/Faraday counter not re-measured.
+Rulebook addition: a bot that has just recovered from a stun cannot be stunned again for 2 s. Stuns from prods,
+coils, rams and crushers all follow this rule.

@@ -477,8 +477,8 @@ test('deal credit: a broke team can back a deal, but credit never buys parts or 
   const korBefore = st.teams.KOR.funds;
   const braBefore = st.teams.BRA.funds;
   runSystem(st); // battle
-  const moved = braBefore - st.teams.BRA.funds + (st.teams.KOR.funds - korBefore);
-  assert.equal(moved, 0, 'deals move money between the pair only');
+  const moved = (st.teams.BRA.funds - braBefore) + (st.teams.KOR.funds - korBefore);
+  assert.equal(moved, 0, 'deals move money between the pair only: ' + JSON.stringify(st.round.deals));
   assert.ok(st.teams.KOR.funds >= -per, 'a deal can never cost more than the credit line');
   assert.ok(st.teams.BRA.funds - braBefore <= per, 'the accomplice gains at most the credit line');
   // Finish the round: the payout covers the debt and every team ends with non-negative funds.
