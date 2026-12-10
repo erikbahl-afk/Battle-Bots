@@ -9,13 +9,18 @@
   Applied when the bot is created. No `mods` (or all 1) gives exactly the same battle as before.
   Combine several perks by multiplying their mods per key, then pass the product (the engine clamps it).
   Catalog of sponsor perks: `src/data/perks.ts` (`PERKS: PerkDef[]`, `PERK_BY_ID`, `combinePerks(ids)`).
-- `BattleConfig.rules` (existing `BattleRules`) is unchanged. Council overrides: see "Council rules" below.
+- `BattleConfig.rules` (existing `BattleRules`) is unchanged.
+- `BattleConfig.council?: CouncilRules` — league-council overrides for that battle only (per-battle, no global
+  state; clamped; non-numbers dropped). Defaults and safe ranges (`COUNCIL_RANGES` in `src/engine/sim.ts`):
+  `hazardScale` 1 [0–2] · `suddenDeathStart` arena's (~70–80 s) [40–100], ring keeps its closing duration ·
+  `firstBlood` 2 [0–5] · `leaderBounty` 1 [0–3] (× bounty for finishing the standings leader) ·
+  `plateWear` 1 [0.5–2] · `passiveGrace` 15 s [8–30] (passivity and camping clock).
 
 ## Outputs (`BattleResult`)
 - `firstBlood?: TeamId | null` — team credited with the battle's first knockout that had a credited attacker
   (self-inflicted pit falls / uncredited count-outs are skipped; the next credited knockout counts). Always set
   by the engine (null if no credited knockout).
-- `points[team].first?: number` — first-knockout bonus = `C.FIRST_BLOOD` (2) × `rules.multiplier` for that team,
+- `points[team].first?: number` — first-knockout bonus = `C.FIRST_BLOOD` (2, or council `firstBlood`) × `rules.multiplier` for that team,
   0 for others. Included in `points[team].total` (total = placement + kills + damage + bounty + first).
 - `distance?: Record<TeamId, number>` — metres driven under the bot's own power while alive (counted only while
   its drive is pushing and it is not lifted, airborne, flipped or stunned; being shoved while driving still
@@ -25,7 +30,7 @@
 
 ## Replay header
 - `Replay.bots[i].mods?: BotMods` — the mods that bot carried, after clamping; absent when none.
-- `Replay.council?` — see below (only when council rules were given).
+- `Replay.council?: CouncilRules` — the overrides in force after clamping; absent when none given.
 
 ## Follow-ups for other streams
 - season: `briefing.ts:164`, `report.ts:41` list point components without `first`; scoring text in

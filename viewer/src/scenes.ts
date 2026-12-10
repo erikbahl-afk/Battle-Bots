@@ -715,11 +715,13 @@ function battleScene(s: Extract<Scene, { type: 'battle' }>, ctx: SceneCtx, idx: 
       root.innerHTML = '';
       const venue = venueByKey(rep.arena?.theme);
       const dip = ctx.show.scenes.find((x): x is Extract<Scene, { type: 'diplomacy' }> => x.type === 'diplomacy' && x.round === s.round && x.battle === s.battle);
+      const resScene = ctx.show.scenes.find((x) => x.type === 'battle_results' && x.round === s.round && x.battle === s.battle);
       const truces = (dip?.plans ?? []).flatMap((p) => (p.truces ?? []).map((b) => ({ a: p.team, b })));
       // "Play battle" plays this battle only (no onPlayRequest): show-wide autoplay stays as the viewer left it
       view = new BattleView(root, rep, {
         palette: venue ?? null, onEnd: () => ctx.ended(), deals: dealsFor(ctx.show, s.round, s.battle), dealRules: dealRulesOf(ctx.show),
         truces, bounty: bountyTargets(standingsBefore(ctx.show, idx)), why: rep.result ? battleWhy(rep.result) : undefined,
+        calls: (resScene as { calls?: { t: number; text: string }[] } | undefined)?.calls, rule: councilRuleAt(ctx.show, idx),
       });
       view.setSpeed(speed);
       if (playing) view.play();

@@ -4,6 +4,7 @@ import { BotFlag } from '../../src/shared/types';
 import type { ArenaDef, ChassisShape, DealRecord, HazardDef, ObstacleDef, Replay, ReplayBot, ReplayEvent, ReplayPart, Shape, TeamId } from '../../src/shared/types';
 import { DEFAULT_DEAL_RULES, DealTracker, type DealRules } from './livedeals';
 import { flagImage, flagSvg } from './flags';
+import { icon } from './icons';
 
 type C2D = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
@@ -333,6 +334,10 @@ export interface BattleOpts {
   bounty?: { team: TeamId; label: string }[];
   /** One plain sentence on what decided the battle (shown on the winner card). */
   why?: string;
+  /** Timed play-by-play from the booth (`battle_results.calls`), shown as captions. */
+  calls?: { t: number; text: string }[];
+  /** Active league-council rule, shown as a chip on the clock. */
+  rule?: string;
 }
 /** One side of a truce: `a`'s plan refuses to attack `b` from the start until t1. */
 interface TruceEdge { a: TeamId; b: TeamId; t1: number }
@@ -413,6 +418,7 @@ export class BattleView {
   private finalDealt: Record<string, number> = {};
   private finalKills: Record<string, number> = {};
   private truces: TruceEdge[] = [];
+  private calls: { t: number; text: string }[] = [];
   private koT: { team: string; t: number }[] = [];
   private clusters: { t0: number; t1: number; n: number; span: number }[] = [];
   private placePts: number[] = [];
@@ -439,6 +445,7 @@ export class BattleView {
     if (opts.deals?.some((d) => d.status === 'accepted') && replay.result) {
       this.deals = new DealTracker(opts.deals, replay.result, this.events, opts.dealRules ?? DEFAULT_DEAL_RULES, (t) => this.meta[this.ti[t]]?.color ?? '#fff');
     }
+    this.calls = (opts.calls ?? []).filter((c) => c && typeof c.t === 'number' && c.text).sort((a, b) => a.t - b.t);
     this.index();
     this.root = document.createElement('div');
     this.root.className = 'bt';
@@ -452,6 +459,8 @@ export class BattleView {
         <button class="bt-paused" type="button" hidden>❚❚ PAUSED · tap to resume</button>
         <div class="bt-winner" hidden></div>
         <div class="bt-callout" hidden><span class="co-kick"></span><span class="co-text"></span></div>
+        <div class="bt-call" hidden>${icon('mic', 'Commentary')}<span></span></div>
+        ${this.opts.rule ? `<div class="bt-rule" title="League council rule in force">${icon('ballot')}<span>${esc(this.opts.rule)}</span></div>` : ''}
         <button class="bt-bigplay" type="button" aria-label="Play battle"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span>PLAY BATTLE</span></button>
       </div>
       <div class="bt-scrub"><span class="bt-time">0:00</span><input type="range" min="0" max="${this.duration.toFixed(2)}" step="0.05" value="0" aria-label="Battle timeline"><span class="bt-dur">${fmt(this.duration)}</span></div>`;
@@ -459,7 +468,7 @@ export class BattleView {
     const q = (s: string) => this.root.querySelector(s) as HTMLElement;
     this.canvas = q('canvas') as HTMLCanvasElement;
     this.c = this.canvas.getContext('2d')!;
-    this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), countIn: q('.bt-countin'), time: q('.bt-time'), scrub: q('.bt-scrub input'), legend: q('.bt-legend'), paused: q('.bt-paused'), winner: q('.bt-winner') };
+    this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), countIn: q('.bt-countin'), time: q('.bt-time'), scrub: q('.bt-scrub input'), legend: q('.bt-legend'), paused: q('.bt-paused'), winner: q('.bt-winner'), call: q('.bt-call'), callTxt: q('.bt-call span') };
     this.el.winner.innerHTML = this.winnerHtml();
     this.root.querySelectorAll<HTMLElement>('.tp').forEach((p) => {
       const g = (s: string) => p.querySelector(s) as HTMLElement;
@@ -1248,6 +1257,13 @@ export class BattleView {
     const showWin = ended && !!this.el.winner.innerHTML;
     if (this.el.winner.hidden === showWin) { this.el.winner.hidden = !showWin; if (!showWin) this.el.winner.classList.remove('dim'); }
     this.el.callout.hidden ||= showWin;
+    // play-by-play caption: the latest call within 4.5 s; sits above the lower-third when both are up
+    let call: { t: number; text: string } | null = null;
+    for (const c of this.calls) { if (c.t > t) break; if (t - c.t < 4.5) call = c; }
+    const callOn = !!call && !showWin;
+    if (this.el.call.hidden === callOn) this.el.call.hidden = !callOn;
+    if (call && this.el.callTxt.textContent !== call.text) this.el.callTxt.textContent = call.text;
+    this.el.call.classList.toggle('lift', callOn && !this.el.callout.hidden);
     // clock and kill-feed boxes, in canvas pixels, for keeping damage numbers clear of them
     const box = (e: HTMLElement) => ({ x0: e.offsetLeft - 4, x1: e.offsetLeft + e.offsetWidth + 4, y0: e.offsetTop - 4, y1: e.offsetTop + e.offsetHeight + 4 });
     const ck = this.el.clock.parentElement as HTMLElement;
