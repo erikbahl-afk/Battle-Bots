@@ -170,3 +170,23 @@ Done:
 Verified: viewer tsc. check-show OK on reh2, vw3, reh1, _fixture and _fixture/round5. Every scene visited with battles seeked, with no console errors at 1280×720 and 390×844, on reh2, vw3 and round5. Screenshots looked at, both sizes: results, pit, draft, diplomacy and battle (reh2), plus round5 draft perks, council, trade/loan, league tag, calls captions and battle intro.
 Assumed: the shapes of `perk` and `calls` (not in shared types yet), and that `result.council` (cast) carries CouncilRules.
 Left: phone portrait still shows the band in the first 1.5 s. Two reh2 pits are 9 px over. Round intro, round results and finale were not cut down further with icons. The declutter has been seen only in passing.
+
+## Round 6 (s1 is the main test season)
+- **Several seasons on one page.** `node viewer/build.mjs --season seasons/s1 --season seasons/s2` writes `dist/seasons/<id>/` (show.json + replays/) for each season, plus `dist/seasons/index.json` (`{default, seasons:[{id,title,path}]}`). The last `--season` given is the latest and the default. With one `--season`, the build uses the same layout with a single entry. `--replay` still writes `dist/season/`, and the app falls back to it when there is no index.
+  - Hashes are `#<id>/scene-N`. A bare `#scene-N` (old links) opens the default season. Changing the season in the hash reloads the page.
+  - The switcher sits in the menu drawer and on the season intro (`seasonPicker`, shown only with 2+ seasons).
+- **Diplomacy diet.**
+  - Order: accepted deals, then declined money deals (quote cut to 1 line), then declined part offers as one `<details>` line ("X offered Y: …  DECLINED  reason"), then words-only messages in two lines (tap to expand).
+  - Cards: the chips float into the quote, the truce truth sits on the deal row, the private reaction is one line, and tapping a card expands it.
+  - Each message now gets its own deal record (two offers between the same pair used to share one).
+  - s1 heights at 1280×720: 742–981 px, against 1001–1472 before.
+- **Round intro:** the market shows 4 prices and the news shows 4 items, with the rest folded. The season chart moved under the standings. Height is about 830–875 px, against about 1330 before.
+- **Workshop:** sold parts and upgrades are one line each; the statement is clamped to 2 lines when a lesson is shown; lots with no bids are folded; the council vote sits in two columns. Height is about 1110–1220 px, against about 1580 before. It is still the longest text scene.
+- **New optional data**, read by name:
+  - **Wager** (`kind:'wager'`, `on`, `amount`): shown in diplomacy ("X and Y: 80 cr on who outlasts whom"), as a live BET chip on both panels (LIVE / AHEAD / BEHIND / WON / LOST / PUSH) with a callout, and on results as "<team> WON" or "PUSH" with the transfer.
+  - **`season_intro.previous`:** a "Last season" card with the table and the defending champion.
+  - **`points.opening`:** a bell icon in the breakdown and a clause in the why sentence (`first` was added to the why sentence too).
+  - **`round_results.councilEffect`:** one line under the heading.
+  - **Pact wording:** live chips say "aimed n of 30 allowed at X" when a record note mentions "aimed". On results, a broken pact shows its note.
+- **check-show** also checks: wager (`on`, stake, a paid wager has a loser→winner transfer, a refunded one moves no money), `previous`, that `points.opening` is a number (it is added to the sum check), and `councilEffect`.
+- **Fixture:** `node viewer/fixtures/make-round6.mjs [seasons/s1]` writes `seasons/_fixture/round6`. It is hand-built.
