@@ -341,6 +341,7 @@ import { checkDraft } from '../src/season/draft';
 import { checkOffer } from '../src/season/decisions';
 import { available, dealBudget, dealCredit } from '../src/season/state';
 import { applyCommentary, battleDigest, checkCommentary } from '../src/season/report';
+import { atRiskSeconds } from '../src/season/showbits';
 
 test('sponsor draft: one pick per phase, distinct packages, free signature part, sweetener, family discount without a resale pump', () => {
   const st = newState('sp', 12, short(), 'scripted');
@@ -512,6 +513,68 @@ test('commentator hook: digest of a finished battle; commentary is validated and
   assert.deepEqual(sc.commentary, before, 'invalid file keeps the templated lines');
   assert.ok(applyCommentary(st, 'R1B1', ['  A  short   line.', 'Another one.']).ok);
   assert.deepEqual(sc.commentary, ['A short line.', 'Another one.']);
+});
+
+test('deal credit in the final round: the payout settles the debt first and funds never end negative (even with a league loan)', () => {
+  const st = newState('fin', 4, makeConfig({ rounds: 1, battlesPerRound: 1 }), 'scripted');
+  st.replays = false;
+  throughDraft(st);
+  for (let guard = 0; st.cursor.phase !== 'battle' && guard < 10; guard++) {
+    const x: Partial<Record<TeamId, unknown>> = {};
+    for (const t of waitingTeams(st)) x[t] = scriptedDecide(st, t);
+    resolveAgent(st, x);
+    if ((st.cursor.phase as string) !== 'battle') runSystem(st);
+  }
+  assert.equal(st.cursor.phase, 'battle');
+  // Simulate the worst case: KOR lost a deal funded entirely on credit and also owes a big league loan.
+  const per = st.config.deals.creditPerBattle!;
+  st.teams.KOR.funds = 0;
+  st.teams.KOR.reserved = 0;
+  assert.equal(dealBudget(st, 'KOR'), Math.min(per, st.config.economy.stipend));
+  runSystem(st); // battle, round results (final round), stops at the finale
+  assert.equal(st.cursor.phase, 'finale');
+  // Re-run the payout maths on a fresh copy with the debt in place.
+  const st2 = newState('fin', 4, makeConfig({ rounds: 1, battlesPerRound: 1 }), 'scripted');
+  st2.replays = false;
+  throughDraft(st2);
+  for (let guard = 0; st2.cursor.phase !== 'battle' && guard < 10; guard++) {
+    const x: Partial<Record<TeamId, unknown>> = {};
+    for (const t of waitingTeams(st2)) x[t] = scriptedDecide(st2, t);
+    resolveAgent(st2, x);
+    if ((st2.cursor.phase as string) !== 'battle') runSystem(st2);
+  }
+  st2.teams.KOR.funds = -Math.min(per, st2.config.economy.stipend);
+  st2.teams.KOR.loan = 5000;
+  runSystem(st2);
+  const rr = st2.scenes.find((s) => s.type === 'round_results')!;
+  if (rr.type !== 'round_results') throw new Error();
+  assert.equal(rr.payouts.KOR.dealCredit, Math.min(per, st2.config.economy.stipend));
+  assert.ok(st2.teams.KOR.funds >= 0, `KOR funds ${st2.teams.KOR.funds}`);
+  for (const t of TEAM_IDS) assert.ok(rr.payouts[t].total >= 0);
+});
+
+test('championship purse: banked credits become season points at the end, capped', () => {
+  const st = runShort(5);
+  const fin = st.scenes.find((s) => s.type === 'season_finale')!;
+  if (fin.type !== 'season_finale') throw new Error();
+  assert.ok(fin.purse && fin.purse.length === TEAM_IDS.length);
+  const e = st.config.economy;
+  for (const p of fin.purse!) {
+    assert.ok(p.points >= 0 && p.points <= e.purseMaxPoints!);
+    assert.ok(Math.abs(p.points - Math.min(e.purseMaxPoints!, Math.floor((p.credits / e.purseCrPerPoint!) * 100) / 100)) < 1e-9);
+    const row = fin.standings.find((r) => r.team === p.team)!;
+    const battles = st.teams[p.team].history[st.teams[p.team].history.length - 1];
+    assert.ok(Math.abs(row.score - (battles + p.points)) < 0.02, `${p.team}: ${row.score} vs ${battles} + ${p.points}`);
+  }
+  assert.ok(briefingFor(st, 'USA').length > 0);
+});
+
+test('Word Is Bond counts only deals that were at risk (both in the fight with 3+ bots left)', () => {
+  const r = fakeResult();
+  // Elimination order BRA 10, FRA 20, USA 30, GER 40 → fewer than 3 bots after GER at 40 s.
+  assert.equal(atRiskSeconds(r, 'KOR', 'JPN', 3), 40);
+  assert.equal(atRiskSeconds(r, 'KOR', 'BRA', 3), 10);
+  assert.equal(atRiskSeconds(r, 'FRA', 'BRA', 3), 10);
 });
 
 // ───────────── red team (exploits found before the LLM season; each test guards one fix) ─────────────

@@ -146,7 +146,18 @@ More changes (measured):
   of battles by outlasting. Acceptable on points.
 - Stalling with repair modules/pads/shields: closed by "nothing heals in sudden death" (priority 1).
 
+## Priority 5 spot check (hazards; from the current-table raw files)
+Share of credited damage that is not a weapon: budget collision 15% / wall slam 12% / wall pin 4% / burning 2% /
+spike wall 1.6% / flame vent 0.5% / crusher 0.4% / shock plate, floor saws 0.1%. Mid: collision 10 / wall slam 9 /
+hard landing 5 / mine 1.5. High: collision 9 / wall slam 8 / fire 6 / wall pin 4 / hard landing 3.5.
+Pits end 8–9% of bots in every pool. Arena hazards other than pits are scenery (< 2% each) — untouched (arena
+numbers only, and the arena test pins geometry). Drives/modules/deployers not spot-checked this window.
+
 ## Open problems
+- saw now `exposed: 0.4`: the dead wasp `saw` archetype dropped 2.8 → 2.5. The part is still strong on a brawler.
+- Rehearsal scrum median 41 s (target 45–70). Next lever if wanted: tier-1 hull HP (measured +4 s for brawler
+  340 → 420) — but that rewards the chassis everyone already picks and the turtle.
+- Arena hazards (spike wall, flame vent, crusher press, floor saws, shock plate) deal < 2% each.
 - bar still leads the high pool; its counter (reactive tiles) is mild.
 - rammer (light wasp ram) and saw (wasp) stay dead: light bodies deal little collision damage and die fast. The
   same saw on a sturdy chassis is the strongest budget bot (turtle), so the saw part is fine; the archetype is bad.
