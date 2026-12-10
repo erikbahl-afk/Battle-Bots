@@ -10,7 +10,7 @@ export const meta = {
 
 // args: { id, models: {TEAM: model}, defaultModel, clerkModel, commentatorModel, effort, maxPhases, commentary: true|false }
 // The season lives on disk (seasons/<id>), so a new run with the same id simply continues it.
-const ROOT = '/home/user/battle-bots'
+const ROOT = args.root || '/home/user/battle-bots'
 const id = args.id
 const models = args.models || {}
 const maxPhases = args.maxPhases || 400
