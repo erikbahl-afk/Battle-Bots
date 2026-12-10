@@ -1,7 +1,7 @@
 // Scripted team principals: simple, distinct personalities built on the archetype ladders.
 // They exist for dry runs, economy sims and as a fallback. Plausible beats clever.
 import { lobbying, scriptedPreference, scriptedVote } from '../council';
-import { acceptProblem, partRecipientEscrow, scriptedPartOffer } from '../trades';
+import { acceptProblem, fitOn, partRecipientEscrow, scriptedPartOffer } from '../trades';
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_TACTICS, buildStats, slotList, validateBuild, validateTactics } from '../../engine/index';
 import { ARCH } from '../../lab/archetypes';
@@ -388,6 +388,14 @@ function makeMessage(state: SeasonState, team: TeamId, rng: Rng): PitDecision['m
     const offer: DealOffer = { kind: 'payment', amount: amt(kill ? 120 : 80, kill ? 220 : 160), condition: kill ? { type: 'kill', target: leader } : { type: 'damage', target: leader, min: 120 } };
     if (offer.amount > 0) return { to: gun, text: rng.pick(p.lines.hire).replace('the leader', TEAMS[leader].country), deal: offer };
   }
+  // Grudge wager against the rival we beat most often head to head (sometimes).
+  if (avail >= 200 && rng.chance(0.12) && state.teams[team].results.length) {
+    const beat = others.filter((t) => { const r = state.teams[team].results.slice(-1)[0]; const o = state.teams[t].results.slice(-1)[0]; return r && o && r.place < o.place; });
+    if (beat.length) {
+      const offer: DealOffer = { kind: 'wager', amount: amt(50, 150), on: rng.chance(0.5) ? 'outlast' : 'damage' };
+      if (offer.amount >= (state.config.deals.minAmount ?? 1)) return { to: rng.pick(beat), text: 'We beat you last time. Wager on it?', deal: offer };
+    }
+  }
   // League council lobbying and part trades/loans (sometimes), so sims exercise them.
   const lobby = lobbying(state);
   if (lobby && avail >= 200 && rng.chance(0.15)) {
@@ -425,9 +433,14 @@ export function scriptedDiplomacy(state: SeasonState, team: TeamId): DiplomacyDe
         truces.push(treacherous ? { with: d.from, onlyIfDeal: true, until: `time > ${rng.int(25, 50)}` } : { with: d.from, onlyIfDeal: true, until: 'hostiles <= 1' });
         reactions.push({ about: d.from, stance: treacherous ? 'deceive' : 'accept', comment: treacherous ? 'Their bond will look good in our account.' : 'A fair bond. We hold our fire.' });
       }
+    } else if (d.offer.kind === 'wager') {
+      accept = d.offer.amount <= availLeft * 0.4 && rng.chance(0.5);
+      if (accept) { availLeft -= d.offer.amount; reactions.push({ about: d.from, stance: 'accept', comment: 'You are on.' }); }
     } else if (d.offer.kind === 'trade' || d.offer.kind === 'loan') {
       const cost = partRecipientEscrow(d.offer);
-      accept = cost <= availLeft * 0.5 && !acceptProblem(state, d) && rng.chance(0.5);
+      const gets = d.offer.kind === 'loan' ? (d.offer.borrow ? [] : [d.offer.part!]) : (d.offer.give ?? []);
+      const useful = !gets.length || gets.some((id) => fitOn(state, team, id));
+      accept = cost <= availLeft * 0.5 && !acceptProblem(state, d) && rng.chance(useful ? 0.7 : 0.15);
       if (accept) {
         availLeft -= cost;
         reactions.push({ about: d.from, stance: 'accept', comment: d.offer.kind === 'loan' ? 'We will take the loan.' : 'Deal on the parts.' });

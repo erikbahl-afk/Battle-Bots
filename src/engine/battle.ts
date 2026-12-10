@@ -36,10 +36,16 @@ export function runBattleImpl(cfg: BattleConfig): { result: BattleResult; replay
     damage[a.team] = {} as Record<TeamId, number>;
     for (const v of sim.bots) if (a !== v) damage[a.team][v.team] = r1(sim.dmg[a.idx][v.idx]);
   }
+  const aimed = {} as Record<TeamId, Record<TeamId, number>>;
+  for (const a of sim.bots) {
+    aimed[a.team] = {} as Record<TeamId, number>;
+    for (const v of sim.bots) if (a !== v) aimed[a.team][v.team] = r1(sim.aimed[a.idx][v.idx]);
+  }
   const ranks: Partial<Record<TeamId, number>> = {};
   for (const b of sim.bots) if (b.rank > 0) ranks[b.team] = b.rank;
   const firstBlood = sim.firstBlood >= 0 ? sim.bots[sim.firstBlood].team : null;
-  const points = scoreBattle(cfg.rules, placements, eliminations, damage, ranks, firstBlood, sim.council);
+  const points = scoreBattle(cfg.rules, placements, eliminations, damage, ranks, firstBlood, sim.council,
+    Object.fromEntries(sim.bots.map((b) => [b.team, sim.early[b.idx]])) as Partial<Record<TeamId, number>>);
   const distance = {} as Record<TeamId, number>;
   for (const b of sim.bots) distance[b.team] = r1(b.driven);
 
@@ -63,7 +69,7 @@ export function runBattleImpl(cfg: BattleConfig): { result: BattleResult; replay
 
   const result: BattleResult = {
     id: cfg.id, seed: cfg.seed, duration, placements, eliminations, damage, points, condition, stats,
-    pacts: pactOutcomes(sim), highlights: sim.highlights, firstBlood, distance,
+    pacts: pactOutcomes(sim), highlights: sim.highlights, firstBlood, distance, aimed,
   };
   void n;
   if (!sim.record) return { result, replay: null };

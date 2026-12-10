@@ -224,7 +224,11 @@ with more in reach the same total is shared equally among them. Sponsor perks ch
 multipliers (speed and acceleration, plate HP, hull HP, battery, self-righting time, hazard damage taken, reload
 time, pushing power), each between ×0.5 and ×1.5. The league council may change, for a single battle, the hazard
 damage scale, the sudden-death start, the first-blood bonus, the leader bounty, plate wear and the passivity clock
-length; the battle's replay records any such change. Each bot's distance driven under its own power is recorded.
+length; the battle's replay records any such change. Each bot's distance driven under its own power is recorded. Council motions may also split knockout points
+(half to the finisher, half to the bot that did most damage to the victim) or add an opening-bell pool (3 points ×
+the council's scale, split by damage dealt in the first 20 s). Pit falls and count-outs pay knockout points to the
+last bot that hit or shoved the victim within the credit window. A Doorstop's wedge nose lifts only tall bots
+(Bastion, Juggernaut); hinged wedge weapons still lift most bots.
 
 ## gridshock (reh rehearsal "The Grid": brawler, tesla top, two prods, rubber front, srimech + hardener)
 150 battles each. Rehearsal-like field (`tmp/lab/grid_field.txt`: cheap flipper, sawflail, sawhammer, nailer,
@@ -275,3 +279,22 @@ ironframe. Needs a better estimator (perk on every slot in turn, ≥600 battles)
 Turtle with first-blood scoring (current engine, budget pool, 150, one shard): 49% wins / 10.6 pts (hammer 11.2,
 prodder 9.2), median 72 s. Still above 35%; plate-stacking penalty (≤0.15/face) not applied — engine frozen for
 Season 1. Mirror/lidar/EMP counters not worked on (note: beams already count as projectiles for the mirror).
+
+
+# Season 2 engine pass
+- `BattleResult.aimed[a][v]`: damage a dealt to v while v was a's selected target, 3+ bots alive (CONTRACT.md).
+- Item 4: Season 1 replays (seasons/s1): 50 ko, 5 count-outs and 4 pit falls with a credited attacker, 1 count-out
+  with none. All 9 credited pit/count-out finishes paid kill points (scoring pays any elimination with `by`); the
+  analysis' "only ko earns points" is wrong — only the uncredited count-out paid nobody. No fix needed.
+- Waiters (hold in cover until 18 s, then charge the weakest) vs the same builds opening (fixed field sawflail,
+  sawwait, drum, drumwait, laser, disc; 150): drum 12.9 pts / 24% wins vs drumwait 9.8 / 40%; sawflail 4.4 / 3% vs
+  sawwait 5.2 / 7%. Waiters together 15.0 pts vs openers 17.3 (−13%): they win more often but score less. Below the
+  +15% trigger, so the opening-bell pool exists only as a council motion (`openingPool`, default 0). Passivity
+  applies to a bot holding in cover (no damage for 15 s → clock runs; camping clock too).
+- Chassis (same loadout: saw front, flail top, foam front, steel... `sawflail@chassis=X@front=ar_foam`, field of 6,
+  150 battles, avg pts): before doorstop 10.5 / bastion 8.1 / brawler 7.7 / saucer 7.1 / lancer 7.1 / wasp 4.6
+  (doorstop +40% over the mean). Wedge-nose lift 0.55 → 0.45 alone: doorstop 9.3 / lancer 8.9 / brawler 8.3 /
+  bastion 7.8 / saucer 6.4 / wasp 4.2. APPLIED (+ doorstop hull 300 → 260, wasp hull 230 → 270): brawler 8.8 /
+  bastion 8.5 / lancer 8.4 / doorstop 7.9 / saucer 6.6 / wasp 4.7 (mean 7.5: brawler +18%, doorstop +6%, wasp
+  −37%; saucer is handicapped by a loadout that ignores its big top mount). Not measured at equal spend in
+  budget/mid pools.

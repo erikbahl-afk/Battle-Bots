@@ -7,7 +7,7 @@ import { TEAM_IDS } from '../shared/types';
 import type { TeamId } from '../shared/types';
 import type { SeasonConfig } from './config';
 import { scriptedDecide } from './managers/scripted';
-import { runSeason } from './phases';
+import { runSeason, slotIds } from './phases';
 import { newState, standings } from './state';
 import type { SeasonState } from './state';
 import { topBuildCost } from './text';
@@ -41,6 +41,10 @@ export interface SimRecord {
   hoarder?: string;
   /** Championship purse points per team. */
   purse?: Record<string, number>;
+  /** Idle cash after each workshop from round 3 ÷ that round's income. */
+  idle?: number[];
+  /** Last-placed team's final bot list value ÷ the field's average round-1 bot. */
+  lastBot?: number;
 }
 
 export function simulate(seed: number, cfg: SeasonConfig, topKit: number, hoarder?: TeamId): SimRecord {
@@ -69,7 +73,39 @@ export function simulate(seed: number, cfg: SeasonConfig, topKit: number, hoarde
   const rec = record(state, seed, ranks, funds, topKit, Date.now() - t0);
   if (hoarder) rec.hoarder = hoarder;
   rec.purse = Object.fromEntries((state.purse ?? []).map((p) => [p.team, p.points]));
+  rec.idle = idleShares(state);
+  rec.lastBot = lastBotValue(state);
   return rec;
+}
+
+/** Per round from 3: total cash left after the workshop ÷ that round's total income (all teams). */
+function idleShares(state: SeasonState): number[] {
+  const out: number[] = [];
+  const ws = state.scenes.filter((s) => s.type === 'workshop') as Extract<SeasonState['scenes'][number], { type: 'workshop' }>[];
+  const rr = state.scenes.filter((s) => s.type === 'round_results') as Extract<SeasonState['scenes'][number], { type: 'round_results' }>[];
+  for (const w of ws) {
+    if (w.round < 3) continue;
+    const r = rr.find((x) => x.round === w.round);
+    if (!r) continue;
+    const idle = w.cards.reduce((a, c) => a + Math.max(0, c.fundsAfter), 0);
+    const inc = TEAM_IDS.reduce((a, t) => a + Math.max(0, r.payouts[t].total - (r.payouts[t].deals ?? 0)), 0);
+    out.push(inc > 0 ? idle / inc : 0);
+  }
+  return out;
+}
+
+/** Market value of the last-placed team's final bot ÷ the cheapest legal bot (≈1 = starter level). */
+function lastBotValue(state: SeasonState): number {
+  const st = standings(state);
+  const last = state.teams[st[st.length - 1].team];
+  const b = last.lastBuild;
+  if (!b) return 0;
+  const val = slotIds(b).reduce((a, id) => a + (CATALOG[id]?.cost ?? 0), 0);
+  // baseline: the average round-1 bot of the field
+  const pit = state.scenes.find((x) => x.type === 'pit') as Extract<SeasonState['scenes'][number], { type: 'pit' }> | undefined;
+  const r1 = (pit?.cards ?? []).map((c) => (c.build ? slotIds(c.build).reduce((a, id) => a + (CATALOG[id]?.cost ?? 0), 0) : 0)).filter((x) => x > 0);
+  const base = r1.length ? r1.reduce((a, x) => a + x, 0) / r1.length : 0;
+  return base > 0 ? val / base : 0;
 }
 
 function record(state: SeasonState, seed: number, ranks: Record<string, number>[], funds: Record<string, number>[], topKit: number, ms: number): SimRecord {
@@ -184,6 +220,11 @@ export function aggregate(recs: SimRecord[]): string {
     out.push(`- funds Gini after each round: ${giniByRound.map(f2).join(' / ')}; richest team's final funds median ${f2(median(richest))}`);
     out.push(`- scarcity: median team's lifetime parts spending = ${f2(mean(medSpendShare) * 100)}% of the top kit (target 55–65%)`);
     out.push(`- tier-3: max teams owning one tier-3 part: mean ${f2(mean(t3max))} (target ≤2); parts owned by >2 teams per season: mean ${f2(mean(t3over2))}`);
+    if (rs.some((r) => r.idle?.length)) {
+      const nr = Math.max(...rs.map((r) => r.idle?.length ?? 0));
+      out.push(`- idle cash after workshop ÷ round income, rounds 3+: ${Array.from({ length: nr }, (_, i) => `${(mean(rs.map((r) => r.idle?.[i] ?? 0)) * 100).toFixed(0)}%`).join(' / ')} (target <15%)`);
+      out.push(`- last place's final bot value ÷ average round-1 bot: median ${f2(median(rs.map((r) => r.lastBot ?? 0)))}, min ${f2(Math.min(...rs.map((r) => r.lastBot ?? 0)))}`);
+    }
     out.push(`- lifetime income, final leader ÷ last: median ${f2(median(incomeRatio))}, mean ${f2(mean(incomeRatio))} (target ≤1.8 in merit)`);
     out.push(`- deals per season: offered ${f2(mean(rs.map((r) => r.deals.offered)))}, accepted ${f2(mean(rs.map((r) => r.deals.accepted)))}, paid ${f2(mean(rs.map((r) => r.deals.paid)))}, pacts honoured ${f2(mean(rs.map((r) => r.deals.honored)))}, broken ${f2(mean(rs.map((r) => r.deals.broken)))}, volume ${f2(mean(rs.map((r) => r.deals.volume)))} cr; league match ${f2(mean(rs.map((r) => r.deals.match ?? 0)))} cr per season (${f2(mean(rs.map((r) => r.deals.match ?? 0)) / 6)} per team), most one team got in one battle ${Math.max(0, ...rs.map((r) => r.deals.matchMaxTeamBattle ?? 0))} cr`);
     const withPay = rs.filter((r) => r.pay);

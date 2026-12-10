@@ -1,5 +1,6 @@
 // External (LLM) manager loop over briefing/decision files.
 //   init → step (writes briefings, waits) → agents write decisions/<phase>-<TEAM>.json → step (validates, advances) …
+import { summarizeSeason } from './carry';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { TEAM_IDS } from '../shared/types';
@@ -112,6 +113,11 @@ export function stepSeason(state: SeasonState, force: boolean): StepOutput {
 export function cmdInit(id: string, seed: number, cfg: SeasonConfig, managers = process.argv.includes('--external') ? `external:${argOf('--external')}` : 'external'): void {
   if (existsSync(join(seasonDir(id), 'state.json')) && !process.argv.includes('--overwrite')) throw new Error(`season "${id}" already exists (use --overwrite to replace it)`);
   const state = newState(id, seed, cfg, managers);
+  const carry = argOf('--carry');
+  if (process.argv.includes('--carry')) {
+    if (!carry || !existsSync(join(seasonDir(carry), 'state.json'))) throw new Error(`--carry: no season "${carry}"`);
+    state.previous = summarizeSeason(loadState(carry));
+  }
   writeText(id, 'rulebook.md', rulebook(state));
   const out = stepSeason(state, false);
   saveState(state);

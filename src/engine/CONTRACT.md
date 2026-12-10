@@ -14,17 +14,23 @@
   state; clamped; non-numbers dropped). Defaults and safe ranges (`COUNCIL_RANGES` in `src/engine/sim.ts`):
   `hazardScale` 1 [0–2] · `suddenDeathStart` arena's (~70–80 s) [40–100], ring keeps its closing duration ·
   `firstBlood` 2 [0–5] · `leaderBounty` 1 [0–3] (× bounty for finishing the standings leader) ·
-  `plateWear` 1 [0.5–2] · `passiveGrace` 15 s [8–30] (passivity and camping clock).
+  `plateWear` 1 [0.5–2] · `passiveGrace` 15 s [8–30] (passivity and camping clock) · `assistSplit` 0 [0–1]
+  (≥0.5: knockout points half to the finisher, half to the top damage dealer on the victim) · `openingPool` 0
+  [0–3] (opening bell: `C.OPENING_POOL` 3 × this, split by damage dealt in the first 20 s → `points[t].opening`).
 
 ## Outputs (`BattleResult`)
 - `firstBlood?: TeamId | null` — team credited with the battle's first knockout that had a credited attacker
   (self-inflicted pit falls / uncredited count-outs are skipped; the next credited knockout counts). Always set
   by the engine (null if no credited knockout).
 - `points[team].first?: number` — first-knockout bonus = `C.FIRST_BLOOD` (2, or council `firstBlood`) × `rules.multiplier` for that team,
-  0 for others. Included in `points[team].total` (total = placement + kills + damage + bounty + first).
+  0 for others. Included in `points[team].total` (total = placement + kills + damage + bounty + first + opening; `opening` is 0 unless the council turns it on).
 - `distance?: Record<TeamId, number>` — metres driven under the bot's own power while alive (counted only while
   its drive is pushing and it is not lifted, airborne, flipped or stunned; being shoved while driving still
   counts). `stats[team].distance` (all movement, shoves included) is unchanged.
+- `aimed?: Record<TeamId, Record<TeamId, number>>` — `aimed[a][v]` = damage a dealt to v while v was a's selected
+  target (its active rule's target), counted only while 3+ bots are alive (`C.AIMED_MIN_BOTS`; the hit that
+  leaves 2 alive still counts, matching `crowdEndTime(result, 3)`). Area effects, collisions and hazards count
+  only when v was a's target at that moment. Always ≤ `damage[a][v]`. Use it for pact/spare settlement.
 - Highlight text: "`<TEAM>` draws first blood". Also: "`<TEAM>` shrugs off a stun…", "`<TEAM>` is warned for
   camping…", "`<TEAM>`'s tesla arc splits across n bots…".
 

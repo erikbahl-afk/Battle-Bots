@@ -111,6 +111,10 @@ export const C = {
   TESLA_FULL_TARGETS: 2, // a coil arcing to more bots than this shares the same total damage equally
   MOD_MIN: 0.5, // entrant stat multipliers (sponsor perks) are clamped to [MOD_MIN, MOD_MAX]
   MOD_MAX: 1.5,
+  AIMED_MIN_BOTS: 3, // BattleResult.aimed counts hits while at least this many bots are alive
+  OPENING_T: 20, // opening-bell window (s)
+  OPENING_POOL: 3, // opening-bell pool points at council openingPool = 1 (off unless the council turns it on)
+  WEDGE_CHASSIS_TIER: 0.45, // a wedge-shaped chassis' front lifts bots with clearance above 1 − this
   FIRST_BLOOD: 2, // points for the team credited with the battle's first knockout (× round multiplier)
   STUN_IMMUNE: 2, // after a stun ends the bot cannot be stunned again for this many seconds
   PASSIVE_GRACE: 15,

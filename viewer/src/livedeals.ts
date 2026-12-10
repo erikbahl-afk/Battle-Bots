@@ -43,6 +43,8 @@ export class DealTracker {
   readonly callouts: DealCallout[] = [];
   /** Pairs under a deal pact (engine truce callouts for them are redundant). */
   readonly pactPairs = new Set<string>();
+  /** Pact damage counts attacks aimed at the partner (when the season's records say so). */
+  aimed = false;
 
   constructor(recs: DealRecord[], result: BattleResult, events: ReplayEvent[], private rules: DealRules, private color: (t: string) => string) {
     const hits = hitsFromEvents(events);
@@ -50,12 +52,30 @@ export class DealTracker {
     const dur = result.duration;
     const endT = (x: number) => (Number.isFinite(x) ? Math.min(x + 1.8, dur - 4) : dur - 4);
     const tol = rules.tolerance;
+    this.aimed = recs.some((r) => /aimed/i.test(r.note ?? ''));
     for (const rec of recs) {
       if (rec.status !== 'accepted') continue;
       // trades, loans and vote-buying settle outside the battle: nothing to track live
       if (rec.offer.kind === 'trade' || rec.offer.kind === 'loan' || rec.offer.condition?.type === 'vote') continue;
       const { from, to, offer } = rec;
       const amt = offer.amount;
+      if ((offer.kind as string) === 'wager') {
+        // Wager (read by name): a stake on who outlasts whom, or who deals more damage; settles at the end or when one goes out.
+        const on = (offer as unknown as { on?: string }).on === 'damage' ? 'damage' : 'outlast';
+        const outAt = (x: TeamId) => { const e = result.eliminations.find((q) => q.team === x && q.cause !== 'survived'); return e ? e.t : Infinity; };
+        const others = (x: TeamId) => result.placements.filter((y) => y !== x);
+        const sumSeries = (x: TeamId) => {
+          const parts = others(x).map((y) => pairSeries(result, hits, x, y, Infinity));
+          const ts = [...new Set(parts.flatMap((s) => s.map((p) => p.t)))].sort((a, b) => a - b);
+          return ts.map((t) => ({ t, cum: parts.reduce((acc, s) => acc + at(s, t), 0) }));
+        };
+        const tRes = on === 'outlast' ? Math.min(outAt(from), outAt(to)) : Infinity;
+        const tr: Tracked = { rec, series: on === 'damage' ? sumSeries(from) : [], series2: on === 'damage' ? sumSeries(to) : [], tEnd: Infinity, tRes: Number.isFinite(tRes) ? tRes : endT(Infinity), res: 'done' };
+        this.deals.push(tr);
+        const win = rec.transfer?.to, lose = rec.transfer?.from;
+        if (win && lose) this.callouts.push({ t: tr.tRes + 0.1, dur: 4, kick: 'WAGER WON', text: `${win} ${on === 'outlast' ? 'outlasts' : 'out-damages'} ${lose}: ${rec.transfer!.amount} cr`, col: '#f5b301' });
+        continue;
+      }
       if (offer.kind === 'pact') {
         this.pactPairs.add([from, to].sort().join('|'));
         const ab = pairSeries(result, hits, from, to, tEnd), ba = pairSeries(result, hits, to, from, tEnd);
@@ -112,6 +132,23 @@ export class DealTracker {
       const state: State = t >= d.tRes ? d.res : 'live';
       const amt = `${offer.amount} cr`;
       let txt = '', words = '', short = '', frac = -1, risk = false;
+      const aimed = /aim/i.test(d.rec.note ?? '') || this.aimed;
+      if ((offer.kind as string) === 'wager') {
+        const other = team === from ? to : from;
+        const on = (offer as unknown as { on?: string }).on === 'damage' ? 'damage' : 'outlast';
+        txt = `${icon('wager', 'Wager')}${col(other)} · ${amt} · ${on === 'damage' ? icon('dmg', 'more damage') : icon('clock', 'outlast')}`;
+        if (state === 'live') {
+          if (on === 'damage') { const me = Math.round(at(team === from ? d.series : d.series2!, t)), them = Math.round(at(team === from ? d.series2! : d.series, t)); short = me > them ? 'AHEAD' : me < them ? 'BEHIND' : 'LEVEL'; words = `${me} vs ${them} dmg`; }
+          else short = 'LIVE';
+        } else {
+          const w = d.rec.transfer?.to;
+          short = !w ? 'PUSH' : w === team ? 'WON' : 'LOST';
+          words = !w ? 'tie: stakes back' : w === team ? `+${d.rec.transfer!.amount} cr` : `−${d.rec.transfer!.amount} cr`;
+        }
+        const cls = state === 'live' ? '' : short === 'WON' ? 'ok' : short === 'LOST' ? 'bad' : '';
+        out.push(`<div class="tp-deal wager ${cls}"><span class="dl-t">${txt}</span><em class="dl-n">BET ${short}</em>${words ? `<span class="dl-p">${words}</span>` : ''}</div>`);
+        continue;
+      }
       if (offer.kind === 'pact') {
         const other = team === from ? to : from;
         const mine = team === from ? d.series : d.series2!;
@@ -119,7 +156,7 @@ export class DealTracker {
         txt = `${icon('handshake', 'Pact: both bonds held by the league')}${col(other)} · ${amt} bond`;
         if (state === 'failed') { short = d.betrayer === team ? 'BROKE IT' : 'BETRAYED'; words = d.betrayer === team ? `broke the pact: bond forfeited` : `${col(other)} broke the pact`; }
         else if (state === 'done' || t > d.tEnd) { short = 'kept'; words = 'kept: bonds go back'; }
-        else { short = `${dealt}/${tol}`; words = `hit ${col(other)} ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
+        else { short = `${dealt}/${tol}`; words = aimed ? `aimed ${dealt} of ${tol} allowed at ${col(other)}` : `hit ${col(other)} ${dealt} of ${tol} allowed`; frac = dealt / tol; risk = true; }
       } else {
         const c = offer.condition ?? { type: 'spare' as const };
         if (c.type === 'spare') {

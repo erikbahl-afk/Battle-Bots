@@ -1,6 +1,7 @@
 // Deals: conditional payments and pacts attached to pre-battle messages, settled after the battle.
 // Pure functions over a BattleResult and the replay's hit events, so they can be tested on synthetic data.
 import { describePartOffer, partRecipientEscrow, partSenderEscrow } from './trades';
+import { describeWager } from './wager';
 import type { BattleResult, DealOffer, DealRecord, ReplayEvent, TeamId } from '../shared/types';
 
 export interface HitLite {
@@ -49,6 +50,21 @@ export function pairSeries(result: BattleResult, hits: HitLite[], a: TeamId, b: 
   return out;
 }
 
+/**
+ * Season 2: pacts and spares count only AIMED damage (`result.aimed[a][b]`: damage a dealt to b while b was a's chosen
+ * target, 3+ bots alive). Area damage and scrum collisions do not count. When the engine reports `aimed`, the pair's
+ * time series (used for "who struck first") is scaled down to the aimed total; without it, total damage is used.
+ */
+export function aimedSeries(result: BattleResult, hits: HitLite[], a: TeamId, b: TeamId, tEnd: number): { series: { t: number; cum: number }[]; total: number; aimed: boolean } {
+  const s = pairSeries(result, hits, a, b, tEnd);
+  const total = s.length ? s[s.length - 1].cum : 0;
+  const am = result.aimed?.[a]?.[b];
+  if (am === undefined || result.aimed === undefined) return { series: s, total, aimed: false };
+  if (total <= 0) return { series: am > 0 ? [{ t: Math.min(tEnd, result.duration), cum: am }] : [], total: am, aimed: true };
+  const k = Math.min(1, am / total);
+  return { series: s.map((p) => ({ t: p.t, cum: p.cum * k })), total: am, aimed: true };
+}
+
 /** First time the series passes `tol` (Infinity if never). */
 function crossTime(series: { t: number; cum: number }[], tol: number): number {
   for (const p of series) if (p.cum > tol) return p.t;
@@ -81,10 +97,10 @@ export function settleDeal(rec: DealRecord, result: BattleResult, hits: HitLite[
     let ok = false;
     let why = '';
     if (c.type === 'spare') {
-      const s = pairSeries(result, hits, to, from, tEnd);
-      const dealt = s.length ? s[s.length - 1].cum : 0;
+      const s = aimedSeries(result, hits, to, from, tEnd);
+      const dealt = s.total;
       ok = dealt <= opts.tolerance;
-      why = `${to} dealt ${Math.round(dealt)} damage to ${from} while ${opts.minBots}+ bots remained (limit ${opts.tolerance})`;
+      why = `${to} dealt ${Math.round(dealt)} ${s.aimed ? 'aimed ' : ''}damage to ${from} while ${opts.minBots}+ bots remained (limit ${opts.tolerance})`;
       if (ok && opts.spareProRata) {
         // A recipient that is knocked out early has spared nobody for long: pay only for the share of the window
         // (until the sender is out or fewer than minBots remain) it was still in the fight.
@@ -122,8 +138,8 @@ export function settleDeal(rec: DealRecord, result: BattleResult, hits: HitLite[
     return out;
   }
   // pact
-  const ab = crossTime(pairSeries(result, hits, from, to, tEnd), opts.tolerance);
-  const ba = crossTime(pairSeries(result, hits, to, from, tEnd), opts.tolerance);
+  const ab = crossTime(aimedSeries(result, hits, from, to, tEnd).series, opts.tolerance);
+  const ba = crossTime(aimedSeries(result, hits, to, from, tEnd).series, opts.tolerance);
   if (ab === Infinity && ba === Infinity) {
     out.outcome = 'honored';
     out.transfer = null;
@@ -155,11 +171,12 @@ export function senderEscrow(offer: DealOffer): number {
 /** Credits the recipient must cover to accept (pact bond only). */
 export function recipientEscrow(offer: DealOffer): number {
   if (offer.kind === 'trade' || offer.kind === 'loan') return partRecipientEscrow(offer);
-  return offer.kind === 'pact' ? Math.max(0, Math.round(offer.amount)) : 0;
+  return offer.kind === 'pact' || offer.kind === 'wager' ? Math.max(0, Math.round(offer.amount)) : 0;
 }
 
 export function describeOffer(offer: DealOffer): string {
   if (offer.kind === 'trade' || offer.kind === 'loan') return describePartOffer(offer);
+  if (offer.kind === 'wager') return describeWager(offer);
   if (offer.kind === 'pact') return `pact, ${offer.amount} cr bond each`;
   const c = offer.condition ?? { type: 'spare' };
   if (c.type === 'spare') return `${offer.amount} cr if you spare me`;

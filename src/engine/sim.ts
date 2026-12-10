@@ -46,6 +46,7 @@ const ENV = -1;
 /** Safe ranges for council overrides; values outside are clamped, non-numbers dropped. */
 export const COUNCIL_RANGES: Record<keyof CouncilRules, [number, number]> = {
   hazardScale: [0, 2], suddenDeathStart: [40, 100], firstBlood: [0, 5], leaderBounty: [0, 3], plateWear: [0.5, 2], passiveGrace: [8, 30],
+  assistSplit: [0, 1], openingPool: [0, 3],
 };
 export function resolveCouncil(c?: CouncilRules): CouncilRules {
   const out: CouncilRules = {};
@@ -100,6 +101,10 @@ export class Sim {
 
   /** damage[attacker][victim]; attacker index n = environment. */
   dmg: number[][];
+  /** aimed[a][v]: damage a dealt to v while v was a's selected target and AIMED_MIN_BOTS+ bots were alive. */
+  aimed: number[][];
+  /** Credited damage each bot dealt in the first OPENING_T s (opening-bell pool). */
+  early: number[];
   elims: Elimination[] = [];
   elimOrder: number[] = [];
   highlights: { t: number; text: string }[] = [];
@@ -134,6 +139,8 @@ export class Sim {
     });
     const n = this.bots.length;
     this.dmg = Array.from({ length: n + 1 }, () => new Array(n).fill(0));
+    this.aimed = Array.from({ length: n }, () => new Array(n).fill(0));
+    this.early = new Array(n).fill(0);
     this.nav = new Nav(this.arena);
     for (const b of this.bots) initBrain(this, b);
     this.world.on('pre-solve', (c) => this.preSolve(c));
@@ -420,6 +427,9 @@ export class Sim {
       a.stats.damageDealt += effective;
       if (effective >= 1) { a.lastDealtT = this.t; a.passiveNoted = false; }
       a.stats.bySource[o.src] = (a.stats.bySource[o.src] ?? 0) + effective;
+      // aimed damage: only while the victim is the attacker's selected target and AIMED_MIN_BOTS+ bots are alive
+      if (a.intent.target === target.idx && this.aliveBots.length >= C.AIMED_MIN_BOTS) this.aimed[by][target.idx] += effective;
+      if (this.t < C.OPENING_T) this.early[by] += effective;
       target.lastHitBy = by;
       target.lastHitT = this.t;
       target.lastFoughtT = this.t;
@@ -761,12 +771,12 @@ export class Sim {
     const fa = att.facingOf(px, py);
     let tier = 0;
     for (const w of att.weapons) if (w.def.wedge && !w.part.dead && w.facing === fa) tier = Math.max(tier, w.def.wedge);
-    if (att.d.ch.shape === 'wedge' && fa === 'front') tier = Math.max(tier, 0.55);
+    if (att.d.ch.shape === 'wedge' && fa === 'front') tier = Math.max(tier, C.WEDGE_CHASSIS_TIER);
     if (tier <= 0 || att.has('flipped') || att.z > 0.05) return;
     const fv = vic.facingOf(px, py);
     let other = 0;
     for (const w of vic.weapons) if (w.def.wedge && !w.part.dead && w.facing === fv) other = Math.max(other, w.def.wedge);
-    if (vic.d.ch.shape === 'wedge' && fv === 'front') other = Math.max(other, 0.55);
+    if (vic.d.ch.shape === 'wedge' && fv === 'front') other = Math.max(other, C.WEDGE_CHASSIS_TIER);
     if (other >= tier) return;
     if (vic.d.ch.clearance <= 1 - tier) return;
     if (vic.anchored) return;

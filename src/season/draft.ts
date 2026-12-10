@@ -1,5 +1,6 @@
 // Pre-season sponsor draft: phases draft-1 … draft-N between the round-1 intro and the round-1 workshop.
 // One team picks per phase (seeded random order); each pick = a free signature part + a season-long family discount.
+import { carriedDraftOrder, lastSeasonBlock } from './carry';
 import { limitText, rivalQuote } from './safetext';
 import { findVenue } from '../arena/venues';
 import { CATALOG } from '../data/catalog';
@@ -29,7 +30,7 @@ export function draftEnabled(state: SeasonState): boolean {
 export function initDraft(state: SeasonState): void {
   const cfg = state.config.sponsorDraft!;
   const sponsors = generateSponsors(state, TEAM_IDS.length + cfg.extra);
-  const order = phaseRng(state, 'draft-order').shuffle([...TEAM_IDS]);
+  const order = carriedDraftOrder(state) ?? phaseRng(state, 'draft-order').shuffle([...TEAM_IDS]);
   state.draft = { sponsors, order, picks: [] };
 }
 
@@ -127,6 +128,7 @@ export function draftBriefing(state: SeasonState, team: TeamId): string {
     `\`npx tsx src/cli/season.ts validate --id ${state.id} --team ${team}\`. The full rulebook (\`rulebook.md\`) has the complete catalog.`,
     FILE_RULE,
     '',
+    ...lastSeasonBlock(state, team),
     '## What this is',
     `Before the first workshop each team signs **one season sponsor**. ${draft.sponsors.length} packages are on the table for ${draft.order.length} teams. Teams pick one at a time in a random order; you see what is already taken. Each package gives:`,
     `- a free **signature part** (yours from now on, usable from battle 1${state.config.economy.resaleCapOfPaid !== undefined ? '; free parts have no resale value' : ''}),`,

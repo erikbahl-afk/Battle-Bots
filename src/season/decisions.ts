@@ -12,6 +12,7 @@ import { dropPaid, isAuctionPart, isPart, sellPrice, shopPrice } from './market'
 import { leagueIssueNeed } from './pit';
 import { checkVote, checkVoteCondition, councilOn } from './council';
 import { checkPartOffer, isPartDeal, ownInventory, tradesOn } from './trades';
+import { checkWagerOn } from './wager';
 import { cleanLine, limitText } from './safetext';
 import { planPit } from './pit';
 import type { PitPlan } from './pit';
@@ -302,7 +303,7 @@ export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checke
     const pd = raw.partDeal;
     if (!isObj(pd)) warnings.push('partDeal must be an object or null; ignored');
     else if (!isTeam(pd.to) || pd.to === team) warnings.push(`partDeal.to must be another team id (${TEAM_IDS.filter((t) => t !== team).join(', ')}); part deal dropped`);
-    else if (pd.kind !== 'trade' && pd.kind !== 'loan') warnings.push('partDeal.kind must be "trade" or "loan" (payments and pacts go in message.deal); part deal dropped');
+    else if (pd.kind !== 'trade' && pd.kind !== 'loan') warnings.push('partDeal.kind must be "trade" or "loan" (payments, pacts and wagers go in message.deal); part deal dropped');
     else {
       const w0 = warnings.length;
       const off = checkPartOffer(state, team, pd.to, pd, warnings, dealBudget(state, team) - (message?.deal ? senderEscrow(message.deal) : 0));
@@ -327,13 +328,17 @@ export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: un
   const cfg = state.config;
   if (!isObj(raw)) { warnings.push('message.deal must be an object or null; deal dropped'); return null; }
   if (raw.kind === 'trade' || raw.kind === 'loan') { warnings.push(`message.deal.kind "${raw.kind}" goes in the separate "partDeal" slot (top level of the pit decision: {"to": "<team>", "kind": "${raw.kind}", …}); message.deal is for payments and pacts; deal dropped`); return null; }
-  if (raw.kind !== 'payment' && raw.kind !== 'pact') { warnings.push('message.deal.kind must be "payment" or "pact" (trades and loans go in "partDeal"); deal dropped'); return null; }
+  if (raw.kind !== 'payment' && raw.kind !== 'pact' && raw.kind !== 'wager') { warnings.push('message.deal.kind must be "payment", "pact" or "wager" (trades and loans go in "partDeal"); deal dropped'); return null; }
   const amount = Math.floor(Number(raw.amount));
   const minAmount = cfg.deals.minAmount ?? 1;
   if (!Number.isFinite(amount) || amount < minAmount) { warnings.push(`message.deal.amount must be a whole number of credits, at least ${minAmount}; deal dropped`); return null; }
   if (amount > cfg.deals.maxAmount) { warnings.push(`message.deal.amount ${amount} is above the league maximum of ${cfg.deals.maxAmount}; deal dropped`); return null; }
   const avail = dealBudget(state, team);
   if (amount > avail) { warnings.push(`message.deal.amount ${amount} is more than your deal budget of ${avail} cr (spendable cash ${available(state, team)}${dealCredit(state, team) ? ` + league deal credit ${dealCredit(state, team)}` : ''}); deal dropped`); return null; }
+  if (raw.kind === 'wager') {
+    const on = checkWagerOn(raw, warnings);
+    return on ? { kind: 'wager', amount, on } : null;
+  }
   if (raw.kind === 'pact') {
     if (raw.condition !== undefined) warnings.push('message.deal.condition is ignored for pacts');
     return { kind: 'pact', amount };

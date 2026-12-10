@@ -116,7 +116,7 @@ export function checkBattle(cfg: BattleConfig, result: BattleResult, replay: Rep
     for (const k of ['placement', 'kills', 'damage', 'bounty', 'first'] as const) {
       if (Math.abs((p[k] ?? 0) - exp[k]) > 0.011) f.push(`points ${t}.${k}=${p[k]} expected ${exp[k]}`);
     }
-    if (Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0))) > 0.021) f.push(`points ${t}.total=${p.total} != sum of parts`);
+    if (Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0) + (p.opening ?? 0))) > 0.021) f.push(`points ${t}.total=${p.total} != sum of parts`);
     dmgPts += p.damage;
   });
   if (tot > 0 && Math.abs(dmgPts - rules.damagePool * rules.multiplier) > 0.05) f.push(`damage pool ${dmgPts} != ${rules.damagePool * rules.multiplier}`);

@@ -44,7 +44,7 @@ export function battleDigest(state: SeasonState, key: string): string {
   r.placements.forEach((t, i) => {
     const p = r.points[t];
     const el = r.eliminations.find((e) => e.team === t);
-    out.push(`${i + 1}. ${nm(t)} — bot "${pub?.bots[t] ?? '?'}", ${p.total} pts (placement ${p.placement}, kills ${p.kills}, damage ${p.damage}, bounty ${p.bounty}${p.first ? `, first knockout ${p.first}` : ''}); ${el?.cause === 'survived' ? 'survived' : `out at ${sec(el?.t ?? 0)} (${el?.cause}${el?.by ? `, credited to ${el.by}` : ''})`}`);
+    out.push(`${i + 1}. ${nm(t)} — bot "${pub?.bots[t] ?? '?'}", ${p.total} pts (placement ${p.placement}, kills ${p.kills}, damage ${p.damage}, bounty ${p.bounty}${p.first ? `, first knockout ${p.first}` : ''}${p.opening ? `, opening bell ${p.opening}` : ''}); ${el?.cause === 'survived' ? 'survived' : `out at ${sec(el?.t ?? 0)} (${el?.cause}${el?.by ? `, credited to ${el.by}` : ''})`}`);
   });
   out.push('', '## Eliminations in order');
   const els = r.eliminations.filter((e) => e.cause !== 'survived').sort((a, b) => a.t - b.t);

@@ -23,9 +23,11 @@ import { draftEnabled, fallbackDraft, initDraft, resolveDraft, waitingTeams } fr
 import type { DraftDecision } from './draft';
 import { activeInfo, councilEngine, councilRules, councilStipend, countVotes, deferVoteDeal, isVoteDeal, lobbying, openBallot, tableMotions } from './council';
 import { acceptProblem, isPartDeal, partOfferLine, returnLoans, settlePartDeal } from './trades';
+import { isWager, settleWager } from './wager';
 import { runSimLab } from './simlab';
 import { judgeClauses, sponsorMods, sponsorOf } from './sponsors';
 import { GOALS } from './goals';
+import { measureCouncil } from './councileffect';
 import { applyMatch, standingsLeaders } from './match';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
@@ -228,6 +230,7 @@ function seasonIntroScene(state: SeasonState): Scene {
   const cfg = state.config;
   return {
     type: 'season_intro', title: state.title,
+    ...(state.previous ? { previous: { id: state.previous.id, champion: state.previous.champion, table: state.previous.table } } : {}),
     blurb: `Six national teams, ${cfg.rounds} rounds of ${cfg.battlesPerRound} six-bot free-for-alls. Each team is run by an AI principal who buys the parts, designs the bot, writes its battle program and negotiates with rivals. Nobody pilots live.`,
     teams: TEAM_LIST,
     rules: [
@@ -526,6 +529,7 @@ function fight(state: SeasonState, hooks: RunHooks): void {
     if (d.status !== 'accepted') { state.dealLog.push({ ...d }); continue; }
     if (isVoteDeal(d)) { deferVoteDeal(state, d); continue; } // settled at the council count (escrow stays reserved)
     if (isPartDeal(d)) { const pd = settlePartDeal(state, d); settled.push(pd); state.dealLog.push(pd); state.round.deals.push(pd); continue; } // no league match
+    if (isWager(d)) { const wd = settleWager(state, d, result); settled.push(wd); state.dealLog.push(wd); state.round.deals.push(wd); continue; } // zero-sum, no league match
     let out = settleDeal(d, result, hits, { tolerance: cfg.deals.tolerance, minBots: cfg.deals.minBots, pactVictimShare: cfg.deals.pactVictimShare, spareProRata: cfg.deals.spareProRata, damageProRata: cfg.deals.damageProRata });
     state.teams[d.from].reserved -= senderEscrow(d.offer);
     state.teams[d.to].reserved -= recipientEscrow(d.offer);
@@ -629,7 +633,9 @@ function roundResults(state: SeasonState): void {
       ...(showboat ? { showboat } : {}), ...(loan ? { loan } : {}), ...(clause ? { clause } : {}), ...(councilBonus ? { council: councilBonus } : {}), ...(debt ? { dealCredit: debt } : {}),
     };
   }
-  state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined });
+  const councilEffect = measureCouncil(state);
+  state.councilEffect = councilEffect ? { round: r, ...councilEffect } : null;
+  state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined, ...(councilEffect ? { councilEffect } : {}) });
   if (r >= cfg.rounds) state.cursor = { phase: 'finale', round: r, battle: 0 };
   else state.cursor = { phase: 'round_intro', round: r + 1, battle: 0 };
 }

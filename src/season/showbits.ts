@@ -154,7 +154,14 @@ export function seasonAwards(state: SeasonState): Award[] {
   const d = top(dealt);
   out.push({ title: 'Season Wrecking Crew', team: d, text: `${Math.round(dealt(d))} damage dealt.` });
   const dl = top((t) => state.teams[t].ledger.deals);
-  if (state.teams[dl].ledger.deals > 0) out.push({ title: 'Dealmaker', team: dl, text: `Net +${state.teams[dl].ledger.deals} cr from deals.` });
+  if (state.teams[dl].ledger.deals > 0) {
+    // ledger.deals = every deal settlement (battle deals, league match, fines, plus deals settled outside battles such as
+    // council vote payments and trades); the round payouts' `deals` field only carries the battle deals.
+    const battle = state.scenes.reduce((a, sc) => a + (sc.type === 'round_results' ? sc.payouts[dl]?.deals ?? 0 : 0), 0);
+    const total = Math.round(state.teams[dl].ledger.deals);
+    const other = total - Math.round(battle);
+    out.push({ title: 'Dealmaker', team: dl, text: `Net +${total} cr from deals${other ? ` (${Math.round(battle)} from battle deals, ${other > 0 ? '+' : ''}${other} from vote payments, trades and loans settled outside battles)` : ''}.` });
+  }
   const rs = (t: TeamId) => state.teams[t].roundScores;
   if (rs(TEAM_IDS[0]).length >= 2) {
     const imp = top((t) => rs(t)[rs(t).length - 1] - rs(t)[0]);

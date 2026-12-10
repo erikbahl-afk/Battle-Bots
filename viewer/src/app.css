@@ -904,3 +904,86 @@ blockquote.lead-q.xxl { font-size: 13.5px; line-height: 1.18; }
   .pick .perk.part span { overflow-wrap: anywhere; }
   blockquote.pick-q { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* ───────── round 6: season switcher, last season ───────── */
+.season-sw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.season-sw>b{font-size:11px;letter-spacing:.14em;color:var(--mute,#8a93a3);margin-right:4px}
+.season-sw .sw-b{font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:3px;border:1px solid #3a4250;background:#161b23;color:#dfe5ee;cursor:pointer}
+.season-sw .sw-b.on{background:#f5b301;color:#111;border-color:#f5b301}
+.season-sw .sw-b i{font-style:normal;font-size:10px;letter-spacing:.1em;opacity:.7;margin-left:4px;text-transform:uppercase}
+.season-sw.sw-drawer{padding:10px 14px;border-bottom:1px solid #2a313c;margin:0}
+.prev-season{background:#141922;border:1px solid #2a313c;border-left:3px solid #f5b301;padding:10px 14px;margin:10px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start}
+.prev-season>.sc-kick{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+.ps-champ{display:flex;align-items:center;gap:8px;font-size:15px}
+.ps-champ svg{width:30px;height:20px}
+.ps-champ em{font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#f5b301}
+.ps-table{list-style:none;margin:0;padding:0;display:grid;gap:3px;min-width:0}
+.ps-table li{display:grid;grid-template-columns:16px 20px 38px 1fr 40px;align-items:center;gap:6px;font-size:13px}
+.ps-table li svg{width:18px;height:12px}
+.ps-table li i{height:8px;border-radius:2px;display:block}
+.ps-table .n,.ps-table .v{color:#8a93a3;font-variant-numeric:tabular-nums}.ps-table .v{text-align:right;color:#dfe5ee}
+@media (max-width:700px){.prev-season{grid-template-columns:1fr}}
+/* diplomacy diet: compact rows for declined part offers and words-only messages */
+.tx-line,.tx-words{background:#121720;border-left:3px solid var(--tc,#555);margin:0;font-size:13px;line-height:1.35}
+.tx-line summary,.tx-words summary{list-style:none;cursor:pointer;padding:5px 10px}
+.tx-line summary::-webkit-details-marker,.tx-words summary::-webkit-details-marker{display:none}
+.tx-line summary{display:grid;grid-template-columns:18px minmax(0,auto) auto minmax(0,1fr);align-items:center;gap:8px;white-space:nowrap}
+.tx-line .cx-w{overflow:hidden;text-overflow:ellipsis;color:#c9d1da}
+.tx-line .stamp{font-size:10px;padding:1px 5px}
+.cx-why{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8a93a3;font-style:italic;min-width:0}
+.tx-line .ic,.tx-words .ic{width:16px;height:16px;flex:none}
+.tx-words summary{display:grid;gap:2px}
+.tx-words .cx-a,.tx-words .cx-b{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.tx-words q{overflow:hidden;text-overflow:ellipsis;color:#dfe5ee;min-width:0;quotes:"“" "”"}
+.tx-words .cx-b{padding-left:22px;font-size:12px}
+.tx-words .cx-b .tx-plan{margin-left:auto;flex:none;font-size:11px}
+.tx-words .rx-st{font-size:10px;letter-spacing:.08em}
+.tx-words[open] q,.tx-line[open] .cx-w{white-space:normal}
+.tx-words[open] .cx-a{white-space:normal;flex-wrap:wrap}
+.tx-line>p,.tx-words>.rx{margin:0 10px 6px 36px}
+.txs .tx-line+.tx-line,.txs .tx-words+.tx-words{margin-top:2px}
+.dl-note{display:block;grid-column:1/-1;font-size:11px;color:#ff8f7a}
+.tp-deal.wager .dl-n{color:#f5b301}
+.council-effect{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:14px;color:#dfe5ee}
+.council-effect .ic{width:18px;height:18px;color:#f5b301;flex:none}
+.council-effect b{color:#f5b301}
+@media (max-width:700px){
+  .tx-line summary{grid-template-columns:18px minmax(0,1fr) auto;white-space:normal}
+  .tx-line .cx-why{grid-column:2/-1}
+  .tx-words .cx-b .tx-plan{display:none}
+}
+.dip-grid .tx header{margin-bottom:0}
+.dip-grid .tx .tx-text{margin:2px 0 4px;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dip-grid .tx-deal .tx-plan{flex:none;font-size:11px;opacity:.85}
+.dip-grid .tx-deal span{min-width:0}
+.dip-grid .tx .rx{grid-template-columns:auto auto 1fr;align-items:center;margin-top:4px}
+.dip-grid .tx .rx-lbl{display:none}
+.dip-grid .tx .rx-c{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dip-grid .tx.open .rx-c,.dip-grid .tx.open .tx-text{white-space:normal;-webkit-line-clamp:unset;display:block}
+.dip-grid .tx{cursor:pointer}
+.dip-grid .tx-dec{opacity:.88}
+.dip-grid .tx-dec .tx-text{-webkit-line-clamp:1}
+@media (max-width:700px){.dip-grid .tx-deal{flex-wrap:wrap}.dip-grid .tx-deal span{flex-basis:60%}}
+.dip-grid .tx .tx-lbl{display:none}
+.dip-grid .tx header{float:right;margin:0 0 0 8px;gap:4px}
+.dip-grid .tx .tx-text{margin:0 0 4px}
+.dip-grid .tx-deal{clear:both}
+/* round 6: shorter round intro and workshop */
+details.fold>summary{cursor:pointer;font-size:12px;color:#8a93a3;padding:4px 0;list-style:none}
+details.fold>summary::before{content:'▸ '}details.fold[open]>summary::before{content:'▾ '}
+.ri-left{display:grid;gap:12px;align-content:start}
+.ws-line{margin:4px 0;font-size:12.5px;color:#c9d1da;line-height:1.4}
+.ws-line>b{font-size:10.5px;letter-spacing:.12em;color:#8a93a3;margin-right:6px}
+.ws-line .ic{width:13px;height:13px;vertical-align:-2px}
+.ws-line em{font-style:normal;color:#8a93a3}.ws-line em.pos{color:#35d07f}
+.lead-q.ws-q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;cursor:pointer}
+.lead-q.ws-q.open{display:block}
+details.unsold>summary{cursor:pointer;list-style:none}
+details.unsold>summary::before{content:'▸ '}details.unsold[open]>summary::before{content:'▾ '}
+@media (min-width:701px){
+  .sc-workshop .council.vote{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+  .sc-workshop .council.vote>.motion{grid-row:1}
+  .sc-workshop .council.vote>.votes{grid-row:2}
+  .sc-workshop .council.vote>*:not(.motion):not(.votes){grid-column:1/-1}
+  .sc-workshop .council .motion p{font-size:12px}
+}

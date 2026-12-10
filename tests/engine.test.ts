@@ -53,7 +53,7 @@ test('results are well formed across venues and line-ups', () => {
       placement += p.placement;
       dmg += p.damage;
       assert.ok(Number.isFinite(p.total) && p.total >= 0, label);
-      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0))) < 0.02, label);
+      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0) + (p.opening ?? 0))) < 0.02, label);
       for (const hp of Object.values(result.condition[t])) assert.ok(Number.isFinite(hp) && hp >= 0, label);
     }
     assert.equal(placement, 23, label);
@@ -166,7 +166,7 @@ test('first blood and driven distance', async () => {
     for (const t of result.placements) {
       const p = result.points[t];
       assert.equal(p.first, t === first?.by ? C.FIRST_BLOOD * DEFAULT_RULES.multiplier : 0);
-      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0))) < 0.021);
+      assert.ok(Math.abs(p.total - (p.placement + p.kills + p.damage + p.bounty + (p.first ?? 0) + (p.opening ?? 0))) < 0.021);
       const d = result.distance![t];
       assert.ok(d >= 0 && d <= result.stats[t].distance + 0.1, `seed ${seed} ${t} distance ${d} vs ${result.stats[t].distance}`);
     }
@@ -188,4 +188,40 @@ test('council overrides apply to one battle only, are clamped and recorded', () 
   assert.notDeepEqual(out.result, runBattle(config(41, ids, false, 'foundry')).result);
   assert.deepEqual(runBattle(config(41, ids)).result, plain, 'no leak into the next battle');
   assert.equal(runBattle(config(41, ids, true)).replay!.council, undefined);
+});
+
+test('aimed damage counts only hits on the selected target while 3+ bots are alive', () => {
+  let less = 0;
+  for (const seed of [51, 52, 53]) {
+    const ids = seed === 51 ? ['gridshock', 'hammer', 'prodder', 'flamer', 'trapper', 'drum'] : pick6(seed);
+    const { result } = runBattle(config(seed, ids));
+    assert.ok(result.aimed);
+    for (const a of result.placements) for (const v of result.placements) {
+      if (a === v) continue;
+      const am = result.aimed![a][v];
+      assert.ok(am >= 0 && am <= result.damage[a][v] + 0.11, `seed ${seed} ${a}>${v} aimed ${am} > damage ${result.damage[a][v]}`);
+      if (am < result.damage[a][v] - 1) less++;
+    }
+  }
+  assert.ok(less > 0, 'area damage and late hits should leave aimed below the full ledger somewhere');
+});
+
+test('council motions: assist split and opening-bell pool', () => {
+  const ids = pick6(61);
+  const plain = runBattle(config(61, ids)).result;
+  const cfg = config(61, ids);
+  cfg.council = { assistSplit: 1, openingPool: 1 };
+  const r = runBattle(cfg).result;
+  let open = 0;
+  let kills = 0;
+  let plainKills = 0;
+  for (const t of r.placements) {
+    open += r.points[t].opening ?? 0;
+    kills += r.points[t].kills;
+    plainKills += plain.points[t].kills;
+    assert.equal(plain.points[t].opening, 0);
+  }
+  assert.ok(Math.abs(open - 3 * DEFAULT_RULES.multiplier) < 0.05, `opening pool ${open}`);
+  assert.ok(Math.abs(kills - plainKills) < 0.05, 'assist split moves knockout points, it does not create them');
+  assert.deepEqual(r.placements, plain.placements, 'scoring motions do not change the fight');
 });

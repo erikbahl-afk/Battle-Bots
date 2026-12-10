@@ -4,10 +4,10 @@
 // legal bot; borrowed parts cannot be sold, traded or lent on; sponsor signature parts can be lent, not traded; the
 // resale cost basis never grows through a trade (gifts carry no resale value); no league match.
 import { CATALOG } from '../data/catalog';
-import { slotList, starterBuild } from '../engine/index';
+import { slotList, starterBuild, validateBuild } from '../engine/index';
 import { TEAMS } from '../shared/teams';
-import { TEAM_IDS } from '../shared/types';
-import type { DealOffer, DealRecord, TeamId } from '../shared/types';
+import { FACINGS, MOUNT_FACINGS, TEAM_IDS } from '../shared/types';
+import type { BotBuild, DealOffer, DealRecord, TeamId } from '../shared/types';
 import { isAuctionPart, isPart, marketPrice, sellPrice, shopPrice } from './market';
 import { standings } from './state';
 import { sponsorOf } from './sponsors';
@@ -105,6 +105,76 @@ export function giveProblem(state: SeasonState, team: TeamId, to: TeamId, ids: s
   return null;
 }
 
+/**
+ * Where `id` would go on `team`'s bot as last fielded (free hardpoint of the right side and size, free plate facing,
+ * free bay, or replacing a core part), with payload and every other build rule checked; null if it cannot be fitted
+ * (or the team already fields that exact part in that slot), undefined if the team has not fielded a bot yet.
+ */
+export function fitOn(state: SeasonState, team: TeamId, id: string): string | null | undefined {
+  const s = state.teams[team];
+  const b = s.lastBuild;
+  const def = CATALOG[id];
+  if (!b || !def) return undefined;
+  const inv = { ...s.inventory, [id]: (s.inventory[id] ?? 0) + 1 };
+  const ok = (nb: BotBuild) => validateBuild(nb, inv).length === 0;
+  const clone = (): BotBuild => JSON.parse(JSON.stringify(b));
+  const ch = CATALOG[b.chassis] as unknown as { mounts?: Record<string, number[]>; bays?: number };
+  const cat = def.category;
+  if (cat === 'weapon' || cat === 'module') {
+    for (const f of MOUNT_FACINGS) {
+      const points = ch.mounts?.[f] ?? [];
+      for (let i = 0; i < points.length; i++) {
+        if (b.mounts?.[f]?.[i]) continue;
+        const nb = clone();
+        const arr = [...(nb.mounts[f] ?? [])];
+        while (arr.length < i) arr.push(null);
+        arr[i] = id;
+        nb.mounts = { ...nb.mounts, [f]: arr };
+        if (ok(nb)) return `${f} hardpoint`;
+      }
+    }
+    if (cat === 'module' && (b.bays ?? []).length < (ch.bays ?? 0)) { const nb = clone(); nb.bays = [...(nb.bays ?? []), id]; if (ok(nb)) return 'free bay'; }
+    return null;
+  }
+  if (cat === 'armor') {
+    for (const f of FACINGS) { if (b.armor?.[f]) continue; const nb = clone(); nb.armor = { ...nb.armor, [f]: id }; if (ok(nb)) return `${f} plate`; }
+    return null;
+  }
+  if (cat === 'sensor' || cat === 'drive' || cat === 'motor' || cat === 'power' || cat === 'controller') {
+    const old = (b as unknown as Record<string, string | null | undefined>)[cat];
+    if (old === id) return null;
+    const nb = clone();
+    (nb as unknown as Record<string, string>)[cat] = id;
+    return ok(nb) ? (old ? `replaces ${nm(old)}` : `${cat} slot`) : null;
+  }
+  return null; // a chassis is a different bot
+}
+
+/** Shop availability of a part this round (in the shop, auction lot, or not on sale). */
+export function availability(state: SeasonState, id: string): string {
+  if (state.round.stock.includes(id)) return 'in the shop';
+  if (isAuctionPart(id)) return state.round.lots.some((l) => l.part === id) ? 'auction lot this round' : 'auction-only, no lot this round';
+  return 'not in the shop this round';
+}
+
+/** Advisory warnings for an offer that the recipient is likely to refuse (the offer still goes out). */
+function offerAdvice(state: SeasonState, team: TeamId, to: TeamId, o: DealOffer, warnings: string[]): void {
+  const pre = 'message.deal (advice, offer still sent):';
+  const incoming = o.kind === 'loan' ? (o.borrow ? [] : [o.part!]) : (o.give ?? []);
+  for (const id of new Set(incoming)) {
+    const f = fitOn(state, to, id);
+    if (f === null) warnings.push(`${pre} ${to} cannot mount ${nm(id)} \`${id}\` on its bot as fielded (no free slot of the right side and size, or no payload headroom); it will likely refuse`);
+    if (benchOf(state, to)[id]) warnings.push(`${pre} ${to} already owns an unfitted ${nm(id)}; it will likely refuse`);
+  }
+  if (o.kind === 'trade' && o.amount > 0) {
+    const bought = (o.payer === 'recipient' ? o.give : o.want) ?? [];
+    const buyer = o.payer === 'recipient' ? to : team;
+    const shop = bought.reduce((a, id) => a + shopPrice(state, buyer, id), 0);
+    if (bought.length && o.amount > shop) warnings.push(`${pre} the price ${o.amount} cr is above the shop price (${shop} cr) of the part(s) bought${o.payer === 'recipient' ? `; ${to} can buy new for less if it is in the shop` : ''}`);
+  }
+  if (o.kind === 'loan' && o.amount > shopPrice(state, o.borrow ? team : to, o.part!)) warnings.push(`${pre} a ${o.amount} cr fee is above the part's shop price`);
+}
+
 /** Validate a trade or loan offer from `team` to `to` (pit message). Returns the cleaned offer or null with a warning. */
 export function checkPartOffer(state: SeasonState, team: TeamId, to: TeamId, raw: Record<string, any>, warnings: string[], budget: number): DealOffer | null {
   const cfg = state.config;
@@ -119,7 +189,9 @@ export function checkPartOffer(state: SeasonState, team: TeamId, to: TeamId, raw
     if (borrow && amount > budget) { warnings.push(`message.deal.amount ${amount} is more than the ${budget} cr you can escrow for the fee; deal dropped`); return null; }
     const p = borrow ? giveProblem(state, to, team, [raw.part], false) : giveProblem(state, team, to, [raw.part], false);
     if (p) { warnings.push(`message.deal: ${p}${borrow ? ' (the lender could not lend it)' : ''}; deal dropped`); return null; }
-    return borrow ? { kind: 'loan', amount, part: raw.part, borrow: true } : { kind: 'loan', amount, part: raw.part };
+    const lo: DealOffer = borrow ? { kind: 'loan', amount, part: raw.part, borrow: true } : { kind: 'loan', amount, part: raw.part };
+    offerAdvice(state, team, to, lo, warnings);
+    return lo;
   }
   const give = ids(raw.give);
   const want = ids(raw.want);
@@ -137,7 +209,9 @@ export function checkPartOffer(state: SeasonState, team: TeamId, to: TeamId, raw
     const p = giveProblem(state, to, team, want, true, give);
     if (p) { warnings.push(`message.deal: ${p} (the recipient could not give it); deal dropped`); return null; }
   }
-  return { kind: 'trade', amount, give, want, payer };
+  const tr: DealOffer = { kind: 'trade', amount, give, want, payer };
+  offerAdvice(state, team, to, tr, warnings);
+  return tr;
 }
 
 export function isPartDeal(d: { offer: DealOffer }): boolean {
@@ -371,43 +445,49 @@ export function benchOf(state: SeasonState, team: TeamId): Record<string, number
   return out;
 }
 
-/** Pit briefing block: what is on the benches, what is scarce, why a part deal pays, and the exact JSON. */
+/** Pit briefing block: buyer side first (rivals' bench parts that fit your bot), then your bench and who can mount it. */
 export function tradeBriefing(state: SeasonState, team: TeamId): string[] {
   if (!tradesOn(state)) return [];
   const left = partsOutLeft(state, team);
   const nk = nextBattleKey(state);
   const sig = sponsorOf(state, team)?.part;
-  const list = (b: Record<string, number>) => Object.entries(b).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${nm(id)} \`${id}\``);
-  const mine = benchOf(state, team);
   const out = ['### Parts market (second offer slot: `"partDeal"`, next to your message deal)'];
-  const mineIds = Object.keys(mine).slice(0, 6);
-  out.push(mineIds.length
-    ? `- **Your bench:** ${mineIds.map((id) => `${nm(id)} \`${id}\` (shop ${shopPrice(state, team, id)}, league buys back ${sellPrice(state, team, id)})`).join('; ')}. Any price between those two leaves both you and the buyer better off than dealing with the league.`
+  // Buyer side: every part on a rival's bench, grouped by part, "could use" first.
+  const holders: Record<string, TeamId[]> = {};
+  for (const t of TEAM_IDS) if (t !== team) for (const id of Object.keys(benchOf(state, t))) (holders[id] ??= []).push(t);
+  const ids = Object.keys(holders);
+  const fits = Object.fromEntries(ids.map((id) => [id, fitOn(state, team, id)]));
+  const myBench = benchOf(state, team);
+  const use = ids.filter((id) => fits[id] && !myBench[id]);
+  const rest = ids.filter((id) => !use.includes(id));
+  const line = (id: string) => `${nm(id)} \`${id}\` from ${holders[id].join('/')} (shop ${shopPrice(state, team, id)}, ${availability(state, id)})`;
+  if (!state.teams[team].lastBuild) out.push('- You have not fielded a bot yet, so fits are not computed this battle.');
+  out.push(use.length
+    ? `- **Could use (fits your bot as fielded):** ${use.slice(0, 6).map((id) => `${line(id)} → ${fits[id]}`).join('; ')}.`
+    : '- **Could use:** no rival bench part fits your bot as fielded right now.');
+  if (rest.length) out.push(`- Other rival bench parts (no free fit, or you already have a spare): ${rest.slice(0, 8).map((id) => `${nm(id)} (${holders[id].join('/')})`).join(', ')}.`);
+  // Seller side.
+  const mine = Object.keys(myBench).slice(0, 6);
+  const mounters = (id: string) => TEAM_IDS.filter((t) => t !== team && fitOn(state, t, id) && !benchOf(state, t)[id]);
+  out.push(mine.length
+    ? `- **Your bench:** ${mine.map((id) => { const m = mounters(id); return `${nm(id)} \`${id}\` (shop ${shopPrice(state, team, id)}, league buys back ${sellPrice(state, team, id)}; can mount it now: ${m.join(', ') || 'nobody'})`; }).join('; ')}. Any price between shop and buy-back leaves both sides better off than dealing with the league.`
     : '- **Your bench:** empty (every part you own was in your last bot).');
-  const rivalBench: Partial<Record<TeamId, string[]>> = {};
-  for (const t of TEAM_IDS) if (t !== team) { const b = benchOf(state, t); rivalBench[t] = Object.keys(b); out.push(`- ${t} bench: ${list(b).slice(0, 4).join(', ') || 'empty'}`); }
-  const stock = new Set(state.round.stock);
-  const scarce: string[] = [];
-  for (const t of TEAM_IDS) {
-    if (t === team) continue;
-    for (const id of Object.keys(ownInventory(state, t))) if ((isAuctionPart(id) || !stock.has(id)) && CATALOG[id].category !== 'chassis' && scarce.length < 6) scarce.push(`${nm(id)} \`${id}\` (${t}${isAuctionPart(id) ? ', auction-only' : ', not in the shop'})`);
-  }
-  if (scarce.length) out.push(`- **Scarce now (only from a rival):** ${scarce.join('; ')}.`);
   const st = standings(state);
-  if (st.length > 1 && st[1].score > 0 && st[0].score > st[1].score * 1.2) {
-    const chaser = st[0].team === team ? st[2]?.team : st[1].team;
+  if (st.length > 2 && st[1].score > 0 && st[0].score > st[1].score * 1.2) {
+    const chaser = st[0].team === team ? st[2].team : st[1].team;
     out.push(`- **Catch-up:** ${TEAMS[st[0].team].country} (${st[0].team}) leads ${st[0].score} to ${st[1].score}. Arming or lending to the team best placed to beat it (${chaser === team ? 'you' : chaser}) costs the giver little and is how a runaway lead gets caught.`);
   }
-  const myPart = mineIds.find((id) => id !== sig) ?? 'ar_titanium';
-  const rival = TEAM_IDS.find((t) => t !== team && rivalBench[t]?.length) ?? TEAM_IDS.find((t) => t !== team)!;
-  const theirs = rivalBench[rival]?.[0] ?? 'wp_drum';
-  const price = Math.max(0, Math.round((shopPrice(state, team, myPart) + sellPrice(state, team, myPart)) / 20) * 10);
-  out.push('- Examples (put one in `"partDeal"`; optional `"partNote"` ≤10 words is shown instead of the plain description):');
-  out.push(`  - sell a bench part: \`{"to": "${rival}", "kind": "trade", "give": ["${myPart}"], "want": [], "amount": ${price}, "payer": "recipient"}\``);
-  out.push(`  - ask to buy: \`{"to": "${rival}", "kind": "trade", "give": [], "want": ["${theirs}"], "amount": ${Math.round(marketPrice(state, theirs) * 0.5 / 10) * 10}, "payer": "sender"}\``);
-  out.push(`  - lend: \`{"to": "${rival}", "kind": "loan", "part": "${myPart}", "amount": 40}\` (their next battle${nk ? `, ${nk}` : ''}; back after it with its damage)`);
-  out.push(`  - ask to borrow: \`{"to": "${rival}", "kind": "loan", "part": "${theirs}", "amount": 60, "borrow": true}\` (you pay the fee)`);
-  out.push(`- Limits: ${state.config.trades!.maxPartsOut} part units out per team per round (you have ${left} left); both sides keep a legal bot; borrowed parts cannot be sold, traded or lent; ${sig ? `sponsor part \`${sig}\` lend-only; ` : ''}a traded part resells for at most what was paid in the trade; no league match. In diplomacy answer a part deal with \`{"from": "XXX", "accept": true, "part": true}\`.`);
+  const wantId = use[0] ?? ids[0] ?? 'ar_titanium';
+  const from = holders[wantId]?.[0] ?? TEAM_IDS.find((t) => t !== team)!;
+  const sellId = mine.find((id) => id !== sig && mounters(id).length) ?? mine.find((id) => id !== sig) ?? 'wp_drum';
+  const buyer = mounters(sellId)[0] ?? TEAM_IDS.find((t) => t !== team && t !== from) ?? from;
+  const price = Math.max(0, Math.round((shopPrice(state, team, sellId) + sellPrice(state, team, sellId)) / 20) * 10);
+  out.push('- Examples (one per battle in `"partDeal"`; optional `"partNote"` ≤10 words replaces the plain description):');
+  out.push(`  - ask to buy: \`{"to": "${from}", "kind": "trade", "give": [], "want": ["${wantId}"], "amount": ${Math.round(shopPrice(state, team, wantId) * 0.6 / 10) * 10}, "payer": "sender"}\``);
+  out.push(`  - ask to borrow: \`{"to": "${from}", "kind": "loan", "part": "${wantId}", "amount": 40, "borrow": true}\` (for your next battle${nk ? `, ${nk}` : ''}; you pay the fee)`);
+  out.push(`  - sell a bench part: \`{"to": "${buyer}", "kind": "trade", "give": ["${sellId}"], "want": [], "amount": ${price}, "payer": "recipient"}\``);
+  out.push(`  - lend: \`{"to": "${buyer}", "kind": "loan", "part": "${sellId}", "amount": 40}\` (back after their next battle with its damage)`);
+  out.push(`- Limits: ${state.config.trades!.maxPartsOut} part units out per team per round (you have ${left} left); both sides keep a legal bot; borrowed parts cannot be sold, traded or lent; ${sig ? `sponsor part \`${sig}\` lend-only; ` : ''}a traded part resells for at most what was paid in the trade; no league match. Offer only parts the other side can mount: validation warns you otherwise. Answer a part deal with \`{"from": "XXX", "accept": true, "part": true}\`.`);
   out.push('');
   return out;
 }
@@ -431,7 +511,9 @@ export function scriptedPartOffer(state: SeasonState, team: TeamId, pick: <T>(xs
     const ts = state.teams[to];
     const used: Record<string, number> = {};
     if (ts.lastBuild) for (const x of slotList(ts.lastBuild)) used[x.partId] = (used[x.partId] ?? 0) + 1;
-    const spare = Object.keys(ownInventory(state, to)).filter((id) => ownFree(state, to, id) - (used[id] ?? 0) > 0 && CATALOG[id].category !== 'chassis');
+    const all = Object.keys(ownInventory(state, to)).filter((id) => ownFree(state, to, id) - (used[id] ?? 0) > 0 && CATALOG[id].category !== 'chassis');
+    const fit = all.filter((id) => fitOn(state, team, id));
+    const spare = fit.length || !chance(0.8) ? fit : all; // mostly ask for parts that fit our bot
     if (!spare.length) return null;
     const id = pick(spare);
     const raw = chance(0.5)
@@ -448,7 +530,8 @@ export function scriptedPartOffer(state: SeasonState, team: TeamId, pick: <T>(xs
   const spare = Object.keys(ownInventory(state, team)).filter((id) => ownFree(state, team, id) - (used[id] ?? 0) > 0 && CATALOG[id].category !== 'chassis');
   if (!spare.length) return null;
   const id = pick(spare);
-  const to = pick(TEAM_IDS.filter((t) => t !== team));
+  const can = TEAM_IDS.filter((t) => t !== team && fitOn(state, t, id) && !benchOf(state, t)[id]);
+  const to = pick(can.length && chance(0.85) ? can : TEAM_IDS.filter((t) => t !== team)); // mostly offer to a team that can mount it
   const raw = chance(0.5) || id === sig
     ? { kind: 'loan', part: id, amount: chance(0.5) ? 0 : 40 }
     : { kind: 'trade', give: [id], want: [], amount: Math.round(marketPrice(state, id) * 0.4 / 10) * 10, payer: 'recipient' };

@@ -86,6 +86,10 @@ export interface SeasonConfig {
     maxWinsPerTeam: number;
     /** If > 0: a tier-3 part is not offered once this many teams own one ("limited production run"). 0 = off. */
     maxOwners: number;
+    /** Season 2: general lots per round (overrides lotFraction). Undefined = lotFraction (older seasons). */
+    lots?: number;
+    /** Season 2: general-lot reserve as a fraction of market price. Undefined = 1. */
+    reserveMult?: number;
   };
 
   pit: {
@@ -212,10 +216,10 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   rounds: 6,
   battlesPerRound: 3,
   roundMultiplierStep: 0.15,
-  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, prizeRefBattles: 3 },
+  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 14, stipend: 450, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, prizeRefBattles: 3 },
   market: { minMult: 0.6, maxMult: 1.8, risePerUnit: 0.08, fallIfUnsold: 0.06, drift: 0.1, shocks: [2, 3], shockSize: 0.25 },
   shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
-  auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.5, maxWinsPerTeam: 1, maxOwners: 2 },
+  auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.4, maxWinsPerTeam: 1, maxOwners: 2, lots: 2, reserveMult: 0.75 },
   pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25, coreFloor: 0.25, benchKeepsDamage: true },
   deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 0, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true, damageProRata: true, match: { payment: 0.5, pact: 0.25, capPerBattle: 50 } },
   upkeepRate: 0,
@@ -228,7 +232,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   basecamp: {
     pit_crew: {
       id: 'pit_crew', name: 'Pit crew', desc: 'More pit points to repair and refit between the battles of a round.',
-      levels: ['250 pit points per battle break', '350 pit points', '500 pit points'], cost: UP_COST, enabled: true,
+      levels: ['250 pit points per battle break', '350 pit points', '500 pit points'], cost: [450, 700, 1000], enabled: true,
     },
     scouting: {
       id: 'scouting', name: 'Scouting', desc: 'Intel on rivals in the diplomacy briefing.',
@@ -248,11 +252,11 @@ export const DEFAULT_CONFIG: SeasonConfig = {
     },
     machine_shop: {
       id: 'machine_shop', name: 'Machine shop', desc: 'Cheaper shop parts; resale up to a higher share of market price (a part never sells for more than 90% of what you paid for it).',
-      levels: ['shop prices −8%; resale up to 60% of market', 'shop prices −16%; resale up to 70% of market', 'shop prices −24%; resale up to 80% of market'], cost: UP_COST, enabled: true,
+      levels: ['shop prices −8%; resale up to 60% of market', 'shop prices −16%; resale up to 70% of market', 'shop prices −24%; resale up to 80% of market'], cost: UP_COST, enabled: false, // Season 2: never bought in Season 1 → removed
     },
     sponsorship: {
       id: 'sponsorship', name: 'Sponsorship', desc: 'Bigger stipend every round.',
-      levels: ['stipend +80 per round', 'stipend +160 per round', 'stipend +260 per round'], cost: UP_COST, enabled: true,
+      levels: ['stipend +80 per round', 'stipend +160 per round', 'stipend +260 per round'], cost: UP_COST, enabled: false, // Season 2: removed (the stipend is cut)
     },
     sim_lab: {
       id: 'sim_lab', name: 'Sim lab', desc: 'Practice sims of your tactics on the upcoming arena against rivals\' last known bots; the best plan is used.',

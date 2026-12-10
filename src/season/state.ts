@@ -132,6 +132,18 @@ export interface BattleState {
 }
 
 /** What everybody knows about past battles (compact). */
+/** What a new season carries from the previous one. */
+export interface PreviousSeason {
+  id: string;
+  champion: TeamId;
+  table: { team: TeamId; score: number }[];
+  /** Finale reflection per team. */
+  reflections: Partial<Record<TeamId, string>>;
+  /** Final private notes per team, trimmed (about 1,200 characters). */
+  notes: Partial<Record<TeamId, string>>;
+  finished: boolean;
+}
+
 export interface PublicBattle {
   key: string;
   round: number;
@@ -177,6 +189,10 @@ export interface SeasonState {
   purse?: { team: TeamId; credits: number; points: number }[];
   /** Sponsor draft (seasons created with `sponsorDraft.enabled`; absent in older seasons). */
   draft?: DraftState;
+  /** Season 2: summary of the previous season (`init --carry <id>`). */
+  previous?: PreviousSeason;
+  /** Season 2: measured effect of the council motion in force last round (shown in the next briefings). */
+  councilEffect?: { round: number; title: string; text: string } | null;
 }
 
 export interface DraftState {

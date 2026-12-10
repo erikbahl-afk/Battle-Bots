@@ -601,6 +601,10 @@ export interface CouncilRules {
   plateWear?: number;
   /** Seconds before the passivity / camping clock starts (default 15, range 8–30). */
   passiveGrace?: number;
+  /** 1 = knockout points split: half to the finisher, half to the top damage dealer on the victim (default 0 = off). */
+  assistSplit?: number;
+  /** Opening-bell pool: OPENING_POOL (3) × this many points, split by damage dealt in the first 20 s (default 0 = off, range 0–3). */
+  openingPool?: number;
 }
 
 export type EliminationCause = 'ko' | 'pit' | 'countout' | 'sudden_death' | 'survived';
@@ -620,6 +624,8 @@ export interface PointsBreakdown {
   bounty: number;
   /** First-blood bonus (FIRST_BLOOD × multiplier) for the team credited with the battle's first knockout. */
   first?: number;
+  /** Opening-bell pool share: damage dealt in the first 20 s (council `openingPool`; 0 by default). */
+  opening?: number;
   total: number;
 }
 
@@ -672,6 +678,8 @@ export interface BattleResult {
   firstBlood?: TeamId | null;
   /** Metres each bot's centre travelled under its own drive while alive. */
   distance?: Record<TeamId, number>;
+  /** aimed[a][v]: damage a dealt to v while v was a's selected target, counted while 3+ bots were alive. */
+  aimed?: Record<TeamId, Record<TeamId, number>>;
 }
 
 // ───────────────────────── Replay ─────────────────────────
@@ -804,7 +812,7 @@ export interface DealOffer {
    * pact    — both sides escrow `amount` as a bond; whoever first damages the other (beyond tolerance, while 3+ bots
    *           remain) forfeits their bond to the victim; otherwise both bonds are returned.
    */
-  kind: 'payment' | 'pact' | 'trade' | 'loan';
+  kind: 'payment' | 'pact' | 'trade' | 'loan' | 'wager';
   /** payment/pact: credits. trade: cash moving with the parts (0 allowed; `payer` says who pays). loan: the fee the borrower (recipient) pays. */
   amount: number;
   /** payment only. */
@@ -818,6 +826,8 @@ export interface DealOffer {
   part?: string;
   /** Loan only: true = the sender asks to BORROW `part` from the recipient (sender pays the fee). */
   borrow?: boolean;
+  /** Wager only (grudge wager, both escrow `amount`, winner takes both): "outlast" = eliminated later or survived; "damage" = dealt more damage to the other. */
+  on?: 'outlast' | 'damage';
 }
 
 export interface DealRecord {
@@ -1015,7 +1025,7 @@ export interface DraftPick {
 }
 
 export type Scene =
-  | { type: 'season_intro'; title: string; blurb: string; teams: TeamInfo[]; rules: string[] }
+  | { type: 'season_intro'; title: string; blurb: string; teams: TeamInfo[]; rules: string[]; previous?: { id: string; champion: TeamId; table: { team: TeamId; score: number }[] } }
   /** Pre-season sponsor draft (after the round-1 intro, before the round-1 workshop). Always round 1, battle 0. */
   | { type: 'draft'; round: number; battle: number; picks: DraftPick[]; unpicked: SponsorInfo[] }
   /** `venue` is null while the venue draft is pending: then `venueOptions` and `venuePicker` are set. */
@@ -1030,7 +1040,7 @@ export type Scene =
   | { type: 'diplomacy'; round: number; battle: number; messages: DiploMessage[]; deals: DealRecord[]; reactions: DiploReaction[]; plans: PlanCard[] }
   | { type: 'battle'; round: number; battle: number; title: string; replay: string }
   | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; deals: DealRecord[]; standings: StandingRow[]; commentary?: string[]; clauses?: { team: TeamId; sponsor: string; desc: string; bonus: number }[]; calls?: { t: number; text: string }[] }
-  | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, RoundPayout>; standings: StandingRow[]; challenge?: SponsorChallenge }
+  | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, RoundPayout>; standings: StandingRow[]; challenge?: SponsorChallenge; councilEffect?: { title: string; text: string } }
   /** `purse`: championship purse (seasons with `economy.purseCrPerPoint`): banked credits converted to season points, already included in `standings`. */
   | { type: 'season_finale'; standings: StandingRow[]; awards: { title: string; team: TeamId; text: string }[]; reflections: { team: TeamId; text: string }[]; purse?: { team: TeamId; credits: number; points: number }[] };
 

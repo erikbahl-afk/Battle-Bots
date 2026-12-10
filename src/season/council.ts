@@ -29,6 +29,7 @@ export interface MotionDef extends CouncilMotion {
  */
 export const PAIRS: [string, string][] = [
   ['headhunter', 'grinder'], ['hazard_surge', 'no_camping'], ['early_overtime', 'soft_plates'], ['bounty_hunt', 'solidarity'], ['first_blood', 'open_garage'],
+  ['assist_split', 'opening_bell'],
 ];
 
 export const MOTIONS: MotionDef[] = [
@@ -43,6 +44,8 @@ export const MOTIONS: MotionDef[] = [
   { id: 'no_camping', title: 'No camping', scope: 'battle', text: 'The passivity clock starts after 8 seconds without dealing damage instead of 15, which punishes bots that hang back.', engine: () => ({ passiveGrace: 8 }) },
   { id: 'headhunter', title: 'Headhunter', scope: 'battle', text: 'Every finishing blow is worth double points, which favours teams that score knockouts over teams that spread damage.', rules: (r) => ({ ...r, killPoints: r.killPoints * 2 }) },
   { id: 'grinder', title: 'Grinder', scope: 'battle', text: 'The damage pool is doubled, which favours teams that deal steady damage over teams that land knockouts.', rules: (r) => ({ ...r, damagePool: r.damagePool * 2 }) },
+  { id: 'assist_split', title: 'Assist split', scope: 'battle', text: 'Knockout points are split: half to the finisher, half to the bot that dealt the victim the most damage, which rewards the teams doing the work over late finishers.', engine: () => ({ assistSplit: 1 }) },
+  { id: 'opening_bell', title: 'Opening bell', scope: 'battle', text: 'A 9-point opening-bell pool is split by damage dealt in the first 20 seconds, which rewards bots that fight from the start.', engine: () => ({ openingPool: 3 }) },
   { id: 'lean_pit', title: 'Lean pit', scope: 'season', text: 'Pit points per battle break are halved.', pitMult: 0.5 },
   { id: 'open_garage', title: 'Open garage', scope: 'season', text: 'Changing parts between battles costs no pit points, which favours teams with spare parts on the bench.', swapFree: true },
   { id: 'solidarity', title: 'Solidarity fund', scope: 'season', text: 'The two lowest-ranked teams at the start of the round each get a stipend bonus with the round payout, which helps the bottom of the table.', solidarity: true },

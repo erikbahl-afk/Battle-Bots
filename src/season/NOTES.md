@@ -258,3 +258,14 @@ negative funds.
 - Council ballots are opposed pairs (`PAIRS`); lean pit is no longer drawn; motion texts say who gains; the workshop
   briefing names likely gainers per side (`likelyGainers`). Scripted teams vote for the side they gain from.
 - Sims (6 seeds, 6×2 scripted): 136 part offers, 58 done (23 trades, 35 loans); 30 counts, all 30 split.
+
+### Season 2 diplomacy pass (after Season 1: 2 of 27 part offers done)
+- Fit-aware parts market (`fitOn`, `availability`, `benchOf` in trades.ts): buyer side first (rival bench parts that fit
+  your bot as fielded: free hardpoint of the right side/size, plate facing, bay, or core replacement, payload checked by
+  `validateBuild`), then your bench with the rivals who can mount each part; buy/borrow examples before sell/lend.
+- Advisory warnings (offer still sent) when the recipient cannot mount the part, already owns an unfitted one, or the
+  price/fee is above shop price.
+- Grudge wager (`wager.ts`): `{"kind":"wager","amount":N,"on":"outlast"|"damage"}` in `message.deal`; both escrow N; winner
+  takes N from the loser (`paid`, transfer loser → winner), tie or a team not in the battle = `refunded`; no match.
+- Scripted: offers aimed at teams that can mount the part, acceptance likelier when it fits, occasional wagers.
+  Sim (6 seeds, 6×2): 139 part offers, 75 done (34 trades, 41 loans); 11 wagers offered, 3 accepted and settled.

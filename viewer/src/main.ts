@@ -4,7 +4,24 @@ import { renderScene, sceneLabel, sceneKicker, type SceneView } from './scenes';
 import { clamp, el, esc, setShowTeams, storage, words } from './util';
 import { iconLegend } from './icons';
 
-const SEASON = './season/';
+/** Seasons this page offers (from seasons/index.json); a single-season build lists one. */
+export interface SeasonEntry { id: string; title: string; path: string }
+let SEASON = './season/';
+let SEASONS: SeasonEntry[] = [];
+let SEASON_ID = '';
+/** `#s2/scene-5` names a season; a bare `#scene-5` (old links) opens the default one. */
+function parseHash(): { season: string | null; n: number | null } {
+  const m = /^#(?:([A-Za-z0-9_-]+)\/)?scene-(\d+)$/.exec(window.location.hash);
+  if (m) return { season: m[1] ?? null, n: Number(m[2]) };
+  const only = /^#([A-Za-z0-9_-]+)\/?$/.exec(window.location.hash);
+  return { season: only && SEASONS.some((s) => s.id === only[1]) ? only[1] : null, n: null };
+}
+const sceneHash = (n: number) => (SEASONS.length > 1 ? `#${SEASON_ID}/scene-${n}` : `#scene-${n}`);
+/** Switch season: the page reloads on the new hash, so every view starts clean. */
+export function switchSeason(id: string) {
+  if (id === SEASON_ID) return;
+  window.location.hash = `${id}/scene-1`;
+}
 const SPEEDS = [0.5, 1, 2, 4];
 
 class Player {
@@ -46,7 +63,7 @@ class Player {
         <dt>L</dt><dd>Running order</dd><dt>?</dt><dd>This list</dd><dt>Esc</dt><dd>Close</dd></dl>
         <b>SYMBOLS</b><ul class="ic-legend">${iconLegend()}</ul>
         <p>In a battle: drag the timeline to scrub; tap the arena to drop a zoom. Tap any symbol for its meaning.</p><button class="btn btn-help-close" type="button">CLOSE</button></div></aside>
-      <aside class="drawer" hidden><div class="drawer-head"><b>RUNNING ORDER</b><button class="btn btn-close" type="button" aria-label="Close">✕</button></div><ol class="drawer-list"></ol></aside>`;
+      <aside class="drawer" hidden>${seasonPicker('sw-drawer')}<div class="drawer-head"><b>RUNNING ORDER</b><button class="btn btn-close" type="button" aria-label="Close">✕</button></div><ol class="drawer-list"></ol></aside>`;
     const q = (s: string) => root.querySelector(s) as HTMLElement;
     this.els = {
       stage: q('.stage'), kick: q('.crumb-kick'), title: q('.crumb-title'), play: q('.btn-play'), prev: q('.btn-prev'), next: q('.btn-next'),
@@ -74,8 +91,16 @@ class Player {
       const d = (e.target as HTMLElement).closest('i');
       if (d?.dataset.i) this.go(Number(d.dataset.i));
     });
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-season]') as HTMLElement | null;
+      if (b?.dataset.season) switchSeason(b.dataset.season);
+      const q = (e.target as HTMLElement).closest('.ws-q');
+      if (q) q.classList.toggle('open');
+    });
     document.addEventListener('keydown', (e) => this.key(e));
     window.addEventListener('hashchange', () => {
+      const h = parseHash();
+      if (SEASONS.length > 1 && (h.season ?? DEFAULT_ID) !== SEASON_ID) { window.location.reload(); return; }
       const n = this.hashIndex();
       if (n !== null && n !== this.i) this.go(n, false);
     });
@@ -85,8 +110,8 @@ class Player {
   }
 
   private hashIndex(): number | null {
-    const m = /^#scene-(\d+)$/.exec(window.location.hash);
-    return m ? clamp(Number(m[1]) - 1, 0, this.show.scenes.length - 1) : null;
+    const { n } = parseHash();
+    return n !== null ? clamp(n - 1, 0, this.show.scenes.length - 1) : null;
   }
 
   replay(path: string): Promise<Replay> {
@@ -113,7 +138,7 @@ class Player {
     const tok = ++this.token;
     const scene = scenes[n];
     if (pushHash) {
-      try { history.replaceState(null, '', `#scene-${n + 1}`); } catch { window.location.hash = `scene-${n + 1}`; }
+      try { history.replaceState(null, '', sceneHash(n + 1)); } catch { window.location.hash = sceneHash(n + 1).slice(1); }
     }
     const stage = this.els.stage;
     stage.innerHTML = '';
@@ -123,6 +148,7 @@ class Player {
       show: this.show,
       replay: (p) => this.replay(p),
       requestPlay: () => this.setPlaying(true),
+      seasonPicker: () => seasonPicker('sw-intro'),
       ended: () => { if (tok === this.token && this.playing) this.endWait = 6 * Math.min(this.speed, 2); }, // the winner card stays up ≥ 6 s
     });
     this.view = view;
@@ -229,9 +255,33 @@ class Player {
   };
 }
 
+let DEFAULT_ID = '';
+/** Season buttons (menu and season intro); empty when the page has one season. */
+export function seasonPicker(cls = ''): string {
+  if (SEASONS.length < 2) return '';
+  const b = SEASONS.map((s) => `<button type="button" class="sw-b${s.id === SEASON_ID ? ' on' : ''}" data-season="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title.replace(/^\s*iron summit\s*[—–:\-|·]*\s*/i, '') || s.id)}${s.id === DEFAULT_ID ? ' <i>latest</i>' : ''}</button>`).join('');
+  return `<div class="season-sw ${cls}"><b>SEASON</b>${b}</div>`;
+}
+
+async function loadIndex() {
+  try {
+    const r = await fetch('./seasons/index.json');
+    if (!r.ok) return;
+    const idx = (await r.json()) as { default?: string; seasons?: SeasonEntry[] };
+    if (!Array.isArray(idx.seasons) || !idx.seasons.length) return;
+    SEASONS = idx.seasons;
+    DEFAULT_ID = idx.seasons.some((s) => s.id === idx.default) ? idx.default! : idx.seasons[idx.seasons.length - 1].id;
+    const want = parseHash().season;
+    const pick = SEASONS.find((s) => s.id === want) ?? SEASONS.find((s) => s.id === DEFAULT_ID)!;
+    SEASON_ID = pick.id;
+    SEASON = './' + pick.path.replace(/^\.?\//, '');
+  } catch { /* no index: the single-season layout (./season/) */ }
+}
+
 async function boot() {
   const app = document.getElementById('app')!;
   try {
+    await loadIndex();
     const r = await fetch(SEASON + 'show.json');
     if (!r.ok) throw new Error(`${r.status} ${r.statusText} — no season at ${SEASON}show.json`);
     const show = (await r.json()) as Show;

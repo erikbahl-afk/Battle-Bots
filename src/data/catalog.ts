@@ -30,7 +30,7 @@ chassis('ch_skiff', 'Skiff', {
   desc: 'Featherweight dart. Cheap and quick, folds under any real hit.',
 });
 chassis('ch_wasp', 'Wasp', {
-  cost: 170, mass: 28, hp: 230, tier: 1, core: true, shape: 'tri', length: 1.2, width: 1.0, payload: 85,
+  cost: 170, mass: 28, hp: 270, tier: 1, core: true, shape: 'tri', length: 1.2, width: 1.0, payload: 85,
   mounts: { front: [2], top: [1], rear: [1] }, bays: 2, armorCap: 14, invertible: true, clearance: 0.35, stability: 0.8,
   desc: 'Light skirmisher. Invertible, so flippers only move it.',
 });
@@ -40,9 +40,9 @@ chassis('ch_brawler', 'Brawler', {
   desc: 'All-round box with a hardpoint on every side. Cannot drive upside down: flipped without a self-righter it can be counted out.',
 });
 chassis('ch_doorstop', 'Doorstop', {
-  cost: 260, mass: 42, hp: 300, tier: 1, core: true, shape: 'wedge', length: 1.5, width: 1.1, payload: 120,
+  cost: 260, mass: 42, hp: 260, tier: 1, core: true, shape: 'wedge', length: 1.5, width: 1.1, payload: 120,
   mounts: { front: [2], top: [2], rear: [1] }, bays: 2, armorCap: 22, invertible: true, clearance: 0.12, stability: 1.2,
-  desc: 'Low wedge body. Very hard to get under; made for shoving.',
+  desc: 'Low wedge body: very hard to get under, and its nose gets under tall bots (Bastion, Juggernaut). Made for shoving.',
 });
 chassis('ch_lancer', 'Lancer', {
   cost: 280, mass: 48, hp: 320, tier: 2, shape: 'long', length: 1.9, width: 0.9, payload: 135,

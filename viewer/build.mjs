@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Bundles the viewer into viewer/dist and puts a season's data next to it.
 //   node viewer/build.mjs                         app only; keeps dist/season (falls back to seasons/_fixture)
-//   node viewer/build.mjs --season seasons/<id>   copy show.json + replays/ into dist/season
+//   node viewer/build.mjs --season seasons/<id>   copy show.json + replays/ into dist/seasons/<id>/
+//   --season a --season b                         one page offering several seasons (the last one given is the
+//                                                 latest and the default); dist/seasons/index.json lists them
 //   node viewer/build.mjs --replay tmp/r.json     wrap raw engine replays (repeatable) in a minimal show
 //   --dev                                         unminified bundle with an inline source map
 import { build } from 'esbuild';
@@ -37,18 +39,9 @@ copyFileSync(path.join(here, 'index.html'), path.join(dist, 'index.html'));
 copyFileSync(path.join(here, 'src/app.css'), path.join(dist, 'app.css'));
 
 function freshData() {
+  rmSync(path.join(dist, 'seasons'), { recursive: true, force: true });
   rmSync(dataDir, { recursive: true, force: true });
   mkdirSync(path.join(dataDir, 'replays'), { recursive: true });
-}
-
-function copySeason(dir) {
-  const show = path.join(dir, 'show.json');
-  if (!existsSync(show)) throw new Error(`viewer build: no show.json in ${dir}`);
-  freshData();
-  copyFileSync(show, path.join(dataDir, 'show.json'));
-  const replays = path.join(dir, 'replays');
-  if (existsSync(replays)) cpSync(replays, path.join(dataDir, 'replays'), { recursive: true });
-  return dir;
 }
 
 /** A minimal show around raw replays, so an engine replay can be watched before a season exists. */
@@ -68,14 +61,38 @@ function wrapReplays(files) {
   writeFileSync(path.join(dataDir, 'show.json'), JSON.stringify(show));
 }
 
-const season = values('--season')[0];
+const seasonsDir = path.join(dist, 'seasons');
+/** Each season gets its own folder: dist/seasons/<id>/show.json + replays/, listed in dist/seasons/index.json. */
+function copySeasons(dirs) {
+  rmSync(seasonsDir, { recursive: true, force: true });
+  rmSync(dataDir, { recursive: true, force: true });
+  const list = [];
+  for (const dir of dirs) {
+    const showFile = path.join(dir, 'show.json');
+    if (!existsSync(showFile)) throw new Error(`viewer build: no show.json in ${dir}`);
+    let id = path.basename(dir).replace(/[^A-Za-z0-9_-]/g, '') || 'season';
+    while (list.some((s) => s.id === id)) id += '_';
+    const out = path.join(seasonsDir, id);
+    mkdirSync(path.join(out, 'replays'), { recursive: true });
+    copyFileSync(showFile, path.join(out, 'show.json'));
+    const replays = path.join(dir, 'replays');
+    if (existsSync(replays)) cpSync(replays, path.join(out, 'replays'), { recursive: true });
+    let title = id;
+    try { title = JSON.parse(readFileSync(showFile, 'utf8')).title ?? id; } catch { /* keep the id */ }
+    list.push({ id, title, path: `seasons/${id}/` });
+  }
+  writeFileSync(path.join(seasonsDir, 'index.json'), JSON.stringify({ default: list[list.length - 1].id, seasons: list }, null, 1));
+  return list.map((s) => s.id).join(' + ');
+}
+
+const seasons = values('--season');
 const replays = values('--replay');
-let data = 'kept existing dist/season';
-if (season) data = `season ${copySeason(locate(season))}`;
+let data = 'kept existing data';
+if (seasons.length) data = `season ${copySeasons(seasons.map(locate))}`;
 else if (replays.length) { wrapReplays(replays); data = `${replays.length} wrapped replay(s)`; }
-else if (!existsSync(path.join(dataDir, 'show.json'))) {
+else if (!existsSync(path.join(dataDir, 'show.json')) && !existsSync(path.join(seasonsDir, 'index.json'))) {
   const fixture = path.join(root, 'seasons/_fixture');
-  if (existsSync(path.join(fixture, 'show.json'))) data = `fixture season ${copySeason(fixture)}`;
+  if (existsSync(path.join(fixture, 'show.json'))) data = `fixture season ${copySeasons([fixture])}`;
   else data = 'NO DATA — pass --season seasons/<id> or --replay <file>';
 }
 console.log(`viewer built → ${path.relative(process.cwd(), dist) || '.'} (${data})`);

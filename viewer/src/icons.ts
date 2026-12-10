@@ -27,6 +27,8 @@ const P: Record<string, string> = {
   star: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" class="f"/>',
   speech: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
   plan: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  wager: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1.4" class="f"/><circle cx="15.5" cy="15.5" r="1.4" class="f"/><circle cx="12" cy="12" r="1.4" class="f"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
 };
 
@@ -36,7 +38,7 @@ export const ICON_WORDS: Record<string, string> = {
   coin: 'Payment (held by the league)', swap: 'Part trade', hourglass: 'Part loan', tag: 'Sponsor perk', ballot: 'League council vote',
   flame: 'Hazard', shield: 'Armour', wrench: 'Repairs', bolt: 'Electric', trophy: 'Winner / placement points', target: 'Bounty on a leader',
   clock: 'Time survived', dmg: 'Damage dealt', pit: 'Fell in a pit', peace: 'Truce (a plan refuses to attack)', league: 'League match bonus',
-  gear: 'Part', speech: 'Promise (words only)', plan: 'Battle plan', mic: 'Commentary',
+  gear: 'Part', wager: 'Wager (stake on outlasting / out-damaging)', bell: 'Opening bell points', speech: 'Promise (words only)', plan: 'Battle plan', mic: 'Commentary',
 };
 
 export function icon(name: string, title?: string, cls = ''): string {

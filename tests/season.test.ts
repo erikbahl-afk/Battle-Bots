@@ -1343,3 +1343,138 @@ test('trade: borrow requests — the recipient lends, the sender pays the fee; s
   assert.equal(st.teams.USA.borrowed?.wp_drum ?? 0, 0);
   assert.equal(st.teams.GER.inventory.wp_drum, 1, 'back with the lender');
 });
+
+// ───────────── grudge wagers and fit-aware part offers ─────────────
+import { settleWager } from '../src/season/wager';
+import { fitOn } from '../src/season/trades';
+
+test('wager: winner takes both stakes (outlast, damage); a tie or a team not in the battle refunds; no league match', () => {
+  const st = rtWorkshop();
+  const run = (from: TeamId, to: TeamId, on: 'outlast' | 'damage', res: BattleResult) => {
+    st.teams[from].reserved += 100; st.teams[to].reserved += 100;
+    const m0 = money(st);
+    const d = settleWager(st, { id: 'w', from, to, offer: { kind: 'wager', amount: 100, on }, status: 'accepted' }, res);
+    assert.equal(money(st), m0, 'zero-sum');
+    assert.equal(st.teams[from].reserved, 0); assert.equal(st.teams[to].reserved, 0);
+    assert.equal(d.match, undefined);
+    assert.ok(d.note && d.note.length > 20);
+    return d;
+  };
+  const res = fakeResult();
+  assert.deepEqual(run('USA', 'GER', 'outlast', res).transfer, { from: 'USA', to: 'GER', amount: 100 }, 'GER out at 40 s beats USA out at 30 s');
+  assert.deepEqual(run('KOR', 'BRA', 'outlast', res).transfer, { from: 'BRA', to: 'KOR', amount: 100 }, 'a survivor outlasts');
+  assert.equal(run('KOR', 'JPN', 'outlast', res).outcome, 'refunded', 'both survived = tie');
+  res.damage.USA.GER = 80; res.damage.GER.USA = 50;
+  assert.deepEqual(run('GER', 'USA', 'damage', res).transfer, { from: 'GER', to: 'USA', amount: 100 });
+  res.damage.GER.USA = 80;
+  assert.equal(run('GER', 'USA', 'damage', res).outcome, 'refunded');
+  const absent = fakeResult({ placements: ['KOR', 'JPN', 'GER', 'USA', 'FRA'] });
+  assert.equal(run('KOR', 'BRA', 'outlast', absent).outcome, 'refunded', 'a team not fielded cannot lose a wager');
+});
+
+test('wager: validation, recipient escrow on acceptance, no double escrow across the two offer slots', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  const base = scriptedDecide(st, 'USA') as object;
+  const w = (deal: unknown, extra: object = {}) => checkPit(st, 'USA', { ...base, message: { to: 'GER', text: 'Bet?', deal }, ...extra });
+  assert.equal(w({ kind: 'wager', amount: 100, on: 'speed' }).decision.message!.deal, null);
+  assert.equal(w({ kind: 'wager', amount: 1, on: 'outlast' }).decision.message!.deal, null, 'minimum stake as for payments');
+  assert.ok(w({ kind: 'wager', amount: 100, on: 'outlast' }).decision.message!.deal);
+  // Budget is shared by both slots: a wager plus a sender-paid buy request cannot exceed it.
+  const budget = dealBudget(st, 'USA');
+  gift(st, 'GER', 'wp_drum', 400);
+  const two = checkPit(st, 'USA', { ...base, message: { to: 'GER', text: 'Bet?', deal: { kind: 'wager', amount: Math.min(budget, st.config.deals.maxAmount), on: 'damage' } }, partDeal: { to: 'GER', kind: 'trade', give: [], want: ['wp_drum'], amount: Math.max(1, budget - Math.min(budget, st.config.deals.maxAmount) + 1), payer: 'sender' } });
+  assert.ok(two.decision.message!.deal);
+  assert.equal(two.decision.partDeal, undefined, 'the second slot cannot spend escrow already promised');
+  // Accepted: both stakes reserved; settled after the battle; escrow released.
+  ctStep(st, { USA: { message: { to: 'GER', text: 'Bet?', deal: { kind: 'wager', amount: 150, on: 'outlast' } } } });
+  ctStep(st, { GER: { deals: [{ from: 'USA', accept: true }] } });
+  const rec = st.dealLog.find((d) => d.offer.kind === 'wager')!;
+  assert.ok(rec.outcome === 'paid' || rec.outcome === 'refunded');
+  assert.equal(rec.match, undefined);
+  for (const t of TEAM_IDS) assert.equal(st.teams[t].reserved, 0);
+  // A recipient that cannot cover the stake: void.
+  const s2 = ctPit();
+  s2.teams.USA.funds = 3000; s2.teams.GER.funds = 0;
+  ctStep(s2, { USA: { message: { to: 'GER', text: 'Bet?', deal: { kind: 'wager', amount: 150, on: 'outlast' } } } });
+  ctStep(s2, { GER: { deals: [{ from: 'USA', accept: true }] } });
+  assert.equal(s2.dealLog.find((d) => d.offer.kind === 'wager')!.status, 'void');
+  assert.equal(s2.teams.USA.reserved, 0);
+});
+
+test('trade: fit-aware offers — warnings when the recipient cannot mount it, already has a spare, or the price is above shop', () => {
+  const st = ctPit();
+  while (!st.teams.GER.lastBuild) { ctStep(st); ctStep(st); }
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  // A plate when every facing is taken, or a weapon with no free hardpoint, does not fit.
+  const nofit = Object.keys(CATALOG).find((id) => ['weapon', 'armor'].includes(CATALOG[id].category) && fitOn(st, 'GER', id) === null)!;
+  const fits = Object.keys(CATALOG).find((id) => ['weapon', 'armor', 'module'].includes(CATALOG[id].category) && fitOn(st, 'GER', id))!;
+  gift(st, 'USA', nofit, 100);
+  const r = offerOf(st, 'USA', 'GER', { kind: 'loan', part: nofit, amount: 0 });
+  assert.ok(r.decision.message!.deal, 'advice only: the offer still goes out');
+  assert.ok(r.warnings.some((x) => x.includes('cannot mount')), r.warnings.join('\n'));
+  gift(st, 'USA', fits, 100);
+  const ok = offerOf(st, 'USA', 'GER', { kind: 'loan', part: fits, amount: 0 });
+  assert.ok(!ok.warnings.some((x) => x.includes('cannot mount')), ok.warnings.join('\n'));
+  const dear = offerOf(st, 'USA', 'GER', { kind: 'trade', give: [fits], want: [], amount: shopPrice(st, 'GER', fits) + 50, payer: 'recipient' });
+  assert.ok(dear.warnings.some((x) => x.includes('above the shop price')));
+  gift(st, 'GER', fits);
+  assert.ok(offerOf(st, 'USA', 'GER', { kind: 'loan', part: fits, amount: 0 }).warnings.some((x) => x.includes('already owns an unfitted')));
+  // The parts market lists buyer-side parts first and the buy/borrow examples before sell/lend.
+  const b = briefingFor(st, 'USA');
+  const i = b.indexOf('Parts market');
+  assert.ok(i > 0);
+  const block = b.slice(i, b.indexOf('\n\n', i));
+  assert.ok(block.indexOf('Could use') < block.indexOf('Your bench'));
+  assert.ok(block.indexOf('ask to buy') < block.indexOf('sell a bench part') && block.indexOf('ask to borrow') < block.indexOf('  - lend'));
+});
+
+import { lastSeasonBlock, summarizeSeason } from '../src/season/carry';
+import { measureCouncil } from '../src/season/councileffect';
+
+test('season 2: pacts and spares are judged on aimed damage when the engine reports it', () => {
+  const res = fakeResult();
+  res.damage.JPN.KOR = 200;
+  const hits: HitLite[] = [{ t: 12, from: 'JPN', to: 'KOR', dmg: 200 }];
+  // 200 total but only 20 aimed (area damage / scrum) → pact kept, spare earned
+  res.aimed = Object.fromEntries(TEAM_IDS.map((t) => [t, Object.fromEntries(TEAM_IDS.map((u) => [u, 0]))])) as Record<TeamId, Record<TeamId, number>>;
+  res.aimed!.JPN.KOR = 20;
+  assert.equal(settleDeal(deal('KOR', 'JPN', { kind: 'pact', amount: 100 }), res, hits, opts).outcome, 'honored');
+  assert.equal(settleDeal(deal('KOR', 'JPN', { kind: 'payment', amount: 100, condition: { type: 'spare' } }), res, hits, opts).outcome, 'paid');
+  res.aimed!.JPN.KOR = 120;
+  const out = settleDeal(deal('KOR', 'JPN', { kind: 'pact', amount: 100 }), res, hits, opts);
+  assert.equal(out.outcome, 'broken');
+  assert.equal(out.brokenBy, 'JPN');
+  delete res.aimed;
+  assert.equal(settleDeal(deal('KOR', 'JPN', { kind: 'payment', amount: 100, condition: { type: 'spare' } }), res, hits, opts).outcome, 'refunded', 'fallback: total damage');
+});
+
+test('season 2: --carry gives a last-season block, reverse-standings draft order and season_intro.previous', () => {
+  const prev = runShort(3);
+  const sum = summarizeSeason(prev);
+  assert.equal(sum.table.length, TEAM_IDS.length);
+  assert.equal(sum.champion, sum.table[0].team);
+  for (const t of TEAM_IDS) assert.ok((sum.notes[t] ?? '').length <= 1200);
+  const st = newState('s2t', 9, short(), 'scripted');
+  st.previous = sum;
+  runSystem(st);
+  assert.equal(st.cursor.phase, 'draft');
+  assert.deepEqual(st.draft!.order, [...sum.table].reverse().map((r) => r.team));
+  const intro = st.scenes.find((s) => s.type === 'season_intro')!;
+  if (intro.type !== 'season_intro') throw new Error();
+  assert.deepEqual(intro.previous, { id: sum.id, champion: sum.champion, table: sum.table });
+  const b = briefingFor(st, waitingTeams(st)[0]);
+  assert.ok(b.includes('## Last season') && b.includes('Defending champion'));
+  assert.ok(lastSeasonBlock(st, sum.champion).join('\n').includes('that is you'));
+});
+
+test('season 2: council effect is measured after the round; the Dealmaker award reconciles with payouts', () => {
+  const st = runShort(4);
+  const rr = st.scenes.filter((s) => s.type === 'round_results') as Extract<typeof st.scenes[number], { type: 'round_results' }>[];
+  if (st.council?.votes.length) assert.ok(rr.some((r) => r.councilEffect && r.councilEffect.text.startsWith(r.councilEffect.title)));
+  assert.equal(measureCouncil({ ...st, council: undefined } as never), null);
+  const fin = st.scenes.find((s) => s.type === 'season_finale')!;
+  if (fin.type !== 'season_finale') throw new Error();
+  const dm = fin.awards.find((a) => a.title === 'Dealmaker');
+  if (dm) assert.ok(dm.text.includes(`+${Math.round(st.teams[dm.team].ledger.deals)}`));
+});

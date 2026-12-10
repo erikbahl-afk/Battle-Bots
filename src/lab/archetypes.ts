@@ -243,6 +243,27 @@ export const ARCHETYPES: Archetype[] = [
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Samba charge' },
     ]),
   },
+  // Season 1 meta probe: hold in cover for the opening, then finish the weakest.
+  {
+    id: 'sawwait', plan: 'Waiter: sawflail build that hides in cover for 18 s, then finishes the weakest.',
+    build: { name: 'Patient Samba', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lead', controller: 'ct_club', armor: { front: 'ar_steel', top: 'ar_foam' }, mounts: { front: ['wp_saw'], top: ['wp_flail'] }, bays: [] },
+    tactics: T('Wait and finish', [
+      { if: 'sd == 1 && ring_dist < 1.5', do: { move: 'goto', to: 'center' }, label: 'Stay in ring' },
+      { if: 'time < 18 && dist(nearest) > 2.5', do: { move: 'hold', to: 'cover' }, label: 'Wait in cover' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Punish the helpless' },
+      { if: 'true', do: { move: 'charge', target: 'weakest' }, label: 'Finish the weakest' },
+    ]),
+  },
+  {
+    id: 'drumwait', plan: 'Waiter: drum build that hides in cover for 18 s, then finishes the weakest.',
+    build: { name: 'Patient Popcorn', chassis: 'ch_doorstop', drive: 'dr_foam', motor: 'mo_brushless', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_ar500', top: 'ar_steel' }, mounts: { front: ['wp_drum'] }, bays: ['md_gyro', 'md_srimech'] },
+    tactics: T('Wait and finish', [
+      { if: 'sd == 1 && ring_dist < 1.5', do: { move: 'goto', to: 'center' }, label: 'Stay in ring' },
+      { if: 'time < 18 && dist(nearest) > 2.5', do: { move: 'hold', to: 'cover' }, label: 'Wait in cover' },
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Hit them while down' },
+      { if: 'true', do: { move: 'charge', target: 'weakest' }, label: 'Finish the weakest' },
+    ]),
+  },
   {
     id: 'gridshock', plan: 'Rehearsal build (The Grid): tesla on top, two shock prods, charge and zap the pack.',
     build: { name: 'The Grid', chassis: 'ch_brawler', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_rubber' }, mounts: { top: ['wp_tesla'], front: ['wp_prod'], left: ['wp_prod'] }, bays: ['md_srimech', 'md_hardener'] },
