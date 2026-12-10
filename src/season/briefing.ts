@@ -386,6 +386,7 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
     '             "armor": { "front": "..." }, "mounts": { "front": ["..."] }, "bays": [] },',
     '  "repairs": [{ "slot": "hull", "points": 100 }],          // optional; slot keys as in the condition table',
     '  "message": { "to": "USA", "text": "ten words at most", "deal": null },   // or null for no message',
+    ...(state.config.trades?.enabled ? ['  "partDeal": null,   // optional second offer: a trade or loan (see Parts market), e.g. {"to": "GER", "kind": "loan", "part": "ar_titanium", "amount": 60, "borrow": true}', '  "partNote": "",     // optional, ≤10 words, shown instead of the plain description of your part offer'] : []),
     `  "statement": "≤${cfg.messages.statementWords} words for the broadcast: what you changed and why",`,
     ...(lessonDue(state, team) ? [`  "lesson": "≤${LESSON_WORDS} words, public: what you will change or keep for this battle, and why",`] : []),
     '  "notes": "private notebook, returned verbatim"', '}', '```', '');
@@ -459,7 +460,7 @@ export function diplomacyBriefing(state: SeasonState, team: TeamId): string {
   out.push('## Decision schema');
   out.push('```jsonc', '{', '  "tactics": { "name": "Plan name", "rules": [ { "if": "true", "do": { "move": "charge", "target": "nearest" }, "label": "Attack" } ],',
     '               "truces": [{ "with": "USA", "until": "hostiles <= 2", "onlyIfDeal": true }], "modules": {} },',
-    '  "deals": [{ "from": "USA", "accept": true }],',
+    '  "deals": [{ "from": "USA", "accept": true }],   // a part deal (trade/loan) is answered with "part": true; needed when one team sent you both kinds',
     '  "reactions": [{ "about": "USA", "stance": "accept", "comment": "≤25 words" }],',
     '  "notes": "private notebook, returned verbatim"', '}', '```', '');
   out.push(...hazardShoveBlock());

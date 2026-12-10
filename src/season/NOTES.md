@@ -245,3 +245,16 @@ lot" motion idea was replaced by season motions because lots are rolled at the r
 Sims (6 seeds, 6×3 defaults, scripted): 29 trade and 31 loan offers, 7 trades and 20 loans done; 13 vote deals
 offered, 8 paid; 30 counts (15 majority, 15 tie-breaks); no escrow, loan or borrowed unit left at season end, no
 negative funds.
+
+### Follow-up after reh3 (no part deals, 6–0 vote)
+- Second offer slot: pit `partDeal` `{to, kind: "trade"|"loan", …}` + optional `partNote` (≤10 words); `message.deal`
+  rejects trade/loan (and `partDeal` rejects payment/pact) with a pointer to the other slot. The part offer is its own
+  row in the diplomacy scene's `messages` (text = `partNote` or `partOfferLine`, ≤10 words). Diplomacy answers take
+  `part: true|false`; required only when one sender made both kinds of offer. Deal id suffix `-part`.
+- Borrow requests: `{"kind":"loan","part":id,"amount":fee,"borrow":true}` — sender borrows and escrows the fee, the
+  recipient lends (its ownership, parts-out cap and legal-bot checks at offer, acceptance and settlement).
+- Pit briefing "Parts market": own bench with shop vs buy-back price, rivals' benches, scarce parts with holder,
+  catch-up line when the leader is >20% ahead of second, four worked JSON examples.
+- Council ballots are opposed pairs (`PAIRS`); lean pit is no longer drawn; motion texts say who gains; the workshop
+  briefing names likely gainers per side (`likelyGainers`). Scripted teams vote for the side they gain from.
+- Sims (6 seeds, 6×2 scripted): 136 part offers, 58 done (23 trades, 35 loans); 30 counts, all 30 split.

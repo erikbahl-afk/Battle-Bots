@@ -8,7 +8,8 @@ import { slotList, starterBuild } from '../engine/index';
 import { TEAMS } from '../shared/teams';
 import { TEAM_IDS } from '../shared/types';
 import type { DealOffer, DealRecord, TeamId } from '../shared/types';
-import { isAuctionPart, isPart, marketPrice } from './market';
+import { isAuctionPart, isPart, marketPrice, sellPrice, shopPrice } from './market';
+import { standings } from './state';
 import { sponsorOf } from './sponsors';
 import type { SeasonState } from './state';
 
@@ -362,18 +363,51 @@ export function explainPartOffer(state: SeasonState, d: DealRecord, team: TeamId
   void team;
 }
 
+/** Units of each part a team owns outright but did not field in its last bot. */
+export function benchOf(state: SeasonState, team: TeamId): Record<string, number> {
+  const s = state.teams[team];
+  const out = ownInventory(state, team);
+  if (s.lastBuild) for (const x of slotList(s.lastBuild)) { if (out[x.partId]) { out[x.partId]--; if (!out[x.partId]) delete out[x.partId]; } }
+  return out;
+}
+
+/** Pit briefing block: what is on the benches, what is scarce, why a part deal pays, and the exact JSON. */
 export function tradeBriefing(state: SeasonState, team: TeamId): string[] {
   if (!tradesOn(state)) return [];
   const left = partsOutLeft(state, team);
   const nk = nextBattleKey(state);
   const sig = sponsorOf(state, team)?.part;
-  const borrowed = Object.entries(state.teams[team].borrowed ?? {}).filter(([, n]) => n > 0);
-  const out = ['### Part trades and loans (instead of a payment or pact, as the deal of your message)'];
-  out.push(`- **Trade:** \`{"kind": "trade", "give": ["<your part id>"], "want": ["<their part id>"], "amount": 0, "payer": "sender"}\` — one entry per unit, cash either way (\`payer\` "sender" or "recipient", 0 allowed). Parts change hands after this battle, usable from the next pit. Example: \`{"kind": "trade", "give": ["wp_drum"], "want": [], "amount": 120, "payer": "recipient"}\` sells your drum spinner to them for 120 cr.`);
-  out.push(`- **Loan:** \`{"kind": "loan", "part": "<your part id>", "amount": 50}\` — they use it in their next battle (${nk ?? 'none left'}), pay the fee, and it comes back after that battle with whatever damage it took. Example: \`{"kind": "loan", "part": "ar_titanium", "amount": 0}\` lends a plate for free to a team that will hit the leader.`);
-  out.push(`- Limits: at most ${state.config.trades!.maxPartsOut} part units out per team per round (trades and loans; you have ${left} left); both sides must still be able to field a legal bot; borrowed parts cannot be sold, traded or lent; ${sig ? `your sponsor part \`${sig}\` can be lent but not traded; ` : ''}tier-3 trades respect the limited-production cap; a traded part resells for at most what was actually paid for it in the trade; no league match on trades or loans.`);
-  out.push('- When it pays: arm a rival who can beat the leader (a loaned weapon or plate for the battle where they meet), sell a part you no longer field, or swap for the part your next bot needs. Helping the chasing pack is the way to close a gap you cannot close alone.');
-  if (borrowed.length) out.push(`- You are borrowing: ${borrowed.map(([id, n]) => `${n} × ${nm(id)}`).join(', ')} (goes back after your next battle).`);
+  const list = (b: Record<string, number>) => Object.entries(b).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${nm(id)} \`${id}\``);
+  const mine = benchOf(state, team);
+  const out = ['### Parts market (second offer slot: `"partDeal"`, next to your message deal)'];
+  const mineIds = Object.keys(mine).slice(0, 6);
+  out.push(mineIds.length
+    ? `- **Your bench:** ${mineIds.map((id) => `${nm(id)} \`${id}\` (shop ${shopPrice(state, team, id)}, league buys back ${sellPrice(state, team, id)})`).join('; ')}. Any price between those two leaves both you and the buyer better off than dealing with the league.`
+    : '- **Your bench:** empty (every part you own was in your last bot).');
+  const rivalBench: Partial<Record<TeamId, string[]>> = {};
+  for (const t of TEAM_IDS) if (t !== team) { const b = benchOf(state, t); rivalBench[t] = Object.keys(b); out.push(`- ${t} bench: ${list(b).slice(0, 4).join(', ') || 'empty'}`); }
+  const stock = new Set(state.round.stock);
+  const scarce: string[] = [];
+  for (const t of TEAM_IDS) {
+    if (t === team) continue;
+    for (const id of Object.keys(ownInventory(state, t))) if ((isAuctionPart(id) || !stock.has(id)) && CATALOG[id].category !== 'chassis' && scarce.length < 6) scarce.push(`${nm(id)} \`${id}\` (${t}${isAuctionPart(id) ? ', auction-only' : ', not in the shop'})`);
+  }
+  if (scarce.length) out.push(`- **Scarce now (only from a rival):** ${scarce.join('; ')}.`);
+  const st = standings(state);
+  if (st.length > 1 && st[1].score > 0 && st[0].score > st[1].score * 1.2) {
+    const chaser = st[0].team === team ? st[2]?.team : st[1].team;
+    out.push(`- **Catch-up:** ${TEAMS[st[0].team].country} (${st[0].team}) leads ${st[0].score} to ${st[1].score}. Arming or lending to the team best placed to beat it (${chaser === team ? 'you' : chaser}) costs the giver little and is how a runaway lead gets caught.`);
+  }
+  const myPart = mineIds.find((id) => id !== sig) ?? 'ar_titanium';
+  const rival = TEAM_IDS.find((t) => t !== team && rivalBench[t]?.length) ?? TEAM_IDS.find((t) => t !== team)!;
+  const theirs = rivalBench[rival]?.[0] ?? 'wp_drum';
+  const price = Math.max(0, Math.round((shopPrice(state, team, myPart) + sellPrice(state, team, myPart)) / 20) * 10);
+  out.push('- Examples (put one in `"partDeal"`; optional `"partNote"` ≤10 words is shown instead of the plain description):');
+  out.push(`  - sell a bench part: \`{"to": "${rival}", "kind": "trade", "give": ["${myPart}"], "want": [], "amount": ${price}, "payer": "recipient"}\``);
+  out.push(`  - ask to buy: \`{"to": "${rival}", "kind": "trade", "give": [], "want": ["${theirs}"], "amount": ${Math.round(marketPrice(state, theirs) * 0.5 / 10) * 10}, "payer": "sender"}\``);
+  out.push(`  - lend: \`{"to": "${rival}", "kind": "loan", "part": "${myPart}", "amount": 40}\` (their next battle${nk ? `, ${nk}` : ''}; back after it with its damage)`);
+  out.push(`  - ask to borrow: \`{"to": "${rival}", "kind": "loan", "part": "${theirs}", "amount": 60, "borrow": true}\` (you pay the fee)`);
+  out.push(`- Limits: ${state.config.trades!.maxPartsOut} part units out per team per round (you have ${left} left); both sides keep a legal bot; borrowed parts cannot be sold, traded or lent; ${sig ? `sponsor part \`${sig}\` lend-only; ` : ''}a traded part resells for at most what was paid in the trade; no league match. In diplomacy answer a part deal with \`{"from": "XXX", "accept": true, "part": true}\`.`);
   out.push('');
   return out;
 }

@@ -356,9 +356,9 @@ export function scriptedPit(state: SeasonState, team: TeamId): PitDecision {
   // Second offer slot: sometimes a trade, loan, buy request or borrow request (so sims exercise them).
   const left = available(state, team) - (message?.deal?.kind === 'pact' || message?.deal?.kind === 'payment' ? message.deal.amount : 0);
   const po = rng.chance(0.35) ? scriptedPartOffer(state, team, (xs) => rng.pick(xs), (x) => rng.chance(x), Math.max(0, left)) : null;
-  const partDeal = po ? { to: po.to, deal: po.deal } : null;
+  const partDeal = po ? { to: po.to, ...po.deal } : null;
   const lesson = s.results.length ? scriptedLesson(state, team) : undefined;
-  return { build, message, ...(partDeal ? { partDeal } : {}), statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
+  return { build, message, ...(partDeal ? { partDeal: partDeal as never } : {}) /* raw decision shape: {to, kind, ...} */, statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
 }
 
 function makeMessage(state: SeasonState, team: TeamId, rng: Rng): PitDecision['message'] {

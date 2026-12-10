@@ -231,7 +231,7 @@ at offer, acceptance and settlement (a part promised twice moves once); at most 
 team per round; both sides must keep a legal bot; borrowed units cannot be sold, traded or lent on; sponsor signature
 parts can be lent, not traded; tier-3 trades respect `auction.maxOwners`; the received unit's resale basis is
 min(value actually paid, the giver's basis), so gifts resell for 0; no league match. `DealRecord.parts` lists the units
-moved, `returnsAfter` the loan's return battle.
+moved, `returnsAfter` the loan's return battle. Part deals use a **second offer slot** (`partDeal` in the pit decision, plus optional `partNote`), so a team can send one payment/pact and one part deal per battle; a loan with `"borrow": true` is a borrow request (sender pays the fee, recipient lends). Diplomacy answers carry `"part": true` for a part deal. Council ballots are opposed pairs (headhunter/grinder, hazard surge/no camping, early overtime/soft plates, bounty hunt/solidarity, first blood/open garage); lean pit is not drawn.
 
 ## 5. Agent decisions
 

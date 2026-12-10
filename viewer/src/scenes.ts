@@ -816,10 +816,15 @@ export function dealShort(show: Show | null, d: { from: TeamId; to: TeamId; offe
   if ((o.kind as string) === 'trade') {
     const names = (v: unknown) => (Array.isArray(v) ? v.map(pn).join(' + ') : pn(v));
     const give = names(o.give), get = names(o.want);
-    return `${d.from} ${give ? `gives ${give}` : 'trades'}${get ? ` for ${get}` : ''}${amt ? ` + ${amt}` : ''} · ${d.to}`;
+    const payer = (o as { payer?: string }).payer === 'recipient' ? d.to : d.from;
+    if (give && !get) return amt && payer === d.to ? `${d.from} sells ${give} to ${d.to} · ${amt}` : `${d.from} gives ${give} to ${d.to}${amt ? ` + ${amt}` : ''}`;
+    if (get && !give) return amt && payer === d.from ? `${d.from} buys ${get} from ${d.to} · ${amt}` : `${d.from} asks ${d.to} for ${get}${amt ? ` · ${d.to} adds ${amt}` : ''}`;
+    return `${d.from} swaps ${give || 'parts'} for ${d.to}'s ${get || 'parts'}${amt ? ` · ${payer} adds ${amt}` : ''}`;
   }
   if ((o.kind as string) === 'loan') {
-    return `${d.from} lends ${pn(o.part) || 'a part'} to ${d.to} for a battle${amt ? ` · ${amt} fee` : ''}`;
+    const borrow = (o as { borrow?: boolean }).borrow === true;
+    const lender = borrow ? d.to : d.from, taker = borrow ? d.from : d.to;
+    return `${lender} lends ${pn(o.part) || 'a part'} to ${taker} for a battle${amt ? ` · ${amt} fee` : ''}`;
   }
   const c = o.condition;
   const what = !c ? '' : c.type === 'spare' ? `to spare ${d.from}` : c.type === 'damage' ? `for ${c.min}+ dmg on ${c.target}` : c.type === 'kill' ? `to finish ${c.target}` : c.type === 'vote' ? `to vote for motion ${c.motion}` : '';
@@ -835,6 +840,7 @@ function settlement(show: Show, d: DealRecord, i: number, base: number): string 
   const oc = d.outcome ?? d.status;
   const ok = oc === 'paid' || oc === 'honored', bad = oc === 'broken';
   const lbl: Record<string, string> = { paid: 'PAID', refunded: 'NO PAY', honored: 'KEPT', broken: 'BROKEN', declined: 'DECLINED', void: 'VOID', accepted: 'PENDING' };
+  if ((d.offer.kind as string) === 'trade' || (d.offer.kind as string) === 'loan') { lbl.paid = 'DONE'; lbl.refunded = 'CALLED OFF'; }
   const money = d.transfer ? `<span class="xfer">${chip(d.transfer.from)}<i>${cr(d.transfer.amount)}▸</i>${chip(d.transfer.to)}</span>` : '';
   const m = matchOf(d);
   const tags = `${m ? `<span class="lg-tag" title="League match: the league adds this to the payment">${icon('league')}+${cr(m)} league</span>` : ''}${d.fine ? `<span class="fine" title="League fine on a broken pact">−${cr(d.fine)} fine</span>` : ''}`;
