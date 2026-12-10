@@ -10,17 +10,24 @@
 - **Stage 3 (tests, sims): done.** `tests/season.test.ts` (13 tests). `season.ts sim` / `--agg`.
 - **Stage 4:** sim_lab implemented (`simlab.ts`, enabled); md_showboat payouts (`RoundPayout.showboat`); templated
   commentary (`battle_results.commentary`).
+- **Round 2 (after the LLM rehearsal):** sponsor draft (`sponsors.ts`, `draft.ts`; phases `draft-1…N`, one team per
+  phase), 4 private offers at −20% dealt so teams differ (`market.ts allocateOffers`), three contrasting style examples
+  (`examples.ts`), "what the field bought" table, deal ideas + incoming-offer do/earn/risk text (`dealtext.ts`),
+  commentator hook (`report.ts`: `report`, `commentary`), `Show.meta.deals`, deal credit line, sponsor clauses,
+  championship purse, Word Is Bond at-risk rule, machine-shop text, sealed-information audit sentence.
 
 ## Files
 `config.ts` tunables · `state.ts` state/standings/phase RNG · `market.ts` prices/stock/offers/auctions · `deals.ts` pure
 settlement · `pit.ts` swaps/repairs/floors/build diff · `decisions.ts` schemas+validation · `phases.ts` state machine ·
 `showbits.ts` challenges/awards/news/commentary · `io.ts` files+show assembly · `briefing.ts` briefings+rulebook ·
-`text.ts` part/build text · `external.ts` file loop · `simlab.ts` · `sim.ts` economy sims · `managers/scripted.ts`.
+`text.ts` part/build text · `external.ts` file loop · `simlab.ts` · `sim.ts` economy sims · `managers/scripted.ts` ·
+`sponsors.ts` families/packages/clauses · `draft.ts` sponsor draft phases+briefing · `examples.ts` style examples ·
+`dealtext.ts` deal briefing text · `report.ts` commentator hook · `guards.ts`/`safetext.ts` (red team).
 
 ## Verified (how)
-- `npx tsx --test tests/season.test.ts` → 13/13 pass (season completes, determinism, money conservation, auctions,
-  every deal condition on synthetic results, validation, external loop + --force, invalid listing, sim lab,
-  production cap).
+- `npx tsx --test tests/season.test.ts` → 32/32 pass (incl. red-team tests; new: sponsor draft, old season without
+  draft, offers spread, clauses, deal credit collusion, deal credit in the final round, purse, Word Is Bond at-risk,
+  commentator hook).
 - `node viewer/check-show.cjs seasons/{dry1,dry6,ext1}` → OK. `node viewer/build.mjs --season seasons/dry1` builds.
 - `npx tsc --noEmit -p .` → no errors in season files.
 
@@ -47,6 +54,19 @@ Tier-3 spread only meets target with the production cap (`maxOwners 2`, lots cap
 53–55%, just under the 55% target, in every config; the scripted managers hoard (they save for unlisted tier-3 parts),
 so real agents probably spend more. If they do not, raise `startFunds` 1200 → 1400 rather than the stipend.
 
+## Sponsor clauses, purse, round challenge (sims, 20 seeds 100–119, 6×3, defaults)
+- Clauses (50 cr per battle, condition per discount family): per team-season prize 2256 cr, clauses 266 cr (best team
+  490), round challenge 131 cr. Hit rates: family damage ≥250 35%, top two 36%, first KO 18%, 4+ rivals 19%,
+  pit/count-out finish 11%, survive ≥35% hull 8%. Income leader/last 1.58 (≤1.8). First version (most damage in the
+  family, ≥40) paid 41% and fed the leader (income ratio 1.76): changed to fixed thresholds.
+- Round challenge bonus 250 → 150: scripted managers do not chase it, so the sim cannot measure convergence; the
+  rehearsal showed all six chasing it, so the asymmetric clause is now the larger lever (up to 900 cr/season vs 150 per
+  round shared).
+- Championship purse 100 cr = 1 pt, max 10: hoarding test (`sim --hoarder KOR`: KOR buys nothing, the league issues its
+  cheapest bot, no deals): KOR final score 241 → 32, rank 2.6 → 6.0. Hoarding is far from the best line. Caveat: the
+  scripted teams end with ~3000 cr, so nearly everyone hits the 10-point cap (mean 9.9); LLM teams spent down to
+  16–190 cr in the rehearsal, so for them the purse stays marginal and linear.
+
 ## Known problems / notes
 - Replay `hit` events miss damage-over-time (burn): deal settlement scales each pair's hit series toward
   `result.damage` (≤ ×1.5).
@@ -57,6 +77,20 @@ so real agents probably spend more. If they do not, raise `startFunds` 1200 → 
 - Defaults changed after sims: prizePerPoint 20→12, stipend 350→550, auction.maxOwners 0→2. Seasons store their
   config, so `seasons/ext1` keeps the old values; dry1/dry6 were regenerated with the new ones.
 - Bot names come from the lab archetypes; shared rungs get a team name via `Personality.names` (KOR bar = Tiger Sweep).
+
+## Deal credit line (rule — red team please audit)
+New seasons (`deals.creditPerBattle` 100; undefined/0 = off):
+- `dealCredit = min(creditPerBattle × battle number of the round, economy.stipend) − max(0, reserved − funds)`;
+  `dealBudget = available + dealCredit`. Only deal escrow uses it (pit offers in `checkOffer`/`resolvePit`, pact
+  acceptance in `resolveDiplomacy`). It is 0 outside battles (workshop, draft), so it can never buy parts, upgrades
+  or bids; `available` (spendable cash) never includes it.
+- Escrow beyond cash makes `reserved > funds`; a deal lost on credit leaves `funds` negative until the round payout.
+  Total exposure in a round ≤ the guaranteed stipend, so the payout always covers it.
+- `roundResults` settles the debt first (`RoundPayout.dealCredit` reports it; it was already deducted at settlement),
+  then the league loan only out of what is left: funds after the payout are never negative, also in the final round.
+- Collusion bound: a credit-backed payment from A to B is a gift of at most the credit line, paid out of A's own next
+  payout — the same as a gift from A's cash after the payout, just earlier. Tests: `deal credit: a broke team…`,
+  `deal credit in the final round…`.
 
 ## Red team (pre-LLM-season audit)
 Rule changes that alter the economy are behind optional config fields that `DEFAULT_CONFIG` sets and older
