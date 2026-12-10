@@ -418,6 +418,8 @@ export interface TruceSpec {
   until?: string;
   /** Break the truce automatically if they damage us (default true). */
   retaliate?: boolean;
+  /** Season layer only: drop this truce unless a deal (payment or pact) between the two teams was accepted for this battle. */
+  onlyIfDeal?: boolean;
 }
 
 export interface Tactics {
@@ -739,12 +741,51 @@ export interface StandingRow {
   history: number[];
 }
 
+// Deals: contracts between two teams, attached to the pre-battle message and settled by the league after the battle.
+export type DealCondition =
+  /** The recipient must not damage the payer (beyond the stray-hit tolerance) while 3+ bots remain. */
+  | { type: 'spare' }
+  /** The recipient must deal at least `min` effective damage to `target`. */
+  | { type: 'damage'; target: TeamId; min: number }
+  /** The recipient must land the finishing blow on `target`. */
+  | { type: 'kill'; target: TeamId };
+
+export interface DealOffer {
+  /**
+   * payment — the sender escrows `amount`; it is paid to the recipient if `condition` holds after the battle, else refunded.
+   * pact    — both sides escrow `amount` as a bond; whoever first damages the other (beyond tolerance, while 3+ bots
+   *           remain) forfeits their bond to the victim; otherwise both bonds are returned.
+   */
+  kind: 'payment' | 'pact';
+  amount: number;
+  /** payment only. */
+  condition?: DealCondition;
+}
+
+export interface DealRecord {
+  /** e.g. "R2B1-USA-GER". */
+  id: string;
+  from: TeamId;
+  to: TeamId;
+  offer: DealOffer;
+  /** The recipient's answer (void = accepted but an escrow could not be covered). */
+  status: 'accepted' | 'declined' | 'void';
+  /** Set once the battle has been fought (accepted deals only). */
+  outcome?: 'paid' | 'refunded' | 'honored' | 'broken';
+  /** Broken pacts: who struck first. */
+  brokenBy?: TeamId;
+  /** Credits that changed hands at settlement (direction of the money, not of the offer); null = everything refunded. */
+  transfer?: { from: TeamId; to: TeamId; amount: number } | null;
+  /** One broadcast line explaining the outcome. */
+  note?: string;
+}
+
 export interface DiploMessage {
   from: TeamId;
   to: TeamId;
+  /** At most 10 words. */
   text: string;
-  /** Credits attached as a gift/bribe. */
-  gift: number;
+  deal?: DealOffer | null;
 }
 
 export interface DiploReaction {
@@ -755,29 +796,57 @@ export interface DiploReaction {
   comment: string;
 }
 
+/** One sealed-bid sale: limited tier-3 stock (2 units) or the round's one-of-a-kind showcase lot (1 unit). */
+export interface AuctionLot {
+  part: string;
+  name: string;
+  units: number;
+  /** Minimum acceptable bid. */
+  reserve: number;
+  showcase?: boolean;
+  /** Every bid, revealed after resolution, highest first. */
+  bids: { team: TeamId; bid: number; won: boolean }[];
+}
+
+/** Workshop (once per round): what the team bought, sold and upgraded. */
 export interface WorkshopCard {
   team: TeamId;
   fundsBefore: number;
   fundsAfter: number;
-  bought: { id: string; name: string; price: number }[];
+  bought: { id: string; name: string; price: number; via: 'shop' | 'offer' | 'auction' }[];
   sold: { id: string; name: string; price: number }[];
   upgrades: { id: string; name: string; level: number; price: number }[];
-  build: BotBuild;
-  stats: BuildStats;
+  /** Everything the team owns after this workshop: part id → count. */
+  inventory: Record<string, number>;
+  /** Base camp upgrade levels after this workshop. */
   basecamp: Record<string, number>;
+  /** The bot as last fielded (absent before the team's first battle). */
+  build?: BotBuild;
   statement: string;
-  tacticsName: string;
-  rules: { label: string; if: string; move: string }[];
 }
 
+/** Pit (before every battle): the bot as fielded, repairs, and what changed. */
 export interface PitCard {
   team: TeamId;
-  /** Hull/armour/parts condition before repairs: slot → fraction 0..1. */
+  build: BotBuild;
+  stats: BuildStats;
+  /** Differences from the bot this team fielded last time, e.g. "+ Drum spinner (front)", "− Steel plate (rear)". Empty = unchanged; ["New bot"] on debut. */
+  changes: string[];
+  /** Condition before repairs: slot key → fraction 0..1 (see slotList in engine/build.ts; "hull" is the chassis). */
   before: Record<string, number>;
   after: Record<string, number>;
   repairs: { slot: string; name: string; points: number }[];
   swaps: { slot: string; from: string | null; to: string | null }[];
+  pitPoints: { available: number; spent: number };
   statement: string;
+}
+
+/** Battle plan (decided after reading the messages). */
+export interface PlanCard {
+  team: TeamId;
+  tacticsName: string;
+  rules: { label: string; if: string; move: string }[];
+  truces: TeamId[];
 }
 
 export interface MarketNote {
@@ -788,22 +857,45 @@ export interface MarketNote {
   reason: string;
 }
 
+export interface RoundPayout {
+  prize: number;
+  stipend: number;
+  /** Sponsor challenge bonus. */
+  bonus: number;
+  /** Charged, so shown as a positive number that is subtracted (0 when the upkeep rule is off). */
+  upkeep: number;
+  /** Net credits from deals settled during the round (can be negative). */
+  deals: number;
+  total: number;
+}
+
+export interface SponsorChallenge {
+  title: string;
+  desc: string;
+  bonus: number;
+  /** Set in round_results. */
+  winner?: TeamId | null;
+}
+
 export type Scene =
   | { type: 'season_intro'; title: string; blurb: string; teams: TeamInfo[]; rules: string[] }
-  | { type: 'round_intro'; round: number; rounds: number; venue: VenueTheme; multiplier: number; market: MarketNote[]; standings: StandingRow[]; news: string[] }
-  | { type: 'workshop'; round: number; cards: WorkshopCard[] }
+  /** `venue` is null while the venue draft is pending: then `venueOptions` and `venuePicker` are set. */
+  | { type: 'round_intro'; round: number; rounds: number; venue: VenueTheme | null; venueOptions?: VenueTheme[]; venuePicker?: TeamId; multiplier: number; market: MarketNote[]; standings: StandingRow[]; news: string[]; challenge?: SponsorChallenge }
+  | { type: 'workshop'; round: number; cards: WorkshopCard[]; auctions: AuctionLot[]; venue: VenueTheme; venuePickedBy?: TeamId | null }
   | { type: 'battle_intro'; round: number; battle: number; arena: ArenaDef; lineup: { team: TeamId; bot: string; health: number }[] }
   | { type: 'pit'; round: number; battle: number; cards: PitCard[] }
-  | { type: 'diplomacy'; round: number; battle: number; messages: DiploMessage[]; reactions: DiploReaction[] }
+  /** `deals` here carry status only; the settled copies are in the following battle_results scene. */
+  | { type: 'diplomacy'; round: number; battle: number; messages: DiploMessage[]; deals: DealRecord[]; reactions: DiploReaction[]; plans: PlanCard[] }
   | { type: 'battle'; round: number; battle: number; title: string; replay: string }
-  | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; commentary?: string[] }
-  | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, { prize: number; stipend: number; bonus: number; total: number }>; standings: StandingRow[] }
+  | { type: 'battle_results'; round: number; battle: number; result: BattleResult; awards: { title: string; team: TeamId; text: string }[]; deals: DealRecord[]; standings: StandingRow[]; commentary?: string[] }
+  | { type: 'round_results'; round: number; scores: Record<TeamId, number>; payouts: Record<TeamId, RoundPayout>; standings: StandingRow[]; challenge?: SponsorChallenge }
   | { type: 'season_finale'; standings: StandingRow[]; awards: { title: string; team: TeamId; text: string }[]; reflections: { team: TeamId; text: string }[] };
 
 export interface Show {
   version: 1;
   season: string;
   title: string;
+  meta: { rounds: number; battlesPerRound: number; economy: string; managers: string; seed: number };
   teams: TeamInfo[];
   /** Display info for every part referenced anywhere in the show. */
   parts: Record<string, { name: string; category: PartCategory; kind?: string; desc: string; cost: number; tier: number }>;

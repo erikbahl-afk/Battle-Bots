@@ -2,6 +2,24 @@
 
 Working notes for resuming the build. Design spec: `docs/DESIGN.md`. Branch: `claude/iron-summit`.
 
+## Work streams in progress (second session)
+
+Three parallel streams, each keeping its own resume notes:
+
+| Stream | Owns | Notes file |
+|---|---|---|
+| Season layer (economy, shop, auctions, deals, briefings, external-manager loop, show assembly) | `src/season/**`, `src/cli/season.ts`, `tests/season.test.ts`, `docs/DESIGN.md` | `src/season/NOTES.md` |
+| Viewer (battle playback on real replays, scene player, polish) | `viewer/**`, `seasons/_fixture/**` | `viewer/NOTES.md` |
+| Balance (counters, late-season fight length, dead parts, degenerate strategies) | `src/engine/**`, `src/data/catalog.ts`, `src/lab/**`, `tests/engine.test.ts` | `src/lab/NOTES.md` |
+
+Owner decisions since the first session:
+
+- Contracts: escrowed conditional payments attached to the pre-battle message (`spare` / `damage` / `kill` conditions) and bonded pacts.
+  Types: `DealOffer`, `DealRecord` in `src/shared/types.ts`. No unconditional gifts. Upkeep stays off unless economy sims show hoarding.
+- Balance philosophy: counters, cost and timing, never flattening. Parts may become obsolete (flipper once self-righting is common);
+  each part needs to be a viable pick some of the time and must keep its identity.
+- Model usage: spread across models; the heavy building and the team principals do not run on the orchestrator's model.
+
 ## What exists and runs
 
 | Area | State | Entry points |
