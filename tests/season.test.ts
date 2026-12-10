@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { CATALOG } from '../src/data/catalog';
 import { makeConfig } from '../src/season/config';
-import { settleDeal } from '../src/season/deals';
+import { pactCap, settleDeal } from '../src/season/deals';
 import type { HitLite } from '../src/season/deals';
 import { checkDiplomacy, checkPit, checkWorkshop } from '../src/season/decisions';
 import { buildShow } from '../src/season/io';
@@ -1510,4 +1510,39 @@ test('deal answers: a non-boolean "accept" or a second answer to the same offer 
     const c = checkDiplomacy(st, 'GER', { ...base, deals: [ans] });
     assert.ok(!c.warnings.some((w) => w.includes('declined') || w.includes('ignored')), c.warnings.join('\n'));
   }
+});
+
+test('pacts: at most two rivals per battle — largest bonds stand, the rest are void with a note, no escrow left', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  // FRA accepts pacts from four rivals; bonds 60, 200, 120, 90 → BRA's 200 and JPN's 120 stand.
+  const bonds: Partial<Record<TeamId, number>> = { USA: 60, BRA: 200, JPN: 120, GER: 90 };
+  const patch: Partial<Record<TeamId, Record<string, unknown>>> = {};
+  for (const [t, amount] of Object.entries(bonds)) patch[t as TeamId] = { message: { to: 'FRA', text: 'Pact?', deal: { kind: 'pact', amount } } };
+  ctStep(st, patch);
+  assert.equal(st.battle.deals.length, 4);
+  const chk = checkDiplomacy(st, 'FRA', { ...(scriptedDecide(st, 'FRA') as object), deals: Object.keys(bonds).map((from) => ({ from, accept: true })) });
+  assert.ok(chk.warnings.some((w) => w.includes('at most 2 pacts') && /stand \((JPN, BRA|BRA, JPN)\)/.test(w)), chk.warnings.join('\n'));
+  ctStep(st, { FRA: { deals: Object.keys(bonds).map((from) => ({ from, accept: true })) } });
+  const recs = st.dealLog.filter((d) => d.to === 'FRA' && d.offer.kind === 'pact');
+  const by = (t: TeamId) => recs.find((d) => d.from === t)!;
+  assert.equal(by('BRA').status, 'accepted'); assert.equal(by('JPN').status, 'accepted');
+  for (const t of ['USA', 'GER'] as TeamId[]) { assert.equal(by(t).status, 'void'); assert.match(by(t).note ?? '', /^void: FRA already holds two pacts/); }
+  const dip = st.scenes.filter((s) => s.type === 'diplomacy').pop() as { deals: DealRecord[] };
+  assert.ok(dip.deals.some((d) => d.status === 'void' && d.note?.startsWith('void:')), 'the reason reaches the show data');
+  for (const t of TEAM_IDS) assert.equal(st.teams[t].reserved, 0);
+});
+
+test('pacts: two pacts between the same pair count as one rival; non-pact deals are not capped', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  const p = (from: TeamId, to: TeamId, amount: number) => ({ id: `${from}-${to}`, from, to, offer: { kind: 'pact' as const, amount }, status: 'declined' as const });
+  const ds: DealRecord[] = [p('USA', 'FRA', 100), p('FRA', 'USA', 90), p('JPN', 'FRA', 80), p('GER', 'FRA', 70)];
+  const out = pactCap(st, ds);
+  assert.deepEqual([...out.keys()].map((d) => d.id), ['GER-FRA'], 'USA counts once; JPN is the second rival; GER is void');
+  const pay = { id: 'x', from: 'BRA' as TeamId, to: 'FRA' as TeamId, offer: { kind: 'payment' as const, amount: 100, condition: { type: 'spare' as const } }, status: 'declined' as const };
+  assert.equal(pactCap(st, [...ds, pay]).has(pay), false);
+  // Old seasons (no pacts key): no cap.
+  delete (st.config as { pacts?: unknown }).pacts;
+  assert.equal(pactCap(st, ds).size, 0);
 });

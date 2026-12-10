@@ -5,7 +5,7 @@ import { validateBuild, validateTactics } from '../engine/index';
 import { TEAM_IDS } from '../shared/types';
 import type { BotBuild, DealCondition, DealOffer, Tactics, TeamId } from '../shared/types';
 import type { UpgradeId } from './config';
-import { describeOffer, recipientEscrow, senderEscrow } from './deals';
+import { describeOffer, pactCap as pactCapOf, recipientEscrow, senderEscrow } from './deals';
 import { checkDraft } from './draft';
 import type { DraftDecision } from './draft';
 import { dropPaid, isAuctionPart, isPart, sellPrice, shopPrice } from './market';
@@ -411,6 +411,19 @@ export function checkDiplomacy(state: SeasonState, team: TeamId, raw: unknown): 
       if (deals.some((x) => x.from === a.from && !!x.part === part)) { warnings.push(`deals: a second answer to ${a.from}'s ${part ? 'part deal' : 'offer'} is ignored; the first one counts`); continue; }
       if (a.accept !== true && a.accept !== false) warnings.push(`deals: "accept" for ${a.from}'s offer must be true or false (got ${JSON.stringify(a.accept) ?? 'nothing'}); counted as declined`);
       deals.push({ from: a.from, accept: a.accept === true, part });
+    }
+  }
+  const maxPacts = state.config.pacts?.maxRivals;
+  if (maxPacts !== undefined) {
+    const mine = [
+      ...state.battle.deals.filter((x) => x.from === team && x.offer.kind === 'pact'),
+      ...incoming.filter((x) => x.offer.kind === 'pact' && deals.some((d) => d.from === x.from && d.accept && !d.part)),
+    ].sort((x, y) => state.battle.deals.indexOf(x) - state.battle.deals.indexOf(y));
+    const rivals = new Set(mine.map((x) => (x.from === team ? x.to : x.from)));
+    if (rivals.size > maxPacts) {
+      const out = pactCapOf(state, mine);
+      const stand = [...new Set(mine.filter((x) => !out.has(x)).map((x) => (x.from === team ? x.to : x.from)))];
+      warnings.push(`deals: your pact offer and accepted pacts involve ${rivals.size} rivals (${[...rivals].join(', ')}), but a team holds at most ${maxPacts} pacts per battle; if all are accepted only the largest bonds stand (${stand.join(', ')}) and the rest are void`);
     }
   }
   for (const x of incoming) if (!deals.some((d) => d.from === x.from && !!d.part === isPartDeal(x))) warnings.push(`deals: no answer to ${x.from}'s offer (${describeOffer(x.offer)}): it counts as declined`);

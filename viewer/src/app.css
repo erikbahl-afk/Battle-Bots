@@ -989,3 +989,6 @@ details.unsold>summary::before{content:'▸ '}details.unsold[open]>summary::befo
 }
 .deals.compact .dw{flex:1 1 150px}
 .deals.compact .dl-note{flex-basis:100%}
+
+/* why a deal was void (pact cap, escrow) */
+.tx-void{margin:4px 0 0;font-size:12px;line-height:1.35;color:var(--muted,#9aa3ad)}

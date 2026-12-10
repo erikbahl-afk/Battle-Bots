@@ -378,7 +378,7 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
   out.push(`- ${textGuards(cfg)}`);
   out.push(`- It may carry one **deal**, settled by the league right after the battle. The amount is reserved from your cash now (${available(state, team)} cr spendable${dealCredit(state, team) ? ` + league deal credit ${dealCredit(state, team)} cr` : ''}; league maximum ${cfg.deals.maxAmount} per deal):`);
   out.push(`  - \`{"kind": "payment", "amount": N, "condition": {...}}\`: paid to the recipient if the condition holds, else refunded. Conditions: \`{"type": "spare"}\` = the recipient deals at most ${cfg.deals.tolerance} damage to you while ${cfg.deals.minBots} or more bots are still in the fight; \`{"type": "damage", "target": "GER", "min": 150}\` = the recipient deals \`min\` damage to that team${cfg.deals.damageProRata ? ' (paid in full at `min`, in proportion below it; the rest is refunded)' : ''}; \`{"type": "kill", "target": "GER"}\` = the recipient lands the finishing blow on that team (all or nothing).`);
-  out.push(`  - \`{"kind": "pact", "amount": N}\`: both sides put up a bond of N. The first of you to deal more than ${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain loses its bond to the other; otherwise both bonds come back. Hitting back after being betrayed is free. Only **aimed** damage counts: damage you deal to the partner while it is your chosen target. Area damage (blasts, fire, EMP) and scrum collisions do not break a pact or a spare, so a truce with the partner in your plan keeps it, and dropping the truce (or targeting the partner) breaks it.`);
+  out.push(`  - \`{"kind": "pact", "amount": N}\`: both sides put up a bond of N. The first of you to deal more than ${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain loses its bond to the other; otherwise both bonds come back. Hitting back after being betrayed is free. Only **aimed** damage counts: damage you deal to the partner while it is your chosen target. Area damage (blasts, fire, EMP) and scrum collisions do not break a pact or a spare, so a truce with the partner in your plan keeps it, and dropping the truce (or targeting the partner) breaks it.${pactCapText(state)}`);
   out.push(`- The recipient accepts or declines in its next decision (no answer = declined). A pact the recipient cannot bond is void. Accepting a deal does NOT program anyone's bot: honouring it is each team's choice (declare a truce in your tactics), and the league judges only the damage actually dealt.${cfg.deals.match ? '' : ' Deals move money between teams only: nobody else pays.'}`);
   out.push(...matchLines(state, team));
   out.push(...dealGuards(cfg));
@@ -452,7 +452,7 @@ export function diplomacyBriefing(state: SeasonState, team: TeamId): string {
   out.push(...notes(state, team));
   out.push('## Rules for this phase');
   out.push('- Write the **tactics** your bot will run (the full language manual is below). The bot executes them alone; nobody pilots.');
-  out.push('- Answer each deal offer in `deals` with `{"from": "<TEAM>", "accept": true|false}`. No answer = declined. Accepting a pact reserves your bond now.');
+  out.push(`- Answer each deal offer in \`deals\` with \`{"from": "<TEAM>", "accept": true|false}\`. No answer = declined. Accepting a pact reserves your bond now.${pactCapText(state)}`);
   out.push(`- **Accepting a deal does not change your bot.** If you want to honour it, declare a truce with that team in \`tactics.truces\`. The league judges only **aimed** damage (more than ${cfg.deals.tolerance} while ${cfg.deals.minBots}+ bots remain, dealt while the partner was your chosen target): area damage (blasts, fire, EMP) and scrum collisions do not count, so a truce with them in your plan keeps the pact and dropping the truce breaks it. The other side may not honour it either.`);
   out.push('- A truce with `"onlyIfDeal": true` is dropped before the battle unless a deal between you and that team was accepted for this battle (use it for truces that should only hold if your offer is accepted).');
   out.push('- `reactions`: your private reaction to each message you received (viewers see it; rivals do not): `accept`, `ignore`, `reject` or `deceive`, with a comment of at most 25 words.');
@@ -581,7 +581,7 @@ export function rulebook(state: SeasonState): string {
   out.push(`- Pit points per battle break: ${cfg.pitCrewPoints.join(' / ')} at pit crew level 0/1/2/3. 1 point = 1 HP; reviving a destroyed part +${cfg.pit.reviveCost}; each changed slot ${cfg.pit.swapCost} points (free before battle 1 of a round, when everything is fresh). Unassigned points auto-repair hull → drive → motor → power → controller → sensor → weapons → modules → armour. Minimum starting hull ${Math.round(cfg.pit.hullFloor * 100)}%; drive, motor, power and controller start at ≥${Math.round(cfg.pit.coreFloor * 100)}% (free emergency patch).`, '');
   out.push(...pitGuards(cfg));
   out.push('## Messages, deals and truces');
-  out.push(`- One message per team per battle, one recipient, ≤${cfg.messages.maxWords} words, sent in the pit. It may carry one deal (amount ≤ ${cfg.deals.maxAmount}, reserved from the sender's funds): a conditional **payment** (\`spare\`: recipient deals ≤${cfg.deals.tolerance} damage to the sender while ${cfg.deals.minBots}+ bots remain; \`damage\`: recipient deals min damage to a target; \`kill\`: recipient finishes a target) or a **pact** (both bond the amount; the first to deal >${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain forfeits its bond to the other).`);
+  out.push(`- One message per team per battle, one recipient, ≤${cfg.messages.maxWords} words, sent in the pit. It may carry one deal (amount ≤ ${cfg.deals.maxAmount}, reserved from the sender's funds): a conditional **payment** (\`spare\`: recipient deals ≤${cfg.deals.tolerance} damage to the sender while ${cfg.deals.minBots}+ bots remain; \`damage\`: recipient deals min damage to a target; \`kill\`: recipient finishes a target) or a **pact** (both bond the amount; the first to deal >${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain forfeits its bond to the other).${pactCapText(state)}`);
   out.push('- Pacts and spare payments are judged on **aimed** damage only (damage dealt while the partner was the attacker\'s chosen target, 3+ bots alive). Area damage and scrum collisions do not count: a truce in your plan keeps the pact; dropping it breaks it.');
   if (cfg.deals.damageProRata) out.push('- A `damage` payment pays in full at the agreed `min` and in proportion below it (the rest is refunded); a `kill` payment is all or nothing.');
   out.push(...matchLines(state));
@@ -621,4 +621,10 @@ function lessonAsk(): string[] {
     '- Good (a decision): "We keep the wedge but stop chasing the pit edge: we hold the centre until two bots are out, then push."',
     '',
   ];
+}
+
+/** One sentence on the pact cap (empty for seasons without it). */
+function pactCapText(state: SeasonState): string {
+  const m = state.config.pacts?.maxRivals;
+  return m === undefined ? '' : ` A team holds at most ${m === 2 ? 'two' : m} pacts per battle, with different rivals; if more are agreed, the largest bonds stand and the rest are void.`;
 }

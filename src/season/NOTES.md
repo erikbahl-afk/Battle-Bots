@@ -284,3 +284,7 @@ negative funds.
   takes N from the loser (`paid`, transfer loser → winner), tie or a team not in the battle = `refunded`; no match.
 - Scripted: offers aimed at teams that can mount the part, acceptance likelier when it fits, occasional wagers.
   Sim (6 seeds, 6×2): 139 part offers, 75 done (34 trades, 41 loans); 11 wagers offered, 3 accepted and settled.
+- Pact cap (`pacts.maxRivals` 2; absent in older states = no cap): `pactCap` in deals.ts, applied in `resolveDiplomacy`
+  before the answer loop; capped pacts end `void` with a note; budget and part voids now carry a `void: …` note too.
+  The cap set is computed from accepted answers before budget checks, so a pact admitted by the cap that then fails its
+  escrow does not free its slot for a smaller one (rare; noted, not handled).

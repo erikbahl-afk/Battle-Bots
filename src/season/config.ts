@@ -179,6 +179,11 @@ export interface SeasonConfig {
     pool?: string[];
   };
 
+  /** Pact cap (optional: absent in older seasons = no cap). */
+  pacts?: {
+    /** Different rivals a team may hold accepted pacts with in one battle (largest bonds stand, the rest are void). */
+    maxRivals: number;
+  };
   /** Part trades and loans between teams (optional: absent = off). */
   trades?: {
     enabled: boolean;
@@ -227,6 +232,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   sponsorDraft: { enabled: true, extra: 2, discount: 0, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50, perks: true },
   council: { enabled: true, solidarity: 200 },
   trades: { enabled: true, maxPartsOut: 2 },
+  pacts: { maxRivals: 2 },
   sponsor: { bonus: 150 },
   messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {

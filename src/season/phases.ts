@@ -13,7 +13,7 @@ import type {
   Tactics, TeamId, VenueTheme, WorkshopCard,
 } from '../shared/types';
 import { prizeRate, roundMultiplier } from './config';
-import { hitsFromEvents, recipientEscrow, senderEscrow, settleDeal } from './deals';
+import { hitsFromEvents, pactCap, recipientEscrow, senderEscrow, settleDeal } from './deals';
 import { checkDecision, checkDiplomacy, checkPit, checkWorkshop, planWorkshop } from './decisions';
 import type { DiplomacyDecision, FinaleDecision, PitDecision, WorkshopDecision } from './decisions';
 import { dropPaid, marketPrice, moveMarket, recordPaid, resolveAuctions, rollStock } from './market';
@@ -402,14 +402,20 @@ function resolvePit(state: SeasonState, decisions: Record<TeamId, PitDecision>):
 function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, DiplomacyDecision>): void {
   const c = state.cursor;
   // Deal answers, in a deterministic order.
-  for (const deal of state.battle.deals) {
+  const answerOf = (deal: DealRecord) => {
     const mine = state.battle.deals.filter((x) => x.from === deal.from && x.to === deal.to);
-    const ans = decisions[deal.to].deals?.find((a) => a.from === deal.from && (a.part === undefined ? mine.length === 1 : !!a.part === isPartDeal(deal)));
+    return decisions[deal.to].deals?.find((a) => a.from === deal.from && (a.part === undefined ? mine.length === 1 : !!a.part === isPartDeal(deal)));
+  };
+  const capped = pactCap(state, state.battle.deals.filter((d) => !!answerOf(d)?.accept));
+  for (const deal of state.battle.deals) {
+    const ans = answerOf(deal);
     const sender = state.teams[deal.from];
     if (ans?.accept) {
       const need = recipientEscrow(deal.offer);
-      if (need > dealBudget(state, deal.to) || acceptProblem(state, deal)) {
+      const problem = capped.get(deal) ?? (need > dealBudget(state, deal.to) ? `${deal.to} could not cover the ${need} cr escrow` : acceptProblem(state, deal));
+      if (problem) {
         deal.status = 'void';
+        deal.note = `void: ${problem}`;
         sender.reserved -= senderEscrow(deal.offer);
       } else {
         deal.status = 'accepted';

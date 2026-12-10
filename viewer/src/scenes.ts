@@ -577,11 +577,12 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>, show: Show, idx: nu
       return `<details class="tx-words rv" style="--d:${t0.toFixed(2)}s;--tc:${esc(tcolor(m.from))};--tc2:${esc(tcolor(m.to))}"><summary><span class="cx-a">${icon('speech', 'Promise: words only')}${chip(m.from)}<i class="tx-arrow">▶</i>${chip(m.to)}<q>${esc(m.text)}</q></span><span class="cx-b">${r ? `<b class="rx-st rx-${cls}">${lbl}</b>${why}` : ''}${truceTruth(m.from, m.to)}</span></summary>${r ? reaction(r, 0) : ''}</details>`;
     }
     d += r ? 0.75 : 0.45;
-    const status = deal ? `<b class="stamp st-${deal.status}">${deal.status === 'accepted' ? 'ACCEPTED' : deal.status === 'declined' ? 'DECLINED' : 'VOID'}</b>` : '';
+    const voidWhy = deal?.status === 'void' ? String((deal as { note?: string }).note ?? '').replace(/^void:\s*/i, '') : '';
+    const status = deal ? `<b class="stamp st-${deal.status}"${voidWhy ? ` title="${esc(voidWhy)}"` : ''}>${deal.status === 'accepted' ? 'ACCEPTED' : deal.status === 'declined' ? 'DECLINED' : 'VOID'}</b>` : '';
     return `<article class="tx rv${k === 1 ? ' tx-dec' : ''}" style="--d:${t0.toFixed(2)}s;--tc:${esc(tcolor(m.from))};--tc2:${esc(tcolor(m.to))}">
       <header><span class="tx-lbl">TRANSMISSION</span>${chip(m.from)}<i class="tx-arrow">▶</i>${chip(m.to)}</header>
       <p class="tx-text">“${esc(m.text)}”</p>
-      ${m.deal ? `<div class="tx-deal ${m.deal.kind}">${dealIcon(m.deal.kind)}<span>${esc(dealShort(show, { from: m.from, to: m.to, offer: m.deal }))}</span>${truceTruth(m.from, m.to)}${status}</div>` : `<div class="tx-promise">${icon('speech', 'Promise: words only, nothing enforces it')}<span>words only</span>${truceTruth(m.from, m.to)}</div>`}
+      ${m.deal ? `<div class="tx-deal ${m.deal.kind}">${dealIcon(m.deal.kind)}<span>${esc(dealShort(show, { from: m.from, to: m.to, offer: m.deal }))}</span>${truceTruth(m.from, m.to)}${status}</div>${voidWhy ? `<p class="tx-void">Void: ${esc(voidWhy)}</p>` : ''}` : `<div class="tx-promise">${icon('speech', 'Promise: words only, nothing enforces it')}<span>words only</span>${truceTruth(m.from, m.to)}</div>`}
 
       ${r ? reaction(r, t0 + 0.4) : ''}
     </article>`;

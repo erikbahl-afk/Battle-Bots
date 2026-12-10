@@ -3,6 +3,7 @@
 import { describePartOffer, partRecipientEscrow, partSenderEscrow } from './trades';
 import { describeWager } from './wager';
 import type { BattleResult, DealOffer, DealRecord, ReplayEvent, TeamId } from '../shared/types';
+import type { SeasonState } from './state';
 
 export interface HitLite {
   t: number;
@@ -183,4 +184,24 @@ export function describeOffer(offer: DealOffer): string {
   if (c.type === 'damage') return `${offer.amount} cr for ${c.min}+ damage to ${c.target}`;
   if (c.type === 'vote') return `${offer.amount} cr for a vote for motion ${c.motion}`;
   return `${offer.amount} cr for finishing ${c.target}`;
+}
+
+/**
+ * Pact cap (config `pacts.maxRivals`): accepted pacts are admitted largest bond first (ties: deal order) while both
+ * parties have room; two pacts between the same pair count as one rival. Returns the pacts that do not fit, with why.
+ */
+export function pactCap(state: SeasonState, accepted: DealRecord[]): Map<DealRecord, string> {
+  const out = new Map<DealRecord, string>();
+  const max = state.config.pacts?.maxRivals;
+  if (max === undefined) return out;
+  const rivals: Partial<Record<TeamId, Set<TeamId>>> = {};
+  const pacts = accepted.filter((d) => d.offer.kind === 'pact').map((d, i) => ({ d, i })).sort((a, b) => b.d.offer.amount - a.d.offer.amount || a.i - b.i);
+  for (const { d } of pacts) {
+    const a = (rivals[d.from] ??= new Set());
+    const b = (rivals[d.to] ??= new Set());
+    const full = [d.from, d.to].find((t) => { const r = t === d.from ? a : b; const other = t === d.from ? d.to : d.from; return !r.has(other) && r.size >= max; });
+    if (full) { out.set(d, `${full} already holds ${max === 2 ? 'two' : max} pacts with larger bonds this battle`); continue; }
+    a.add(d.to); b.add(d.from);
+  }
+  return out;
 }

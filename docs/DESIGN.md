@@ -191,6 +191,10 @@ conditions would be gifts in disguise.
   fine (`DealRecord.fine`, in the betrayer's `RoundPayout.deals`), so a staged betrayal is not a free transfer; the
   victim's bond is returned; nobody → both returned (`honored`).
   Retaliation after being betrayed is free.
+  **Pact cap** (`pacts.maxRivals` 2, new seasons): a team holds accepted pacts with at most two different rivals per
+  battle; accepted pacts are admitted largest bond first (ties: deal order), two pacts within one pair count once, and
+  a pact that does not fit is `void` with `DealRecord.note` ("void: FRA already holds two pacts…"); other voids also
+  carry a `void: …` note.
 - "While 3+ bots remain" = up to the time of the elimination that leaves two bots. Per-pair damage over time is summed
   from the replay's `hit` events, scaled up (at most ×1.5) toward the `result.damage` total because hit events omit
   burn damage-over-time.
