@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "The Wall Tolls Back",
+    "rules": [
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Finish it"},
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Break the pile-on"},
+      {"if":"near(pit) < 3 && has(threat) && dist(threat) < 4 && facing_me(threat)","do":{"move":"evade","fire":"all"},"label":"Off the rim"},
+      {"if":"heat > 0.88","do":{"move":"orbit","target":"nearest","range":4,"fire":"all"},"label":"Cool the coil"},
+      {"if":"has(prey) && hull(prey) < 0.35 && dist(prey) < 8","do":{"move":"charge","target":"prey","fire":"all"},"label":"Close the account"},
+      {"if":"has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.2 && near(pit) > 3","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Into the pit"},
+      {"if":"alive(USA) && dist(USA) < 9 && (fighting(USA) || behind(USA))","do":{"move":"flank","target":"USA","side":"any","fire":"all"},"label":"Bell is busy"},
+      {"if":"alive(USA) && dist(USA) < 15","do":{"move":"flank","target":"USA","side":"rear","fire":"all"},"label":"Hunt the Bell"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third party"},
+      {"if":"true","do":{"move":"flank","target":"leader","side":"any","fire":"all"},"label":"Walk to the top"}
+    ],
+    "truces": [
+      {"with":"BRA","until":"hostiles <= 2","retaliate":true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"USA","accept":false},
+    {"from":"BRA","accept":true}
+  ],
+  "reactions": [
+    {"about":"USA","stance":"reject","comment":"The Bell offers 220 to stay quiet. A leader paying for silence is a leader who is worried. We are coming."},
+    {"about":"BRA","stance":"accept","comment":"Seventh bond, same terms. Our guns stay off you. Keep your wedge off our flank and we finish the Bell together."}
+  ],
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R4 challenge Giant Killer (kills on teams ranked above us = USA only) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59, R4B1 14.06 (4th; pitted USA at 27s = first KO; then pitted by BRA at 39s while in BRA pact - shove is not aimed damage). Before R4B2: USA 100.22, KOR 89.28, GER 80.46, JPN 71.93, FRA 49.14, BRA 37.95. Gap to USA 10.9.\nR4B1 LESSONS: Disc did 148 of our 214 dmg. Took 44 thermal. Pushing near pit rims kills both ways: BRA wedge pitted us. Fix: approach from centre side, evade off rims when a frontal threat is within 4m.\nR4B2 DIPLOMACY: REJECTED USA 220 cr hush money (skip the Bell) - chose Giant Killer 150 + bounty + kill pts on the leader instead; USA bribing us = they fear us. ACCEPTED BRA pact (60 bond, 7th with them), full truce until hostiles<=2. My offer to BRA: 180 cr for 150 dmg on USA (result pending). Plan 'The Wall Tolls Back' (11 rules): finish helpless > SD ring > break pile-on hull<0.3 > evade off pit rim vs facing threat <4m > cool coil heat>0.88 > kill prey<0.35 > shove edge bot into pit only if we are >3m from pits > flank USA when busy > hunt USA rear <15m > third party engaged > catch-all flank 'leader' (USA, then best-ranked survivor = GER).\nCOUNCIL R5: A First blood premium vs B Open garage. Lean A (we took first blood R4B1; pits give early KOs; we have few spares). Do not buy votes (150 cr too dear).\nDEALS POLICY: contract-backed only. Keep >=110 cr for bonds. Paid bounties on USA = accept. Do not take leader's money to spare it while within 11 pts. Pact only with proven keepers (BRA) - pact does not cover shoves.\nRIVAL LOG S2: JPN - Wasp laser+nails fast; BROKE pact R3B1; took USA bounty on us R3B2; R4B1 did only 28 on USA for our 80. Trust LOW. GER - Brawler cannon+laser neural, rich (786); pays honestly; took bounties on us R3B2. Standings neighbour - do not shield it. USA - leader, Doorstop disc+oil+turret, 9kW titanium nose; we pitted it R4B1; R4B2 offered 220 to be spared (rejected). Main title rival. FRA - flamer+hammer+oil, Faraday rear (tesla weak), paid us 150 R3 and 200 R4B1 for USA damage; won R4B1. Reliable payer. BRA - wedge+mines+turret, hazard insurance, 5+ honored pacts, but pitted us R4B1 (legal under pact). Ally with an asterisk."
+}

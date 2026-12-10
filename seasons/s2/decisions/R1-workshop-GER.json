@@ -1,0 +1,16 @@
+{
+  "buy": [
+    {"part":"ch_brawler","qty":1},
+    {"part":"dr_4wd","qty":1},
+    {"part":"mo_brushless","qty":1},
+    {"part":"pw_lipo","qty":1},
+    {"part":"ct_club","qty":1},
+    {"part":"wp_laser","qty":1},
+    {"part":"ar_steel","qty":1},
+    {"part":"ar_foam","qty":1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "Team Germany fields 'Messlatte': cannon on the nose, laser on the turret. We measure twice and cut once. Precision before bravado. Every contract we sign, we honour.",
+  "notes": "S2 R1 WORKSHOP: bought Brawler 300, 4wd 150, brushless 160, lipo 140, ct_club 130, laser 300, steel 50, foam 60 = 1290; ~30 cr left. Bot 'Messlatte': wp_cannon FRONT (F[2], 30 kin/2 s, 28 m, knockback, 22 ammo) + wp_laser TOP turret (18 th/s, 16 m, 9 energy/s; lipo 140 + 7/s regen). Mass ~71/130 kg, hull 340 x1.12 = 381. Spare hardpoints: L[1] R[1] Rr[1] T[1 slot left]. Chose club (aim 0.09) over pro (0.05) to afford armour; if cannon misses a lot at range, upgrade to ct_pro next. Brawler NOT invertible: no srimech yet -> avoid drums/flippers/wedges; buy md_srimech (90) if anyone fields flipper/drum. Skipped railgun auction (needs size-3 mount = Bastion/Juggernaut, too costly R1).\nTACTIC PLAN: kite at 10-16 m (laser range) with cannon from up to 28 m; never enter tesla reach (3.2 m) of KOR/FRA; use cannon knockback to shove rivals into Colosseum pits/spike walls (sponsor challenge 'Into the Abyss' 150 cr: most bots sent into pits/hazards). Repair pad is centre ringed by pits: do not fight on the ring. Sponsor goal: most damage in battle = 50 cr -> constant fire from turn one, do not wait for others (waiting scores nothing). Finish weak bots for finishing blows.\nNEXT BUYS (priority): pit_crew L1 (450) for battle-2 repairs; titanium front; ct_pro; srimech; faraday if two teslas (KOR free tesla, FRA maybe). sim_lab later.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, contracts honoured (Ehrensache). Never break a pact (S1 R1 FRA break = worst invoice).\nRIVALS: JPN Juniper (Overdrive, nanites, goal most dmg first 20 s) -> fast opening diver, expect it at us early; punish with cannon knockback. KOR Wrenfield (tesla, Bulldozer push, goal 2+ finishing blows) -> shove-into-spikes; S1: struck first in our truce but paid a contract. BRA Vantage (mines, hazard insurance, goal first KO) -> avoid their mine trail (no mine sensor yet; cam/lidar later). USA Umber (undercutter disc, pit crew +30%, goal 25 dmg on 4 rivals) - broke a truce in S1. FRA Quarry (flamethrower, Deep Cells, goal top two), defending champ, drill+tesla in S1. No deals yet this season."
+}

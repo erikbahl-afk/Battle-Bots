@@ -1,0 +1,36 @@
+{
+  "tactics": {
+    "name": "Jogo Bonito no Cais",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Back inside the box"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Slide tackle the fallen"},
+      {"if":"has(edge) && hazard_dist(edge) < 3 && dist(edge) < 7","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Long ball into the water"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Drop deep, shoot on the break"},
+      {"if":"has(FRA) && dist(FRA) < 4 && facing_me(FRA) && hull < 0.6","do":{"move":"flank","target":"FRA","side":"rear","fire":"all"},"label":"Dribble round the flame"},
+      {"if":"has(USA) && dist(USA) < 9","do":{"move":"shove","target":"USA","to":"hazard","fire":"all"},"label":"Mark the Bell"},
+      {"if":"has(prey) && hull(prey) < 0.4","do":{"move":"shove","target":"prey","to":"hazard","fire":"all"},"label":"Finish the wounded"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"shove","target":"engaged","to":"hazard","fire":"all"},"label":"Steal the ball from a scrum"},
+      {"if":"true","do":{"move":"shove","target":"nearest","to":"wall","fire":"all"},"label":"Press high, pin on the boards"}
+    ],
+    "truces": [{"with":"KOR","onlyIfDeal":true,"until":"hostiles <= 1"}],
+    "modules": {"wp_mines":"count(5) >= 1"}
+  },
+  "variants": [
+    {
+      "name": "Caçada ao Sino",
+      "rules": [
+        {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Back inside the box"},
+        {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Slide tackle the fallen"},
+        {"if":"has(edge) && hazard_dist(edge) < 3 && dist(edge) < 6","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Long ball into the water"},
+        {"if":"hull < 0.25 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Drop deep"},
+        {"if":"has(USA)","do":{"move":"shove","target":"USA","to":"hazard","fire":"all"},"label":"Hunt the Bell"},
+        {"if":"true","do":{"move":"shove","target":"nearest","to":"wall","fire":"all"},"label":"Press high"}
+      ],
+      "truces": [{"with":"KOR","onlyIfDeal":true,"until":"hostiles <= 1"}],
+      "modules": {"wp_mines":"count(5) >= 1"}
+    }
+  ],
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful football swagger (dribble, slide tackle, long ball; goal = water/pit/hazard). Honour deals (R4B2 broke KOR pact by accident; never target truce partner).\nSPONSOR Vantage Labs: hazards deal us HALF dmg -> fight on hazard edges. Free Mine layer (rear). 50 cr for FIRST KO of battle. R6 challenge Word Is Bond (most honoured deals put to the test, 150 cr).\nR6 (final round x1.75): last 73.46 (JPN 95.45 5th, USA leads 138.31). Money worthless after season -> spend for points. Venue DOCKS 40x22: pits NW/NE/SW/SE along walls, conveyors NW/SE, oil centre r2.6, magnets N/S, bumpers W/centre x2/E, slick ~0:25, blackout ~1:20, sudden death 77 s -> 4.4 m by 114 s. Council B (triple bounty on leader USA).\nR6B1 BOT: Carrinho Trator doorstop 4WD torque, forks front, turret top, mines rear, Ti front/left, ceramic right, steel top, foam rear, extinguisher+repair. 157 kg, 3.6 m/s (SLOW - cannot chase JPN/USA). Funds 133 (50 escrowed for KOR pact offer).\nR6B1 DIPLOMACY: nobody messaged us. Pending: our 50 cr pact offer to KOR (truce KOR onlyIfDeal until hostiles<=1). Tactics 'Jogo Bonito no Cais': ring safety, shove helpless/edge bots into hazards, retreat at low hull, flank FRA flamer when hurt, shove USA to hazard within 9 m (bounty), finish prey, steal from scrums, default shove nearest to wall; turret fire all; mines when anyone within 5 m; Variant 'Cacada ao Sino' = pure USA hunt. Check sim report next briefing for which won.\nR5 RESULTS: R5B1 3rd 24.47 (first KO, 2 kills); R5B2 6th 6.21 out 27 s by JPN, but killed FRA.\nDEALS HISTORY: KOR pacts R2-R4B1 honoured both ways; R4B2 WE broke KOR pact. FRA struck first in our R4B2 pact (untrustworthy on pacts) but delivers damage contracts (460 dmg to GER for our 150 cr R5B2). GER serial truce-breaker earlier, honoured FRA 'spare me' payment. KOR/JPN pay contracts pro rata. FRA betrayed GER and KOR truces R5.\nRIVALS (R6 statements): USA Liberty Bell Anchor doorstop 4WD 9kW nail+turret AR500 roof, now lidar (sees mines), keeps distance. GER Messlatte VI brawler cannon+laser+2 nails, ranged, hunting USA. KOR Wrecking Wall: disc swapped for auger drill, mirror flank, ram tail, pins the leader. JPN Kamaitachi Kabuto Wasp unchanged, fast laser+2 nails (ko'd us R5B2). FRA La Flamme VI flamer+hammer+oil, mirror rear now (turret shots at its back bounce), our nemesis.\nRULES: pts 10/6/4/2/1/0, 2/finishing blow (hazard deaths credit last shover), 10-pt dmg pool, bounty +3/+1 leader/2nd (x3 leader with B), first blood +2; x1.75 R6. Max 2 pacts/battle. Truce judged on aimed dmg >30 while 3+ bots."
+}

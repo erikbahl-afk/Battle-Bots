@@ -1,0 +1,329 @@
+{
+ "tactics": {
+  "name": "Messlatte: Fliessband-Takt",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 2.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Into the ring"
+   },
+   {
+    "if": "flipped",
+    "do": {
+     "move": "hold",
+     "fire": "all"
+    },
+    "label": "Right the instrument"
+   },
+   {
+    "if": "has(KOR) && dist(KOR) < 6",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "No melee with KOR"
+   },
+   {
+    "if": "has(USA) && dist(USA) < 6",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "No melee with USA"
+   },
+   {
+    "if": "has(BRA) && dist(BRA) < 6",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Wedge distance"
+   },
+   {
+    "if": "has(FRA) && dist(FRA) < 5",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Out of flame reach"
+   },
+   {
+    "if": "dist(nearest) < 4",
+    "do": {
+     "move": "evade",
+     "fire": "all"
+    },
+    "label": "Too close: break away"
+   },
+   {
+    "if": "near(hazard) < 2.2 && sd == 0",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Clear of the presses"
+   },
+   {
+    "if": "hull < 0.3 && hostiles >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Preserve the instrument"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 18",
+    "do": {
+     "move": "kite",
+     "target": "helpless",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Punish the helpless"
+   },
+   {
+    "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 18",
+    "do": {
+     "move": "kite",
+     "target": "edge",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Slug them into the press"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 16",
+    "do": {
+     "move": "kite",
+     "target": "engaged",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Shoot into the fight"
+   },
+   {
+    "if": "has(USA) && dist(USA) < 24",
+    "do": {
+     "move": "kite",
+     "target": "USA",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Measure the leader"
+   },
+   {
+    "if": "has(KOR) && dist(KOR) < 22",
+    "do": {
+     "move": "kite",
+     "target": "KOR",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Measure the chaser"
+   },
+   {
+    "if": "time > 66 && sd == 0",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Drift to centre late"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Hold 13 m"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "onlyIfDeal": true,
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.1"
+   }
+  ],
+  "modules": {}
+ },
+ "variants": [
+  {
+   "name": "Messlatte: Pressenmass",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Into the ring"
+    },
+    {
+     "if": "flipped",
+     "do": {
+      "move": "hold",
+      "fire": "all"
+     },
+     "label": "Right the instrument"
+    },
+    {
+     "if": "has(KOR) && dist(KOR) < 6",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "No melee with KOR"
+    },
+    {
+     "if": "has(USA) && dist(USA) < 6",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "No melee with USA"
+    },
+    {
+     "if": "has(BRA) && dist(BRA) < 6",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Wedge distance"
+    },
+    {
+     "if": "has(FRA) && dist(FRA) < 5",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Out of flame reach"
+    },
+    {
+     "if": "dist(nearest) < 4",
+     "do": {
+      "move": "evade",
+      "fire": "all"
+     },
+     "label": "Too close: break away"
+    },
+    {
+     "if": "near(hazard) < 2.2 && (sd == 0 || ring_dist > 2)",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Clear of the presses"
+    },
+    {
+     "if": "hull < 0.3 && hostiles >= 3",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Preserve the instrument"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 18",
+     "do": {
+      "move": "kite",
+      "target": "helpless",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Punish the helpless"
+    },
+    {
+     "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 18",
+     "do": {
+      "move": "kite",
+      "target": "edge",
+      "range": 12,
+      "fire": "all"
+     },
+     "label": "Slug them into the press"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 16",
+     "do": {
+      "move": "kite",
+      "target": "engaged",
+      "range": 13,
+      "fire": "all"
+     },
+     "label": "Shoot into the fight"
+    },
+    {
+     "if": "has(USA) && dist(USA) < 24",
+     "do": {
+      "move": "kite",
+      "target": "USA",
+      "range": 13,
+      "fire": "all"
+     },
+     "label": "Measure the leader"
+    },
+    {
+     "if": "has(KOR) && dist(KOR) < 22",
+     "do": {
+      "move": "kite",
+      "target": "KOR",
+      "range": 13,
+      "fire": "all"
+     },
+     "label": "Measure the chaser"
+    },
+    {
+     "if": "time > 70 && sd == 0",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Drift to centre late"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 13,
+      "fire": "all"
+     },
+     "label": "Hold 13 m"
+    }
+   ],
+   "truces": [
+    {
+     "with": "KOR",
+     "onlyIfDeal": true,
+     "until": "hostiles <= 2 || dmg_from(KOR) > 0.1"
+    }
+   ],
+   "modules": {}
+  }
+ ],
+ "deals": [],
+ "reactions": [],
+ "notes": "R5B2-DIPLO (funds 314, 60 escrowed for KOR offer): LEADER 124.45, 4 wins, 7 kills. bot 'Messlatte V' unchanged = Brawler/4wd/brushless/lipo/neural; F AR500, Rr TITANIUM, L mirror, R ceramic, T foam; F cannon(28 m), T laser(16 m), L/R nailguns(22 m), Rr srimech; bays nanites+ammo. Payload 129/130.\nDEALS R5B2: no messages received. Our offer to KOR (60 cr if they spare us) pending -> truce KOR onlyIfDeal until 'hostiles <= 2 || dmg_from(KOR) > 0.1'. No FRA deal this battle -> FRA truce removed (FRA struck first in our unbonded truce R5B1 but paid the 150). JPN ct_club sale offer: check result.\nTACTICS R5B2: main = proven 'Fliessband-Takt' (kite 13 m; ring > flipped > no-melee KOR/USA/BRA <6, FRA <5 > evade <4 > clear of hazard > hull<0.3 retreat > helpless > edge > engaged > USA > KOR > centre after 66 s > nearest). Variant 'Pressenmass': ring entry only at ring_dist<1.5, hazard-avoid also in SD while ring_dist>2 (final circle holds 3 crushers), drift to centre at 70 s. Check sim report which won.\nPACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact/payment deal. Never let catch-all rule target a truce partner.\nCOUNCIL R6: WE ARE LEADER -> vote/lobby A (Solidarity fund). Never B (tripled bounty on leader).\nSTANDINGS start R5B2: GER 124.45 (314), USA 112.75 (457), KOR 104 (628), FRA 92.44 (1049), JPN 75.95 (817), BRA 67.25 (413). R6 x1.75.\nRES: R1 22.01 R2 19.15 R3 33.03 R4 27.46; R5B1 WON 22.8 (884 dealt/390 taken).\nLESSON: ranged kiting works when not focused early; being focused early kills us. As leader expect focus fire (FRA and USA openly declared GER the target R5B2) - keep distance, let doorstops trade, finish the last one. Volume of fire for Oxbow (most damage = 50 cr). Hazard arenas: distance from pushers/wedges > damage.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Bot names: measuring instruments (Messlatte series).\nRIVALS: USA (2nd; now 4wd + AR500 roof + nails/turret/oil; 'The Bell tolls for the crown' = hunting us; paid KOR to kill us R2B2+R3B1) = main rival. KOR (doorstop disc+tesla+jammer, spiked flank; mercenary, settles contracts, honours bonded pacts) = threat. JPN (wasp laser+nails, foam roof; broke pacts twice) untrustworthy. FRA (flame+hammer+oil unchanged; 'Germany is the target', courting KOR; honoured bonded pacts, paid our contracts, struck first in unbonded truce R5B1; 1049 cr) = now hostile, watch. BRA (pusher gearhead, wedge, mines, hazard insurance; broke KOR pact R4B2) = keep distance.\nNEXT: R6 (x1.75, final): protect lead; buy spares; consider paying chasers' rivals to hit USA/FRA."
+}

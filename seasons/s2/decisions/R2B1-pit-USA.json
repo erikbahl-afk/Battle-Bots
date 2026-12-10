@@ -1,0 +1,50 @@
+{
+ "build": {
+  "name": "Liberty Bell",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_pro",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "left": "ar_ceramic",
+   "right": "ar_ceramic"
+  },
+  "mounts": {
+   "front": [
+    "wp_disc"
+   ],
+   "top": [
+    "wp_turret"
+   ],
+   "rear": [
+    "wp_oil"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_ammo"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "KOR",
+  "text": "Korea: stop the runaway wind. 150 on Japan pays.",
+  "deal": {
+   "kind": "payment",
+   "amount": 100,
+   "condition": {
+    "type": "damage",
+    "target": "JPN",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "The Bell grew a swivel. Twin auto-turret up top, ceramic on the flanks, nanites in the belly. Lasers and flame meet tile; everyone in this scrapyard hears the Bell. Japan, the crown has a target. Team USA: Full Power.",
+ "lesson": "We stop dying first in the centre pile: armoured flanks, turret tags everyone from range, disc saved for pinned bots.",
+ "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship.\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts (195/break). 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone.\nR1: 19.96 pts, 3rd. B1 2nd 16 pts 3 kills (pit shoves), ko'd JPN 29s. B2 4th 3.96, ko'd GER 20s (front-only armour, flanks open to lasers/cannon/flame; died in centre brawl). Lifter useless -> sold.\nR2 WORKSHOP: bought turret, repair, 2x ceramic, ammo rack. Voted A.\nR2B1 PIT: fielded Liberty Bell: disc F, turret T, oil Rr; AR500 F, ceramic L/R; bays repair+ammo; 113/120 kg. Funds 392. Msg: hired KOR 100cr for 150 dmg on JPN (pro rata, refund rest). No part deal.\nVENUE Scrapyard: centre crushers (TOP dmg) + magnets (slow heavies) - stay out of magnets; saws N/W/E/S hit BOTTOM; spike walls W/E: pin bots there. Ring closes 78 s onto centre.\nTACTICS: turret on nearest un-tagged rival while driving; kite 6-15 m; disc/shove only helpless or wall-adjacent bots. Hunt JPN/GER finishing blows (Giant Killer 150cr + bounty). Keep LiPo away from FRA flamer; no oil near FRA.\nRIVALS: JPN Kamaitachi Wasp laser+nails 8.9 m/s, leader 32.56, won both R1, killed us B1; keeps pacts w/ KOR. GER Messlatte Brawler cannon+laser (+mirror now?), broke pact w/ JPN R1B1, killed us B2; untrustworthy. KOR Wrecking Wall Doorstop forks+tesla(+disc?), 290 armour; BRA paid KOR to hit us (85 dmg); keeps JPN pacts. FRA La Flamme turtle flamer+hammer 530 armour 5.9 m/s, late striker, added oil. BRA Carrinho slow wedge+cannon+mines, Hazard Insurance, works spike walls.\nCOUNCIL R3: lean B Grinder (turret chip dmg + tag style; A Headhunter feeds JPN kills). Decide in R3 workshop.\nDEALS: none honoured/broken by us so far. R2B1 KOR hire pending.\nREVIEW after B1: did turret tag 4? ceramic+repair extend life? R2B2 repair 195 pts priority hull/power(LiPo). Consider telemetry R3."
+}

@@ -1,0 +1,67 @@
+{
+  "tactics": {
+    "name": "Bill of Lading",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+      {"if":"hull < 0.22 && enemies >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Hold the line, back off"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Off the press"},
+      {"if":"has(prey) && hull(prey) < 0.25","do":{"move":"charge","target":"prey","fire":"all"},"label":"Close the account"},
+      {"if":"has(edge) && hazard_dist(edge) < 2 && dist(edge) < 4","do":{"move":"shove","target":"edge","to":"pit","face":"rear"},"label":"Ship it overboard"},
+      {"if":"alive(USA) && dist(USA) < 7","do":{"move":"flank","target":"USA","side":"rear","fire":"all"},"label":"Bell: rear door"},
+      {"if":"has(engaged) && dist(engaged) < 7","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third party"},
+      {"if":"has(attacker) && dist(attacker) < 5","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer the hit"},
+      {"if":"alive(USA)","do":{"move":"charge","target":"USA","fire":"all"},"label":"Hunt the Bell"},
+      {"if":"true","do":{"move":"charge","target":"weakest","fire":"all"},"label":"Work the nearest wound"}
+    ],
+    "truces": [
+      {"with":"GER","until":"alive <= 2","retaliate":true},
+      {"with":"FRA","until":"alive <= 2","retaliate":true}
+    ],
+    "modules": {}
+  },
+  "variants": [
+    {
+      "name": "Bill of Lading - Direct",
+      "rules": [
+        {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+        {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Off the press"},
+        {"if":"has(prey) && hull(prey) < 0.3","do":{"move":"charge","target":"prey","fire":"all"},"label":"Close the account"},
+        {"if":"alive(USA)","do":{"move":"charge","target":"USA","fire":"all"},"label":"Hunt the Bell"},
+        {"if":"true","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Work the measure"}
+      ],
+      "truces": [
+        {"with":"GER","until":"alive <= 2","retaliate":true},
+        {"with":"FRA","until":"alive <= 2","retaliate":true}
+      ],
+      "modules": {}
+    },
+    {
+      "name": "Bill of Lading - Wall Press",
+      "rules": [
+        {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+        {"if":"hull < 0.22 && enemies >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Back off"},
+        {"if":"has(prey) && hull(prey) < 0.25","do":{"move":"charge","target":"prey","fire":"all"},"label":"Close the account"},
+        {"if":"has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 5","do":{"move":"shove","target":"edge","to":"pit","face":"rear"},"label":"Ship it overboard"},
+        {"if":"alive(USA) && dist(USA) < 9","do":{"move":"shove","target":"USA","to":"wall","face":"rear","fire":"all"},"label":"Pin the Bell"},
+        {"if":"has(engaged) && dist(engaged) < 8","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third party"},
+        {"if":"true","do":{"move":"charge","target":"leader","fire":"all"},"label":"Hunt the leader"}
+      ],
+      "truces": [
+        {"with":"GER","until":"alive <= 2","retaliate":true},
+        {"with":"FRA","until":"alive <= 2","retaliate":true}
+      ],
+      "modules": {}
+    }
+  ],
+  "deals": [
+    {"from":"GER","accept":true,"part":false},
+    {"from":"FRA","accept":true,"part":false},
+    {"from":"BRA","accept":false,"part":false}
+  ],
+  "reactions": [
+    {"about":"GER","stance":"accept","comment":"Germany pays what it signs. Bond accepted. Our guns point at the Bell."},
+    {"about":"FRA","stance":"accept","comment":"Bonded. France strikes first in truces; this time the bond says what that costs. We hold our fire."},
+    {"about":"BRA","stance":"reject","comment":"Brazil broke the last bond with us. The ledger remembers. No."}
+  ],
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale). Bulldozer +40% shove. Goal 50 cr/battle for 2+ finishing blows. R6 challenge Word Is Bond: most partners whose deal we honoured (tested: both alive with 3+ bots 15 s) = 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59, R4 23.64, R5 10.77. Before R6: USA 138.31 LEADER, GER 127.49, KOR 109.63, FRA 109.31, JPN 95.45, BRA 73.46. R6 x1.75, last round. Gap to USA 28.7: need battle win + kills + USA bounty (tripled by council).\nR5B2 DATA: dealt 522 (tesla 201 best, disc 96, fire 109, wall 63). Took pierce 209, thermal 93. Out at 32 s, ko by USA.\nR6B1 (Docks): bot Wrecking Wall VIII (Doorstop 4wd twin lipo pro cam; F drill, T tesla, Rr ram; F/Rr ti, L mirror, R ceramic, T foam; repair+ecm). DIPLOMACY: accepted pacts GER (120 bond) + FRA (120 bond) for Word Is Bond challenge; truces both until alive<=2, retaliate on. Rejected BRA (broke pact R4B2). Pending my offer to FRA: 300 cr for 150 dmg on USA. Plan 'Bill of Lading': ring safety, finish helpless/prey (sponsor finishing blows), shove edge bots into pits with rear ram, flank USA rear (foam rear armour), third-party engaged, else charge USA. Variants: Direct (charge USA) and Wall Press (shove USA to wall). Check sim report next briefing for which won.\nR6B2 TODO: compare results; if GER/FRA kept pacts, consider renewing; final battle - go all in on points, push past GER/USA.\nDEALS POLICY: contract-backed only. Never take the leader's money. Pay bounties pro rata on leader damage.\nRIVAL LOG S2: USA - LEADER. Doorstop nails+turret, 4WD, AR500 roof, Ti front, mirror left, FOAM REAR; killed us R1B1, R2B2, R3B2, R5B2. GER - Brawler cannon+nails+laser, neural 20 rules; pays honestly; offered pact R6B1. JPN - Wasp laser+nails fast; broke pact R3B1; paid us 150 honestly R5B2. Trust LOW-MED. FRA - flamer+hammer+oil, AR500 front, Faraday rear; always pays contracts but strikes first in truces (GER R5B1, us R5B2); offered pact R6B1. BRA - forks+mines+turret, slow, picked Docks to pit people; broke pact R4B2; offered 50 pact R6B1 (rejected). Trust LOW."
+}

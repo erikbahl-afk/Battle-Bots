@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "Roll Call II",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Beat the ring"},
+      {"if":"hull < 0.35 && threats == 0 && near(repair) < 7","do":{"move":"hold","to":"repair","fire":"all"},"label":"Patch on the pad"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Live to toll again"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Ring the bell"},
+      {"if":"has(edge) && hazard_dist(edge) < 3 && dist(edge) < 8","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Into the Abyss"},
+      {"if":"alive(JPN) && !truce(JPN) && dist(JPN) < 3.5","do":{"move":"charge","target":"JPN","fire":"all"},"label":"Catch the wind"},
+      {"if":"alive(FRA) && dmg_to(FRA) < 0.1 && dist(FRA) < 10","do":{"move":"flank","target":"FRA","side":"any","fire":"all"},"label":"Roll call: France"},
+      {"if":"alive(BRA) && dmg_to(BRA) < 0.1 && dist(BRA) < 10","do":{"move":"charge","target":"BRA","fire":"all"},"label":"Roll call: Brazil"},
+      {"if":"alive(KOR) && dmg_to(KOR) < 0.1 && dist(KOR) < 10","do":{"move":"flank","target":"KOR","side":"any","fire":"all"},"label":"Roll call: Korea"},
+      {"if":"alive(GER) && dmg_to(GER) < 0.1 && dist(GER) < 10","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Roll call: Germany"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Third man in"},
+      {"if":"true","do":{"move":"shove","target":"nearest","to":"hazard","fire":"all"},"label":"Full Power"}
+    ],
+    "truces": [{"with":"JPN","until":"hostiles <= 2 || dmg_from(JPN) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low-slung Doorstop disc-shover-carrier.\nS1 LESSONS: Walls/hazards won it, not weapons. Pin bots into walls/hazards when they are busy or turned. Never nose-to-nose within 3 m of a drill/plow. Engage by mid-fight; waiting scores nothing. Keep truces. KOR broke an R1 pact and struck us first in a truce in S1: no KOR truce without league-enforced terms. FRA (champion) pushed us to hit only GER for their own benefit.\nSPONSOR: Umber Energy. Free wp_disc. Pit Crew Contract (+30% pit pts). Goal 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone, never tunnel. 25 dmg ~ dmg_to 0.1 (GER 0.07).\nR1 BUILD: ch_doorstop, dr_4wd, mo_brushless, pw_lipo, ct_pro (12 rules), wp_disc F, wp_lifter T, wp_oil Rr, ar_ar500 F. 125 kg. Bench empty. Want side/rear plate, scouting/telemetry when cash returns (R2 stipend + prize).\nR1B1 'Roll Call': 2nd, 16 pts, 3 kills (KOR pit 6s, BRA ko 21s, GER pit 29s), dealt 335 took 440, ko'd by JPN 29s. WORKED: early aggression + pit shoves. FAILED: died with JPN alive after spending HP.\nR1B2 'Roll Call II' (12 rules): SD ring->centre; pad when hull<0.35 & no threats; retreat to cover hull<0.3 & 2+ threats; punish helpless; shove edge bot into hazard; charge JPN only when <3.5 m (don't chase the laser); per-rival roll-call rules (FRA/BRA/KOR/GER until dmg_to>=0.1, within 10 m) for sponsor tag; flank engaged; catch-all shove nearest to hazard. Started at hull 198/260. Truce JPN onlyIfDeal (offered them 25cr to spare us). Review after: did tags hit 4 rivals? survived longer? JPN deal result?\nRIVALS: JPN 'Kamaitachi' fast laser+nails, won R1B1, killed us, kept pact with KOR; 'Germany broke its word, we remember'. GER broke pact with JPN at 25s (calls it engineering error), 5 cr broke - untrustworthy. KOR 'Wrecking Wall' Doorstop forks+tesla, 290 armour, vowed revenge on the Bell, moving to centre brawl. FRA 'La Flamme' turtle flamer 530 armour 5.9 m/s, plans to wait out the opening. BRA 'Carrinho' slow wedge+cannon+mines, Hazard Insurance, works spike walls E/W, paying KOR to mark the leader (us). 110cr.\nCOUNCIL R2: A Open garage vs B First blood premium. Lean A (B favours fast KO bots like JPN). Vote A when asked.\nDEALS: R1B1 JPN pact declined/void. R1B2 offered JPN 25cr to spare us (result pending). No incoming offers R1B2."
+}

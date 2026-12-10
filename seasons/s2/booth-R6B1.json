@@ -1,0 +1,18 @@
+{
+  "calls": [
+    {"t": 0, "text": "We are underway at the docks! Six bots, six nations, only one walks away!"},
+    {"t": 9.8, "text": "La Flamme draws first blood! Liberty Bell Anchor is down, USA are OUT!"},
+    {"t": 30.1, "text": "Kamaitachi Kabuto grabs the energy crate! Japan are filling the tank!"},
+    {"t": 38.2, "text": "La Flamme warned for passivity, now for camping! France are sitting ducks out there!"},
+    {"t": 54.4, "text": "Wrecking Wall finishes La Flamme! Korea broke that pact early, and France are OUT!"},
+    {"t": 61.6, "text": "Kamaitachi Kabuto puts Messlatte away! Germany are OUT! The giant killer strikes!"},
+    {"t": 70.1, "text": "Carrinho Trator is shedding kit! Telemetry rig gone, cam feed gone!"},
+    {"t": 79.8, "text": "Kabuto takes Brazil, then Wrecking Wall in sudden death! Japan win it at the docks!"}
+  ],
+  "wrap": [
+    "Japan arrived fifth in the table and left as last bot standing: Kabuto grabbed the crate, bided its time, then took every scalp that was left.",
+    "France had sent Korea home in back-to-back rounds. Today Korea broke the pact, forfeited the bond, and Wrecking Wall finally returned the favour.",
+    "Spare a thought for Germany: Brazil poured nearly all its fire into Messlatte, and Japan simply strolled in to collect the knockout.",
+    "USA still lead, but only just over France, and Japan's surge has the whole chasing pack breathing down necks going into the next battle."
+  ]
+}

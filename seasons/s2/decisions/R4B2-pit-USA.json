@@ -1,0 +1,20 @@
+{
+  "build": {"name":"Liberty Bell V8","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_twin","power":"pw_lipo","controller":"ct_pro","sensor":"sn_cam","armor":{"front":"ar_titanium","left":"ar_ceramic","right":"ar_ceramic","rear":"ar_foam"},"mounts":{"front":["wp_disc"],"top":["wp_turret"],"rear":["wp_oil"]},"bays":["md_repair","md_ammo"]},
+  "repairs": [
+    {"slot":"hull","points":102},
+    {"slot":"armor.left","points":80},
+    {"slot":"armor.right","points":63},
+    {"slot":"armor.rear","points":37},
+    {"slot":"armor.front","points":29},
+    {"slot":"drive","points":9},
+    {"slot":"mount.front.0","points":7},
+    {"slot":"mount.rear.0","points":3},
+    {"slot":"sensor","points":1}
+  ],
+  "message": {"to":"KOR","text":"Wall: skip the Bell, take 220. League-enforced, no tricks.","deal":{"kind":"payment","amount":220,"condition":{"type":"spare"}}},
+  "partDeal": {"to":"JPN","kind":"trade","give":["mo_brushless"],"want":[],"amount":150,"payer":"recipient"},
+  "partNote": "Brushless 4 kW, fresh push for Kamaitachi. Fair price.",
+  "statement": "Three teams paid KOR to drop the Bell in a pit. Fully patched, same V8, same turret. Pay whoever you like: the Bell still tolls. Team USA - Full Power.",
+  "lesson": "We keep the gunship but stop opening near the pit ring: turret from the wall line, centre only after sudden death shrinks.",
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell V8, low Doorstop (wedge nose) disc-shover gunship (disc front, 360 turret top range 20 m, oil rear, nanites+ammo rack), mo_twin, titanium front, ceramic flanks, foam rear. 119/120 kg payload - no room for heavier plates.\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone; turret fire:all does the tagging. Max one pact.\nHISTORY: R1 19.96. R2 40.43. R3 35.92. R4B1 6th 3.91 (pit by KOR at 27 s; turret 389 of 521 dealt). After R4B1: USA 100.22 LEADER, KOR 89.28, GER 80.46, JPN 71.93, FRA 49.14, BRA 37.95. Leader deals get no league match.\nR4B1 LESSON: as leader we are the bounty: FRA paid KOR 200, JPN paid KOR 100, KOR paid JPN 80 - all to hit USA. KOR (disc+ram+tesla, 9 kW, Bulldozer) shoved us into a centre pit in 27 s. Turret opening worked for damage, but near the pit ring we die. GER ignored our 150 spare offer. Need: stay away from pits early, wall-line kiting, never sit with KOR on our flank near a rim.\nR4B2 PIT (Colosseum again, 6 pits ring centre pad, spikes on walls, vents W/E, shrink from 73 s to 4.1 m by 116 s): full repair (331 pts), same build. Offered KOR 220 cr spare (league-enforced). Offered JPN mo_brushless for 150 cr. Council R5 (A first blood vs B open garage): lean B (we hold bench spares; A helps fast KO bots like KOR/BRA). Tactics plan for diplomacy: kite from walls (away from pit ring and spike strips), turret fire:all to tag 4+, disc only exposed backs, flee hard if KOR within 4 m, truce KOR onlyIfDeal, be inside circle by ~100 s.\nRIVALS: KOR Wrecking Wall V (9 kW twin, titanium F+R, ceramic flanks, top foam, disc+ram+tesla pusher); honours league deals but exploits unenforced truces; takes everyone's money to kill us; killed us R3B1 and R4B1. JPN Kamaitachi Hayate (fast Wasp, laser+nails, mirror flank), vows 'cut the leader'; broke pacts twice; poor (239); pays KOR vs us. GER Messlatte IV cannon+laser+nails, neural 20 rules, sniper; ignored our spare; rich (786); our finisher R2/R3. FRA La Flamme IV flamer+hammer+oil, won R4B1; pays KOR vs us twice; rich (705). BRA Carrinho Ginga wedge+mines+turret, titanium nose, hazard insurance - pitted GER and KOR in R4B1, KOR's steady pact partner.\nDEALS: all ours paid/honoured. None broken by us.\nREVIEW NEXT: did KOR accept/keep the 220 spare? Did JPN buy brushless? Survived past 60 s by avoiding pit ring?"
+}

@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "Messlatte IV - Kalibrierung",
+    "rules": [
+      {"if":"sd && ring_dist < 3","do":{"move":"goto","to":"center","speed":0.8,"fire":"all"},"label":"Into the ring"},
+      {"if":"dist(nearest) < 4 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Break the crowd"},
+      {"if":"hull < 0.3 && enemies >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, keep shooting"},
+      {"if":"dist(KOR) < 6","do":{"move":"retreat","to":"far","fire":"all"},"label":"No melee with the Wall"},
+      {"if":"near(hazard) < 1.6 && threats >= 1","do":{"move":"evade","fire":"all"},"label":"Off the rim"},
+      {"if":"has(helpless) && dist(helpless) < 14","do":{"move":"kite","target":"helpless","range":9,"fire":"all"},"label":"Measure the fallen"},
+      {"if":"has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 15","do":{"move":"kite","target":"edge","range":11,"fire":"all"},"label":"Cannon them over the rim"},
+      {"if":"has(USA) && fighting(USA) && dist(USA) < 22","do":{"move":"kite","target":"USA","range":12,"fire":"all"},"label":"Shoot the Bell in its fight"},
+      {"if":"has(USA) && dist(USA) < 16","do":{"move":"kite","target":"USA","range":12,"fire":"all"},"label":"Bell in range"},
+      {"if":"has(engaged) && dist(engaged) < 18","do":{"move":"kite","target":"engaged","range":12,"fire":"all"},"label":"Feed on fights"},
+      {"if":"has(KOR) && dist(KOR) < 16","do":{"move":"kite","target":"KOR","range":12,"fire":"all"},"label":"Wall at range"},
+      {"if":"has(USA)","do":{"move":"kite","target":"USA","range":13,"fire":"all"},"label":"Hunt the leader"},
+      {"if":"true","do":{"move":"kite","target":"nearest","range":12,"fire":"all"},"label":"Measure the nearest"}
+    ],
+    "truces": [{"with":"KOR","onlyIfDeal":true,"until":"hostiles <= 1 || dmg_from(KOR) > 0.15"}],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"USA","accept":false},
+    {"from":"BRA","accept":false,"part":true}
+  ],
+  "reactions": [
+    {"about":"USA","stance":"reject","comment":"The leader buys silence? No. The Messlatte measures everyone, the Bell first. Praezision vor Bravado."},
+    {"about":"BRA","stance":"reject","comment":"Fair offer, honest steel - but we already carry mild steel. Danke, Brasilien; perhaps another part later."}
+  ],
+  "notes": "R4B1 DIPLOMACY (funds 786, 190 escrow): declined USA 150cr non-aggression (leader; we must catch them), declined BRA ar_steel 60cr (already own). Tactics 'Kalibrierung': kite 11-13 m fire all; retreat if 2+ within 4 m or KOR <6 m; hull<0.3 retreat far; off pit rims; priority helpless > edge bots near pits (cannon knockback) > USA in a fight > USA <16 m > engaged > KOR <16 > USA anywhere > nearest. SD: go center when ring_dist<3. Truce KOR onlyIfDeal 'hostiles<=1 || dmg_from(KOR)>0.15'. Note: no hull sensor -> weakest/hull() useless; consider level-2 sensor.\nBOT 'Messlatte IV' = Brawler/4wd/brushless/lipo/neural; F AR500, Rr steel, L mirror, R ceramic, T foam; F cannon(28m,knockback), T laser(16m turret), R nailgun (side-facing, 22m), Rr srimech; bays nanites+ammo. Mass 127/130. No bottom plate. Bench: ct_club. Hardpoints single: F[2] L[1] R[1] Rr[1] T[2].\nPENDING: KOR pact 120 bond (sent R4B1) - result next briefing. Part idea: ar_foam from KOR for bottom plate.\nCOUNCIL R5: vote B (Open garage) - blunts USA's Pit Crew Contract, we have bench parts/funds. A favours fast KO bots.\nSTANDINGS start R4: USA 96.31 (433 cr), KOR 75.22 (274), GER 74.19 (786), JPN 60.28 (317), FRA 31.96 (905), BRA 19.97 (420). Giant Killer R4: finishing blows on USA/KOR = 150 cr. Assist split in force R4 (half KO pts to top damager).\nRESULTS: R1 22.01, R2 19.15, R3 33.03 (R3B1 6.2 KO by KOR; R3B2 1st 26.83, dealt 1121, killed USA at 60 s).\nLESSON: ranged kiting (11-12 m) works when not focused early. Being focused early kills us. Never melee KOR (disc+ram+tesla). Shoot into others' fights; finish weakened leaders. Volume of fire matters for Oxbow (most damage = 50 cr).\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. No bribes from the leader. Parts not sold to cash buyers (lend to whoever can beat USA). Bot names: measuring instruments.\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact. Never let a catch-all rule target a truce partner.\nRIVALS: USA (leader, doorstop undercutter+oil+twin turret -> claims 9 kW + titanium nose R4; tried to buy our silence R4B1 150cr; paid KOR to kill us R2B2+R3B1) = main target. KOR (cash-poor, doorstop disc+ram+tesla -> claims 9 kW, Ti front/rear, ceramic flanks; mercenary, settles contracts, honours bonded pacts with BRA, exploited unbonded truces). JPN (Wasp laser+nailguns -> 'Hayate' faster, mirror flank; broke pacts FRA R2B2, KOR R3B1) = untrustworthy. FRA (doorstop flame+hammer+oil, LiPo, rich 905, pays others on KOR, avoids pit rims). BRA (last, wedge+mines, claims spinning turret+Ti nose, hazard insurance, honest, offered us steel 60cr)."
+}

@@ -1,0 +1,37 @@
+{
+  "tactics": {
+    "name": "Messlatte-Schlusstakt",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Back inside the ring"},
+      {"if":"time > 66 && near(center) > 7","do":{"move":"goto","to":"center","fire":"all"},"label":"Take the centre before the ring"},
+      {"if":"has(helpless) && dist(helpless) < 12","do":{"move":"orbit","target":"helpless","range":5,"fire":"all"},"label":"Punish the helpless"},
+      {"if":"hull < 0.28 && hostiles >= 3 && sd == 0","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Lick wounds behind cover"},
+      {"if":"has(JPN) && dist(JPN) < 7","do":{"move":"orbit","target":"JPN","range":6,"fire":"all"},"label":"Turn to face the wasp"},
+      {"if":"has(attacker) && dist(attacker) < 9","do":{"move":"kite","target":"attacker","range":8,"fire":"all"},"label":"Answer the attacker at range"},
+      {"if":"has(USA) && dist(USA) < 16","do":{"move":"kite","target":"USA","range":9,"fire":"all"},"label":"Bounty: measure the leader"},
+      {"if":"has(engaged) && dist(engaged) < 15","do":{"move":"kite","target":"engaged","range":9,"fire":"all"},"label":"Feed on a fight"},
+      {"if":"true","do":{"move":"kite","target":"leader","range":9,"fire":"all"},"label":"Hunt the table leader"}
+    ],
+    "truces": [{"with":"KOR","onlyIfDeal":true,"until":"hostiles <= 1 || dmg_from(KOR) > 0.15"}],
+    "modules": {}
+  },
+  "variants": [
+    {
+      "name": "Messlatte-Nahtakt",
+      "rules": [
+        {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Back inside the ring"},
+        {"if":"time > 66 && near(center) > 7","do":{"move":"goto","to":"center","fire":"all"},"label":"Take the centre before the ring"},
+        {"if":"has(helpless) && dist(helpless) < 12","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the helpless"},
+        {"if":"hull < 0.25 && hostiles >= 3 && sd == 0","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Lick wounds behind cover"},
+        {"if":"has(engaged) && dist(engaged) < 12","do":{"move":"orbit","target":"engaged","range":5,"fire":"all"},"label":"Circle a busy rival"},
+        {"if":"has(attacker)","do":{"move":"orbit","target":"attacker","range":5,"fire":"all"},"label":"Answer the attacker"},
+        {"if":"true","do":{"move":"orbit","target":"leader","range":6,"fire":"all"},"label":"Circle the leader"}
+      ],
+      "truces": [{"with":"KOR","onlyIfDeal":true,"until":"hostiles <= 1 || dmg_from(KOR) > 0.15"}],
+      "modules": {}
+    }
+  ],
+  "deals": [],
+  "reactions": [],
+  "notes": "R6B2-DIPLOMACY (FINAL battle, x1.75, Docks Low Tide: pits NW/NE/SW/SE along walls, grip 0.76, oil centre x2 + S, magnet centre, bumpers centre x4; slick ~45 s, storm ~80 s, sudden death 74-114 s to 4.7 m centre). Standings before B2: USA 139.42, FRA 136.15, GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45. Bounty hunt: finishing USA tripled.\nR6B1 RESULT: 4th, 6.46 pts, ko by JPN at 62 s, dealt 651 took 946. JPN won (fast wasp laser+nails) and killed GER, BRA, KOR.\nBOT: Messlatte VI unchanged (all ranged: cannon front 28 m/17deg, nails L/R 22 m/23deg, laser turret 16 m). LEFT MIRROR DESTROYED. No sensor -> hull(X) reads 1 and 'weakest' is meaningless; use attacker/engaged/leader/team ids instead.\nPLAN SUBMITTED: 'Messlatte-Schlusstakt' (kite 8-9 m: helpless > JPN up close orbit > attacker > USA bounty > engaged > leader; centre from 66 s) vs variant 'Messlatte-Nahtakt' (orbit 5-6 m). Sim lab picks the better.\nDEALS: offered KOR bonded pact 150 cr (Word Is Bond). Truce KOR onlyIfDeal until hostiles<=1 || dmg_from(KOR)>0.15. Nobody messaged us this phase.\nPACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact/payment.\nRES: R1 22.01 R2 19.15 R3 33.03 R4 27.46 R5 25.84 R6B1 6.46.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Bot names: measuring instruments (Messlatte series); plan names Mess-/Takt-.\nRIVALS: USA (leader; doorstop nail+twin turret, AR500 roof) bounty target. KOR (auger drill, ram, tesla; honoured our bonded pact R6B1, broke FRA pact) reliable with us only. FRA (flame+oil+hammer; richest; strikes first in truces; paid KOR vs us R5B2) hostile. JPN (fast wasp laser+nails, won R6B1, killed us; paid KOR vs us) most dangerous. BRA (slow forks+mines; pits bots) keep away near pit edges."
+}

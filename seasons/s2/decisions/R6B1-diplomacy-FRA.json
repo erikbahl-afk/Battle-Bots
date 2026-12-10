@@ -1,0 +1,49 @@
+{
+  "tactics": {
+    "name": "La Cloche Brûle",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"hull < 0.22 && hostiles >= 3","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Withdraw, still burning"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the helpless"},
+      {"if":"alive(USA) && dist(USA) < 7 && behind(USA)","do":{"move":"charge","target":"USA","fire":"all"},"label":"Burn the Bell's back"},
+      {"if":"alive(USA) && dist(USA) < 16","do":{"move":"flank","target":"USA","side":"rear","fire":"all"},"label":"Hunt the Bell"},
+      {"if":"near(crate) < 5","do":{"move":"goto","to":"crate","fire":"all"},"label":"Grab the drop"},
+      {"if":"heat > 0.9","do":{"move":"orbit","target":"nearest","range":4,"fire":"none"},"label":"Cool off circling"},
+      {"if":"alive(GER) && dist(GER) < 6 && behind(GER)","do":{"move":"charge","target":"GER","fire":"all"},"label":"Measure Germany from behind"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"alive(USA)","do":{"move":"flank","target":"USA","side":"rear","fire":"all"},"label":"Find the Bell"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [{"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "variants": [
+    {
+      "name": "La Cloche Brûle — direct",
+      "rules": [
+        {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+        {"if":"hull < 0.22 && hostiles >= 3","do":{"move":"retreat","to":"cover","fire":"all"},"label":"Withdraw, still burning"},
+        {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the helpless"},
+        {"if":"alive(USA)","do":{"move":"charge","target":"USA","fire":"all"},"label":"Straight at the Bell"},
+        {"if":"heat > 0.9","do":{"move":"orbit","target":"nearest","range":4,"fire":"none"},"label":"Cool off circling"},
+        {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+        {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+      ],
+      "truces": [{"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true}],
+      "modules": {}
+    }
+  ],
+  "deals": [
+    {"from":"KOR","accept":true,"part":false},
+    {"from":"JPN","accept":true,"part":false},
+    {"from":"USA","accept":true,"part":false},
+    {"from":"GER","accept":false,"part":true}
+  ],
+  "reactions": [
+    {"about":"KOR","stance":"accept","comment":"The Wall and the Flame, once more. We ring the Bell together, and France keeps its word."},
+    {"about":"JPN","stance":"accept","comment":"Coin from the East, fire from France. The Bell was already on our menu."},
+    {"about":"USA","stance":"accept","comment":"Merci, Liberty. We will warm Germany too - but you are dinner first."},
+    {"about":"GER","stance":"reject","comment":"An eight-rule link for a twelve-rule mind? Non merci. Keep it for your museum."}
+  ],
+  "notes": "S2 R6B1-DIPLO (final round x1.75, Docks). Funds 626 (120 escrow KOR pact bond). Fielded La Flamme VI (flamer F, hammer T, oil R; AR500 F, mirror R, Ti L, ceramic R, foam T). Spares on bench for B2: ar_ar500, ar_titanium, ar_ceramic, ar_foam, ar_mirror, wp_hammer, ar_faraday (vs KOR tesla). B2 plan: swap damaged plates/hammer for fresh spares, pit pts to hull.\nR6B1 DEALS: accepted KOR 300 + JPN 300 for 150 dmg to USA (each +50 league match), USA 100 for 150 dmg to GER (no match). Declined GER ct_club trade (worse controller: 8 rules, 0.3 s). Offered KOR pact 120 bond; truce KOR onlyIfDeal until hostiles<=2. Word Is Bond challenge 150 cr = honour many partners -> keep KOR pact strictly.\nR6B1 PLAN 'La Cloche Brule': ring safety, retreat at hull<0.22 to cover, punish helpless, flank USA rear (foam back), crate grab, GER only from behind, finish prey, catch-all hunt weak. Variant 'direct' charges USA straight. Check sim report next briefing for which won.\nCOUNCIL: Bounty hunt x3 on leader USA. Standings pre-R6: USA 138.31, GER 127.49, KOR 109.63, FRA 109.31, JPN 95.45, BRA 73.46. Need ~+29 on USA: hunt USA, finish top two (sponsor 50 cr).\nLESSONS: hammer+flamer+oil is our damage engine (R5B1 1113 dmg). We die mid-late to focused fire; retreat rule at low hull. GER finished us 3x - approach GER from rear. Docks: avoid walls (pits), BRA wedge pits bots. Our truces leaked 'FRA struck first' R4B2/R5B1/R5B2 - no area rules aimed at partner.\nDEALS HISTORY: KOR reliable (paid 260 R5B1, 200 R5B2; we paid 400, delivered). GER honours contracts but kills us late; R6 tried to sell us a junk controller. BRA kept our pact R4B2, broke KOR pact R4B2, paid us 150 R5B2. JPN kept foam trade, pays contracts, broke truces earlier - cautious. USA keeps pacts, now pays others to hit GER.\nRIVALS R6B1: USA Liberty Bell Anchor (9kW, nailgun F, turret T, lidar, foam rear). KOR Wrecking Wall VIII (auger F, ram R, tesla T, ECM). GER Messlatte VI (brawler cannon, nails, laser, 20 rules). JPN Kamaitachi Kabuto (wasp 10.4 m/s, laser, 2 nailguns). BRA Carrinho Trator (wedge, mines, turret).\nHISTORY: R1 5th,2nd; R2 3rd,2nd; R3 6th,5th; R4 1st,2nd; R5 2nd,3rd.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II..V -> VI (finale)."
+}

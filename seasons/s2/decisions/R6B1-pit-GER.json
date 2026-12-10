@@ -1,0 +1,62 @@
+{
+ "build": {
+  "name": "Messlatte VI",
+  "chassis": "ch_brawler",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "rear": "ar_titanium",
+   "left": "ar_mirror",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_cannon"
+   ],
+   "top": [
+    "wp_laser"
+   ],
+   "right": [
+    "wp_nailgun"
+   ],
+   "left": [
+    "wp_nailgun"
+   ],
+   "rear": [
+    "md_srimech"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_ammo"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "KOR",
+  "text": "Pact, Korea: both hunt the Bell, not each other. Ehrensache.",
+  "deal": {
+   "kind": "pact",
+   "amount": 120
+  }
+ },
+ "partDeal": {
+  "to": "FRA",
+  "kind": "trade",
+  "give": [
+   "ct_club"
+  ],
+  "want": [],
+  "amount": 100,
+  "payer": "recipient"
+ },
+ "partNote": "Spare Club-spec link, calibrated, fair price.",
+ "statement": "Messlatte VI: same instrument, recalibrated for the Docks. Cannon slugs and a wet quay make a fine measuring tape. The Bell leads; we measure the distance and close it, shot by shot.",
+ "lesson": "We keep the ranged kite and the build, but stay off the quay pits and aim our cannon to punt rivals toward the water.",
+ "notes": "R6B1-PIT (final round x1.75, Docks: 4 instant-elim pits NW/NE/SW/SE along walls, slippery grip 0.77, oil centre, magnets N/S, conveyors NW/SE, bumpers; slick ~25 s, blackout ~80 s, sudden death 77-114 s to 4.4 m centre). Standings: USA 138.31 LEADER, GER 127.49, KOR 109.63, FRA 109.31, JPN 95.45, BRA 73.46. Bounty hunt in force: finishing USA = tripled bounty.\nBOT 'Messlatte VI' = unchanged Messlatte V (Brawler/4wd/brushless/lipo/neural; F AR500, Rr titanium, L mirror, R ceramic, T foam; F cannon, T laser, L/R nailguns, Rr srimech; bays nanites+ammo). 307 cr, no repairs needed (B1 fresh). pit_crew L3 -> big pit budget for B2.\nDEALS R6B1: offered KOR bonded pact 120 cr (for Word Is Bond 150 cr challenge + KOR honours bonded pacts, KOR also targets USA). Offered FRA ct_club sale 100 cr. If KOR accepts: truce KOR until hostiles <= 1, escape dmg_from(KOR) > 0.15.\nTACTICS PLAN: 'Fliessband-Takt' style kite ~13 m, avoid pits (near hazard <2.5 -> centre), cannon knockback toward pits/edges = pit kills credited to last hitter. Priority target USA, then whoever engaged. Stay off oil centre early; avoid magnets (heavy 174 kg).\nPACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact/payment. Never let catch-all target a truce partner.\nRES: R1 22.01 R2 19.15 R3 33.03 R4 27.46 R5 25.84.\nLESSON: ranged kiting wins when not focused early; leader gets focused. Now USA leader -> field shifts onto USA; finish USA late for tripled bounty.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Bot names: measuring instruments (Messlatte series).\nRIVALS: USA (leader; doorstop twin-stack, nail+twin turret, AR500 roof) main target. KOR (doorstop disc+tesla+jammer; mercenary, honours bonded pacts, settles contracts; said it targets USA). FRA (flame+oil+hammer doorstop, richest; struck first in unbonded truces R5B1/R5B2 but pays contracts) hostile but businesslike. JPN (wasp laser+nails, fast; broke pacts, paid KOR vs us) untrustworthy. BRA (gearhead pusher wedge+mines, picked Docks to pit bots; broke KOR pact R4B2) keep away from BRA near pit edges.\nNEXT: diplomacy/tactics for R6B1, then B2 repairs with big pit budget."
+}

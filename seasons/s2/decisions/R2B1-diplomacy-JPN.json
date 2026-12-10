@@ -1,0 +1,125 @@
+{
+ "tactics": {
+  "name": "Kaze no Ken: Kamaitachi",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 2.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Into the ring"
+   },
+   {
+    "if": "hull < 0.3 && threats >= 1",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Wind withdraws"
+   },
+   {
+    "if": "dist(nearest) < 5",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 9,
+     "fire": "all"
+    },
+    "label": "Open the gap"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 14",
+    "do": {
+     "move": "orbit",
+     "target": "helpless",
+     "range": 6,
+     "fire": "all"
+    },
+    "label": "Punish the fallen"
+   },
+   {
+    "if": "time < 20 && has(engaged) && dist(engaged) < 14",
+    "do": {
+     "move": "kite",
+     "target": "engaged",
+     "range": 9,
+     "fire": "all"
+    },
+    "label": "First cut: busy rival"
+   },
+   {
+    "if": "time < 20",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 9,
+     "fire": "all"
+    },
+    "label": "First cut: open fire"
+   },
+   {
+    "if": "has(GER) && dist(GER) < 9 && dmg_from(GER) > 0.05",
+    "do": {
+     "move": "kite",
+     "target": "GER",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Answer Germany with nails"
+   },
+   {
+    "if": "near(crate) < 6 && threats == 0",
+    "do": {
+     "move": "goto",
+     "to": "crate",
+     "fire": "all"
+    },
+    "label": "Take the crate"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 15",
+    "do": {
+     "move": "kite",
+     "target": "engaged",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Cut into a fight"
+   },
+   {
+    "if": "has(prey)",
+    "do": {
+     "move": "kite",
+     "target": "prey",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Chip the nearby"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Wind keeps moving"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "onlyIfDeal": true,
+    "until": "alive <= 2"
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [],
+ "reactions": [],
+ "notes": "TEAM JAPAN NOTEBOOK - SEASON 2. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nS1: 6th - drifted builds. COMMIT TO ONE BUILD. Keep >8-9 m from melee/tesla.\n\nSPONSOR: Juniper Energy, Overdrive (+20% speed/accel). Free md_repair (passive, 3 HP/s up to 150). Goal: 50 cr if MOST damage in first 20 s -> open every battle firing, never wait.\n\nR1 RESULT: 1st both battles (14.9 + 17.66 = 32.56), leading table. R1B2: 2 kills (GER 41 s, FRA 52 s), dealt 716 took 219. Kite plan 'Kaze no Ken' WORKS. Early KOs in R1B2 were KOR and GER - GER cannon+laser is a real early killer.\n\nR2 WORKSHOP: bought ct_pro, ar_titanium, 2nd nailgun, heatsink, sim_lab L1. Funds 442 (25 escrowed for KOR pact bond).\nR2B1 BOT 'Kamaitachi Kai' = wasp/2wd/brushless/lipo/ct_pro; front laser (turret, 16 m), top+rear nailgun (22 m, arc 23 narrow); front titanium, rear foam; bays repair+heatsink (both passive - no module triggers needed). Bench empty.\nR2B1 PLAN 'Kaze no Ken: Kamaitachi' (11 rules): ring rule first in SD, retreat <30% hull, kite 9 m if anyone <5 m, orbit helpless at 6, first 20 s kite engaged/nearest at 9 for sponsor bonus, answer GER at 11 m only if it hits us, crates when safe, then engaged > prey > nearest at 10 m. Truce KOR onlyIfDeal until alive<=2. Rear nailgun idle while facing front - move it forward next workshop.\nArena notes (Scrapyard): crushers+magnets at centre - avoid until SD (78 s, 4.5 m by 115 s). Saw slots N/W/E/S hit BOTTOM; spike walls W/E. Short sight lines 7.7 m, haze. Hazard surge ~1:15. 4 crates.\nGER has MIRROR laminate (reflects 40% of laser/nails back) -> do not pick fights with GER head-on; flank its rear (steel) or let others wear it. USA has ceramic flanks (stops laser) + AR500 front + twin turret 360. FRA Faraday skin + oil (flame lights oil - stay off slicks near FRA).\nCouncil R3 lobbying: prefer A (Headhunter, double kills). No vote phase this file.\nAs leader: Giant Killer challenge = everyone hunts us for kills; bounty on us. Stay mobile, retreat <30-35% hull.\n\nDEAL LEDGER: KOR - pacts R1B1, R1B2 (both ways) all HONORED; R2B1 we offered pact 25 again (result pending). FRA - R1B2 pact accepted. GER - R1B1 pact BROKEN at 25 s - only deal with large bond. USA - declared 'crown has a target' - expect focus. BRA - paid KOR to mark USA in R1B2. Nobody messaged us R2B1.\n\nRIVALS (latest claims): KOR 'Wrecking Wall' doorstop forks+tesla, armour all four sides, rear ram/spikes, push 1100. GER 'Messlatte II' brawler cannon+laser, mirror nose, steel rear, self-righter, ammo rack. USA 'Liberty Bell' doorstop disc+oil+twin turret, ceramic flanks, nanites. FRA 'La Flamme II' flame+hammer, more fuel, faraday, oil. BRA 'Carrinho' wedge+mines+cannon, now brushless, steel all sides, Hazard Insurance.\n\nDIPLOMACY: keep every promise. Truces onlyIfDeal until alive<=2. Never pay/accept to spare a rival leader."
+}

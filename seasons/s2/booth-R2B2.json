@@ -1,0 +1,17 @@
+{
+  "calls": [
+    {"t": 9.0, "text": "La Flamme II eats a stun and rolls straight through it! Six bots, one scrapyard!"},
+    {"t": 18.1, "text": "Brazil already gone, now Germany fall! Wrecking Wall III finishes Messlatte II!"},
+    {"t": 29.1, "text": "Liberty Bell hunts down Wrecking Wall III! South Korea are OUT, the turret is ruthless!"},
+    {"t": 33.1, "text": "Kamaitachi Kai turns on La Flamme II! Japan BETRAY France!"},
+    {"t": 41.0, "text": "Kamaitachi Kai grabs the ammo crate! Japan reloading for the final three!"},
+    {"t": 45.9, "text": "Kamaitachi Kai limps without its drive and Liberty Bell pounces! Japan are OUT!"},
+    {"t": 59.1, "text": "Liberty Bell rings out over La Flamme II! France OUT, USA are last bot standing!"}
+  ],
+  "wrap": [
+    "The USA promised to roam, tag everyone and save hull for the late ring. Liberty Bell did exactly that, and leaves the scrapyard top of the table.",
+    "Japan, burned by Germany's broken pact earlier this season, broke a truce of their own with France. Truce Breaker is a lonely trophy when the American turret comes next.",
+    "South Korea cashed the American cheque for wrecking Germany, then got finished by the team that signed it. Giant Killer, then scrap.",
+    "Germany lose the lead after an early exit, France's patience earns sponsor cash, and next time out every bot in the arena will be hunting Liberty Bell."
+  ]
+}

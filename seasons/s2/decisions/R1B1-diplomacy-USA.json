@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Roll Call",
+    "rules": [
+      {"if":"holding","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Carry them to the abyss"},
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Beat the ring"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Punish the helpless"},
+      {"if":"has(edge) && hazard_dist(edge) < 2 && dist(edge) < 6 && !facing_me(edge)","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Edge bot goes in"},
+      {"if":"hull < 0.3 && hostiles >= 3 && count(6) == 0","do":{"move":"hold","to":"repair","fire":"all"},"label":"Pad when clear"},
+      {"if":"has(engaged) && dist(engaged) < 8","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Hit the busy one"},
+      {"if":"dmg_to(GER) < 0.1 && alive(GER) && dist(GER) < 14","do":{"move":"flank","target":"GER","side":"left","fire":"all"},"label":"Tag GER off the cannon line"},
+      {"if":"dmg_to(BRA) < 0.1 && alive(BRA) && dist(BRA) < 14","do":{"move":"flank","target":"BRA","side":"left","fire":"all"},"label":"Tag BRA, dodge mines"},
+      {"if":"dmg_to(FRA) < 0.1 && alive(FRA) && dist(FRA) < 14","do":{"move":"flank","target":"FRA","side":"right","fire":"all"},"label":"Tag FRA from the side"},
+      {"if":"dmg_to(KOR) < 0.1 && alive(KOR) && dist(KOR) < 14 && !facing_me(KOR)","do":{"move":"flank","target":"KOR","side":"rear","fire":"all"},"label":"Tag KOR from behind"},
+      {"if":"has(exposed) && dist(exposed) < 9","do":{"move":"charge","target":"exposed","fire":"all"},"label":"Open back"},
+      {"if":"true","do":{"move":"flank","target":"nearest","side":"any","fire":"all"},"label":"Ring the bell"}
+    ],
+    "truces": [{"with":"JPN","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {"wp_oil":"threats >= 1 && hit > 0.03"}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low-slung Doorstop disc-shover-carrier.\nS1 LESSONS: Walls/hazards won it, not weapons. Pin bots into walls/hazards when they are busy or turned. Never nose-to-nose within 3 m of a drill/plow. Engage by mid-fight; waiting scores nothing. Keep truces. KOR broke an R1 pact and struck us first in a truce in S1: no KOR truce without league-enforced terms. FRA (champion) pushed us to hit only GER for their own benefit.\nSPONSOR: Umber Energy. Free wp_disc. Pit Crew Contract (+30% pit pts: 195 at pit L0). Goal 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone, never tunnel.\nR1 WORKSHOP BUY (spent ~1325 of 1360): ch_doorstop, dr_4wd, mo_brushless, pw_lipo, ct_pro, wp_lifter, wp_oil (rear), ar_ar500 (front). Disc F, forks T, oil Rr. Mass 125 kg listed: check room for side plates, Faraday/hardener vs KOR tesla, gyro vs flippers. Funds 35 cr (25 escrowed in JPN bond). Consider sim_lab or scouting once cash returns.\nR1B1 PLAN 'Roll Call' (12 rules): carry lifted bot to hazard; ring safety in SD; punish helpless; shove edge bot (not facing us) into pit; pad only if hull<0.3 and nobody within 6 m; flank engaged bots; then 'roll call' tagging rules: dmg_to(TEAM)<0.1 (~25 dmg) for GER (left flank vs cannon), BRA, FRA (side), KOR (only if not facing us); exposed backs; catch-all flank nearest. Oil fires when hit with a threat close. Truce JPN onlyIfDeal until hostiles<=2. AFTER BATTLE: check whether roll-call tagging hit 4 rivals (sponsor 50cr), pit kills (Into the Abyss 150cr), and whether JPN accepted/kept pact.\nRIVAL PUBLIC CLAIMS (R1): KOR 'Wrecking Wall' Ti forks low, tesla top, AR500 nose, pit-pusher, Bulldozer. JPN 'Kamaitachi' laser + nails at range, Overdrive speed, early-dmg goal. GER 'Messlatte' cannon 28 m + turret laser 16 m, 'contracts honoured'. FRA 'La Flamme' low wedge, flamer front, hammer top, patient at pit edges. BRA 'Carrinho' low wedge, cannon, rear mines, touchline, half hazard dmg.\nCOUNCIL R2: A Open garage vs B First blood premium. Lean A (B favours fast KO bots like JPN/BRA goal). No vote field in diplomacy schema this phase; decide when asked.\nDEALS: R1B1 offered JPN pact 25cr bond (pending). Nobody messaged us in R1B1."
+}

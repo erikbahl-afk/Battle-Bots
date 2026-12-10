@@ -1,0 +1,273 @@
+{
+ "tactics": {
+  "name": "Kaze: Wind Against the Measure",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 2.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Wind returns to the eye"
+   },
+   {
+    "if": "near(wall) < 2.2 && dist(nearest) < 8",
+    "do": {
+     "move": "orbit",
+     "target": "nearest",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Never be pinned"
+   },
+   {
+    "if": "dist(nearest) < 5",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Never touch the blade"
+   },
+   {
+    "if": "hull < 0.35 && hostiles >= 3",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 15,
+     "fire": "all"
+    },
+    "label": "Wounded wind keeps distance"
+   },
+   {
+    "if": "heat > 0.85",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 14,
+     "fire": "all"
+    },
+    "label": "Cool the edge"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 12",
+    "do": {
+     "move": "kite",
+     "target": "helpless",
+     "range": 7,
+     "fire": "all"
+    },
+    "label": "Strike the fallen"
+   },
+   {
+    "if": "time < 20",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "First gust"
+   },
+   {
+    "if": "has(GER) && dist(GER) < 18",
+    "do": {
+     "move": "kite",
+     "target": "GER",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Cut the measure"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.3",
+    "do": {
+     "move": "kite",
+     "target": "prey",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Wind cuts the weak"
+   },
+   {
+    "if": "has(engaged)",
+    "do": {
+     "move": "kite",
+     "target": "engaged",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Feed on the fight"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "leader",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Toll for the crown"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.08",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "GER",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "FRA",
+   "accept": true,
+   "part": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "GER",
+   "stance": "reject",
+   "comment": "A kind offer, Germany. But the wind needs no slower mind. We keep our own rig."
+  },
+  {
+   "about": "FRA",
+   "stance": "accept",
+   "comment": "The foam is yours, France. Wear it under the presses, and point your flame at the crown."
+  }
+ ],
+ "notes": "TEAM JAPAN NOTEBOOK S2. Identity 'Kaze' (wind): fast, precise, disciplined hit-and-run laser kiter. Voice: calm, respectful, short samurai lines; praise rivals, never trash-talk, keep every promise. COMMIT TO ONE BUILD.\n\nSPONSOR Juniper Energy: Overdrive +20% speed. Free md_repair. 50 cr if MOST damage in first 20 s -> open every battle firing.\n\nRESULTS: R1 32.56 (1st,1st). R2 7.25. R3 20.47. R4 14.83. R5B1 6th 0.84 pts (countout by BRA at 24 s; took 502: pierce 174, kinetic 120; lost rear foam + controller). Before R5B2: GER 124.5, USA 112.8, KOR 104, FRA 92.4, JPN 76, BRA 67.3. GER is the LEADER (4 wins, low funds 314).\nLESSONS: we deal damage well but DIE EARLY (24-44 s) -> no placement pts. Killers: USA turret, KOR shove/tesla, BRA wedge (countout = pinned/shoved), FRA flamer. Keep MORE distance early, avoid walls/corners, stay away from slow pushers BRA/KOR. Damage carries B1->B2 (pit_crew L1). Laser 16 m turret 69deg; nailguns 22 m arc 23deg. Buckler is passive (no module trigger). Repair 3 HP/s up to 150.\n\nR5B2 (Assembly Line): fielded 'Kamaitachi Kabuto' hull 200/270, TOP foam at 0/60 (no roof vs crushers!). Plan 'Wind Against the Measure': ring check first, anti-wall-pin orbit rule (near(wall)<2.2 -> orbit 10), kite nearest 11 if <5 m, wounded kite 15, first 20 s kite nearest 12 firing (sponsor), then kite GER 12, finish weak prey, feed on engaged, default kite leader 13. Variant 'Close Gale' = same at ranges 9-10. Check sim/battle report: did wall rule stop countouts? Did we survive past 45 s?\nDEALS R5B2: offered KOR 150 cr for 150 dmg to GER (pro rata) + onlyIfDeal truce KOR. Declined GER ct_club for 100 (worse than our pro rig, and GER is leader). Accepted FRA 70 cr for ar_foam (we had 2 foams, both damaged; FRA is fighting GER). -> R6 we may need new top armour.\nCOUNCIL: R6 vote B (bounty x3 on leader GER helps chasers) unless we are bottom two at R6 start, then A = 200 cr.\nR6 PLAN: full repair. Keep kiter; consider buying top armour + more survivability. Spend all funds in R6 (no value after season), e.g. damage contracts vs GER.\n\nDEAL LEDGER: KOR - honored pacts R1B2, R2B2; paid us 100 R3B1, 15/80 R4B1; earned our 100 on USA R4B1. WE BROKE R3B1 pact with KOR - never again. KOR pitted us R3B1, KO'd us R2B1/R4B2. GER - broke pact with us R1B1; exploited KOR truce R3B2; took FRA's 150 spare money R5B1 and won; R5B2 offered us ct_club for 100 (declined). USA - paid KOR to hunt us R2B1; paid us 80/200 R3B2. FRA - honored R2B2 pact; betrayed BRA truce R4B2 and GER truce R5B1 (struck first); R5B2 bought our foam for 70. BRA - broke KOR pact R4B2, struck first in truce with us R4B2; countout us R5B1. Trust: KOR medium, USA/FRA contract-only, GER/BRA low.\nDIPLOMACY: keep every promise; damage contracts safe (pro-rata). Never spare the leader for money.",
+ "variants": [
+  {
+   "name": "Kaze: Close Gale",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 2.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Wind returns to the eye"
+    },
+    {
+     "if": "near(wall) < 2.2 && dist(nearest) < 8",
+     "do": {
+      "move": "orbit",
+      "target": "nearest",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Never be pinned"
+    },
+    {
+     "if": "dist(nearest) < 5",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 11,
+      "fire": "all"
+     },
+     "label": "Never touch the blade"
+    },
+    {
+     "if": "hull < 0.35 && hostiles >= 3",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 15,
+      "fire": "all"
+     },
+     "label": "Wounded wind keeps distance"
+    },
+    {
+     "if": "heat > 0.85",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 14,
+      "fire": "all"
+     },
+     "label": "Cool the edge"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 12",
+     "do": {
+      "move": "kite",
+      "target": "helpless",
+      "range": 7,
+      "fire": "all"
+     },
+     "label": "Strike the fallen"
+    },
+    {
+     "if": "time < 20",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 9,
+      "fire": "all"
+     },
+     "label": "First gust"
+    },
+    {
+     "if": "has(GER) && dist(GER) < 18",
+     "do": {
+      "move": "kite",
+      "target": "GER",
+      "range": 9,
+      "fire": "all"
+     },
+     "label": "Cut the measure"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.3",
+     "do": {
+      "move": "kite",
+      "target": "prey",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Wind cuts the weak"
+    },
+    {
+     "if": "has(engaged)",
+     "do": {
+      "move": "kite",
+      "target": "engaged",
+      "range": 12,
+      "fire": "all"
+     },
+     "label": "Feed on the fight"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "target": "leader",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Toll for the crown"
+    }
+   ],
+   "truces": [
+    {
+     "with": "KOR",
+     "until": "hostiles <= 2 || dmg_from(KOR) > 0.08",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {}
+  }
+ ]
+}

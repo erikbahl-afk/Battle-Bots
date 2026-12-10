@@ -1,0 +1,58 @@
+{
+ "build": {
+  "name": "Carrinho Ginga",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lead",
+  "controller": "ct_club",
+  "sensor": "sn_cam",
+  "armor": {
+   "front": "ar_steel",
+   "rear": "ar_steel",
+   "left": "ar_steel",
+   "right": "ar_steel"
+  },
+  "mounts": {
+   "front": [
+    "wp_wedge"
+   ],
+   "top": [
+    "wp_cannon"
+   ],
+   "rear": [
+    "wp_mines"
+   ]
+  },
+  "bays": [
+   "md_extinguisher"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 110
+  },
+  {
+   "slot": "armor.left",
+   "points": 30
+  },
+  {
+   "slot": "controller",
+   "points": 10
+  }
+ ],
+ "message": {
+  "to": "KOR",
+  "text": "Same wing again, Korea? Bond it, then vote Headhunter.",
+  "deal": {
+   "kind": "pact",
+   "amount": 40
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Carrinho Ginga keeps its boots and its steel: we dealt our most damage yet last battle. Now we stop giving the ball away. Scrap heaps, saws, spike walls: our insurance plays at home. Next goal is a knockout.",
+ "lesson": "We keep cannon and wedge but patch the hull and open from range: survive long enough to finish someone, not just soften them.",
+ "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful football swagger (dribble, slide tackle, long ball; goal = saw/spike/hazard). Clean team: honour every deal.\nSPONSOR Vantage Labs: hazards deal us HALF dmg -> fight on hazard edges. Free Mine layer (rear/L/R, BOTTOM, 6 ammo). 50 cr for FIRST KO of battle.\nBOT 'Carrinho Ginga': doorstop/4wd/brushless/lead/club(8 rules)/cam(hull readout 12 m); wedge F, cannon T (28 m, knockback), mines Rr; steel x4; extinguisher. 160 kg, 5.9 m/s. Bench empty.\nRESULTS: R1B1 4th 2.97 (KO USA). R1B2 6th 0.19 (KO KOR 10 s). R2B1 5th 2.57, KO by FRA 41 s, dealt 385 (best) took 463. 0 kills all season. Lesson: damage OK now, need survival + finishing blows. Old: slow motor/side-naked builds die early.\nR2B1 tactics (8 rules): SD ring safety; shove helpless->hazard; charge prey hull<0.3; retreat cover hull<0.3&2+ threats; shove edge bot->hazard; kite nearest 10 m first 15 s; shove engaged->hazard; catch-all shove nearest->hazard; mines dist<5; truce KOR onlyIfDeal.\nR2B2 PIT: Scrapyard 37x24: saws W/centre x2/E (27/s BOTTOM), magnets W/E, repair pad centre (7 hp/s still), spike walls N+S (25/s), 4 crates, surge ~0:40, SD 74 s->4.3 m by 115 s. Carried dmg: hull 65/260, L armour 28, ctrl 8/30. Repairs: hull+110, L armour+30, ctrl+10. Msg KOR: pact 40 + lobby Headhunter.\nPLAN (diplomacy): range opening with cannon ~20 s, guard left flank, shove damaged bots into N/S spike walls and saws, repair pad when hull<0.4 & no one near, hunt prey hull<0.3 for first KO (+50 sponsor, +2 first blood, Giant Killer 150 cr = KOs on anyone above us). Truce KOR onlyIfDeal.\nDEALS: R1B2 paid KOR 34/40 (85/100 dmg USA). R2B1 pact KOR 40 honoured both ways (+match). Council R3: want A Headhunter (KO style).\nRIVALS: KOR 'Wrecking Wall II' forks+tesla+ram, armoured 4 sides; kept every pact with us and JPN -> reliable partner (but exploited a USA truce). GER leader 39.3, cannon+laser, mirror nose; broke truces vs JPN R1B1 and USA R2B1 -> NEVER trust. JPN 33.3, 442 cr, fast light laser+2 nail guns, pacts with KOR. USA 33.0 disc+twin auto-turret+oil, ceramic flanks, nanites, 12 rules; hits everyone (sponsor). FRA 19.6 flamer+hammer+oil, 480 armour; betrayed KOR truce R2B1; killed us R2B1.\nSTANDINGS after R2B1: GER 39.3, JPN 33.3, USA 33.0, FRA 19.6, KOR 17.3, BRA 5.7.\nRULES: pts 10/6/4/2/1/0, 2/finishing blow (hazard deaths credit last shover), 10-pt dmg pool, bounty +3/+1 leader/2nd, +2 first blood; x(1+0.15(r-1)). Prize 21cr/pt+450. Pact match +25%, payment +50% (max 50/battle), none with leader. Dmg carries within round. Passivity 15 s. Max 2 pacts/battle."
+}

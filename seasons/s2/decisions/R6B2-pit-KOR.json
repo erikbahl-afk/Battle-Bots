@@ -1,0 +1,14 @@
+{
+  "build": {"name":"Wrecking Wall IX","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_twin","power":"pw_lipo","controller":"ct_pro","sensor":"sn_cam","armor":{"front":"ar_titanium","rear":"ar_titanium","left":"ar_ceramic","right":"ar_ceramic","top":"ar_foam"},"mounts":{"front":["wp_drill"],"top":["wp_tesla"],"rear":["wp_ram"]},"bays":["md_repair","md_ecm"]},
+  "repairs": [
+    {"slot":"hull","points":193},
+    {"slot":"armor.front","points":96},
+    {"slot":"power","points":21}
+  ],
+  "message": {"to":"BRA","text":"Brazil: ring the Bell for us. Contract pays on delivery.","deal":{"kind":"payment","amount":400,"condition":{"type":"damage","target":"USA","min":150}}},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Final battle. The Wall loses its mirror and gains a second ceramic flank, rebuilt hull, same drill and coil. Money is worth nothing after tonight, so we spend it on the leader. Then we finish what we start.",
+  "lesson": "We keep the drill-and-coil wedge that took second, but commit to the Bell from the start: last round, no waiting.",
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla. Bulldozer +40% shove. Goal 50 cr/battle for 2+ finishing blows. R6 challenge Word Is Bond.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59, R4 23.64, R5 10.77, R6B1 17.8 (2nd, 1 kill FRA, dealt 835: drill 399, tesla 212, collision 148). Before R6B2: USA 139.42, FRA 136.15, GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45. Gap to USA 12 pts at x1.75: win (17.5) + kills + USA bounty (x3) can take the title.\nR6B1 LESSONS: 'Direct' plan (charge USA) best in sim (12.1 avg) and in battle. Lost left mirror; took thermal 187 + pierce 152 (FRA flamer, JPN laser). Ko'd by JPN at 80s in sudden death.\nR6B2 PIT: Wrecking Wall IX = same build, left mirror -> spare ceramic (40 swap, 120 kg payload exactly). Repairs hull +193, front ti +96, power +21 (LiPo full to avoid explosion). Drive 55/110, sensor/bays low.\nR6B2 DEAL: offered BRA 400 cr for 150 dmg on USA (money worthless after season; BRA out of contention). No pact this time - need points from everyone.\nDEALS POLICY: contract-backed only. Never take the leader's money. Pay bounties pro rata on leader damage.\nRIVAL LOG S2: USA - LEADER, Doorstop nails+turret, AR500 roof, FOAM REAR; killed us 4 times. GER - Brawler cannon+nails+laser; kept pact R6B1, pays honestly. JPN - Wasp laser+nails fast, won R6B1, killed us; broke pact R3B1, paid R5B2. FRA - flamer+hammer+oil, mirror rear now; pays contracts but strikes first in truces; league says we broke FRA pact R6B1 at 12s (check truce settings). BRA - forks+mines+turret slow; broke pact R4B2; trust LOW but payment contracts are enforced."
+}

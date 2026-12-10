@@ -1,0 +1,19 @@
+{
+  "build": {"name":"Messlatte VI","chassis":"ch_brawler","drive":"dr_4wd","motor":"mo_brushless","power":"pw_lipo","controller":"ct_neural","sensor":null,"armor":{"front":"ar_ar500","rear":"ar_titanium","left":"ar_mirror","right":"ar_ceramic","top":"ar_foam"},"mounts":{"front":["wp_cannon"],"top":["wp_laser"],"right":["wp_nailgun"],"left":["wp_nailgun"],"rear":["md_srimech"]},"bays":["md_repair","md_ammo"]},
+  "repairs": [
+    {"slot":"hull","points":255},
+    {"slot":"drive","points":50},
+    {"slot":"power","points":22},
+    {"slot":"motor","points":7},
+    {"slot":"controller","points":3},
+    {"slot":"armor.front","points":121},
+    {"slot":"mount.front.0","points":14},
+    {"slot":"armor.right","points":28}
+  ],
+  "message": {"to":"KOR","text":"Kept once, keep again. Same bond, final battle. Ehrensache.","deal":{"kind":"pact","amount":150}},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Messlatte VI stays as built: full hull, fresh AR500 nose, cannon trued. Five teams within six points. We measure twice and strike once. Our pact with Korea held; we offer it again.",
+  "lesson": "We keep the frame but stop trading blows in scrums: hold range, guard the open left flank, commit only on wounded bots near the edge.",
+  "notes": "R6B2-PIT (FINAL battle, x1.75, Docks Low Tide: pits NW/NE/SW/SE along W/N/E walls, grip 0.76, oil centre x2 + S, magnet centre, conveyors NW/NE, bumpers centre x4; slick ~45 s, storm ~80 s (latency), sudden death 74-114 s to 4.7 m centre, final circle has oil+magnet). Standings before B2: USA 139.42, FRA 136.15, GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45 -> five-way race, a win (10x1.75) decides it. Bounty hunt: finishing USA tripled.\nR6B1 RESULT: 4th, 6.46 pts, ko by JPN at 62 s, dealt 651 took 946. JPN won (wasp laser+nails, fast) and killed GER, BRA, KOR. Sim: 'Messband-Takt' (kite) 3.01 avg beat 'Messband-Sturm' 1.78 - both weak vs current field.\nPIT R6B2: Messlatte VI unchanged (mass 129/130, steel swap impossible: overweight). 500 pit pts: hull full 340, drive 102, power/motor/ctrl full, front AR500 full, cannon full, right ceramic 51. LEFT MIRROR LEFT DESTROYED (revive too costly) -> left flank open: tactics should keep right/front toward enemies. 337 cr, 150 escrowed for KOR pact.\nDEALS: offered KOR bonded pact 150 cr (KOR honoured our 120 pact R6B1; Word Is Bond 150 cr). Truce KOR onlyIfDeal until hostiles<=1 || dmg_from(KOR)>0.15. No partDeal (parts arrive next pit = after season).\nPLAN for diplomacy phase: kite at range, avoid pits/edges, hunt JPN (most dangerous, killer of 3) and USA (bounty x3, leader) when wounded; enter ring early before 74 s; avoid BRA near pits.\nPACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact/payment. Never let catch-all target a truce partner.\nRES: R1 22.01 R2 19.15 R3 33.03 R4 27.46 R5 25.84 R6B1 6.46.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Bot names: measuring instruments (Messlatte series); plan names Mess-/Takt-.\nRIVALS: USA (leader; doorstop, nail+twin turret, AR500 roof, lidar; out first R6B1 by FRA) bounty target. KOR (auger drill, ram, tesla, mirror left; honoured our bonded pact R6B1 but broke FRA pact at 12 s R6B1) reliable with us only. FRA (flame+oil+hammer, mirror rear; richest 878 cr; strikes first in unbonded truces; paid KOR vs us R5B2) hostile. JPN (fast wasp laser+nails, won R6B1, killed us; broke pacts, paid KOR vs us) most dangerous, untrustworthy. BRA (slow forks+mines; wants to pit bots; broke KOR pact R4B2) keep away near pit edges."
+}

@@ -1,0 +1,25 @@
+{
+  "build": {
+    "name": "Liberty Bell",
+    "chassis": "ch_doorstop",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lipo",
+    "controller": "ct_pro",
+    "sensor": "sn_cam",
+    "armor": {"front": "ar_ar500", "left": "ar_ceramic", "right": "ar_ceramic", "rear": "ar_foam"},
+    "mounts": {"front": ["wp_disc"], "top": ["wp_turret"], "rear": ["wp_oil"]},
+    "bays": ["md_repair", "md_ammo"]
+  },
+  "repairs": [],
+  "message": {
+    "to": "KOR",
+    "text": "Same job, same pay: hammer Germany. We always pay.",
+    "deal": {"kind": "payment", "amount": 150, "condition": {"type": "damage", "target": "GER", "min": 150}}
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "The Bell gets eyes and a deeper magazine: arena cam to read who's bleeding, ammo rack for the turret, foam on the tail. Headhunter round in the Colosseum. The Bell tolls for the crown. Full Power.",
+  "lesson": "We keep the turret-and-disc gunship that won R2, adding a cam to time finishing blows, closing the open rear against leader gang-ups.",
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship.\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone. Prefer no pacts: keep all 5 taggable.\nHISTORY: R1 19.96 (2nd/4th). R2 40.43: R2B1 2nd 13.02, R2B2 WON 27.41, 4 kills, survived. After R2: USA 60.39, GER 41.16, JPN 39.81, FRA 29.05, KOR 27.63, BRA 6.49. We lead: bounty +3 on us, our deals get NO league match.\nR3 WORKSHOP RESULT: neural auction LOST (still ct_pro, 12 rules). Own sn_cam, ar_foam, md_ammo, pit_crew L1. Council in force R3: Grinder (damage pool doubled) - steady damage matters, turret uptime is gold. Sponsor challenge Headhunter (most finishing blows round, 150cr).\nR3B1 PIT (Colosseum: 6 pits incl ring around central repair pad, 6 spike walls, pillars SW/SE, sudden death shrinks to centre from 74s, overdrive ~40s): Liberty Bell + cam + ammo rack (bay 2) + foam rear = 118/120 payload. Funds 979. Deal: KOR 150cr for 150 dmg on GER (no match since we lead). No part deal.\nTACTICS PLAN (12 rules): finish any bot hull<30% within 12 m; kite FRA flamer at 8 m; stay >6 m from KOR tesla/disc; never shoot GER mirror front; avoid pit ring near centre except to sit on pad at low hull late; shove victims into spike walls/pits with disc nose; tag all for sponsor; truce none (sponsor needs 4 taggable).\nR4 COUNCIL: prefer A Assist split (we do the work: damage + kills) over B Opening bell (feeds JPN Overdrive sponsor).\nRIVALS: GER Messlatte Brawler cannon+laser, mirror nose (40% reflect), killed us R1B2+R2B1; letter-of-pact but strikes at truce end; low cash 337; bid on neural likely won it. JPN Kamaitachi Wasp laser+nails, fast, now plates all round; betrayed FRA truce R2B2. KOR Wrecking Wall Doorstop disc+ram+tesla, adding ceramic flanks+nanites+cam; exploited truce vs us R2B1 but always pays/honours league deals; reliable hire (115 JPN, 293 GER). FRA La Flamme III flamer+hammer, ceramic vs our nails, nanites; broke truce on KOR R2B1; lobbies grind. BRA Carrinho wedge+cannon+mines, Hazard Insurance (spike walls half dmg), last place, wants first KO.\nDEALS: R2B1 GER pact honored; KOR hires paid (76, 100). None broken by us.\nREVIEW NEXT: did KOR hit GER? Did cam finish rules land kills? Who ganged up on us?"
+}

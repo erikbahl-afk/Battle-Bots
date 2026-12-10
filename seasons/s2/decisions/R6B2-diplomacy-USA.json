@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "Last Bell at Low Tide",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Toll the helpless"},
+      {"if":"hull < 0.35 && threats >= 1","do":{"move":"retreat","to":"far","fire":"all"},"label":"Patch and back off"},
+      {"if":"count(7) >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Break the swarm"},
+      {"if":"time < 14 && count(11) >= 1","do":{"move":"kite","target":"nearest","range":12,"fire":"all"},"label":"No spawn scrum"},
+      {"if":"dist(nearest) < 4","do":{"move":"kite","target":"nearest","range":9,"fire":"all"},"label":"No knife fights"},
+      {"if":"has(FRA) && dist(FRA) < 14","do":{"move":"kite","target":"FRA","range":9,"fire":"all"},"label":"Douse the Flame"},
+      {"if":"has(JPN) && dmg_to(JPN) < 0.11 && dist(JPN) < 14","do":{"move":"kite","target":"JPN","range":9,"fire":"all"},"label":"Roll call: Japan"},
+      {"if":"has(GER) && dmg_to(GER) < 0.09 && dist(GER) < 14","do":{"move":"kite","target":"GER","range":10,"fire":"all"},"label":"Roll call: Germany"},
+      {"if":"has(KOR) && dmg_to(KOR) < 0.11 && dist(KOR) < 14","do":{"move":"kite","target":"KOR","range":9,"fire":"all"},"label":"Roll call: Korea"},
+      {"if":"has(BRA) && dmg_to(BRA) < 0.11 && dist(BRA) < 14","do":{"move":"kite","target":"BRA","range":9,"fire":"all"},"label":"Roll call: Brazil"},
+      {"if":"true","do":{"move":"kite","target":"engaged","range":10,"fire":"all"},"label":"Shell the busy fight"}
+    ],
+    "truces": [{"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone. Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42, R5 28.58. R5B2 WON with Anchor 'Long Range Gunline' (kite 9-11 m). R6B1 DISASTER: 'Harbor Gunline' ko at 10 s by FRA, 6th, 1.11 pts; dealt 245, took 476. Triple bounty makes us everyone's target at spawn.\nSTANDINGS BEFORE R6B2: USA 139.42, FRA 136.15, GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45. Final battle x1.75.\nR6B2 PLAN 'Last Bell at Low Tide': survival-first. Ring rule first; retreat far when 2+ within 7 m or hull <35%; kite 12 m for first 14 s to dodge spawn focus; then FRA focus (title rival) at 9 m; roll call JPN/GER/KOR/BRA for sponsor 25-dmg goal; catch-all shell engaged fights. Repair nanites at hull<70%. KOR truce only if our 121 cr offer (150 dmg on FRA) accepted.\nRIVALS: KOR honours league deals, breaks truces/pacts (broke FRA pact R6B1), paid FRA vs us. JPN broke pacts, paid KOR vs GER and FRA vs us. GER paid FRA vs us; kept KOR pact. FRA serial truce-breaker, killed us R6B1, rich (878). BRA broke KOR pact. Nobody messaged us for R6B2.\nDEALS HISTORY: all ours paid/honoured/refunded. None broken by us."
+}

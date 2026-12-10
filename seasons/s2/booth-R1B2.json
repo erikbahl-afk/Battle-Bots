@@ -1,0 +1,16 @@
+{
+  "calls": [
+    {"t": 2.8, "text": "Liberty Bell grabs Carrinho! USA are straight into Brazil from the opening seconds!"},
+    {"t": 9.8, "text": "Wrecking Wall finishes Carrinho! Brazil are OUT and Korea draw first blood!"},
+    {"t": 14.4, "text": "Liberty Bell grabs Wrecking Wall! The Americans want Korea now!"},
+    {"t": 20.0, "text": "Messlatte drops Wrecking Wall, now Liberty Bell! Korea and USA are both OUT!"},
+    {"t": 41.3, "text": "Kamaitachi carves through Messlatte! No four-wheel drive, and Germany are OUT!"},
+    {"t": 52.2, "text": "Kamaitachi finishes La Flamme! France are OUT! Japan are the last bot standing!"}
+  ],
+  "wrap": [
+    "Japan promised to open fire from the first second, and Kamaitachi delivered: most damage on the floor, both late finishing blows, last bot standing.",
+    "Germany broke their pact with Japan last battle. Tonight Messlatte cleared Korea and USA, then lost its drive and ate Japan's laser. Call it karma.",
+    "Brazil hired Korea to work over USA and got paid out pro rata, but they wanted the first knockout and became it instead.",
+    "Japan take top spot, France bank a sponsor bonus as runners-up, and USA, leaders coming in, now have Japan to chase next battle."
+  ]
+}

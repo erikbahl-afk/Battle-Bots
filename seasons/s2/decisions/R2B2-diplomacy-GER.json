@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Messband II: Feuer auf den Streit",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "hull < 0.35 && enemies >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Early withdrawal"},
+      {"if": "dist(nearest) < 4.5", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Break contact"},
+      {"if": "has(helpless) && dist(helpless) < 12", "do": {"move": "kite", "target": "helpless", "range": 7, "fire": "all"}, "label": "Punish the stranded"},
+      {"if": "alive(JPN) && dmg_to(JPN) > 0.45 && dist(JPN) < 16", "do": {"move": "kite", "target": "JPN", "range": 9, "fire": "target"}, "label": "Finish Japan"},
+      {"if": "has(engaged) && dist(engaged) < 16", "do": {"move": "kite", "target": "engaged", "range": 11, "fire": "all"}, "label": "Shoot into the fight"},
+      {"if": "sd && hull < 0.6", "do": {"move": "hold", "to": "repair", "fire": "all"}, "label": "Pad in sudden death"},
+      {"if": "true", "do": {"move": "kite", "target": "weakest", "range": 11, "fire": "all"}, "label": "Measure the weakest"}
+    ],
+    "truces": [
+      {"with": "USA", "until": "hostiles <= 1 || dmg_from(USA) > 0.15", "retaliate": false, "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "BOT 'Messlatte II' R2B2 (unchanged, all owned, all fitted): Brawler (hull 340 x1.12, payload 130, 2 bays; NOT invertible -> srimech in bay), 4wd, brushless, lipo, ct_club (8 rules), wp_cannon FRONT (30 kin/2 s, 28 m, knockback; ammo rack ~35 ammo; sponsor part lend-only), wp_laser TOP turret (18 th/s, 16 m). Armour: MIRROR front, STEEL rear, FOAM left. Bays srimech+ammo. Mass 88/130 (42 kg spare). Bench empty. pit_crew L1. Funds 176 (25 escrowed if USA accepts pact).\nR2B2 START: hull 310/340, armour front 31/80 (weak!), left 30/60, rear 89/120, drive 61/110, controller 24/30.\nRESULTS: R1B1 3rd 8.62; R1B2 3rd 13.39; R2B1 1ST 17.29 (dealt 946, took 552, survived on 1 HP; killed USA 86 s). Before R2B2: RANK 1 (39.3) ahead of JPN 33.28, USA 32.98. Leader -> deals unmatched, everyone targets us.\nR2B2 PLAN 'Messband II: Feuer auf den Streit' (Scrapyard): SD ring rule; retreat far at hull<0.35 (earlier than before); break contact <4.5 m; kite helpless 7 m; finish JPN when dmg_to(JPN)>0.45 (Giant Killer 150 cr); kite ENGAGED bots 11 m (shoot into others' fights so we are not the focus); SD + hull<0.6 hold repair pad; catch-all kite weakest 11 m fire all. Change vs R2B1: prefer engaged targets, earlier retreat. Check result: did we still win most damage? did we survive healthier?\nSPONSOR Oxbow: 50 cr per battle for MOST damage. Keep firing from turn one.\nCHALLENGE R2 Giant Killer: JPN only team above us at round start.\nCOUNCIL R3: A Headhunter vs B Grinder -> vote B (damage team). Buy votes for B only if cash allows.\nDIPLOMACY R2B2: USA pact offer (25 cr) pending. Truce USA onlyIfDeal, until 'hostiles <= 1 || dmg_from(USA) > 0.15', retaliate false (so a small graze does not end truce and make us look like betrayer; only ends if USA clearly attacked first). No messages received this battle; nobody else talked to us.\nNEXT BUYS (R3 workshop): front armour repair is priority (mirror 31/80) or titanium 199; telemetry 300; ct_mil 303 (10 rules); sim_lab.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured.\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ clear-attack escape). R1B1 broke JPN pact by clause bug -> 'betrayed' mark. R2B1 logged 'GER struck first in truce with USA' though bond honoured. Honour every bonded pact.\nRIVALS: JPN (2nd, 442 cr rich, Wasp laser+2 nail guns, titanium front, nanites, 12 rules; kept all KOR pacts; killed us R1B2; died first R2B1 to KOR) do not chase behind. USA (3rd, doorstop disc+oil+twin turret, ceramic flanks, nanites; honoured R2B1 pact; hires KOR vs JPN; says 'Bell tolls for' GER = will target us if no pact) keep >6 m. KOR (5th, forks+tesla+ram, now adding undercutter disc on nose; pacts with JPN/BRA/FRA honoured; exploited USA truce R2B1; hired gun) keep >5 m. FRA (4th, flame+hammer, Faraday, rear oil, 480 armour, slow; struck first in KOR truce R2B1 = unreliable). BRA (6th, wedge+mines+cannon, steel all round, hazard insurance; wants first KO; honest payer)."
+}

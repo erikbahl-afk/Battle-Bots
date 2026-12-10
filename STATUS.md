@@ -253,3 +253,16 @@ The analysis also claims 10 of 60 eliminations paid nobody. That is wrong: all 4
 - Two builders audited Season 1 for other silently lost decisions: 93 of 93 offers and 30 of 30 council votes arrived as written; the six lost payment acceptances were the only losses; no losses in orders, bids, builds, repairs or plans (137 buy lines, 72 builds, 159 repairs, 72 plans).
 - My viewer sweep script had been opening the default season whatever season it was asked for, so earlier "no console errors" results for seasons other than Season 1 were not real. Fixed; reh4 and Season 1 now sweep clean (29 and 81 scenes).
 - Season 2 (`s2`, seed 2027, 6×2, six principals on the top model tier at medium effort, a small-model clerk, a top-tier booth, snapshot 08fa48e) started 06:21 PST.
+
+## Season 2 complete (2026-12-10 07:40 PST) and published
+
+- Run: id `s2`, seed 2027, 6×2, `--carry s1`, snapshot 08fa48e. Two stages: 20 phases (116 agents, 2,221 s, 8.88M tokens) and 17 phases (127 agents, 2,666 s, 9.91M tokens). 0 errors, 0 repaired or forced decisions. About 45% of a five-hour window.
+- Final table: **GER 162.8, KOR 156.6, USA 140.5, FRA 140.0, JPN 139.2, BRA 107.2.** Wins: GER 5, JPN 3, USA 2, KOR 1, FRA 1. First knockouts: KOR 6, USA 3, BRA 1, JPN 1, FRA 1.
+- Battle lengths 29–86 s, mean 62.6 s (Season 1: 59.6 s). The rehearsal's 20–40 s battles did not repeat.
+- Chassis: Doorstop 48 of 72 entries again (KOR, USA, FRA, BRA all season), Brawler 12 (GER), Wasp 12 (JPN). No team changed chassis. The two teams off the Doorstop won 8 of 12 battles.
+- Deals: 36 payments offered, 29 accepted, 28 paid and 1 refunded (16 of the paid ones were for damage on USA, 6 on GER, 3 on KOR). 35 pacts offered, 22 accepted, 17 kept, 5 broken, 1 void (escrow). Part offers: 14 trades and 1 loan offered, 1 trade completed (FRA bought foam armour from JPN). Wagers: none offered.
+- Council: Open garage 5–1, Grinder 4–2, Assist split 5–1, Open garage 4–2, Bounty hunt 5–1. No tie-breaks.
+- Checks: show data valid (81 scenes); access audit over both stages found no reads of rivals' sealed files and no source reads (49 flagged calls were all `mkdir` or a team editing its own decision file; 39 directory listings or own-file globs); viewer sweep of all 81 scenes at 1280×720 without console errors; finale viewed.
+- Published: artifact version 1796917584-62d5 with both seasons (30 files, new `seasons/<id>/` layout, Season 2 opens by default).
+
+Open after Season 2: the Doorstop is still the default pick; part trading and loans barely happen (sellers refuse to part with gear they use); the wager was never used; no team changed chassis in twelve battles.

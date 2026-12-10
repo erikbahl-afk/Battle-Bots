@@ -1,0 +1,22 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Long Range Gunline",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+      {"if":"has(FRA) && dist(FRA) < 5","do":{"move":"kite","target":"FRA","range":10,"fire":"all"},"label":"Out of the flame"},
+      {"if":"has(KOR) && dist(KOR) < 4.5","do":{"move":"kite","target":"KOR","range":9,"fire":"all"},"label":"Off the Wall's disc"},
+      {"if":"has(helpless) && dist(helpless) < 12","do":{"move":"kite","target":"helpless","range":6,"fire":"all"},"label":"Toll the helpless"},
+      {"if":"has(GER) && dist(GER) < 16 && los(GER)","do":{"move":"kite","target":"GER","range":11,"fire":"all"},"label":"Bell tolls for the crown"},
+      {"if":"has(JPN) && dmg_to(JPN) < 0.1 && dist(JPN) < 16","do":{"move":"kite","target":"JPN","range":10,"fire":"all"},"label":"Roll call: Japan"},
+      {"if":"has(BRA) && dmg_to(BRA) < 0.1 && dist(BRA) < 16","do":{"move":"kite","target":"BRA","range":10,"fire":"all"},"label":"Roll call: Brazil"},
+      {"if":"has(KOR) && dmg_to(KOR) < 0.1 && dist(KOR) < 16","do":{"move":"kite","target":"KOR","range":10,"fire":"all"},"label":"Roll call: Korea"},
+      {"if":"has(engaged) && dist(engaged) < 18","do":{"move":"kite","target":"engaged","range":10,"fire":"all"},"label":"Shell the busy fight"},
+      {"if":"true","do":{"move":"kite","target":"nearest","range":11,"fire":"all"},"label":"Keep the gunline"}
+    ],
+    "truces": [{"with":"FRA","until":"hostiles <= 2 || dmg_from(FRA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone (25 dmg ~ dmg_to 0.1 of 260 hull). Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42. R5B1 5th 3.02: HOVER FAILED - out at 24 s ko by BRA; took 164 kin + 151 thermal (FRA flamer dealt us 391, paid 260 by KOR + 120 by GER). Dealt 348 (turret 129, nails 67). Kiting on hover grip 0.18 didn't escape. Before R5B2: GER 124.45 LEADER (4 wins), USA 112.75, KOR 104, FRA 92.44, JPN 75.95, BRA 67.25.\nR5B2 (Assembly Line Stamping Loop): fielded 'Liberty Bell Anchor' = Doorstop, 4WD, twin 9kW, lipo, pro, cam; F nailgun (22 m), T turret (20 m, 360), armour F titanium, L mirror, R ceramic, Rr foam, T AR500 (vs crushers); repair+ammo. Bench: hover, disc, brushless, damaged ceramic.\nR5B2 PLAN 'Long Range Gunline' (10 rules): all moves kite at 9-11 m with fire:all (guns outrange melee). Priority: SD ring -> kite off FRA <5 m -> kite off KOR <4.5 m -> helpless -> GER leader within 16 m w/ LOS -> roll-call JPN/BRA/KOR until 25 dmg (sponsor) -> engaged -> nearest. Truce FRA onlyIfDeal (160 cr spare offer). No incoming messages this battle.\nLOBBY: GER leads -> motion B (bounty x3 on leader) helps us chase; vote B unless we retake the lead.\nRIVALS: KOR Wrecking Wall VI (disc+tesla, jammer, Bulldozer); honours league deals, exploits truces; killed us R3B1, R4B1; pays FRA to hit us (260 R5B1). JPN Kamaitachi (fast Wasp, laser+nails, projector, now foam roof), broke pacts, pays others vs us. GER Messlatte V (cannon+laser+2 nails, 20 rules), leader 4 wins, funds 314; paid FRA 120 vs us; took FRA 150 spare. FRA La Flamme V (flamer+hammer+oil, AR500 front), killed us R4B2, shredded us R5B1 for money; broke truces with BRA R4B2 and GER R5B1 (truce-breaker even when paid!); 1049 cr rich. BRA Carrinho Trator (gearhead 3.6 m/s, wedge+mines+turret), killed us R5B1, broke KOR pact R4B2.\nDEALS HISTORY: all ours paid/honoured. None broken by us. Everyone paid bounties on us while we led.\nNEXT: did FRA accept/keep spare? did 4WD kiting at 10 m survive longer than hover? sponsor 50 earned? Everything repaired at R6 start. R6 is final round (x1.75): consider scouting, and paying a rival to hit GER."
+}

@@ -1,0 +1,14 @@
+{
+  "buy": [
+    {"part":"ct_pro","qty":1},
+    {"part":"ar_ceramic","qty":2},
+    {"part":"sn_cam","qty":1},
+    {"part":"md_repair","qty":1}
+  ],
+  "sell": ["ar_foam","ar_foam","ct_club"],
+  "upgrades": ["pit_crew"],
+  "council": "A",
+  "statement": "The Wall gets eyes, a faster mind and a pit crew. Ceramic on the flanks, nanites inside. Headhunter round: we came to finish bots, not to tickle them.",
+  "lesson": "We keep the disc-tesla wall but armour the flanks and add repair: we died mid-fight twice; a wall must stand for the kill.",
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R3 challenge Headhunter (most kills in round) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1B1 6th 0. R1B2 5th 5.82. R2B1 4th 11.49 (KO JPN, KO'd by FRA under truce). R2B2 4th 10.32: KO'd GER 18 s, dealt 487 took 416, KO by USA 29 s. Round R2 21.81. Standing 5th 27.63 after R2; USA leads 60.39.\nBUILD FACT: Doorstop = ONE top hardpoint (T[2] = one size-2). Disc fits FRONT only. Rear is size 1. Payload 120.\nR3 WORKSHOP: bought ct_pro (12 rules, 218 private), 2x ceramic flanks (vs lasers/nails/turret/flame), sn_cam (level-2: hull selector works), md_repair (150 HP regen), pit_crew L1 (250 pit pts between battles). Sold 2 foam + club. Planned bot 'Wrecking Wall IV': Doorstop, 4wd, brushless, lipo, ct_pro, sn_cam; disc F, tesla T, ram Rr; AR500 F, spiked R, ceramic L/R; bay md_repair. ~119/120 kg payload. Bench: wp_forks. ~400 cr left for bonds. Skipped telemetry (consider R4) and neural auction.\nCOUNCIL R3: voted A Headhunter (kills double; our style). Promised BRA Headhunter earlier.\nTACTICS IDEAS: use 12 rules: finish wounded (hull<0.35 via cam) first for kills; tesla when 1-2 bots near; avoid being 3rd party target early; USA is the bounty leader (+3 for finishing leader).\nNEXT BUYS: telemetry L1; sim_lab; maybe neural if cheap.\nDEALS POLICY: contract-backed only. Keep >=50 cr for bonds. Help whoever can beat USA (leader). Paid no-risk bounties = accept.\nRIVAL LOG S2: JPN - Wasp laser+2 nail guns, fast; KEPT pacts with us R1B2, R2B2; struck first on FRA truce R2B2. GER - cannon+laser, mirror nose; broke JPN pact R1B1, struck first on USA truce R2B1; untrustworthy. USA - leader, Doorstop disc+oil+turret, ceramic flanks, nanites; paid bounties honestly twice (R2B1, R2B2) but KO'd us R2B2. FRA - flamer+hammer, AR500/Faraday (tesla weak), oil; struck first under truce R2B1 - bond only. BRA - wedge+mines+cannon, steel, honest every time; picks R3 venue (last place)."
+}

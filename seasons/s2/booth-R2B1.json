@@ -1,0 +1,20 @@
+{
+  "calls": [
+    {"t": 5.1, "text": "Korea strike first and Liberty Bell hits straight back! That USA truce is already dead!"},
+    {"t": 15.7, "text": "France warned for passivity! La Flamme II is being a little too patient!"},
+    {"t": 23.7, "text": "Wrecking Wall II draws first blood! Kamaitachi Kai is OUT! The league leaders are gone!"},
+    {"t": 40.8, "text": "La Flamme II finishes Carrinho Ginga! Brazil are OUT, and France drop the Korea truce!"},
+    {"t": 44.8, "text": "France BETRAY Korea! Wrecking Wall II is OUT! And Germany end their truce with USA!"},
+    {"t": 52.3, "text": "Liberty Bell cuts down La Flamme II! France are OUT! It is USA against Germany!"},
+    {"t": 61.4, "text": "Messlatte II turns on Liberty Bell! Germany BETRAY the USA!"},
+    {"t": 72.9, "text": "Liberty Bell grabs the overcharge crate! The USA are not done yet!"},
+    {"t": 78.0, "text": "Sudden death! Overtime damage climbing in the scrapyard!"},
+    {"t": 85.9, "text": "Messlatte II finishes Liberty Bell! Germany are the last bot standing!"}
+  ],
+  "wrap": [
+    "Germany sat back, got warned for passivity, then turned on their American partners at exactly the right moment. Ruthless, and it puts Messlatte II's team top of the table.",
+    "The USA will feel robbed: most damage in the arena, sponsor clause banked, and yet again it is a German finisher who sends Liberty Bell home.",
+    "France promised patience and then a strike on busy bots, and delivered precisely that, knife in Korea's back included. The plan only came unstuck when Liberty Bell arrived.",
+    "Germany broke a pact with Japan last round and a truce with the USA today. Next battle, who still shakes hands with Germany? Japan, knocked out first, will want answers."
+  ]
+}

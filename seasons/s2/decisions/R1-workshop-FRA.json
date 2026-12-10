@@ -1,0 +1,17 @@
+{
+  "buy": [
+    {"part":"ch_doorstop","qty":1},
+    {"part":"dr_4wd","qty":1},
+    {"part":"mo_brushless","qty":1},
+    {"part":"pw_lead","qty":1},
+    {"part":"ct_club","qty":1},
+    {"part":"sn_cam","qty":1},
+    {"part":"wp_hammer","qty":1},
+    {"part":"ar_ar500","qty":1},
+    {"part":"ar_steel","qty":3}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "The champion returns low, patient and hot. La Flamme does not chase; she waits at the edge of the pits. Come close, and the lights go out.",
+  "notes": "S2 R1-WORKSHOP: bought Doorstop chassis (260, 260 HP x1.06, invertible, clearance 0.12 = hard to wedge/flip, nose gets under tall bots), 4wd (grip vs KOR shoves near pits), brushless, lead pack (80x1.5=120 energy w/ Deep Cells, hammer needs 6/shot), club link (8 rules), cam. Weapons: owned flamer FRONT F[2], pneumatic hammer TOP T[2] (hits top armour). Plates: AR500 front, mild steel left/right/rear (3). Mass ~116/120 kg; no bottom/top plate (mines/hammers risk). Spent 1280, ~120 cr left. Bot name: 'La Flamme' (Foudre lineage, VIII).\nWHY DOORSTOP: low wedge resists USA disc/KOR plow lifts and flippers; invertible so no srimech needed; shove role fits Colosseum pit ring + 'Into the Abyss' challenge (150 cr, most bots sent into pits/hazards).\nTACTIC IDEAS R1 Colosseum: stay off spiked walls and out of the open centre early; let JPN dive in first 20 s; avoid KOR on walls; flank engaged bots, flame + hammer the helpless, shove wounded bots into the central pit ring (credit = last hitter), finish <30%. Survive for top-two (Quarry pays 50 cr each top-two). Repair pad at centre is a trap early, prize late.\nNEXT BUYS (when funds): md_extinguisher vs flamers/inferno, md_ammo (+60% flamer fuel), faraday vs KOR tesla, maybe telemetry/sim_lab; consider scouting L1 later. Bank funds for final rounds (multiplier rises 0.15/round).\nS1 LESSONS: patience + camera + finishing weak bots = kills and table lead. Early scrums kill us. Passive near hazards = death. Leader becomes everyone's bounty: as defending champ expect bounties from day one; buy allies, pay rivals to hit whoever leads when not us.\nRIVAL SPONSORS S2: JPN Juniper (Overdrive, nanites, first-20s damage -> early diver). GER Oxbow (cannon 28 m knockback, +12% hull, most-damage -> ranged poker; use cover, beware knockback into pits). USA Umber (disc, +30% pit, hit 4+ rivals -> roamer). KOR Wrenfield (tesla, Bulldozer +40% push, 2 finishes -> shoves into spikes). BRA Vantage (mines hit bottom, half hazard dmg, first KO goal -> lives near hazards).\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Bot lineage La Foudre -> S2 'La Flamme'.\nDEALS: none yet in S2. Track who keeps/breaks."
+}

@@ -77,5 +77,6 @@ npm run season -- step --id s3              # advance when all six are valid
 | Season | Format | Champion | Table |
 |---|---|---|---|
 | 1 | 6 rounds × 2 battles | France | FRA 161.8, USA 154.6, GER 148.8, BRA 125.5, KOR 125.4, JPN 114.3 |
+| 2 | 6 rounds × 2 battles, teams carry their Season 1 notes | Germany | GER 162.8, KOR 156.6, USA 140.5, FRA 140.0, JPN 139.2, BRA 107.2 |
 
 Season 1 analysis: [docs/SEASON1-ANALYSIS.md](docs/SEASON1-ANALYSIS.md). Two of its claims are corrected in STATUS.md.

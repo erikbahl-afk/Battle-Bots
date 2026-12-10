@@ -1,0 +1,23 @@
+{
+  "build": {
+    "name": "Liberty Bell",
+    "chassis": "ch_doorstop",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lipo",
+    "controller": "ct_pro",
+    "sensor": null,
+    "armor": { "front": "ar_ar500" },
+    "mounts": { "front": ["wp_disc"], "top": ["wp_lifter"], "rear": ["wp_oil"] },
+    "bays": []
+  },
+  "message": {
+    "to": "JPN",
+    "text": "Fast wind, free bell. Bonded truce? We hunt the rest.",
+    "deal": { "kind": "pact", "amount": 25 }
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Team USA - Full Power. Liberty Bell rings low: undercutter disc up front, forks on top, oil out back. Everybody gets a taste of the disc, then we carry somebody to the pits. The Bell tolls for the crown.",
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low-slung Doorstop disc-shover-carrier.\nS1 LESSONS: Walls/hazards won it, not weapons. Pin bots into walls/hazards when they are busy or turned. Never nose-to-nose within 3 m of a drill/plow. Engage by mid-fight; waiting scores nothing. Keep truces. KOR broke an R1 pact and struck us first in a truce in S1: no KOR truce without league-enforced terms. FRA (champion) pushed us to hit only GER for their own benefit.\nSPONSOR: Umber Energy. Free wp_disc. Pit Crew Contract (+30% pit pts: 195 at pit L0). Goal 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone, never tunnel.\nR1 WORKSHOP BUY (spent ~1325 of 1360): ch_doorstop, dr_4wd, mo_brushless, pw_lipo, ct_pro, wp_lifter, wp_oil (rear), ar_ar500 (front). Disc F[2], forks T, oil Rr. Mass 83/120 kg: room for side plates, Faraday/hardener vs KOR tesla, gyro vs flippers. Funds 35 cr after workshop. Consider sim_lab or scouting once cash returns (stipend 450 + 21cr/pt).\nR1B1 PIT: fielded Liberty Bell as above (no sensor). Offered JPN a 25cr bonded pact (JPN claims it 'keeps every word'; Overdrive rusher with early-dmg goal - pact removes our worst early threat, still leaves 4 rivals KOR/GER/FRA/BRA for sponsor goal). If JPN accepts: truce JPN onlyIfDeal in diplomacy; tag KOR, GER, FRA, BRA with disc. If declined: avoid JPN's opening rush, let them commit, then pin.\nR1 PLAN (Colosseum: spiked N/S walls, pit ring around central repair pad, flame vents NE/SW): open on flanks, disc-tag every bot early (sponsor goal), then fork-grab busy/turned bots and carry into pits or spike walls (challenge 'Into the Abyss' 150cr). Oil behind us when chased, never near FRA flamer. Pad only when clear. Close fast on GER cannon via flanks. Do not shove-match KOR (Bulldozer, forks+coil, low wedge - they plan pit-pushing too). BRA half hazard dmg + mines: use disc on BRA, not hazards. FRA waits at pit edges with flamer: approach from the side, fork-carry her into her own pit.\nRIVAL PUBLIC CLAIMS (R1): KOR 'Iron Wall' low wedge, Ti forks, coil, wants to fill pits. JPN 'Kamaitachi' ranged first strike. GER 'Messlatte' cannon nose + laser turret. FRA 'La Flamme' low, patient, flamer at pit edges. BRA 'Ginga' low wedge, heavy boots, cannon, plays touchline.\nCOUNCIL R2: A Open garage vs B First blood premium. Lean A (we have bench spares little; but B favours fast KO bots like JPN/BRA goal). Decide after seeing standings.\nDEALS: R1B1 offered JPN pact 25 (pending)."
+}

@@ -1,0 +1,51 @@
+{
+ "build": {
+  "name": "Liberty Bell Anchor",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_twin",
+  "power": "pw_lipo",
+  "controller": "ct_pro",
+  "sensor": "sn_lidar",
+  "armor": {
+   "front": "ar_titanium",
+   "left": "ar_mirror",
+   "right": "ar_ceramic",
+   "rear": "ar_foam",
+   "top": "ar_ar500"
+  },
+  "mounts": {
+   "front": [
+    "wp_nailgun",
+    null
+   ],
+   "top": [
+    "wp_turret",
+    null
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_ammo"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "FRA",
+  "text": "Germany has four wins. Burn them; we pay on delivery.",
+  "deal": {
+   "kind": "payment",
+   "amount": 100,
+   "condition": {
+    "type": "damage",
+    "target": "GER",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "The Anchor that won R5 stays bolted down. New lidar eyes cut through the dockside rain and spot the mines. Five teams hunt the crown; the Bell keeps its distance and keeps ringing. Team USA, full power.",
+ "lesson": "We keep the long-range gunline that won last battle and add lidar: dim docks and mines punish short eyes, and pit edges punish brawlers.",
+ "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone. Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42, R5 28.58. R5B1 hover FAILED (ko 24 s by BRA, FRA flamer 391 on us, paid by KOR+GER). R5B2 WON with 'Liberty Bell Anchor'. Plan 'Long Range Gunline': kite at 9-11 m, fire:all. Dealt 678 (turret 433, nails 243), took 536 (thermal 163, pierce 86). Killed KOR 32 s and JPN 56 s. Rules used: Keep the gunline 22 s, Shell the busy fight 14 s, Roll call Korea 12 s.\nSTART R6: USA 138.31 LEADER, GER 127.49 (4 wins), KOR 109.63, FRA 109.31, JPN 95.45, BRA 73.46. x1.75 final round. Money worthless after season.\nR6 WORKSHOP: sold hover, brushless, oil. Bought pit_crew L3 (650 pit pts for B2), scouting L1, sim_lab L1, lidar. Bench: disc, spare ceramic (swap vs flamers). Voted A (B would triple bounty on US as leader).\nR6 PLAN: keep Anchor + gunline; survival > kills since we lead (placement is biggest pot). Kite off FRA flamer (<5 m) and KOR disc/tesla (<4.5 m) hard. Expect bounty dogpile on us: deals against us likely (KOR, JPN, GER, FRA all paid bounties on us before). Consider paying a rival to hit GER (main threat, 10.8 back) and a league-enforced spare/pact to earn Word Is Bond bonus (150 cr) - only with deal-honouring teams.\nRIVALS: KOR Wrecking Wall VII (disc+tesla, jammer, spiked left), honours league deals, exploits truces, paid FRA to hit us. JPN Kamaitachi Kabuto (fast Wasp, laser+2 nails, projector, foam roof), broke pacts. GER Messlatte V (cannon+laser+2 nails, 20 rules, Brawler), paid FRA vs us. FRA La Flamme V (flamer+hammer+oil, AR500 front), serial truce-breaker even when paid, rich. BRA Carrinho Trator (gearhead, wedge+mines+turret), broke KOR pact; picks R6 venue.\nDEALS HISTORY: all ours paid/honoured. None broken by us.\nR6B1 PIT (Docks Dry Dock Slip 40x22, grip 0.77, vis 0.79, 4 wall pits NW/NE/SW/SE = instant elim, conveyors NW/SE, oil centre, magnets N/S, bumpers W/centre x2/E; slick ~25 s, blackout ~80 s; sudden death 77 s -> 4.4 m centre by 114 s): council result = BOUNTY HUNT (B) in force, triple bounty on us. Fielded Anchor unchanged except lidar for cam (dim floor, BRA mines) -> 120/120 kg. Deal: 100 cr to FRA for 150 dmg to GER (FRA hit GER 460 last time; points FRA's flamer at GER not us; earned payment counts for Word Is Bond). No partDeal. TACTICS IDEA: stay off the walls/pit corners (BRA wedge wants to chip us into pits), hold mid-band away from oil, kite 9-11 m, fire:all to tag 4+ rivals, focus GER when in range; move into centre before 100 s."
+}

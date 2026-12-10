@@ -1,0 +1,266 @@
+{
+ "tactics": {
+  "name": "Iron Wall: Line Shift",
+  "rules": [
+   {
+    "if": "has(helpless) && dist(helpless) < 9",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Finish it"
+   },
+   {
+    "if": "sd == 1 && ring_dist < 2",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Inside the ring"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.35",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Close the account"
+   },
+   {
+    "if": "count(6) >= 3 && hull < 0.6",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Break the pile-on"
+   },
+   {
+    "if": "hazard_dist(KOR) < 1.5 && time > 3",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Off the press"
+   },
+   {
+    "if": "alive(FRA) == 1 && truce(FRA) == 0 && dist(FRA) < 5",
+    "do": {
+     "move": "charge",
+     "target": "FRA",
+     "face": "front",
+     "fire": "all"
+    },
+    "label": "Nose to the flame"
+   },
+   {
+    "if": "hit > 0.12 && has(attacker) && dist(attacker) < 7",
+    "do": {
+     "move": "charge",
+     "target": "attacker",
+     "fire": "all"
+    },
+    "label": "Answer the hit"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 6 && hazard_dist(edge) < 3",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Into the press"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Third party"
+   },
+   {
+    "if": "has(prey)",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Work the nearest wound"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "charge",
+     "target": "weakest",
+     "fire": "all"
+    },
+    "label": "Walk to the weakest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "FRA",
+    "until": "hostiles <= 2 || dmg_from(FRA) > 0.05",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "variants": [
+  {
+   "name": "Iron Wall: Bell Toll",
+   "rules": [
+    {
+     "if": "has(helpless) && dist(helpless) < 9",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Finish it"
+    },
+    {
+     "if": "sd == 1 && ring_dist < 2",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Inside the ring"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.35",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Close the account"
+    },
+    {
+     "if": "count(6) >= 3 && hull < 0.6",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Break the pile-on"
+    },
+    {
+     "if": "hazard_dist(KOR) < 1.5 && time > 3",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Off the press"
+    },
+    {
+     "if": "alive(FRA) == 1 && truce(FRA) == 0 && dist(FRA) < 5",
+     "do": {
+      "move": "charge",
+      "target": "FRA",
+      "face": "front",
+      "fire": "all"
+     },
+     "label": "Nose to the flame"
+    },
+    {
+     "if": "hit > 0.12 && has(attacker) && dist(attacker) < 7",
+     "do": {
+      "move": "charge",
+      "target": "attacker",
+      "fire": "all"
+     },
+     "label": "Answer the hit"
+    },
+    {
+     "if": "has(edge) && dist(edge) < 6 && hazard_dist(edge) < 3",
+     "do": {
+      "move": "shove",
+      "target": "edge",
+      "to": "hazard",
+      "fire": "all"
+     },
+     "label": "Into the press"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 10",
+     "do": {
+      "move": "flank",
+      "target": "engaged",
+      "side": "any",
+      "fire": "all"
+     },
+     "label": "Third party"
+    },
+    {
+     "if": "has(prey)",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Work the nearest wound"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "charge",
+      "target": "leader",
+      "fire": "all"
+     },
+     "label": "Toll the Bell"
+    }
+   ],
+   "truces": [
+    {
+     "with": "FRA",
+     "until": "hostiles <= 2 || dmg_from(FRA) > 0.05",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {}
+  }
+ ],
+ "deals": [
+  {
+   "from": "JPN",
+   "accept": false
+  },
+  {
+   "from": "USA",
+   "accept": false
+  },
+  {
+   "from": "BRA",
+   "accept": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "JPN",
+   "stance": "reject",
+   "comment": "You broke a pact in R3 and hunted us for USA money. A bond does not buy back trust. The Wall stays open."
+  },
+  {
+   "about": "USA",
+   "stance": "reject",
+   "comment": "The leader paying for peace. We do not sell the road to the title for 120 credits."
+  },
+  {
+   "about": "BRA",
+   "stance": "reject",
+   "comment": "Apology noted, bond not. You broke the last pact at 29 seconds. Hunt USA and we will notice."
+  }
+ ],
+ "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R5 challenge Headhunter (most finishing blows in round) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59, R4 23.64 (R4B1 4th 14.06; R4B2 5th 9.58). Before R5: USA 109.73, GER 101.65, KOR 98.86, JPN 75.11, FRA 71.9, BRA 42.78. Gap to USA 10.9. R5 x1.6, R6 x1.75.\nR4B2 DATA: dealt 558 (tesla 180, disc 168, wall slam 73, collision 75). Took 814: pierce 215, thermal 88. Hunting USA 20 s got no kill; FRA killed us. Lesson: finish wounded first, keep FRA on titanium nose.\nR5B1 BOT: Wrecking Wall VI = Doorstop 4wd twin 9kW lipo pro cam; disc F, tesla T; ti F/Rr, ceramic L/R, foam T; repair+ecm. Arena Assembly Line: crushers N/NE/SW/S, saws NE/SW, turntable centre, conveyors; SD 74s->4.2 m by 113s.\nR5B1 DIPLOMACY: rejected JPN pact (100 bond), USA 120 hush money, BRA pact (80 bond) - want kills on everyone for Headhunter + sponsor; no leader shielding. FRA contract pending (260 cr for 150 dmg to USA) with onlyIfDeal truce on FRA.\nR5B1 TACTICS: 11 rules: finish helpless > SD ring > kill prey <0.35 > break pile-on (hull<0.6, 3 within 6m) > step off hazards > FRA nose-to-nose if close > answer attacker > shove edge bot into press > third-party engaged > prey > catch-all weakest. Variant 'Bell Toll' = same but catch-all leader. Sim lab picks best; check next report which won.\nCOUNCIL R6: vote B (bounty tripled on leader USA). Put \"council\":\"B\" in R6 workshop decision.\nDEALS POLICY: contract-backed only. Paid bounties on USA/GER = accept. Never take leader's money. No pacts with JPN/BRA (both broke pacts).\nRIVAL LOG S2: JPN - Wasp laser+nails fast, now 'Tate' with laser shield (mirror?); BROKE pact R3B1; took USA bounty on us. Trust LOW. R5 offered pact (rejected). GER - Brawler cannon+laser neural, adding 2nd nail gun, ranged; pays honestly; 2nd place - do not shield. USA - leader, claims Hover chassis 'Liberty Bell Hover' with nails+turret+mirror flank (hazard-immune floor?); offers hush money every round (rejected). Main title rival. FRA - flamer+hammer+oil, Faraday rear, now 12 rules + foam roof; reliable payer but killed us R2B1, R4B2. BRA - wedge+mines+turret, new 1900N gearhead, Hazard Insurance; BROKE pact R4B2; R5 asked for pact again (rejected). Trust LOW."
+}

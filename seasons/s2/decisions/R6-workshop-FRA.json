@@ -1,0 +1,15 @@
+{
+  "buy": [
+    {"part": "ar_mirror", "qty": 2},
+    {"part": "ar_ar500", "qty": 1},
+    {"part": "ar_titanium", "qty": 1},
+    {"part": "ar_ceramic", "qty": 1},
+    {"part": "wp_hammer", "qty": 1}
+  ],
+  "sell": [],
+  "upgrades": ["sim_lab"],
+  "council": "B",
+  "statement": "The final act. Open garage means a fresh coat of armour for every curtain call. The Bell has rung long enough: France votes to put a price on the crown. Come close, and the lights go out.",
+  "lesson": "We keep the flame and hammer but bench a full set of spare plates: Open garage lets us start battle two fresh instead of wounded.",
+  "notes": "S2 R6-WORKSHOP (final round, x1.75). Funds 2265 before buys. Bought spares for Open garage (part swaps cost 0 pit pts this round; spare undamaged units used first): 2x ar_mirror, ar_ar500, ar_titanium, ar_ceramic, wp_hammer; already own 2nd ar_foam + ar_faraday. Upgrade sim_lab L2 (6 sims + variant). ~626 cr left for diplomacy deals (pay rivals to hit USA). Skipped pit_crew L2 (700 for +100 HP; spares are cheaper HP).\nBOT PLAN R6: La Flamme VI = La Flamme V but rear faraday -> mirror (+3 kg, payload 118/120; field shoots pierce: nails/turrets, we took 168 pierce R5B2). B2: swap every damaged plate for fresh spare (front AR500, left titanium, right ceramic, rear mirror, top foam), swap hammer if damaged; pit pts all to hull. Faraday kept as spare vs KOR tesla.\nCOUNCIL: voted B (bounty x3 on leader USA). USA leads 138.31, GER 127.49, KOR 109.63, FRA 109.31, JPN 95.45, BRA 73.46. To win season need ~+29 on USA: hunt USA, collect bounty, finish top two (sponsor 50 cr each). Sponsor challenge 'Word Is Bond': honour deals with most partners (150 cr) - make several small pacts/contracts and KEEP them; avoid target rules on pact partners (truce leak R5B1, R5B2 logged 'FRA struck first').\nR5 RESULT: B1 2nd 20.54 (1113 dmg), B2 3rd 16.87 (KO'd GER 28s, finished by BRA 34s). Round 37.41.\nLESSONS: hammer+flamer+oil combo is our damage engine (1113 in R5B1). We die mid-late to focused fire; retreat rule at low hull to secure top-2. GER finished us 3x (R1B1,R4B2,R5B1) - approach GER from rear.\nDEALS HISTORY: KOR reliable (paid 260 R5B1, 200 R5B2; we paid them 400 for GER dmg, delivered). GER honours paid spares/contracts but kills us late. BRA kept our pact R4B2, broke KOR pact R4B2, paid us 150 R5B2. JPN sold us foam (kept trade) but broke truces earlier - cautious. USA keeps pacts; offered spare money R5B2 (declined).\nRIVALS: USA Liberty Bell Anchor (doorstop 4wd 9kW, nailgun F, turret T, AR500 roof, mirror L, ceramic R, foam REAR = weak back). GER Messlatte V (brawler, cannon F, nails L/R, laser T, 20 rules, can't drive inverted). KOR Wrecking Wall VII (disc, tesla, 9kW, ECM, spiked left). JPN Kamaitachi Kabuto (wasp 10.4 m/s, laser, 2 nailguns). BRA Carrinho Trator (gearhead wedge, mines, turret).\nHISTORY: R1 5th,2nd; R2 3rd,2nd; R3 6th,5th; R4 1st,2nd; R5 2nd,3rd.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II -> III -> IV -> V -> VI (finale)."
+}

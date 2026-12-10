@@ -1,0 +1,26 @@
+{
+  "tactics": {
+    "name": "Ginga de Longe II",
+    "rules": [
+      {"if": "hull < 0.22 && threats >= 1", "do": {"move": "retreat", "to": "far", "fire": "all", "face": "rear"}, "label": "Back-pedal, mines out"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Slide tackle the fallen"},
+      {"if": "has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.5", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Nutmeg into the pit"},
+      {"if": "sd == 1 && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Back inside the ring"},
+      {"if": "hull < 0.45 && threats == 0 && time < 75", "do": {"move": "hold", "to": "repair", "fire": "all"}, "label": "Half-time on the pad"},
+      {"if": "has(threat) && dist(threat) < 5", "do": {"move": "kite", "target": "threat", "range": 10, "fire": "all"}, "label": "Dribble away from the disc"},
+      {"if": "has(prey)", "do": {"move": "kite", "target": "prey", "range": 10, "fire": "all"}, "label": "Long ball on the wounded"},
+      {"if": "true", "do": {"move": "kite", "target": "weakest", "range": 11, "fire": "all"}, "label": "Cannon from midfield"}
+    ],
+    "truces": [{"with": "KOR", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {"wp_mines": "dist(nearest) < 6"}
+  },
+  "deals": [
+    {"from": "KOR", "accept": true},
+    {"from": "GER", "accept": false, "part": true}
+  ],
+  "reactions": [
+    {"about": "KOR", "stance": "accept", "comment": "Seventh handshake, same rhythm. Ginga keeps its word; we play the rest of the pitch."},
+    {"about": "GER", "stance": "reject", "comment": "Our steel is our shin pads. Not for sale while Ginga still has matches to play."}
+  ],
+  "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful football swagger (dribble, slide tackle, long ball; goal = saw/spike/hazard). Clean team: honour every deal.\nSPONSOR Vantage Labs: hazards deal us HALF dmg -> fight on hazard edges. Free Mine layer (rear/L/R, BOTTOM, 6 ammo). 50 cr for FIRST KO of battle.\nBOT 'Carrinho Ginga': doorstop/4wd/brushless/lead/club(8 rules)/cam; wedge F, cannon T, mines Rr; bays extinguisher + md_repair. Mass 118/120. R3B2 start: hull 127/260, REAR ARMOUR 0/120 (spare steel did NOT go on rear!), rubber front 97, steel L 103 R 77, sensor 5/25. R4 workshop: buy AR500 front vs discs + rear plate; check bench.\nR3B2 decision: 'Ginga de Longe II' = 8 rules: retreat far face rear (mines) at hull<0.22; charge helpless<7; shove edge bot into pit if <5 m and it is <2.5 m from hazard; return to ring in SD; pad repair if hull<0.45 & no threats before 75 s; kite threat at 10 if <5; kite prey 10; kite weakest 11. Mines trigger dist(nearest)<6. Truce KOR onlyIfDeal until hostiles<=2.\nDEALS R3B2: accepted KOR pact 60 (their offer; also our own 60 offer). Declined GER 60 cr for mild steel (need all plates; GER untrustworthy).\nCOUNCIL R4: vote A Assist Split (we do damage, rarely finish; cuts finisher points of KOR/USA). B Opening bell favours early brawlers. (Vote in workshop phase.)\nRESULTS: R1B1 4th 2.97, R1B2 6th 0.19, R2B1 5th 2.57, R2B2 6th 0.76 (KO USA 15 s), R3B1 2nd 9.42 (out 85 s, KO by KOR after pact window; dealt 206 took 678). 0 kills all season. Before R3B2: 15.91 vs KOR 72.06 (last). Lesson: surviving long = placement points; the long-range plan works. Need kills: hunt helpless/edge bots.\nDEALS HISTORY: R1B2 paid KOR 34/40. Pacts with KOR R2B1 x2, R2B2, R3B1 all honoured both ways (R3B1 league listed truce incident 'BRA struck first' vs KOR but settled honoured). R3B2 KOR pact 60 accepted.\nRIVALS: KOR leader 72, 799 cr, Wrecking Wall IV disc+tesla+ram, AR500 nose, ceramic flanks, bare-ish left flank (they said), nanites, 12 rules; killed ALL 5 in R3B1; everybody pays KOR to hit others; keeps pacts with us but exploits truces (USA,GER,FRA R3B1). USA 65, 829 cr, disc+twin turret+oil, AR500 nose; vowed bounty on KOR; killed us twice early. JPN 51 fast Wasp laser+2 nail guns, broke pact with KOR R3B1 and FRA truce R2B2 -> untrustworthy; says turning on KOR. GER 47, 217 cr (poor), cannon+laser neural 20 rules; broke truces JPN R1B1, USA R2B1 -> NEVER trust; tried to buy our steel R3B2. FRA 30 flamer+hammer+oil; betrayed KOR truce R2B1; killed us R2B1; now paying others to hit KOR.\nRULES: pts 10/6/4/2/1/0, 2/finishing blow (hazard deaths credit last shover), 10-pt dmg pool (x2 under Grinder R3), bounty +3/+1 leader/2nd, +2 first blood; x(1+0.15(r-1)). Prize 21cr/pt+450. Pact match +25%, payment +50% (max 50/battle), none with leader. Dmg carries within round, 150 pit pts, swap 40, revive +30, spares used first on refit. Passivity 15 s, camping 2 m/15 s. Max 2 pacts/battle. Ties in council go to lowest-ranked voter (us)."
+}

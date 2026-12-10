@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Roll Call",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Beat the ring"},
+      {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Fall back, guns blazing"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless"},"label":"Disc the downed"},
+      {"if":"has(threat) && dist(threat) < 4","do":{"move":"kite","target":"threat","range":8,"fire":"all"},"label":"No nose-to-nose"},
+      {"if":"has(exposed) && dist(exposed) < 5 && ready(wp_disc)","do":{"move":"charge","target":"exposed"},"label":"Disc the open back"},
+      {"if":"alive(JPN) && dmg_to(JPN) < 0.12 && dist(JPN) < 20","do":{"move":"kite","target":"JPN","range":9,"fire":"all"},"label":"Roll call: Japan"},
+      {"if":"alive(KOR) && dmg_to(KOR) < 0.12 && dist(KOR) < 20","do":{"move":"kite","target":"KOR","range":9,"fire":"all"},"label":"Roll call: Korea"},
+      {"if":"alive(BRA) && dmg_to(BRA) < 0.12 && dist(BRA) < 20","do":{"move":"kite","target":"BRA","range":9,"fire":"all"},"label":"Roll call: Brazil"},
+      {"if":"alive(FRA) && dmg_to(FRA) < 0.12 && dist(FRA) < 20","do":{"move":"kite","target":"FRA","range":11,"fire":"all"},"label":"Roll call: France"},
+      {"if":"has(JPN) && hull(JPN) < 0.35","do":{"move":"kite","target":"JPN","range":7,"fire":"all"},"label":"Toll for the crown"},
+      {"if":"has(prey)","do":{"move":"kite","target":"prey","range":8,"fire":"all"},"label":"Finish the wounded"},
+      {"if":"true","do":{"move":"kite","target":"leader","range":9,"fire":"all"},"label":"Hunt the leader"}
+    ],
+    "truces": [
+      {"with":"GER","until":"alive <= 2","retaliate":true},
+      {"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true}
+    ],
+    "modules": {
+      "wp_oil": "dist(nearest) < 6 && behind(nearest) == 0 && facing_me(nearest) == 1"
+    }
+  },
+  "deals": [{"from":"GER","accept":true}],
+  "reactions": [
+    {"about":"GER","stance":"accept","comment":"Bond is bond. Germany broke one pact already; the league holds the money now. Point your cannon at Japan, partner."}
+  ],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship.\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts (195/break). 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone.\nR1: 19.96 pts, 3rd. B1 2nd 16 pts 3 kills (pit shoves), ko'd JPN 29s. B2 4th 3.96, ko'd GER 20s (front-only armour, flanks open; died in centre brawl). Lifter useless -> sold.\nR2 WORKSHOP: bought turret, repair, 2x ceramic, ammo rack. Voted A.\nR2B1 PIT: Liberty Bell: disc F, turret T (20 m, 360, 11 pierce/0.3s, ~192 ammo w/ rack), oil Rr; AR500 F, ceramic L/R; bays repair(150 HP regen)+ammo. Funds 392. Hired KOR 100cr for 150 dmg on JPN (pending).\nR2B1 DIPLO: ACCEPTED GER pact (25 cr bond, truce until alive<=2, retaliate on). GER broke JPN pact in R1B1 - watch if they keep this one. Plan 'Roll Call': kite 9-11 m with turret firing all; cycle JPN->KOR->BRA->FRA until each has dmg_to>=0.12 (sponsor 4-rival tag, GER excluded by truce so need all 4 others); disc only helpless/exposed; kite away from threats <4 m; JPN low -> close in for Giant Killer kill; oil when chased.\nVENUE Scrapyard: centre crushers (TOP dmg) + magnets (slow heavies) - stay out of magnets; saws N/W/E/S hit BOTTOM; spike walls W/E. Ring closes 78 s onto centre.\nRIVALS: JPN Kamaitachi Kai Wasp laser+2 nail guns, titanium face, 8.9 m/s, leader 32.56; keeps pacts w/ KOR. GER Messlatte II Brawler cannon+laser+mirror nose, self-righter, ammo; broke JPN pact R1B1; now in pact with us. KOR Wrecking Wall forks+tesla, armoured all round; BRA paid KOR to hit us R1B2; keeps JPN pacts. FRA La Flamme II turtle flamer+hammer 530 armour, Faraday, rear oil; keep >10 m. BRA Carrinho brushless wedge+cannon+mines, steel all round, Hazard Insurance.\nCOUNCIL R3: lean B Grinder (turret chip dmg + tag style; A Headhunter feeds JPN kills). Decide in R3 workshop.\nDEALS: R2B1 GER pact accepted; KOR hire pending. None broken by us.\nREVIEW after B1: did GER keep pact? did turret tag 4 rivals? did KOR deliver on JPN? R2B2 repair priority hull/power. Consider telemetry R3."
+}

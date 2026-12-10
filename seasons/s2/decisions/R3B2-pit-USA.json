@@ -1,0 +1,17 @@
+{
+  "build": {"name":"Liberty Bell","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_brushless","power":"pw_lipo","controller":"ct_pro","sensor":"sn_cam","armor":{"front":"ar_ar500","left":"ar_ceramic","right":"ar_ceramic","rear":"ar_foam"},"mounts":{"front":["wp_disc"],"top":["wp_turret"],"rear":["wp_oil"]},"bays":["md_repair","md_ammo"]},
+  "repairs": [
+    {"slot":"hull","points":140},
+    {"slot":"armor.right","points":70},
+    {"slot":"armor.left","points":60},
+    {"slot":"mount.front.0","points":30},
+    {"slot":"drive","points":17},
+    {"slot":"sensor","points":7},
+    {"slot":"controller","points":1}
+  ],
+  "message": {"to":"JPN","text":"Kamaitachi: 200 cr says you carve the Wall. Deal?","deal":{"kind":"payment","amount":200,"condition":{"type":"damage","target":"KOR","min":150}}},
+  "partDeal": null,
+  "statement": "KOR swept the pit and every rival paid them to do it. That ends now. The Bell keeps its gunship, patches its flanks, lets nanites rebuild the hull, and puts a bounty on the Wall. Full Power.",
+  "lesson": "We stop paying the leader to fight our battles: our money now hunts KOR, and we patch flanks over hull because nanites regrow the hull.",
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship (disc front, 360 turret top, oil rear, nanites+ammo rack).\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone; turret fire:all on every rule does the tagging. Max one pact (keeps 4 taggable).\nHISTORY: R1 19.96. R2 40.43. R3B1 Colosseum: 5th, 4.56, out at 20 s ko by KOR (dealt 414, took 701). KOR swept ALL five kills, 44.43 pts. After R3B1: KOR 72.06, USA 64.95, JPN 51.22, GER 47.36, FRA 29.72, BRA 15.91. KOR now leader: deals with KOR unmatched; we are runner-up (bounty +1 on us).\nR3B1 LESSON: GER, FRA AND KOR->JPN all paid to have us hit (we were leader). KOR took our 150 cr AND took GER/FRA money to kill us: KOR is a mercenary that sells to everyone, our hire money fed the leader. STOP hiring KOR. Hire others to hit KOR.\nR3B2 PIT: 325 pit pts (hull 0->65 free). Repaired hull +140 (nanites regrow 150), right +70, left +60, disc +30, drive +17, sensor +7, ctrl +1. Rear foam left at 12 (keep back off KOR). Offered JPN 200 cr for 150 dmg on KOR. No part deal.\nR4 COUNCIL: prefer A Assist split (we do the work, KOR is the finisher - A cuts KOR kill points) over B Opening bell (feeds JPN Overdrive).\nRIVALS: KOR Wrecking Wall IV disc+ram+tesla, AR500 nose, ceramic flanks, spiked rear, nanites; pays/honours league deals but exploits every unenforced truce; sells hits on anyone. JPN Kamaitachi Yoroi Wasp laser+nails, fast; broke pact with KOR R3B1, took KOR's 100cr to hit us (189). GER Messlatte III Brawler cannon+laser, neural, AR500 nose; paid KOR 120 to hit us; low cash (217). FRA La Flamme III flamer+hammer; paid KOR 150 to hit us; openly targets us. BRA Carrinho wedge+cannon+mines, Hazard Insurance; KOR's steady pact partner (honours).\nDEALS: all ours paid/honoured. None broken by us.\nREVIEW NEXT: did JPN accept/hit KOR? Did flank repairs keep us alive past 20 s? Turret tag 4+ rivals? Gang-up on us again?"
+}

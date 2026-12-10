@@ -1,0 +1,55 @@
+{
+ "build": {
+  "name": "Carrinho Ginga",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lead",
+  "controller": "ct_club",
+  "sensor": "sn_cam",
+  "armor": {
+   "front": "ar_steel",
+   "rear": "ar_rubber",
+   "left": "ar_steel",
+   "right": "ar_steel"
+  },
+  "mounts": {
+   "front": [
+    "wp_wedge"
+   ],
+   "top": [
+    "wp_cannon"
+   ],
+   "rear": [
+    "wp_mines"
+   ]
+  },
+  "bays": [
+   "md_extinguisher",
+   "md_repair"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "KOR",
+  "text": "Pact again, Korea? Vote Assist Split: kills belong to workers.",
+  "deal": {
+   "kind": "pact",
+   "amount": 50
+  }
+ },
+ "partDeal": {
+  "to": "GER",
+  "kind": "trade",
+  "give": [],
+  "want": [
+   "ct_neural"
+  ],
+  "amount": 320,
+  "payer": "sender"
+ },
+ "partNote": "Cash for your spare co-pilot. Clean trade, league enforced.",
+ "statement": "Carrinho Ginga laces new boots: nanites inside to keep running, a rubber heel against the shocks. The Colosseum spikes bite us half as hard, so the touchline is our penalty box. Ginga!",
+ "lesson": "We keep wedge and cannon but add self-repair and stay off the centre pit ring early: survive the opening, then tackle into spikes.",
+ "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful football swagger (dribble, slide tackle, long ball; goal = saw/spike/hazard). Clean team: honour every deal.\nSPONSOR Vantage Labs: hazards deal us HALF dmg -> fight on hazard edges. Free Mine layer (rear/L/R, BOTTOM, 6 ammo). 50 cr for FIRST KO of battle.\nBOT R3B1 'Carrinho Ginga': doorstop/4wd/brushless/lead/club(8 rules)/cam; wedge F, cannon T, mines Rr; steel F/L/R, RUBBER rear (elec 85% vs KOR tesla); bays extinguisher + md_repair (150 HP regen). Mass 118/120. Bench: 1 steel. Neural auction LOST (bid 371 refunded).\nR3B1 PIT: Colosseum 37x24, 6 pits (N, W x2, E x2, S) ringing centre repair pad (6 hp/s still); spike walls 2W,1N,1S,2E (25/s pierce, we take half); pillars SW/SE; 2 crates; overdrive ~0:40; SD 74 s -> 4 m by 115 s (final circle has pit+pad). Council: Grinder (dmg pool x2) -> steady cannon damage pays.\nR3B1 OFFERS: pact KOR 50 + lobby A Assist Split. partDeal: KOR ct_pro not spare (they field it). Offered GER 320 for bench ct_neural (20 rules, 0.05 s, aim 0.02). If accepted: swap club->neural for R3B2 (40 pit pts, mass 119/120); funds then ~120.\nPLAN (diplomacy): kite 11-14 m with cannon first ~20 s, avoid USA disc nose & centre pits; shove edge/helpless bots into spike walls/pits (credit to us); prey hull<0.35 charge for first KO (+50 cr, +2); retreat to far/wall when hull<0.35 & threats>=2; repair pad only if no hostiles within 8 m; mines when chased (dist<5); SD: stay inside ring. Truce KOR onlyIfDeal.\nCOUNCIL R4: prefer A Assist Split (we do damage, rarely finish; cuts USA finisher points). B Opening bell favours USA/JPN early brawlers.\nRESULTS: R1B1 4th 2.97, R1B2 6th 0.19, R2B1 5th 2.57 (dealt 385), R2B2 6th 0.76 KO by USA 15 s. 0 kills all season. Last after R2: 6.49 vs USA 60.4. Core problem: we die FIRST.\nDEALS: R1B2 paid KOR 34/40. Pacts with KOR R2B1 (x2), R2B2 all honoured both ways. KOR = partner.\nRIVALS: USA leader 60.4, 979 cr, disc+twin turret+oil, ceramic flanks, nanites, 12 rules; killed us twice; pays KOR to hit others. GER 41.2 cannon+laser mirror nose; broke truces vs JPN R1B1, USA R2B1 -> NEVER trust; best placed to chase USA. JPN 39.8 fast Wasp laser+2 nail guns, nanites, now plated all sides; betrayed FRA truce R2B2. FRA 29.1 flamer+hammer+oil, going ceramic+nanites; betrayed KOR truce R2B1; killed us R2B1. KOR 27.6 Wrecking Wall disc+tesla+ram, adding ceramic+nanites+better ctrl; kept every pact with us (exploited USA truce R2B1).\nRULES: pts 10/6/4/2/1/0, 2/finishing blow (hazard deaths credit last shover), 10-pt dmg pool, bounty +3/+1 leader/2nd, +2 first blood; x(1+0.15(r-1)). Prize 21cr/pt+450. Pact match +25%, payment +50% (max 50/battle), none with leader. Dmg carries within round, 150 pit pts. Passivity 15 s, camping 2 m/15 s. Max 2 pacts/battle. Ties in council go to lowest-ranked voter (us)."
+}

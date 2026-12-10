@@ -1,0 +1,134 @@
+{
+ "tactics": {
+  "name": "Kaze no Ken II",
+  "rules": [
+   {
+    "if": "hull < 0.35 && enemies >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Wind withdraws"
+   },
+   {
+    "if": "dist(nearest) < 5",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Open the gap"
+   },
+   {
+    "if": "sd == 1 && ring_dist < 3",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Into the ring"
+   },
+   {
+    "if": "near(crate) < 5",
+    "do": {
+     "move": "goto",
+     "to": "crate",
+     "fire": "all"
+    },
+    "label": "Take the gift"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 12",
+    "do": {
+     "move": "kite",
+     "target": "helpless",
+     "range": 9,
+     "fire": "all"
+    },
+    "label": "Punish the fallen"
+   },
+   {
+    "if": "time < 20",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "First wind"
+   },
+   {
+    "if": "has(leader) && dist(leader) < 18",
+    "do": {
+     "move": "kite",
+     "target": "leader",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Cut the leader"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "weakest",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Chip the weak"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "alive <= 2",
+    "onlyIfDeal": true
+   },
+   {
+    "with": "FRA",
+    "until": "alive <= 2",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": true
+  },
+  {
+   "from": "FRA",
+   "accept": true
+  },
+  {
+   "from": "USA",
+   "accept": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "accept",
+   "comment": "Korea kept faith once. Japan keeps faith twice. The bond stands."
+  },
+  {
+   "about": "FRA",
+   "stance": "accept",
+   "comment": "France asks honestly. Peace given, peace kept. The wind passes your flame by."
+  },
+  {
+   "about": "USA",
+   "stance": "reject",
+   "comment": "The Bell leads the table. Japan does not sell its blade to the leader."
+  },
+  {
+   "about": "GER",
+   "stance": "ignore",
+   "comment": "Apology heard. Trust is rebuilt by deeds, not words. Today, no truce."
+  }
+ ],
+ "notes": "TEAM JAPAN NOTEBOOK - SEASON 2. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nS1 RECAP: 6th (114.28). FRA champ. Lesson: drifted between builds; 360 turret + hover kite (Fujin) was our only run. COMMIT TO ONE BUILD and refine. KOR coils/axe and FRA drill+tesla killed me close - keep >8-9 m from melee/tesla.\n\nSPONSOR: Juniper Energy, Overdrive (+20% speed/accel). Free md_repair (3 HP/s, 150/battle). Goal: 50 cr if MOST damage of all bots in first 20 s -> open every battle firing, never wait.\n\nBOT 'Kamaitachi': ch_wasp + dr_2wd + mo_brushless + pw_lipo + ct_club (8 rules) + wp_laser (F, turret beam 16 m) + wp_nailgun (T, 22 m) + ar_foam front + md_repair bay. 78 kg, hull 270, 8.9 m/s. Room for armour (titanium 8 kg ideal). Weak: 270 hull, LiPo explodes if breached, mirrors/smoke stop laser. Upgrade later (R2 stipend ~450 + prize): ct_pro, titanium, hover+turret, telemetry/sim_lab.\n\nR1B1 RESULT (Colosseum): 1st, 14.9 pts, 1 kill (finished USA at 29 s), dealt 486 took 186. Plan 'Kaze no Ken' (kite 10-12 m, fire all always, centre in SD, retreat <35% hull, crate grab <5 m) WORKED. USA pitted 3 bots (KOR 6 s, BRA 21 s, GER 29 s) - USA forks/disc are the pit threat: never fight USA near pits, kite it in open floor.\nR1B2-pit: kept same build, repaired all (122 of 150 pts). Funds 69.\nR1B2-diplomacy: plan 'Kaze no Ken II' = same kite core + time<20 kite nearest (sponsor 20 s dmg) + then prefer leader (USA) within 18 m, else weakest; punish helpless. Accepted KOR pact (25) and FRA pact (30), truces onlyIfDeal until alive<=2. Rejected USA 25 cr payment to spare them (they lead 16 vs our 14.9 - we must beat them).\n\nDEAL LEDGER: KOR - pact R1B1 HONORED (trustworthy); R1B2 pact accepted again. FRA - R1B2 pact accepted (first deal with FRA; check result). GER - pact R1B1 BROKEN at 25 s; R1B2 apologised ('clean slate?') - require large bond before any new pact. USA - leader; offered pact R1B1 (declined), offered 25 cr payment R1B2 (declined). USA is main title rival.\n\nCOUNCIL R2: A Open garage vs B First blood premium. B favours fast pit-killers like USA -> prefer A. No spares on our bench.\n\nRIVAL SPONSORS S2: KOR Wrenfield (tesla, push, wants 2 kills) 'Wrecking Wall' forks+tesla, pit-shover. BRA Vantage (mine layer, half hazard dmg, wants first KO) - never chase BRA directly (mines); works E/W spike walls. GER Oxbow (cannon, +12% hull, wants most dmg) 'Messlatte' cannon+laser. USA Umber (undercutter, +30% pit, wants 25 dmg on 4 rivals) 'Liberty Bell' disc+forks+oil, pit killer, leader. FRA Quarry (flamethrower, +50% battery, wants top 2) 'La Flamme' flame+hammer, armour 530, waits late.\n\nDIPLOMACY: keep every promise. Truces onlyIfDeal; truce until alive<=2. Never accept payment to spare the leader. Help whoever can stop a runaway leader."
+}

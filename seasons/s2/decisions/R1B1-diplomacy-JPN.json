@@ -1,0 +1,129 @@
+{
+ "tactics": {
+  "name": "Kaze no Ken - Wind Blade",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 2",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Ride the closing ring"
+   },
+   {
+    "if": "dist(nearest) < 6",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Wind does not wrestle"
+   },
+   {
+    "if": "hull < 0.35 && hostiles >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Withdraw, still cutting"
+   },
+   {
+    "if": "time < 20",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "First strike of the wind"
+   },
+   {
+    "if": "near(crate) < 5",
+    "do": {
+     "move": "goto",
+     "to": "crate",
+     "fire": "all"
+    },
+    "label": "Take the gift"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 14",
+    "do": {
+     "move": "kite",
+     "target": "helpless",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Cut the fallen"
+   },
+   {
+    "if": "has(engaged)",
+    "do": {
+     "move": "kite",
+     "target": "engaged",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Strike the busy blade"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "weakest",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Chip the weakest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "alive <= 2",
+    "onlyIfDeal": true
+   },
+   {
+    "with": "GER",
+    "until": "alive <= 2",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": true
+  },
+  {
+   "from": "GER",
+   "accept": true
+  },
+  {
+   "from": "USA",
+   "accept": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "accept",
+   "comment": "Wind and wall, bonded. Japan keeps its word to the last second."
+  },
+  {
+   "about": "GER",
+   "stance": "accept",
+   "comment": "Ehrensache, and bushido. Precision respects precision. Our blades point elsewhere."
+  },
+  {
+   "about": "USA",
+   "stance": "reject",
+   "comment": "Two oaths is our limit this battle. The Bell will hear the wind, respectfully."
+  }
+ ],
+ "notes": "TEAM JAPAN NOTEBOOK - SEASON 2. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nS1 RECAP: 6th (114.28). FRA champ. Lesson: drifted between builds; 360 turret + hover kite (Fujin) was our only run. COMMIT TO ONE BUILD and refine. KOR coils/axe and FRA drill+tesla killed me close - keep >8-9 m from melee/tesla.\n\nSPONSOR: Juniper Energy, Overdrive (+20% speed/accel). Free md_repair (3 HP/s, 150/battle). Goal: 50 cr if MOST damage of all bots in first 20 s -> open every battle firing, never wait.\n\nR1 WORKSHOP (1200 cr): hover skirt (dr_hover T3) and twin auto-turret (wp_turret) NOT in shop/auction this round - watch later (Fujin build). Own bot 'Kamaitachi': ch_wasp + dr_2wd + mo_brushless + pw_lipo + ct_club (8 rules) + wp_laser (F, turret beam 16 m) + wp_nailgun (T, 22 m) + ar_foam front + md_repair bay. 78 kg, hull 270, 8.9 m/s. Room for armour (titanium 8 kg ideal). Weak: 270 hull, LiPo explodes if breached, mirrors/smoke stop laser. Upgrade later: ct_pro, titanium, hover+turret, telemetry/sim_lab.\n\nR1B1 DIPLOMACY (Colosseum): Accepted bonded pacts (25 cr each) with KOR (they offered too; I had offered them) and GER. Declined USA (max 2 pacts). Truces onlyIfDeal with KOR+GER until alive<=2 (NOT hostiles<=2, to avoid breaking pact while 3+ alive). Hostiles left: USA (disc, low melee), FRA (flame, pit-edge camper), BRA (wedge+cannon+mines). Plan 'Kaze no Ken': 8 rules - ring goto centre in SD, kite nearest at 11 m if <6 m, retreat far <35% hull, kite nearest 12 m first 20 s (sponsor), grab crate <5 m, kite helpless/engaged/weakest at 10-12 m, fire all always. md_repair is passive (no trigger). has(crate) invalid - use near(crate) < N (rule skipped if no crate). After battle: check if fire-all + kite won the 20 s damage bonus, whether laser range 12 was right, whether KOR/GER kept truces.\nCouncil R2: A Open garage vs B First blood premium. No spares, not KO bot; lean neutral; vote against whatever leader's style favours.\n\nRIVAL SPONSORS S2: KOR Wrenfield (tesla, push, wants 2 kills). BRA Vantage (mine layer, half hazard dmg, wants first KO) - never chase BRA directly. GER Oxbow (cannon, +12% hull, wants most dmg) - 'Messlatte' cannon+laser, damage rival. USA Umber (undercutter, +30% pit, wants 25 dmg on 4 rivals) - Liberty Bell disc+forks+oil. FRA Quarry (flamethrower, +50% battery, wants top 2) - 'La Flamme' wedge+flame+hammer, waits at pit edges: never approach FRA near pits.\n\nDIPLOMACY: keep every promise. Truces onlyIfDeal; pay for damage on the leader. Help whoever can stop a runaway leader. Ledger of kept/broken deals: R1B1 pacts with KOR, GER pending (USA also offered a pact; declined politely). S1: USA accepted paid deal."
+}

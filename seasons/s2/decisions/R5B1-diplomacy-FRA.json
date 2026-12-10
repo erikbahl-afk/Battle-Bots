@@ -1,0 +1,28 @@
+{
+  "tactics": {
+    "name": "Cloche Fondue",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Lights out"},
+      {"if":"hull < 0.22 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, still burning"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"alive(USA) && dmg_to(USA) < 0.7 && dist(USA) < 3.5","do":{"move":"kite","target":"USA","range":2,"fire":"all"},"label":"Melt the Bell"},
+      {"if":"alive(USA) && dmg_to(USA) < 0.7 && dist(USA) < 12 && fighting(USA)","do":{"move":"flank","target":"USA","side":"rear","fire":"all"},"label":"Bell's busy back"},
+      {"if":"has(engaged) && dist(engaged) < 7","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Roast the busy back"},
+      {"if":"alive(USA) && dmg_to(USA) < 0.7 && time < 74","do":{"move":"charge","target":"USA","fire":"all"},"label":"Hunt the Bell"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Open back"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [{"with":"GER","until":"hostiles <= 2 || time > 74","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"KOR","accept":true},
+    {"from":"GER","accept":true}
+  ],
+  "reactions": [
+    {"about":"KOR","stance":"accept","comment":"260 credits to roast the leader we already wanted to roast. Korea pays on time; so do we. The Bell will melt."},
+    {"about":"GER","stance":"accept","comment":"Two patrons, one target. Honour pays twice tonight. Germany, the Bell rings for you too."}
+  ],
+  "notes": "S2 R5B1-DIPLO (funds 769, 150 escrow for GER spare offer). La Flamme V: doorstop 4wd brushless lipo ct_pro cam; flamer F, hammer T, oil Rr; AR500 F, titanium L, ceramic R, faraday Rr, foam TOP; bays ammo+repair. No spare bench.\nR5B1 DEALS: ACCEPTED KOR 260cr + GER 120cr, both for 150 dmg to USA (Liberty Bell Hover: 7.6 m/s, push only 282N, nail gun F, turret T, mirror L). Plan 'Cloche Fondue' prioritises USA until dmg_to(USA) 0.7 or 74s, else engaged backs / wounded. Offered GER 150cr spare; truce GER onlyIfDeal until hostiles<=2 or 74s.\nVENUE Assembly Line: crushers N,NE,SW,S (98 top), saws NE/SW, turntable centre, conveyors. SD 74s->4.2m by 113s. Overdrive ~25s, surge ~80s.\nLESSONS: R4B2 oil+flamer fire combo best (168), hammer 100. Waiting rules ('patient') wasted time; now active hunting. Finished by GER twice (R1B1,R4B2).\nCOUNCIL next: vote B (Bounty hunt, leader USA) unless we approach top - then reconsider.\nSTANDINGS start R5: USA 109.73, GER 101.65, KOR 98.86, JPN 75.11, FRA 71.9, BRA 42.78. x1.6.\nDEALS HISTORY: KOR delivered paid contracts (R3B1,R4B1) and pays us now. GER partial R3B2. BRA kept our pact R4B2 but broke KOR pact. League logged FRA first strike in BRA truce R4B2 - avoid repeating. JPN broke truces - never trust. USA keeps pacts, leader.\nRIVALS: USA hover (glides hazards; fast, weak push). KOR Wrecking Wall VI (jammer added, disc, tesla, 9kW). JPN Kamaitachi Tate (wasp, laser+shield, nailguns). GER Messlatte V (brawler cannon laser 2 nailguns, ranged, our killer). BRA Carrinho Trator (gearhead 1462N wedge, mines, turret, hazard insurance).\nHISTORY: R1 5th,2nd; R2 3rd,2nd; R3 6th,5th; R4 1st,2nd.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II -> III -> IV -> V."
+}

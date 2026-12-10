@@ -1,0 +1,21 @@
+{
+  "build": {"name":"Kamaitachi Kabuto","chassis":"ch_wasp","drive":"dr_2wd","motor":"mo_race","power":"pw_lipo","controller":"ct_pro","sensor":null,"armor":{"front":"ar_titanium","left":"ar_mirror","right":"ar_ceramic","top":"ar_foam"},"mounts":{"front":["wp_laser"],"top":["wp_nailgun"],"rear":["wp_nailgun"]},"bays":["md_repair","md_buckler"]},
+  "repairs": [
+    {"slot":"hull","points":59},
+    {"slot":"drive","points":29},
+    {"slot":"armor.right","points":46},
+    {"slot":"armor.left","points":31},
+    {"slot":"armor.top","points":18},
+    {"slot":"armor.front","points":13},
+    {"slot":"mount.front.0","points":4},
+    {"slot":"mount.rear.0","points":10},
+    {"slot":"bay.0","points":11},
+    {"slot":"bay.1","points":10}
+  ],
+  "message": {"to":"BRA","text":"Brazil, ring the Bell for us. Japan pays honestly.","deal":{"kind":"payment","amount":300,"condition":{"type":"damage","target":"USA","min":150}}},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Kamaitachi Kabuto stays unchanged, fully mended. The wind won the first battle at the Docks; one more gust and the summit is within reach. We respect every rival, and we will not slow down.",
+  "lesson": "We keep the same bot and the plan that won: open firing for the sponsor, stay off the quay edges, then finish the wounded late.",
+  "notes": "TEAM JAPAN NOTEBOOK S2. Identity 'Kaze' (wind): fast, precise, disciplined hit-and-run laser kiter. Voice: calm, respectful, short samurai lines; praise rivals, never trash-talk, keep every promise. COMMIT TO ONE BUILD.\n\nSPONSOR Juniper Energy: Overdrive +20% speed. Free md_repair. 50 cr if MOST damage in first 20 s -> open every battle firing.\n\nRESULTS: R1 32.56. R2 7.25. R3 20.47. R4 14.83. R5 20.34. R6B1 WON 33.05 (3 kills: GER 62 s, BRA 77 s, KOR 80 s; dealt 727, took 380; laser 395, nails 322). Before R6B2: USA 139.42, FRA 136.15, GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45. Gap to USA 11 pts -> a B2 win (17.5 placement + kills) can WIN THE SEASON.\n\nR6B1 WHAT WORKED: 'Feed the Storm' plan (feed on engaged fights 28 s, first gust 13 s, wind follows Bell 15 s, quay edge rule 17 s). Survived to end. Sim: Rain on the Quay 10.07 avg / place 2.1 best place; Feed the Storm 10.13 pts. Keep that structure for B2. USA died at 10 s (FRA), so bounty went elsewhere.\nR6B1 DEAL: FRA took our 300 vs USA but dealt only 36 -> paid 71 pro rata. FRA unreliable as hitter.\n\nR6B2 PIT: Docks Low Tide Front (40x24, grip 0.76, dim, pits NW/NE/SW/SE along W/N/E walls, conveyors NW/NE, oil centre x2 + S, magnet centre, bumpers centre x4; slick ~0:45, storm ~1:20; sudden death from 74 s to r4.7 by 114 s, final circle has oil+magnet). Bot unchanged, repaired all 231 damage (250 pts). Offered BRA 300 cr for 150 dmg to USA (BRA cannot catch us in table; matched). No part deal. Spares: ar_foam, ar_mirror, md_heatsink.\nB2 TACTIC PLAN: same Feed the Storm skeleton; first 20 s fire on nearest; target USA when close (bounty x3); avoid pits/walls/conveyors; enter centre only late. Must finish ahead of USA, FRA, GER.\n\nLESSONS: we deal damage well but die early when pinned. Killers: USA turret (pierce), KOR shove/tesla/drill, BRA wedge/forks (countout/pit), FRA flamer+hammer. Stay off walls, away from slow pushers.\n\nDEAL LEDGER: KOR - honored pacts R1B2, R2B2; paid us; earned our 150 vs GER R5B2; kept pact with GER R6B1 but BROKE pact with FRA R6B1. WE BROKE R3B1 pact with KOR - never again. GER - broke pact with us R1B1; kept KOR pact R6B1. USA - paid KOR to hunt us R2B1; paid 80/200 R3B2. FRA - honored R2B2 pact; struck first in truces (R4-R5) -> never truce FRA; bought our foam 70 R5B2; took our USA contract R6B1, delivered 36/150. BRA - broke KOR pact, struck first in truce with us R4B2. Trust: KOR medium, USA/FRA contract-only, GER/BRA low.\nDIPLOMACY: keep every promise; damage contracts safe (pro-rata). Never spare the leader for money. Money worthless after season."
+}

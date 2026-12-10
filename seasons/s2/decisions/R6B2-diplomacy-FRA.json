@@ -1,0 +1,39 @@
+{
+  "tactics": {
+    "name": "Le Dernier Bal",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the helpless"},
+      {"if":"alive(USA) && dist(USA) < 4 && behind(USA)","do":{"move":"charge","target":"USA","fire":"all"},"label":"Burn the Bell's back"},
+      {"if":"hull < 0.22 && hostiles >= 3 && hit > 0.08","do":{"move":"retreat","to":"far","fire":"all"},"label":"Brief withdrawal"},
+      {"if":"alive(KOR) && dist(KOR) < 3.5 && facing_me(KOR) && hull < 0.5","do":{"move":"orbit","target":"KOR","range":3,"fire":"all"},"label":"Dance off the drill"},
+      {"if":"heat > 0.9","do":{"move":"orbit","target":"nearest","range":3.5,"fire":"all"},"label":"Cool off circling"},
+      {"if":"alive(USA) && dist(USA) < 14","do":{"move":"flank","target":"USA","side":"rear","fire":"all"},"label":"Hunt the Bell"},
+      {"if":"has(prey) && hull(prey) < 0.35","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Join the fight from behind"},
+      {"if":"alive(USA)","do":{"move":"flank","target":"USA","side":"rear","fire":"all"},"label":"Seek the Bell"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [{"with":"JPN","until":"hostiles <= 2 || dmg_from(JPN) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "variants": [
+    {
+      "name": "Charge de la Cloche",
+      "rules": [
+        {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+        {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Punish the helpless"},
+        {"if":"hull < 0.18 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Last breath"},
+        {"if":"heat > 0.92","do":{"move":"orbit","target":"nearest","range":3.5,"fire":"all"},"label":"Cool off circling"},
+        {"if":"alive(USA)","do":{"move":"charge","target":"USA","fire":"all"},"label":"Straight at the Bell"},
+        {"if":"has(prey)","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+        {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+      ],
+      "truces": [{"with":"JPN","until":"hostiles <= 2 || dmg_from(JPN) > 0.05","onlyIfDeal":true}],
+      "modules": {}
+    }
+  ],
+  "deals": [],
+  "reactions": [],
+  "notes": "S2 R6B2-DIPLOMACY (FINAL battle, x1.75, Docks Low Tide). Pre-battle: USA 139.42, FRA 136.15 (-3.27), GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45. Council: Bounty hunt (leader bounty x3) -> USA is the target.\nB2 PLAN 'Le Dernier Bal': flank USA from the rear (nailgun front, foam rear), burn it with flamer+hammer+oil; finish helpless/wounded; withdraw only at hull<22% while being hit (R6B1 lesson: too passive); orbit KOR's drill if hurt; ring rule from sudden death. Variant 'Charge de la Cloche' = straight charge on USA. Truce JPN onlyIfDeal (offered 600 cr for 250 dmg to USA). No incoming messages this battle.\nB2 PIT: kept La Flamme VI build (flamer F, oil R, hammer T, ammo+repair).\nLESSONS: hammer+flamer+oil is our damage engine. Hitting USA early pays (bounty). GER finished us 3x - approach from rear. KOR killed us R6B1 (pierce+tesla). Docks: pits on W/N/E walls.\nDEALS HISTORY: KOR BROKE pact R6B1 (forfeit bond). GER honours contracts. BRA kept pact R4B2, paid 150 R5B2. JPN pays contracts, kept foam trade. USA keeps pacts, refund R6B1.\nHISTORY: R1 5th,2nd; R2 3rd,2nd; R3 6th,5th; R4 1st,2nd; R5 2nd,3rd; R6 5th,?.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II..V -> VI (finale)."
+}

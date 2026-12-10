@@ -1,0 +1,16 @@
+{
+  "calls": [
+    {"t": 0, "text": "And they're off! Six nations, six bots, one colosseum floor!"},
+    {"t": 5.5, "text": "Liberty Bell shoves Wrecking Wall into the pit! South Korea are OUT! First blood USA!"},
+    {"t": 13.8, "text": "Liberty Bell grabs La Flamme! France are in big trouble here!"},
+    {"t": 18.3, "text": "Messlatte finishes La Flamme! France are OUT! And Germany drop the truce with Japan!"},
+    {"t": 21.5, "text": "Carrinho is down! Liberty Bell again! Brazil are OUT!"},
+    {"t": 29.4, "text": "Liberty Bell dumps Messlatte in the pit, Kamaitachi cuts down Liberty Bell! Japan last standing!"}
+  ],
+  "wrap": [
+    "Germany broke the pact with Japan, and it cost them: Kamaitachi hit straight back, and Messlatte finished the night at the bottom of a pit.",
+    "Liberty Bell was the Executioner with three finishing blows and leaves top of the table, but Kamaitachi had the last word.",
+    "First night of the season and already a broken pact on the record. Germany lose the bond and pay a league fine; Japan pocket part of it.",
+    "South Korea kept their word with Japan and still left empty-handed. Next battle, the question is simple: does anyone trust Germany now?"
+  ]
+}

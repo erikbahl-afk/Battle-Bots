@@ -1,0 +1,26 @@
+{
+  "tactics": {
+    "name": "Wall Moves Forward",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Stay inside the ring"},
+      {"if":"near(hazard) < 2.2 && threats >= 1","do":{"move":"charge","target":"threat","face":"front","fire":"all"},"label":"Face out of the rim"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Finish the helpless"},
+      {"if":"has(USA) && fighting(USA) && dist(USA) < 10 && behind(USA)","do":{"move":"shove","target":"USA","to":"hazard","fire":"all"},"label":"Ring the Bell from behind"},
+      {"if":"has(edge) && dist(edge) < 6 && hazard_dist(edge) < 3 && near(hazard) > 3","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Push the edge bot in"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"shove","target":"engaged","to":"hazard","fire":"all"},"label":"Third-party shove"},
+      {"if":"hull < 0.35 && threats == 0 && sd == 0","do":{"move":"hold","to":"repair"},"label":"Patch on the pad"},
+      {"if":"true","do":{"move":"shove","target":"nearest","to":"wall","fire":"all"},"label":"Pin to the wall"}
+    ],
+    "truces": [{"with":"JPN","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"JPN","accept":true,"part":false},
+    {"from":"BRA","accept":true,"part":false}
+  ],
+  "reactions": [
+    {"about":"JPN","stance":"accept","comment":"Japan kept its word once. The Wall keeps its word every time. Bond accepted."},
+    {"about":"BRA","stance":"accept","comment":"No cost, and we owed the Bell a reply anyway. The Wall will push it toward the spikes."}
+  ],
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves. Low pusher, forks-first, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Perk Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows (pit/hazard deaths credit last bot that shoved = our main kill route).\nS1 LESSONS: pure armour only absorbs; commit to damage from R1; never trust a truce without a contract.\n\nR1B1 RESULT: 6th, 0 pts. Pitted by USA at 6 s (took 65, dealt 0). FAILURE: early 'hunt the pit edge' catch-all drove us to the rim at spawn; USA (Doorstop + lifting forks + disc) got under us first. Being near pits is OUR biggest risk too.\nR1B2 (Colosseum Triumph Court, 36x24, pits N/W2/E2/S, spike walls W+E, SD 72s->4.4m centre): same Wrecking Wall build. Plan 'Wall Moves Forward' (8 rules): SD ring safety; if near hazard with threat -> charge threat front-on (never show rear at rim); shove helpless to hazard; shove USA to hazard only when it is fighting someone and we are behind it; edge-bot shove only if edge<6m, it is <3m from hazard and we are >3m from hazard; third-party shove engaged; pad heal if hull<0.35 and no threats; catch-all shove nearest to wall (wall pins). Truce JPN onlyIfDeal until hostiles<=2.\nR1B2 DEALS: ACCEPTED JPN pact (25 bond; also our own pact offer to JPN pending). ACCEPTED BRA payment: 40 cr for 100 dmg to USA (pro rata, +20 match, no risk). Check after battle: did JPN keep it, did BRA pay.\nCOUNCIL R2 (vote in R2 workshop as \"council\"): A open garage vs B first blood premium (helps JPN/BRA/USA fast KOs). Lean A. Sell vote if someone pays.\nNEXT BUYS (R2 stipend 450): side plates, rear ram/prod for Rr[1] (rear is weak to USA lifter), telemetry L1 (want to know whether forks count as lifter for shoves and whether tesla is area dmg), consider ct_pro for more rules, scouting.\nNOTE: plow is size 3 and does NOT fit Doorstop F[2].\nDEALS POLICY: contract-backed only. Keep >=25 cr spendable to accept bonded pacts. Sell/lend parts to whoever can beat the leader (USA now). Paid bounties on the leader with no risk = always accept.\nRIVAL LOG S2: JPN - Juniper (Overdrive, free repair, early-dmg goal) 'Kamaitachi' laser+nails rusher; KEPT pact with us R1B1 (trusted partner); won R1B1; offered pact again R1B2. GER - Oxbow, 'Messlatte' cannon+turret laser, 340 hull; BROKE its pact with JPN in R1B1 at 25 s, calls it 'engineering error' (untrustworthy). USA - Umber, 'Liberty Bell' Doorstop disc front, lifting forks top, oil rear, 12 rules; pitted us at 6 s, 3 kills, leader; says it 'rolls in on the pits again'. BRA - Vantage (mines, hazard insurance, first-KO goal) 'Carrinho' slow wedge + cannon + rear mines, works the spiked W/E walls; paid us bounty offer on USA R1B2 (40 cr). FRA - Quarry 'La Flamme' heavy (530 armour, 5.9 m/s) flamer + hammer, plans to wait and come in late; richest (120)."
+}

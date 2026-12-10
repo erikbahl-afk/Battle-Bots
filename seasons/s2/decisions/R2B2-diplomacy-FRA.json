@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Les Lumieres s'eteignent",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Hammer the fallen"},
+      {"if":"hull < 0.25 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Slip into the smoke"},
+      {"if":"time < 20 && hostiles >= 4 && threats == 0","do":{"move":"hold","to":"cover"},"label":"Wait behind the scrap"},
+      {"if":"hull < 0.45 && threats == 0 && time < 70","do":{"move":"hold","to":"repair"},"label":"Mend on the pad"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Roast the busy back"},
+      {"if":"has(GER) && dist(GER) < 8","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Burn the crown"},
+      {"if":"true","do":{"move":"flank","target":"nearest","side":"any","fire":"all"},"label":"Come close, lights out"}
+    ],
+    "truces": [{"with":"JPN","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {"wp_oil":"has(attacker) && dist(attacker) < 6"}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S2 R2B2-DIPLOMACY (funds 297, 40 escrowed for JPN pact offer, outcome unknown until after battle): Same bot La Flamme II, hull 203/260, front AR500 weak 78/170.\nPLAN R2B2 'Les Lumieres s'eteignent': SD ring first; hammer helpless; retreat far <25% hull; hold cover first 20 s if no threats; repair pad if hull<45% and nobody within 8 m (before 70 s); flank engaged rear (best rule R2B1); flank GER rear (leader, Giant Killer 150 cr, cannon front - avoid nose); catch-all flank nearest any side. Oil slick when attacker within 6 m. Truce JPN onlyIfDeal until hostiles<=2.\nCHECK AFTER BATTLE: did repair pad rule help or get us sawn (centre saws)? Did JPN accept/honour? Rule times.\nR2B1 RESULT: 3rd, 10.1 pts, 2 KOs (BRA 41 s, KOR 45 s). Dealt 243 (hammer 107, flamer 73, burn 36, fire 25), took 523 (pierce 138 - USA disc/turret). Out 52 s KO by USA. LESSON: ambush + roast-busy-back works; hammer is our best damage; we die to USA pierce.\nARENA R2B2 Scrap Heap Corner: 37x24, saws W/centre x2/E, magnets W/E (avoid, 161 kg), repair pad centre, spike walls N/S, surge ~0:40, SD 74 s -> 4.3 m by 115 s.\nHARDPOINT LESSON: Doorstop = F[2] T[2] Rr[1] -> size-3 weapons DO NOT FIT.\nRESULTS: R1B1 5th (KO GER), R1B2 2nd 6.98 (KO JPN), R2B1 3rd 10.1 (KO BRA, KOR; killed by USA).\nSTANDINGS start R2B2: GER 39.3, JPN 33.28, USA 32.98, FRA 19.59, KOR 17.31, BRA 5.73.\nCOUNCIL R3 vote: A Headhunter vs B Grinder. We now score kills (4.6 kill pts R2B1 vs 0.9 damage) -> lean A Headhunter unless steady flame damage grows. Trade vote if offered.\nRIVALS: GER Messlatte II (cannon+laser, mirror nose, self-righter) - broke JPN pact R1B1, struck first in USA truce R2B1 - untrusted, leader. JPN Kamaitachi Kai (fast Wasp, laser+nails, nanites) honours deals. USA Liberty Bell (disc, oil, auto-turret, ceramic flanks) killed us R2B1, keeps pacts; saying they will toll for GER. KOR Wrecking Wall II now adds undercutter disc on nose; keeps all pacts; honoured our R2B1 pact. BRA Carrinho Ginga (wedge, mines, cannon, steel, hazard insurance) last, wants a knockout.\nDEALS LEDGER: R1B1 KOR 40 pact declined; R1B2 JPN 30 pact not accepted; R2B1 KOR 40 pact accepted+honored (+10 match); R2B2 JPN 40 pact offered. Nobody has messaged us yet.\nNEXT BUYS (R3 workshop): level-2 sensor (hull() reads for finishing), ceramic vs pierce, repair nanites (240), radar, pit_crew later.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> La Flamme II."
+}

@@ -1,0 +1,43 @@
+{
+ "build": {
+  "name": "Messlatte",
+  "chassis": "ch_brawler",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_club",
+  "sensor": null,
+  "armor": {
+   "front": "ar_steel",
+   "rear": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_cannon"
+   ],
+   "top": [
+    "wp_laser"
+   ]
+  },
+  "bays": []
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 120
+  },
+  {
+   "slot": "drive",
+   "points": 30
+  }
+ ],
+ "message": {
+  "to": "JPN",
+  "text": "Our truce clause misfired. Our error, our apology. Clean slate?",
+  "deal": null
+ },
+ "partDeal": null,
+ "statement": "Messlatte returns unchanged: the cannon and laser measured well. One correction: our truce clause with Japan ended too early. That was an engineering error, not intent. We own it; Germany pays its invoices.",
+ "lesson": "We keep cannon and laser at range, but stay off the pit ring and break from USA forks early: range pays only if we survive.",
+ "notes": "BOT 'Messlatte' (owned, all fitted, no bench): Brawler (hull 340 x1.12, payload 130, used 71; spare hardpoints L1 R1 Rr1, 2 bays; NOT invertible), 4wd, brushless, lipo, ct_club (8 rules, aim .09), wp_cannon FRONT (30 kin/2 s, 28 m, knockback, 22 ammo, sponsor part lend-only), wp_laser TOP turret (18 th/s, 16 m, 9 en/s). Armour steel front, foam rear.\nSPONSOR Oxbow: 50 cr per battle if we deal MOST damage. Fire from turn one.\nNEXT BUYS: srimech 90 (wedges/forks everywhere), pit_crew L1 450, titanium front, ct_pro 300, telemetry later.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured.\nR1B1: 3rd, 8.62 pts (1 kill FRA 18 s). Dealt 439 took 206. Out 29 s PITTED BY USA. JPN won (laser+nails+speed). Ranged kite works for damage, but we drifted near the pit ring.\n!! PACT BREACH (our clause bug): JPN truce 'until hostiles<=2' ended with 3 bots left -> hit JPN at 25 s -> pact broken, lost 25 cr, public 'betrayed' mark. FIX FOREVER: pact truces 'until hostiles <= 1'. Check every truce vs the 3+ bots rule.\nR1B2 PIT: 5 cr, no buys/deals. Same bot. Repairs hull +120 (->312), drive +30 (->103). Msg JPN: apology + clean slate. Council: A open garage (bench teams) vs B first blood (JPN/BRA/USA fast KO): we have no bench, mild lean A.\nR1B2 TACTIC PLAN (diplomacy): SD ring first; break off anything <3.5 m, USA <6 m; avoid pit ring (N/W/E/S pits + centre ring) and W/E spike walls; work from NW/NE/SW/SE quadrants. Shoot leader USA (bounty +3) from 14+ m; cannon-shove bots near pits (Into the Abyss 150 cr). Truce only if pact accepted, until hostiles<=1.\nRIVALS: USA Umber (leader 16; disc+forks+oil, ct_pro 12 rules, pit crew perk; pitted KOR and us R1B1; broke truce S1) = main threat. JPN Juniper (14.9, 69 cr; Wasp fast, laser+nails+nanites; kept pact w/ KOR; we wronged them R1B1 - repair trust). KOR Wrenfield (0 pts; doorstop forks+tesla 3.2 m, Bulldozer; kept pact w/ JPN). BRA Vantage (110 cr; wedge+cannon+mines, slow 4 m/s). FRA Quarry (120 cr; flame+hammer, 530 armour, slow 5.9, camps pits; we KO'd it R1B1)."
+}

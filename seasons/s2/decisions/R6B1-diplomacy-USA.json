@@ -1,0 +1,23 @@
+{
+  "tactics": {
+    "name": "Harbor Gunline",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"count(4.5) >= 1","do":{"move":"kite","target":"nearest","range":10,"fire":"all"},"label":"No knife fights"},
+      {"if":"hull < 0.35 && enemies >= 3","do":{"move":"kite","target":"nearest","range":12,"fire":"all"},"label":"Patch and shoot"},
+      {"if":"has(helpless) && dist(helpless) < 10","do":{"move":"kite","target":"helpless","range":6,"fire":"all"},"label":"Toll the helpless"},
+      {"if":"alive(GER) && dist(GER) < 12","do":{"move":"kite","target":"GER","range":9,"fire":"all"},"label":"Measure the measurer"},
+      {"if":"alive(KOR) && dmg_to(KOR) < 0.12 && dist(KOR) < 14","do":{"move":"kite","target":"KOR","range":10,"fire":"all"},"label":"Roll call: Korea"},
+      {"if":"alive(JPN) && dmg_to(JPN) < 0.12 && dist(JPN) < 14","do":{"move":"kite","target":"JPN","range":10,"fire":"all"},"label":"Roll call: Japan"},
+      {"if":"alive(BRA) && dmg_to(BRA) < 0.12 && dist(BRA) < 14","do":{"move":"kite","target":"BRA","range":10,"fire":"all"},"label":"Roll call: Brazil"},
+      {"if":"alive(FRA) && dmg_to(FRA) < 0.12 && dist(FRA) < 14","do":{"move":"kite","target":"FRA","range":10,"fire":"all"},"label":"Roll call: France"},
+      {"if":"has(engaged) && dist(engaged) < 14","do":{"move":"kite","target":"engaged","range":9,"fire":"all"},"label":"Shell the busy fight"},
+      {"if":"true","do":{"move":"kite","target":"nearest","range":10,"fire":"all"},"label":"Keep the gunline"}
+    ],
+    "truces": [{"with":"FRA","until":"hostiles <= 2 || dmg_from(FRA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone. Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42, R5 28.58. R5B1 hover FAILED (ko 24 s by BRA, FRA flamer 391 on us). R5B2 WON with 'Liberty Bell Anchor' plan 'Long Range Gunline' (kite 9-11 m, fire:all): dealt 678 (turret 433, nails 243), took 536 (thermal 163). Killed KOR, JPN.\nSTART R6: USA 138.31 LEADER, GER 127.49 (4 wins), KOR 109.63, FRA 109.31, JPN 95.45, BRA 73.46. x1.75. Bounty Hunt council in force: triple bounty on us. Money worthless after season.\nR6 WORKSHOP: sold hover, brushless, oil. Bought pit_crew L3, scouting L1, sim_lab L1, lidar. Bench: disc, spare ceramic.\nR6B1 (Docks Dry Dock Slip, wall pits at 4 corners, oil centre, magnets N/S, SD 77 s -> 4.4 m by 114 s): fielded Anchor (lidar). No incoming messages. Offer out: 100 cr to FRA for 150 dmg to GER (truce w/ FRA onlyIfDeal, breaks if FRA hits us >5%). Plan 'Harbor Gunline' 11 rules: ring first, kite anything <4.5 m to 10 m, low hull kite 12, toll helpless, focus GER <12 m, roll call KOR/JPN/BRA/FRA until 12% dmg each (sponsor 4x25), shell engaged, catch-all kite nearest 10. All fire:all.\nSCOUTED R6B1: JPN Kamaitachi Kabuto unchanged (laser+2 nails, fast). FRA La Flamme VI (flamer+hammer+oil, mirror rear -> our turret/nails bounce off its back; hit its sides). KOR said: auger drill nose, mirror flank, ram tail, 'pins the crown' = coming for us. GER Messlatte VI cannon, targeting us. BRA wedge+mines, wants us in the water/pits.\nR6B2 TODO: check B1 result, whether FRA accepted/paid; re-tune vs KOR drill; keep survival-first gunline; use 650 pit pts.\nRIVALS: KOR honours league deals, exploits truces, paid FRA vs us. JPN broke pacts, paid KOR vs GER. GER paid FRA vs us. FRA serial truce-breaker even when paid, rich. BRA broke KOR pact.\nDEALS HISTORY: all ours paid/honoured. None broken by us."
+}

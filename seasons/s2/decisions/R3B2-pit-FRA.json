@@ -1,0 +1,75 @@
+{
+ "build": {
+  "name": "La Flamme III",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lead",
+  "controller": "ct_club",
+  "sensor": "sn_cam",
+  "armor": {
+   "front": "ar_ar500",
+   "left": "ar_titanium",
+   "right": "ar_ceramic",
+   "rear": "ar_faraday"
+  },
+  "mounts": {
+   "front": [
+    "wp_flamer"
+   ],
+   "top": [
+    "wp_hammer"
+   ],
+   "rear": [
+    "wp_oil"
+   ]
+  },
+  "bays": [
+   "md_ammo",
+   "md_repair"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 78
+  },
+  {
+   "slot": "armor.right",
+   "points": 55
+  },
+  {
+   "slot": "drive",
+   "points": 11
+  },
+  {
+   "slot": "mount.front.0",
+   "points": 2
+  },
+  {
+   "slot": "armor.rear",
+   "points": 3
+  },
+  {
+   "slot": "sensor",
+   "points": 1
+  }
+ ],
+ "message": {
+  "to": "GER",
+  "text": "The Wall pitted us both. 140 cr: burn KOR.",
+  "deal": {
+   "kind": "payment",
+   "amount": 140,
+   "condition": {
+    "type": "damage",
+    "target": "KOR",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "statement": "La Flamme III returns unchanged, its torn right flank re-tiled. Korea took our coin and our trust in one breath. Now we pay others to make the Wall feel the heat.",
+ "lesson": "We keep the build but drop any truce with KOR: they exploit truces. We hold the outer ring early, then burn whoever is busy.",
+ "notes": "S2 R3B2-PIT (funds 575, 140 escrowed for GER offer). Fielded La Flamme III unchanged: doorstop, 4wd, brushless, lead, ct_club (8 rules), sn_cam; armour F ar500, L titanium, R ceramic, Rr faraday; mounts F flamer, T hammer, Rr oil; bays ammo+repair. Repairs: hull +78 (161->239), ceramic right +55 (22->77), drive, misc. Nanites give +150 hull in battle.\nR3B1 RESULT: 6th, 0.67 pts. KOR accepted our truce/150cr deal (dealt 316 to USA, paid) but STRUCK FIRST on us and pitted us at 9 s ('exploited'). Only 'Roast the busy back' fired. KOR won, killed all 5.\nLESSON: NEVER truce KOR again; KOR exploits truces (USA, GER, FRA all exploited R3B1). Paying KOR to hit others = feeding the leader. Avoid pits near centre early; stay away from KOR's ram/disc at the ring.\nPLAN R3B2: same bot; tactics (diplomacy phase): no KOR truce; SD ring rule; avoid pit edges; roast busy backs; finish prey <30% (Headhunter); pad heal when alone; truce GER onlyIfDeal? (deal is a payment, not pact - truce optional). Target KOR when it is engaged.\nDEAL R3B2: offered GER 140 cr for 150+ dmg to KOR (GER low on cash 217, sponsor wants most damage). Check ledger.\nCOUNCIL R4: lobby/vote A Assist split (hurts late finishers KOR/USA; we deal damage). B favours JPN.\nSTANDINGS start R3B2: KOR 72.06 (8 kills, leader), USA 64.95, JPN 51.22, GER 47.36, FRA 29.72, BRA 15.91.\nVENUE Colosseum: 6 pits ring centre pad, spike walls W/E, SD from 75 s to centre (2 pits+pad inside). Grinder doubles damage pool.\nHISTORY: R1 5th,2nd; R2B1 3rd 2 KOs; R2B2 2nd 549 dmg; R3B1 6th (pitted 9 s by KOR). Best rules historically: 'Come close, lights out', 'Roast the busy back'.\nRIVALS: KOR Wrecking Wall IV (doorstop, disc, tesla, ram, ceramic flanks, nanites, pro rig, cam) - honours paid hits but EXPLOITS truces (struck first on FRA, USA, GER R3B1); runaway leader; enemy #1. USA Liberty Bell (disc, oil, turret, ceramic flanks, cam, ammo) - killed us R2 twice; keeps pacts. JPN Kamaitachi Yoroi (fast wasp, laser+nails) - broke KOR pact R3B1, struck first in our truce R2B2: wary. GER Messlatte III (cannon+laser, neural, AR500 nose) - broke pacts before, pays its contracts; broke and hungry - hire vs KOR. BRA Carrinho Ginga (wedge, mines, cannon, hazard insurance) - pacts with KOR, struck first on KOR R3B1; shoves into spikes/pits.\nDEALS: R2B1 KOR pact honored; R2B2 JPN pact honored (+10); R3B1 paid KOR 150 (earned) then KOR pitted us.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> La Flamme II -> La Flamme III."
+}

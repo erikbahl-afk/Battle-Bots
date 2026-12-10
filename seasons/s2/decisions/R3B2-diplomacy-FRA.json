@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "La Flamme: Feu sur le Mur",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all", "speed": 0.8}, "label": "Into the ring"},
+      {"if": "dist(KOR) < 5 && facing_me(KOR) && !fighting(KOR) && hull < 0.7", "do": {"move": "retreat", "to": "far", "face": "front", "fire": "all"}, "label": "No dance with the Wall"},
+      {"if": "has(prey) && hull(prey) < 0.3", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "The last flame"},
+      {"if": "alive(KOR) && fighting(KOR) && dist(KOR) < 12", "do": {"move": "flank", "target": "KOR", "side": "rear", "fire": "all"}, "label": "Burn the Wall's back"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Roast the busy back"},
+      {"if": "hull < 0.35 && threats == 0 && !sd", "do": {"move": "hold", "to": "repair"}, "label": "Mend on the pad"},
+      {"if": "dist(nearest) < 4", "do": {"move": "charge", "target": "nearest", "fire": "all"}, "label": "Come close, lights out"},
+      {"if": "true", "do": {"move": "stalk", "target": "isolated", "range": 3, "fire": "all"}, "label": "Shadow the lonely"}
+    ],
+    "truces": [{"with": "GER", "until": "hostiles <= 2 || dmg_from(GER) > 0.05", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S2 R3B2-DIPLO (funds 575, 140 escrowed for GER offer: 140cr for 150+ dmg to KOR). Fielded La Flamme III unchanged: doorstop, 4wd, brushless, lead, ct_club (8 rules), sn_cam; armour F ar500, L titanium, R ceramic, Rr faraday; mounts F flamer, T hammer, Rr oil; bays ammo+repair. Start hull 239/260.\nR3B2 TACTICS 'Feu sur le Mur': SD ring goto centre; retreat from KOR if it faces us unengaged and hull<0.7 (anti-pit); finish prey<30% (Headhunter); flank KOR rear when it fights; roast engaged backs; pad heal when alone <35%; charge anything <4 m; catch-all stalk isolated 3 m. Truce GER onlyIfDeal. NO KOR truce. Nobody messaged us this battle.\nR3B1 RESULT: 6th, 0.67 pts. KOR accepted our truce/150cr deal (dealt 316 to USA, paid) but STRUCK FIRST and pitted us at 9 s. KOR won, killed all 5.\nLESSON: NEVER truce KOR; KOR exploits truces (USA, GER, FRA R3B1). Paying KOR = feeding the leader. Avoid pits near centre early. Check after R3B2: did 'No dance with the Wall' keep us alive? did the GER contract pay?\nCOUNCIL R4: lobby/vote A Assist split (hurts late finishers KOR; we deal damage). B favours JPN (fast opener).\nSTANDINGS start R3B2: KOR 72.06 (8 kills, leader), USA 64.95, JPN 51.22, GER 47.36, FRA 29.72, BRA 15.91.\nHISTORY: R1 5th,2nd; R2B1 3rd 2 KOs; R2B2 2nd 549 dmg; R3B1 6th (pitted 9 s by KOR). Best rules historically: 'Come close, lights out', 'Roast the busy back'.\nRIVALS: KOR Wrecking Wall IV (doorstop, disc, tesla, ram, ceramic flanks, bare-ish left, nanites) - honours paid hits but EXPLOITS truces; runaway leader; enemy #1. USA Liberty Bell (disc, oil, turret) - keeps pacts, now hunting KOR; possible ally vs KOR. JPN Kamaitachi Yoroi (fast wasp, laser+nails) - broke KOR pact R3B1, struck first in our truce R2B2: wary. GER Messlatte III (cannon+laser, neural, AR500 nose, 340 hull) - pays contracts; broke (217 cr) - hire vs KOR. BRA Carrinho Ginga (wedge, mines, cannon, hazard insurance) - KOR pact partner but struck first on KOR R3B1; shoves into spikes/pits.\nDEALS: R2B1 KOR pact honored; R2B2 JPN pact honored (+10); R3B1 paid KOR 150 then KOR pitted us; R3B2 offer to GER pending.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> La Flamme II -> La Flamme III."
+}

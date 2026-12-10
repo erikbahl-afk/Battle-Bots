@@ -1,0 +1,150 @@
+{
+ "tactics": {
+  "name": "Messlatte: Abstand halten",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 2.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Into the ring"
+   },
+   {
+    "if": "has(KOR) && dist(KOR) < 6",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "No melee with KOR"
+   },
+   {
+    "if": "has(USA) && dist(USA) < 6",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "No melee with USA"
+   },
+   {
+    "if": "has(BRA) && dist(BRA) < 6",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Wedge distance"
+   },
+   {
+    "if": "has(FRA) && dist(FRA) < 5",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Out of flame reach"
+   },
+   {
+    "if": "dist(nearest) < 4",
+    "do": {
+     "move": "evade",
+     "fire": "all"
+    },
+    "label": "Too close: break away"
+   },
+   {
+    "if": "hull < 0.3 && hostiles >= 3",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Preserve the instrument"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 16",
+    "do": {
+     "move": "kite",
+     "target": "helpless",
+     "range": 10,
+     "fire": "all"
+    },
+    "label": "Punish the helpless"
+   },
+   {
+    "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 18 && (rank(edge) < 3)",
+    "do": {
+     "move": "kite",
+     "target": "edge",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Knock leaders into the pit"
+   },
+   {
+    "if": "has(edge) && hazard_dist(edge) < 2 && dist(edge) < 15",
+    "do": {
+     "move": "kite",
+     "target": "edge",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Knock the rim bot in"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 16",
+    "do": {
+     "move": "kite",
+     "target": "engaged",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Shoot into the fight"
+   },
+   {
+    "if": "has(USA) && dist(USA) < 22",
+    "do": {
+     "move": "kite",
+     "target": "USA",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Measure the leader"
+   },
+   {
+    "if": "has(KOR) && dist(KOR) < 22",
+    "do": {
+     "move": "kite",
+     "target": "KOR",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Measure second place"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 13,
+     "fire": "all"
+    },
+    "label": "Hold 13 m"
+   }
+  ],
+  "truces": [
+   {
+    "with": "BRA",
+    "onlyIfDeal": true,
+    "until": "hostiles <= 1 || dmg_from(BRA) > 0.15"
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [],
+ "reactions": [],
+ "notes": "R4B2-DIPLO: no messages received. Tactics 'Messlatte: Abstand halten' (14 rules): SD->centre; retreat far from KOR/USA/BRA <6 m, FRA <5 m; evade <4 m; hull<0.3 retreat; helpless kite 10; edge bots near pits (prefer rank<3 = USA/KOR for Giant Killer) kite 11 with cannon knockback; engaged kite 12; USA>KOR>nearest kite 13; all fire all. Truce BRA onlyIfDeal (our 100 cr pact offer). Next: check BRA answer, sim report, pit safety.\nR4B2-PIT: build unchanged; repairs 250 (hull full, ammo rack full, drive, front AR500, nanites).\nMESSAGE: offered BRA bonded pact 100 cr (BRA pitted us R4B1 at 36 s; BRA honours bonded pacts). PARTS: offered loan ct_club to JPN 35 cr. KOR pact 120 from R4B1 not in ledger -> KOR declined/ignored.\nR4B1 RESULT: 5th, 6.27 pts, pit by BRA at 36 s. FRA won (flame+hammer+oil), BRA 2nd. USA out first (27 s pit by KOR). Colosseum = pits around centre: wedges/pushers kill. Our Brawler push 1100 N vs doorstops 1499 N (KOR/USA) -> never close to pushers near pits.\nBOT 'Messlatte IV' = Brawler/4wd/brushless/lipo/neural(20 rules); F AR500, Rr steel, L mirror, R ceramic, T foam; F cannon(28m,knockback), T laser(16m turret), R nailgun (side-facing, 22m), Rr srimech; bays nanites+ammo. Mass 127/130. No bottom plate. Bench: ct_club. Hardpoints single: F[2] L[1] R[1] Rr[1] T[2].\nCOUNCIL R5: vote B (Open garage) - blunts USA's Pit Crew Contract, we have bench parts/funds. A favours fast KO bots.\nSTANDINGS start R4B2: USA 100.22 (433), KOR 89.28 (609), GER 80.46 (786), JPN 71.93 (239), FRA 49.14 (705), BRA 37.95 (435). Giant Killer R4: finishing blows on USA/KOR = 150 cr. Assist split in force R4.\nRES: R1 22.01 R2 19.15 R3 33.03 R4B1 6.27.\nLESSON: ranged kiting (11-13 m) works when not focused early. Being focused early kills us. Never melee KOR (disc+ram+tesla). Pit arenas: distance from pushers/wedges matters more than damage. Volume of fire matters for Oxbow (most damage = 50 cr). hull(selector) reads 1 without level-2 sensor -> 'weakest' is useless for us.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. No bribes from the leader. Parts lent to whoever can beat USA. Bot names: measuring instruments.\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact. Never let a catch-all rule target a truce partner.\nRIVALS: USA (leader, doorstop undercutter+oil+twin turret, 9 kW, Ti nose; tried to buy our silence R4B1; paid KOR to kill us R2B2+R3B1) = main target. KOR (doorstop disc+ram+tesla, 9 kW, 609 cr from USA contracts; mercenary, settles contracts, honours bonded pacts with BRA, exploited unbonded truces; ignored our R4B1 pact). JPN (Wasp laser+nailguns 10.5 m/s; broke pacts FRA R2B2, KOR R3B1) = untrustworthy, but hunts leader. FRA (doorstop flame+hammer+oil, won R4B1, rich, pays others on KOR/USA, avoids pit rims). BRA (wedge Ti nose + mines + twin turret, hazard insurance, honest, pitted us R4B1, pacts with KOR every battle)."
+}

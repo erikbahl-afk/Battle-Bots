@@ -1,0 +1,93 @@
+{
+ "build": {
+  "name": "Wrecking Wall V",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_twin",
+  "power": "pw_lipo",
+  "controller": "ct_pro",
+  "sensor": "sn_cam",
+  "armor": {
+   "front": "ar_titanium",
+   "rear": "ar_titanium",
+   "left": "ar_ceramic",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_disc"
+   ],
+   "top": [
+    "wp_tesla"
+   ],
+   "rear": [
+    "wp_ram"
+   ]
+  },
+  "bays": [
+   "md_repair"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 24
+  },
+  {
+   "slot": "drive",
+   "points": 5
+  },
+  {
+   "slot": "armor.front",
+   "points": 41
+  },
+  {
+   "slot": "armor.rear",
+   "points": 26
+  },
+  {
+   "slot": "armor.left",
+   "points": 25
+  },
+  {
+   "slot": "armor.right",
+   "points": 37
+  },
+  {
+   "slot": "mount.front.0",
+   "points": 25
+  },
+  {
+   "slot": "mount.rear.0",
+   "points": 6
+  }
+ ],
+ "message": {
+  "to": "BRA",
+  "text": "Hundred-eighty credits: 150 damage on the Bell. Partners still.",
+  "deal": {
+   "kind": "payment",
+   "amount": 180,
+   "condition": {
+    "type": "damage",
+    "target": "USA",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": {
+  "to": "JPN",
+  "kind": "trade",
+  "give": [
+   "mo_brushless"
+  ],
+  "want": [],
+  "amount": 140,
+  "payer": "recipient"
+ },
+ "partNote": "Brushless motor, fair price. More push for the cut.",
+ "statement": "Wrecking Wall V returns unchanged and fully repaired. It took the first knockout last time. This time it also keeps its own wheels off the rim. The Bell still owes us a fall.",
+ "lesson": "We keep the build and the USA hunt, but stop shoving from pit rims: we push outward from the centre side.",
+ "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R4 challenge Giant Killer (kills on teams ranked above us = USA only) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59, R4B1 14.06 (4th; pitted USA at 27s = first KO; then pitted by BRA at 39s while in BRA pact - shove is not aimed damage, pact does not stop pit pushes). Before R4B2: USA 100.22, KOR 89.28, GER 80.46, JPN 71.93, FRA 49.14, BRA 37.95. Gap to USA 10.9.\nR4B1 LESSONS: 'The Wall Walks' sim avg 11.4. Disc did 148 of our 214 dmg. Took 44 thermal (FRA flame / vents). Time mostly in 'Ring the Bell' (USA hunt). Pushing near pit rims kills both ways: BRA wedge pitted us. Fix: approach from centre side, retreat from rims when a wedge/pusher (BRA, USA 9kW) faces us within 4m.\nR4B2 PIT (Colosseum, 6 pits ring centre pad, flame vents W/E, spike walls, SD 73s->4.1m by 116s): same bot, repaired all damage (189 pts of 350). Deal: BRA 180 cr for 150 dmg on USA (BRA turret kinetic vs USA ceramic sides). PartDeal: sell mo_brushless to JPN 140. Funds 609 before escrow.\nR4B2 TACTICS PLAN (diplomacy): same backbone - finish helpless > SD ring safety > retreat if hull<0.3 & 2+ near > kill prey<0.35 > shove edge bots into pits ONLY when we are on the centre side > hunt USA (Giant Killer + bounty) > third-party engaged > flank nearest. Truce with BRA only onlyIfDeal; keep distance from BRA wedge anyway.\nCOUNCIL R5: A First blood premium vs B Open garage. Leaning A now? We took first blood R4B1 and pits give early KOs; B helps bench-rich teams (we have few spares). Decide in diplomacy; do not buy votes (150 cr too dear).\nDEALS POLICY: contract-backed only. Keep >=110 cr for bonds. Paid bounties on USA = accept. Pact only with proven keepers (BRA) - but pact does not cover shoves.\nRIVAL LOG S2: JPN - Wasp laser+nails fast, 'Hayate'; BROKE pact R3B1; took USA bounty on us R3B2; R4B1 paid us 100 for USA dmg but only did 28 on USA for our 80. Trust LOW. GER - Brawler cannon+laser neural, rich (786); pays honestly; took bounties on us R3B2. Standings neighbour - do not shield it. USA - leader 100.22, Doorstop disc+oil+turret, 9kW titanium nose; we pitted it R4B1. Main title rival. FRA - flamer+hammer+oil, Faraday rear (tesla weak), paid us 150 R3 and 200 R4B1 for USA damage; won R4B1. Reliable payer. BRA - wedge+mines+turret, hazard insurance, 4 honored pacts, but pitted us R4B1 (legal under pact). Ally with an asterisk."
+}

@@ -1,0 +1,141 @@
+{
+ "tactics": {
+  "name": "Samba do Sino",
+  "rules": [
+   {
+    "if": "has(helpless) && dist(helpless) < 9",
+    "do": {
+     "move": "shove",
+     "target": "helpless",
+     "to": "pit",
+     "fire": "all"
+    },
+    "label": "Tap-in: helpless to the pit"
+   },
+   {
+    "if": "hull < 0.25 && threats >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "repair",
+     "fire": "all"
+    },
+    "label": "Water break"
+   },
+   {
+    "if": "sd == 1 && ring_dist < 2",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back inside the box"
+   },
+   {
+    "if": "alive(USA) && dist(USA) < 10",
+    "do": {
+     "move": "shove",
+     "target": "USA",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Ring the Bell: USA to the rim"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 8 && hazard_dist(edge) < 3",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "pit",
+     "fire": "all"
+    },
+    "label": "Long ball into the pit"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "shove",
+     "target": "engaged",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Slide tackle the busy"
+   },
+   {
+    "if": "hull < 0.45 && has(threat) && dist(threat) < 5",
+    "do": {
+     "move": "flank",
+     "target": "threat",
+     "side": "left",
+     "fire": "all"
+    },
+    "label": "Ginga sidestep"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Press the edge"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2",
+    "onlyIfDeal": true
+   },
+   {
+    "with": "FRA",
+    "until": "hostiles <= 2",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_mines": "count(5) >= 1 && angle(nearest) > 2.2"
+  }
+ },
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": true
+  },
+  {
+   "from": "JPN",
+   "accept": true
+  },
+  {
+   "from": "GER",
+   "accept": false
+  },
+  {
+   "from": "FRA",
+   "accept": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "accept",
+   "comment": "Partners still, amigo. The Bell gets a slide tackle toward the rim. Eight kept deals and counting."
+  },
+  {
+   "about": "JPN",
+   "stance": "accept",
+   "comment": "Same target, same pay day. We dribble the Bell to the pit; your coins welcome."
+  },
+  {
+   "about": "GER",
+   "stance": "reject",
+   "comment": "Germany breaks truces like ankles. Brazil keeps its bond, and its Giant Killer chances, thank you."
+  },
+  {
+   "about": "FRA",
+   "stance": "accept",
+   "comment": "Truce with the flame, bonded. Keep the lighter away from our samba and we honour every second."
+  }
+ ],
+ "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful football swagger (dribble, slide tackle, long ball; goal = saw/spike/pit/hazard). Clean team: honour every deal.\nSPONSOR Vantage Labs: hazards deal us HALF dmg -> fight on hazard edges. Free Mine layer (rear, 6 ammo). 50 cr for FIRST KO of battle. R4 challenge Giant Killer: kills on anyone (all ranked above us) = 150 cr.\nBOT 'Carrinho Ginga' (keep): Doorstop 4wd brushless 4kW lead-acid club(8 rules) cam; wedge F, turret T, mines Rr; Ti front, steel rest; extinguisher+repair. 160 kg push 1100 5.9 m/s.\nR4B1 RESULT: place 2, 17.98 pts, 3 KILLS (GER pit, KOR pit, JPN ko), dealt 738 took 732, out 51 s ko by FRA. PIT-SHOVING WORKS. FRA won (flamer+hammer+oil, avoids rims).\nR4B2 DECISION (Colosseum): plan 'Samba do Sino' 8 rules: shove helpless->pit; retreat hull<0.25&2 threats; SD goto center; USA within 10 m -> shove to hazard (contracts); edge (hazard_dist<3, <8 m)->pit; engaged->hazard; sidestep flank if hull<0.45 & threat<5 m; catch-all shove edge->hazard. Turret fire all. Mines when hostile within 5 m behind. (Extinguisher is passive, no trigger.)\nR4B2 DEALS: accepted KOR 180cr + JPN 120cr for 150 dmg each to USA (pro rata, no risk). Accepted FRA pact 100 bond (truce onlyIfDeal until hostiles<=2). Rejected GER pact (GER serial truce-breaker; also want kills on GER). KOR pact 60 (our offer) pending -> with FRA = 2 pacts. Check after battle: did FRA keep truce? did KOR/JPN pay?\nCOUNCIL R5 lobby: A First blood premium vs B Open garage. Prefer B (USA/KOR kill a lot); but A pays first KO bots - we got 3 kills R4B1, reconsider A if our early KOs continue.\nRESULTS: R1 3.16, R2 3.33, R3 13.48, R4B1 17.98. Before R4B2: USA 100.22, KOR 89.28, GER 80.46, JPN 71.93, FRA 49.14, BRA 37.95 (last, funds 435, 375 spendable).\nDEALS HISTORY: R1B2 paid KOR 34/40. Pacts with KOR R2B1 x2, R2B2, R3B1, R3B2 x2, R4B1 (60) all honoured both ways. KOR = reliable pact partner. KOR pays contracts in full (FRA, JPN paid KOR).\nRIVALS: USA leader 100, Liberty Bell V8 disc+twin turret+oil, 9 kW, Ti nose; killed us 3x; everyone targets it. KOR 89 Wrecking Wall V 9 kW pusher disc+tesla+ram; keeps pacts with us, exploits truces with others. GER 80 (786 cr) cannon+laser+nail, neural 20 rules; broke truces JPN/USA/KOR -> NEVER trust; offered pact R4B2 (rejected). JPN 72 fast Wasp laser+nails 10.5 m/s, targets leader; broke pacts -> untrustworthy but pays contracts pro rata. FRA 49 (705 cr) flamer+hammer+oil, AR500 front, won R4B1, killed us twice; R4B2 first pact with us (100 bond).\nRULES: pts 10/6/4/2/1/0, 2/finishing blow (hazard deaths credit last shover), 10-pt dmg pool, bounty +3/+1 leader/2nd, +2 first blood; x(1+0.15(r-1)). Assist split R4. Prize 21cr/pt+450. Pact match +25%, payment +50% (max 50/battle), none with leader. Pit pts 250, swap 40. Passivity 15 s, camping 2 m/15 s. Max 2 pacts/battle (largest bonds stand). Truce judged on aimed dmg >30 while 3+ bots. Club controller 8 rules."
+}

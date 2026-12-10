@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Les Braises de la Ferraille",
+    "rules": [
+      {"if":"hull < 0.25 && enemies >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Slip into the smoke"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Hammer the fallen"},
+      {"if":"sd == 1 && ring_dist < 2.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"time < 18 && hostiles >= 4 && dist(nearest) > 5","do":{"move":"hold","to":"cover"},"label":"Wait behind the scrap"},
+      {"if":"has(JPN) && dist(JPN) < 5 && fighting(JPN)","do":{"move":"charge","target":"JPN","fire":"all"},"label":"Burn the crown"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Roast the busy back"},
+      {"if":"dist(nearest) < 4","do":{"move":"kite","target":"nearest","range":2.5,"fire":"all"},"label":"Come close, lights out"},
+      {"if":"true","do":{"move":"stalk","target":"nearest","range":3,"fire":"all"},"label":"Prowl the yard"}
+    ],
+    "truces": [{"with":"KOR","onlyIfDeal":true,"until":"hostiles <= 2"}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S2 R2B1-DIPLO (funds 287, 40 escrowed for KOR pact offer): Plan 'Les Braises de la Ferraille' (8 rules): retreat far <0.25 hull; charge helpless <6m; SD ring_dist<2.5 -> goto center; first 18 s hold cover if nobody within 5 m; charge JPN if fighting within 5 m (Giant Killer + crown); flank engaged rear <10 m; kite nearest 2.5 m when <4 m; catch-all stalk nearest 3 m fire all. Truce KOR onlyIfDeal until hostiles<=2. No messages received this phase.\nBOT 'La Flamme II': Doorstop, 4wd, brushless, lead, club, cam; front flamer, top hammer, rear oil; armour front AR500, L/R steel, rear faraday; bay md_ammo. 161 kg (heavy -> centre magnets hurt us), hull 260, armour 480, 5.9 m/s.\nDEAL R2B1: offered KOR pact 40 (anti-JPN framing). Check ledger: KOR declined R1B1 40 pact. KOR loyal to JPN pacts.\nARENA R2 Scrapyard Tetanus Row: 40x24, spikes W/E walls (24/s), saw slots N/W/E/S (bottom), crushers centre (top 83 dmg, 1.5 s warning), magnets centre slow heavy bots. Hazard surge ~1:15. SD from 78 s to 4.5 m by 115 s. Supply drops x4. Short sight lines -> ambush flamer country.\nHARDPOINT LESSON: Doorstop = F[2] T[2] Rr[1] -> size-3 weapons DO NOT FIT.\nR1 RESULTS: R1B1 5th (KO by GER 18 s). R1B2 2nd 6.98 pts, survived to 52 s by patience -> top-two sponsor money, but 0 kills, low damage (191). Took 147 thermal from JPN laser.\nLESSON TO CHECK after R2B1: did 'Burn the crown' / flank engaged raise our damage? Did cover-hold early keep us alive? If still low damage, become more aggressive mid-fight.\nCOUNCIL R3 vote: A Headhunter vs B Grinder. We have 0 kills, steady flame/burn damage -> prefer B Grinder; trade vote if someone offers something.\nSTANDINGS start R2: JPN 32.6, GER 22.0, USA 20.0, FRA 9.5, KOR 5.8, BRA 3.2. JPN runaway leader.\nRIVALS: JPN Kamaitachi Kai (Wasp, laser+2 nail guns, titanium face, nanites, 8.9 m/s) honours deals, killed us R1B2. GER Messlatte II (cannon+laser, mirror nose, self-righter, ammo) BROKE JPN pact R1B1 - untrusted; killed us R1B1. USA Liberty Bell (disc+forks+oil, twin turret, ceramic flanks, nanites, 12 rules) targets JPN. KOR Wrecking Wall (forks+tesla, AR500 nose, spiked tail, foam flanks) keeps deals with JPN. BRA Carrinho (wedge+cannon+mines, steel all round, Hazard Insurance) paid KOR to hit USA.\nDEALS LEDGER: R1B1 offered KOR 40 pact (declined). R1B2 offered JPN 30 pact (not accepted). R2B1 offered KOR 40 pact (result pending). Nobody has messaged us yet.\nNEXT BUYS: radar (sees mines), ceramic vs lasers, level-2 sensor (hull reading for finishing blows), pit_crew later.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> La Flamme II."
+}

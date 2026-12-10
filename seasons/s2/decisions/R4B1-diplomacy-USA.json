@@ -1,0 +1,25 @@
+{
+  "tactics": {
+    "name": "Liberty Bell V8: Ring the Rim",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all", "speed": 1}, "label": "Get inside the ring"},
+      {"if": "hull < 0.35 && threats == 0 && near(repair) < 10", "do": {"move": "hold", "to": "repair", "fire": "all"}, "label": "Patch on the pad"},
+      {"if": "has(helpless) && dist(helpless) < 6", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Toll the helpless"},
+      {"if": "has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.5 && !facing_me(edge)", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Help them over the rim"},
+      {"if": "dist(nearest) < 3.5 && facing_me(nearest) && !helpless(nearest)", "do": {"move": "kite", "target": "nearest", "range": 7, "fire": "all", "face": "front"}, "label": "No nose-to-nose, guns up"},
+      {"if": "has(exposed) && dist(exposed) < 5 && ready(wp_disc)", "do": {"move": "flank", "target": "exposed", "side": "rear", "fire": "all"}, "label": "Disc the open back"},
+      {"if": "hull < 0.45 && threats >= 2", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Back off, keep shooting"},
+      {"if": "time < 35", "do": {"move": "kite", "target": "nearest", "range": 9, "fire": "all"}, "label": "Open with the turret, tag everyone"},
+      {"if": "has(engaged) && dist(engaged) < 14", "do": {"move": "stalk", "target": "engaged", "range": 7, "fire": "all"}, "label": "Feed on the busy fight"},
+      {"if": "has(prey)", "do": {"move": "kite", "target": "prey", "range": 7, "fire": "all"}, "label": "Hunt the weak"},
+      {"if": "true", "do": {"move": "kite", "target": "nearest", "range": 8, "fire": "all"}, "label": "Keep the gunline"}
+    ],
+    "truces": [
+      {"with": "GER", "until": "hostiles <= 2 || dmg_from(GER) > 0.06", "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell (R4: 'Liberty Bell V8'), low Doorstop (wedge nose) disc-shover gunship (disc front, 360 turret top range 20 m, oil rear, nanites+ammo rack).\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone; turret fire:all does the tagging. Max one pact.\nHISTORY: R1 19.96. R2 40.43. R3 35.92 (B1 5th ko by KOR 20 s; B2 2nd 31.36, 3 kills, ko by GER 60 s). After R3: USA 96.31 LEADER, KOR 75.22, GER 74.19, JPN 60.28, FRA 31.96, BRA 19.97. Turret did 881 of 1046 in R3B2 - turret is our main scorer; disc only 78. We took 175 thermal (lasers/flame) + 174 kinetic.\nR4 WORKSHOP: WON mo_twin, bought Titanium. Bench: mo_brushless, ar_ar500. Council in force R4: Assist split.\nR4B1 PLAN 'Ring the Rim' (Colosseum): kite 7-9 m with turret fire:all (tag all for sponsor 50), only melee helpless/exposed backs with disc, wedge-shove edge bots (hazard_dist<2.5, not facing us) into pits, never nose-to-nose, retreat at hull<0.45 with 2+ threats, pad only when no threats, inside ring once sd. Truce GER onlyIfDeal (offered 150 cr spare). No messages received R4B1. Council R5 (A first blood x2 vs B open garage): lean B (we hold bench spares).\nRIVALS: KOR Wrecking Wall (V: 9 kW twin, titanium F+R, ceramic flanks, disc+ram+tesla pusher); honours league deals but exploits every unenforced truce; took our 150 cr AND GER/FRA money to kill us. Never hire KOR. JPN Kamaitachi (Hayate: faster, mirror flank, laser+nails), vows to 'cut the leader'; broke pacts twice (FRA R2, KOR R3); took our 200 cr R3B2 but only did 60 on KOR. GER Messlatte IV cannon+laser+nail gun+nanites, neural 20 rules, Iron Frame, long-range sniper; hires others vs us; our finisher R2/R3; rich (786). FRA La Flamme IV flamer+hammer+oil, LiPo, avoids pit rims; richest (905). BRA Carrinho Ginga wedge+mines+spinning turret, titanium nose, hazard insurance - pit-pusher threat; KOR's steady pact partner.\nDEALS: all ours paid/honoured. None broken by us.\nREVIEW NEXT: did GER accept/keep spare? Did kiting at 7-9 m keep us alive past 60 s? Pit kills from wedge shove? Sponsor 50 earned?"
+}

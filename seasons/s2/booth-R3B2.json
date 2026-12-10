@@ -1,0 +1,17 @@
+{
+  "calls": [
+    {"t": 2.3, "text": "Kamaitachi Yoroi tears up the truce with Germany at the bell! Japan want a fight!"},
+    {"t": 13.1, "text": "Messlatte III opens fire on the Wall! Germany break the truce with Korea!"},
+    {"t": 19.0, "text": "Liberty Bell smashes Wrecking Wall IV! And La Flamme III is down the pit! Two gone!"},
+    {"t": 24.0, "text": "Liberty Bell finishes Carrinho Ginga! Brazil are OUT, and USA have two!"},
+    {"t": 28.3, "text": "Kamaitachi Yoroi snatches the repair crate! Japan patching up for the long haul!"},
+    {"t": 40.4, "text": "Kamaitachi Yoroi, drive gone, can't escape Liberty Bell! Japan are OUT! Three for USA!"},
+    {"t": 60.2, "text": "Messlatte III finishes Liberty Bell! Germany are the last bot standing!"}
+  ],
+  "wrap": [
+    "Liberty Bell did all the executing, three finishing blows, but Messlatte III did the shooting and simply outlasted them. Germany win the war of attrition, America win the table.",
+    "Germany said they would buy peace with the Wall. Then they broke the truce first. And still paid Korea for the privilege, mind you.",
+    "USA promised their money would hunt Korea, and Liberty Bell took the Wall out first. Last round Korea swept the field; today they were first through the door.",
+    "And Germany have now put Liberty Bell down twice this season. USA lead the standings, but next battle, everyone knows who has their number."
+  ]
+}

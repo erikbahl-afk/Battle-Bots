@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Le Gladiateur Patient",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring, not the hole"},
+      {"if": "near(pit) < 2.2 && threats >= 1", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Off the pit rim"},
+      {"if": "hull < 0.28 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Withdraw, still burning"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Lights out"},
+      {"if": "has(weakest) && hull(weakest) < 0.4 && dist(weakest) < 11", "do": {"move": "charge", "target": "weakest", "fire": "all"}, "label": "Slow roast the wounded"},
+      {"if": "time < 20 && hostiles >= 4 && !has(engaged)", "do": {"move": "hold", "to": "cover", "fire": "all"}, "label": "Let them collide"},
+      {"if": "has(engaged) && dist(engaged) < 12", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Roast the busy back"},
+      {"if": "true", "do": {"move": "flank", "target": "weakest", "side": "rear", "fire": "all"}, "label": "Hunt the weak"}
+    ],
+    "truces": [{"with": "BRA", "onlyIfDeal": true, "until": "hostiles <= 2"}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S2 R4B2-DIPLO (funds 705, 100 escrowed for BRA pact offer). R4B1 RESULT: 1st! 17.18 pts, survived, 1 KO (BRA at 51 s). Dealt 260 (hammer 101 best, flamer 71, burning 46, fire 30), took 575 (pierce 199, thermal 95). Patient plan WORKED: rest killed each other, then we finished BRA. Rule time R4B1: Roast busy back 18 s, Let them collide 12 s, Slow roast 9 s, Hunt weak 6 s, Withdraw 6 s; pit-escape rules 0 s.\nR4B2 PLAN 'Le Gladiateur Patient': same patient skeleton as R4B1 (it won), tweaked: wait at cover only while no fight is near (<20 s), flank-roast engaged backs within 12 m, charge wounded (<40% hull) within 11 m for Giant Killer KOs, SD ring rule first, pit-rim escape. Truce BRA onlyIfDeal until hostiles<=2. Start hull 213/260, armor.left weak 68/140.\nBOT La Flamme IV: doorstop 4wd, flamer front (4.5 m, 14 s fuel), hammer top (31/2.6 s, best dmg source), oil rear, AR500 front. 8 rules max.\nCOLOSSEUM: 6 pits r1.6 ring round centre repair pad; flame vents W/E; spike walls; 4 pillars; SD from 73 s to 4.1 m by 116 s (repair pad in final circle).\nCOUNCIL R5: lean B (Open garage) - neutralises USA Pit Crew Contract.\nSTANDINGS start R4B2: USA 100.22, KOR 89.28, GER 80.46, JPN 71.93, FRA 49.14, BRA 37.95. Giant Killer: KOs on teams above us (all but BRA) = 150 cr. Sponsor 50 cr per top-two.\nDEALS HISTORY: paid KOR 150 (R3B1) and 200 (R4B1) for USA damage - KOR delivered both times. GER partial delivery R3B2. R4B2: offered BRA 100 cr pact - check result.\nRIVALS: USA Liberty Bell V8 (doorstop disc oil turret, 9 kW) leader, keeps pacts, died first R4B1. KOR Wrecking Wall V (9 kW pusher, tesla, disc) EXPLOITS truces, delivers paid contracts. JPN Kamaitachi Hayate (fast wasp, laser) broke truces twice: never trust. GER Messlatte IV (cannon, laser, 20 rules) pays contracts, rich, plays range. BRA Carrinho Ginga (wedge, mines, turret) honours pacts, pitted GER+KOR R4B1 - most dangerous in pit arenas.\nHISTORY: R1 5th,2nd; R2 3rd,2nd; R3 6th,5th; R4B1 1st.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II -> III -> IV."
+}

@@ -1,0 +1,32 @@
+{
+  "tactics": {
+    "name": "La Flamme V: Couronne de Feu",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Lights out"},
+      {"if":"hull < 0.22 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, still burning"},
+      {"if":"has(prey) && dist(prey) < 5 && hull(prey) < 0.3","do":{"move":"charge","target":"prey","fire":"all"},"label":"Finish the wounded"},
+      {"if":"alive(GER) && fighting(GER) && dist(GER) < 11","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Burn the crown's back"},
+      {"if":"alive(GER) && dist(GER) < 4","do":{"move":"charge","target":"GER","fire":"all"},"label":"Crown in reach"},
+      {"if":"near(crate) < 5","do":{"move":"goto","to":"crate","fire":"all"},"label":"Grab the drop"},
+      {"if":"heat > 0.85","do":{"move":"orbit","target":"nearest","range":4,"fire":"all"},"label":"Cool off circling"},
+      {"if":"has(exposed) && dist(exposed) < 5","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Open back"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Roast the busy"},
+      {"if":"alive(GER)","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Hunt the crown"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [{"with":"KOR","onlyIfDeal":true,"until":"hostiles <= 2"}],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"KOR","accept":true,"part":false},
+    {"from":"BRA","accept":true,"part":false},
+    {"from":"USA","accept":false,"part":false}
+  ],
+  "reactions": [
+    {"about":"KOR","stance":"accept","comment":"Our interests align perfectly. Germany burns, and Seoul pays the fuel bill. Merci."},
+    {"about":"BRA","stance":"accept","comment":"Solidarity tastes of smoke. The crown will be scorched; Brazil may settle the account."},
+    {"about":"USA","stance":"reject","comment":"France does not sell its flame by the metre. The Bell stands above us on the table; it stays in range."}
+  ],
+  "notes": "S2 R5B2-DIPLO (funds 1049; 470 escrowed). La Flamme V unchanged: doorstop 4wd brushless lipo ct_pro cam; flamer F, hammer T, oil Rr; AR500 F, titanium L, ceramic R, faraday Rr, foam TOP; bays ammo+repair. Start R5B2 hull 180/260, left armour 55/140 weak.\nR5B2 DEALS: accepted KOR 200 + BRA 150 for 150 dmg each on GER (stackable, +50 league match each). Declined USA 160 to spare them (USA 2nd on table, 20 pts above us - keep them as a target). Our own offer to KOR 400 for 150 on GER pending; truce KOR onlyIfDeal until hostiles<=2.\nR5B2 PLAN 'Couronne de Feu': 12 rules - ring, helpless, retreat <22% hull (survive for top-2 sponsor 50cr), finish wounded prey, flank GER rear when it fights/near, crate grab, heat orbit, exposed backs, engaged, hunt GER, weakest. No early waiting.\nR5B1 RESULT: 2nd, 20.54 pts, dealt 1113 (hammer 345, flamer 288, fire 266). KO'd KOR 30s and BRA 62s. Finished by GER 76s AGAIN (R1B1, R4B2, R5B1). Paid GER 150 spare: GER honoured, then killed us. League logged 'FRA struck first in GER truce' R5B1 - truce wiring leaked aimed dmg; avoid explicit target rules on truce partners.\nARENA Assembly Line Stamping Loop: crushers W, centre x3, E (91 top); saws N,S (bottom); turntables NW,SE; conveyors. Surge ~45s, overdrive ~80s, SD 72s->4.3m by 111s.\nHeadhunter challenge R5 (most finishing blows, 150 cr) - we had 2 in R5B1.\nPART DEAL: asked JPN ar_foam 70 cr for bottom plate. If bought, fit bottom next.\nCOUNCIL: vote B (Bounty hunt on leader GER); KOR and our messages back B, BRA lobbies A.\nSTANDINGS before R5B2: GER 124.45, USA 112.75, KOR 104, FRA 92.44, JPN 75.95, BRA 67.25.\nDEALS HISTORY: KOR reliable - delivered contracts R3B1,R4B1, paid us 260 R5B1, now paying us to hit GER. GER honours paid spares/contracts but kills us late. BRA kept our pact R4B2, broke KOR pact R4B2. JPN broke truces - never trust. USA keeps pacts; offered spare money R5B2 (declined).\nRIVALS: GER Messlatte V (brawler cannon F, nailguns L/R, laser top, titanium rear, 20 rules; our killer - attack from rear). USA Liberty Bell Anchor (4wd 9kW 1499N, nails, turret, AR500 roof). KOR Wrecking Wall VI (disc, tesla, 9kW, jammer, spiked flank). JPN Kamaitachi Kabuto (wasp laser, nailguns, foam roof). BRA Carrinho Trator (gearhead wedge, mines, turret, hazard insurance).\nHISTORY: R1 5th,2nd; R2 3rd,2nd; R3 6th,5th; R4 1st,2nd; R5 2nd,?.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II -> III -> IV -> V."
+}

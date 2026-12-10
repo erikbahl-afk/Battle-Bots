@@ -1,0 +1,25 @@
+{
+  "build": {
+    "name": "Wrecking Wall IV",
+    "chassis": "ch_doorstop",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lipo",
+    "controller": "ct_pro",
+    "sensor": "sn_cam",
+    "armor": {"front": "ar_ar500", "rear": "ar_spiked", "left": "ar_ceramic", "right": "ar_ceramic"},
+    "mounts": {"front": ["wp_disc"], "top": ["wp_tesla"], "rear": ["wp_ram"]},
+    "bays": ["md_repair"]
+  },
+  "repairs": [],
+  "message": {
+    "to": "JPN",
+    "text": "Cut the Bell. We pay for every blow you land.",
+    "deal": {"kind": "payment", "amount": 100, "condition": {"type": "damage", "target": "USA", "min": 150}}
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Wrecking Wall IV: a sharper mind, eyes on the field, ceramic flanks against fire and nails, nanites inside. The wall still moves forward. In a grinding round, we grind and we finish.",
+  "lesson": "We keep the disc-and-coil wedge but stop trading early with the leader: we finish wounded bots first, then turn the wall on USA.",
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R3 challenge Headhunter (most kills in round) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1B1 6th 0. R1B2 5th 5.82. R2B1 4th 11.49 (KO JPN, KO'd by FRA under truce). R2B2 4th 10.32: KO'd GER 18 s, dealt 487 took 416, KO by USA 29 s. Round R2 21.81. Standing 5th 27.63 after R2; USA leads 60.39 (979 cr!), GER 41.16, JPN 39.81, FRA 29.05, BRA 6.49.\nR3 COUNCIL RESULT: Grinder won (damage pool doubled), not Headhunter. So damage dealt matters double this round; kills still matter for sponsor + Headhunter 150.\nBUILD FACT: Doorstop = ONE top hardpoint (T[2] = one size-2). Disc fits FRONT only. Rear is size 1. Payload 120.\nR3B1 PIT: fielded 'Wrecking Wall IV': Doorstop, 4wd, brushless, lipo, ct_pro, sn_cam; disc F, tesla T, ram Rr; AR500 F, spiked R, ceramic L/R; bay md_repair. 119/120 kg. Bench: wp_forks only. Venue Colosseum: 6 pits ring the centre repair pad, spike walls on all sides -> Bulldozer shove into pits/spikes = kills (pit deaths credit last shover). Sudden death 74 s shrinks to centre.\nR3B1 DEAL: offered JPN 100 cr for 150 dmg to USA (matched, pro rata). No part deal (nothing spare anyone mounts except forks).\nTACTICS IDEAS: use 12 rules: finish wounded (hull<0.35 via cam) first for kills; shove enemies into pits/spike walls; tesla when 1-2 bots near; avoid being 3rd party target early; USA is the bounty leader (+3 for finishing leader). Avoid our own pit edges.\nR4 COUNCIL LOBBY: A Assist split (rewards damage-dealers like us vs late finishers; USA scavenges kills -> A hurts USA) vs B Opening bell (favours JPN/fast). Lean A.\nNEXT BUYS: telemetry L1; sim_lab; maybe neural if cheap.\nDEALS POLICY: contract-backed only. Keep >=50 cr for bonds. Help whoever can beat USA (leader). Paid no-risk bounties = accept. Deals with USA unmatched while it leads.\nRIVAL LOG S2: JPN - Wasp laser+2 nail guns, fast; KEPT pacts with us R1B2, R2B2; struck first on FRA truce R2B2. GER - cannon+laser, mirror nose; broke JPN pact R1B1, struck first on USA truce R2B1; untrustworthy; says 'contracts honoured'. USA - leader, Doorstop disc+oil+turret, ceramic flanks, nanites; paid bounties honestly twice (R2B1, R2B2) but KO'd us R2B2 and R1B1. FRA - flamer+hammer, AR500/Faraday (tesla weak), oil; struck first under truce R2B1 - bond only; publicly voted grind. BRA - wedge+mines+cannon, steel, honest every time (4 pacts kept)."
+}

@@ -1,0 +1,32 @@
+{
+  "tactics": {
+    "name": "Wall Holds the Chaser",
+    "rules": [
+      {"if": "alive(JPN) == 0 && alive(USA) == 0 && alive(FRA) == 0 && enemies >= 2 && dmg_from(GER) < 0.15 && dmg_from(BRA) < 0.12", "do": {"move": "hold", "to": "repair", "fire": "none"}, "label": "Keep the word"},
+      {"if": "sd == 1 && ring_dist < 1", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Inside the ring"},
+      {"if": "hull < 0.25 && enemies >= 3", "do": {"move": "retreat", "to": "repair", "fire": "all"}, "label": "Patch the wall"},
+      {"if": "has(helpless) && dist(helpless) < 8", "do": {"move": "charge", "target": "helpless"}, "label": "Finish it"},
+      {"if": "has(prey) && hull(prey) < 0.3", "do": {"move": "charge", "target": "prey"}, "label": "Close the account"},
+      {"if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 7", "do": {"move": "shove", "target": "edge", "to": "pit"}, "label": "Into the pit"},
+      {"if": "near(crate) < 4 && threats == 0", "do": {"move": "goto", "to": "crate", "fire": "all"}, "label": "Freight pickup"},
+      {"if": "has(threat) && dist(threat) < 5", "do": {"move": "charge", "target": "threat"}, "label": "Nose to the threat"},
+      {"if": "has(USA) && dist(USA) < 10", "do": {"move": "flank", "target": "USA", "side": "any"}, "label": "Meet the Bell"},
+      {"if": "has(engaged) && dist(engaged) < 8", "do": {"move": "flank", "target": "engaged", "side": "rear"}, "label": "Third party"},
+      {"if": "true", "do": {"move": "charge", "target": "leader"}, "label": "Hunt the chaser"}
+    ],
+    "truces": [
+      {"with": "BRA", "until": "enemies <= 1 || dmg_from(BRA) > 0.12", "retaliate": false, "onlyIfDeal": true},
+      {"with": "GER", "until": "enemies <= 1 || dmg_from(GER) > 0.15", "retaliate": false, "onlyIfDeal": true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "GER", "accept": true, "part": false},
+    {"from": "BRA", "accept": true, "part": false}
+  ],
+  "reactions": [
+    {"about": "GER", "stance": "accept", "comment": "Paid, signed, honoured. Messlatte may measure others today. Shoot the Wall and the contract ends."},
+    {"about": "BRA", "stance": "accept", "comment": "Seventh pact. The Wall and Ginga keep their word. Others keep their excuses."}
+  ],
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R3 challenge Headhunter (most kills in round) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1B1 6th 0. R1B2 5th 5.82. R2B1 4th 11.49. R2B2 4th 10.32. R3B1 1ST 44.43: 5 KILLS (FRA pit 9s, USA ko 20s, GER ko 62s, JPN pit 67s, BRA ko 85s), dealt 1350 took 881, survived. LEAD 72.06 before R3B2 (799 cr); USA 64.95 (829 cr), JPN 51.22, GER 47.36, FRA 29.72, BRA 15.91.\nWHAT WORKED R3B1: plan 'Wall Closes In' (finish helpless > kill prey<0.3 > shove edge bots into pits/spikes > flank contract targets > charge). Colosseum pits = kills. Taking paid bounties on USA/GER while hitting them anyway = free money (~420 cr).\nR3B2 BOT: Wrecking Wall IV, unchanged; left ceramic 0/110 (bare left flank), sensor 7/25. Bench: wp_forks.\nR3B2 PLAN 'Wall Holds the Chaser': accepted GER 120 cr no-risk non-aggression (<=30 dmg while 3+ alive) and BRA pact 60 bond. Truces both retaliate:false with dmg thresholds (GER 0.15, BRA 0.12), until enemies<=1. Targets = USA (title rival, flank within 10m), JPN, FRA; catch-all charge 'leader' (=USA). Rule 1 holds fire at repair if only GER+BRA remain with 3+ alive. CHECK RESULT: did GER pay? did truces hold? did USA die to us?\nAS LEADER: our deals get no league match; everyone bounties us. USA/FRA/JPN all publicly vowed to hit the Wall in R3B2.\nR4 COUNCIL VOTE (workshop, field 'council'): vote A Assist split (we do the damage work). B Opening bell favours JPN/fast. Consider vote payments to buy votes for A.\nNEXT BUYS: telemetry L1; sim_lab; maybe scouting. Replace/revive left ceramic; consider tougher flank plates than ceramic. Repair sensor.\nDEALS POLICY: contract-backed only. Keep >=110 cr for bonds. Paid no-risk payments/bounties = accept. Pact only with proven keepers (BRA). As leader, narrow our fight to the title rival (USA) and take money to leave weaker teams alone.\nRIVAL LOG S2: JPN - Wasp laser+nail guns, fast, 'Kamaitachi Yoroi'; kept pacts R1B2, R2B2 but BROKE pact at 30s R3B1 (we got 30 cr); paid-out our USA bounty. Trust LOW; vowed to come for the Wall. GER - cannon+laser, Messlatte III neural/AR500, poor (217 cr); broke JPN pact R1B1, struck first on USA truce R2B1; paid us 120 bounty R3B1; R3B2 paid us 120 to leave them alone. USA - #2, Doorstop disc+oil+turret+cam; pays bounties honestly (R2B1, R2B2, R3B1 150); put bounty on KOR R3B2. Main title rival. FRA - flamer+hammer, AR500/Faraday (tesla weak); struck first under truce R2B1; paid 150 bounty R3B1; now bitter, paying others to hit us. BRA - wedge+mines+cannon, steel, honest (7 pacts, minor first-strike incident R3B1 but pact honored); lobbies Assist Split."
+}

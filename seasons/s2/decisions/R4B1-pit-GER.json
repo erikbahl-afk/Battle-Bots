@@ -1,0 +1,59 @@
+{
+ "build": {
+  "name": "Messlatte IV",
+  "chassis": "ch_brawler",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "rear": "ar_steel",
+   "left": "ar_mirror",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_cannon"
+   ],
+   "top": [
+    "wp_laser"
+   ],
+   "right": [
+    "wp_nailgun"
+   ],
+   "rear": [
+    "md_srimech"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_ammo"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "KOR",
+  "text": "Pact, 120 bond. We both hunt the Bell. Ehrensache.",
+  "deal": {
+   "kind": "pact",
+   "amount": 120
+  }
+ },
+ "partDeal": {
+  "to": "KOR",
+  "kind": "trade",
+  "give": [],
+  "want": [
+   "ar_foam"
+  ],
+  "amount": 70,
+  "payer": "sender"
+ },
+ "partNote": "Your spare foam, seventy credits. Cash for your war chest.",
+ "statement": "Messlatte IV: nanites for endurance, a nail gun on the flank, the self-righter moved to a hardpoint. Same calibrated distance, more instruments. The Colosseum has clear sight lines: we intend to use every metre.",
+ "lesson": "We keep the long-range cannon-laser kite that won R3B2 and add nanites, so we can keep shooting deep into sudden death.",
+ "notes": "R4B1 PIT (funds 786): fielded 'Messlatte IV' = Brawler/4wd/brushless/lipo/neural; F AR500, Rr steel, L mirror, R ceramic, T foam; F cannon, T laser, R nailgun (side-facing! hardpoints are single: F[2] L[1] R[1] Rr[1] T[2] - only ONE top slot), Rr hardpoint srimech; bays nanites+ammo. Mass 127/130. No bottom plate (undercutters USA+KOR hit low?). Bench: ct_club.\nDEALS R4B1: offered KOR pact 120 bond (KOR not leader -> matched +25%). If accepted: truce KOR onlyIfDeal 'until hostiles<=1' + escape dmg_from(KOR)>0.15; still keep >6 m from KOR (tesla vs neural 0% EMP). Part: buy ar_foam from KOR for 70 -> bottom plate R4B2 (mass 131 with nailgun -> drop nailgun or other 4 kg if bought).\nDIPLOMACY PLAN R4B1 (Colosseum: 8 pits incl 4 central ring around pad, spike walls W/E x2, N, S; flame vents S; SD from 76 s to 4 m centre by 113 s): kite 10-14 m, fire from first second (Oxbow 50 cr most damage). Assist split in force: be top damage on victims. Targets: low-hull bots near pits/spikes (cannon knockback = KO credit) > USA (+3 bounty, Giant Killer 150 cr) > KOR if no pact > nearest. Avoid central pit ring early; repair pad only if safe. SD: move to centre early (~70 s) carefully - pits ring the pad.\nCOUNCIL R5 lobby: prefer B (Open garage): blunts USA's Pit Crew Contract edge; we have bench parts. A (first blood) favours fast KO bots like USA.\nSTANDINGS start R4: USA 96.31 (433 cr), KOR 75.22 (274), GER 74.19 (786), JPN 60.28 (317), FRA 31.96 (905), BRA 19.97 (420). Giant Killer: finishing blows on USA/KOR = 150 cr. Bounty USA +3, KOR +1.\nRESULTS: R1 22.01, R2 19.15, R3 33.03 (R3B1 6.2 KO by KOR; R3B2 1st 26.83, dealt 1121, killed USA at 60 s).\nLESSON: ranged kiting (11-12 m, cannon 28 m + laser 16 m) works when we are not focused early. Being focused early kills us. Never fight KOR alone in melee (disc+ram+tesla 3.2 m). Shoot into others' fights; finish weakened leaders. Volume of fire matters for sponsor.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Parts not for sale to cash buyers (lend to whoever can beat USA). Bot names: measuring instruments (Messlatte, Messbecher).\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact. Never let a catch-all rule target a truce partner.\nRIVALS: USA (leader, doorstop undercutter+oil+twin turret, nanites, ammo, Pit Crew Contract; paid KOR to kill us R2B2+R3B1) = main target. KOR (2nd, now cash-poor 274, doorstop disc+ram+tesla, ceramic flanks, nanites; mercenary: settles every contract, honoured bonded pacts with BRA, but exploited unbonded truces R3B1; GER R3B2 struck first in KOR truce per ledger). JPN (Wasp laser+2 nailguns; broke pacts FRA R2B2, KOR R3B1; pays contracts) = untrustworthy. FRA (doorstop flame+hammer, going 9 kW motor, rich 905, pays others on KOR). BRA (last, wedge+mines+cannon, titanium nose, hazard insurance, honest, KOR pact partner, picked Colosseum)."
+}

@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Braise Lente",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "hull < 0.3 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Bank the embers"},
+      {"if": "has(helpless) && dist(helpless) < 5", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Hammer the fallen"},
+      {"if": "time < 20 && count(6) >= 2", "do": {"move": "evade", "fire": "all"}, "label": "Refuse the scrum"},
+      {"if": "time < 18", "do": {"move": "hold", "to": "cover", "fire": "all"}, "label": "Pillar patience"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "flank", "target": "engaged", "side": "rear", "fire": "all"}, "label": "Roast the busy back"},
+      {"if": "has(prey)", "do": {"move": "kite", "target": "prey", "range": 3.5, "fire": "all"}, "label": "Slow roast the weak"},
+      {"if": "true", "do": {"move": "kite", "target": "nearest", "range": 3.5, "fire": "all"}, "label": "Flame the nearest"}
+    ],
+    "truces": [{"with": "JPN", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S2 R1-WORKSHOP: bought Doorstop chassis (260 HP x1.06, invertible, clearance 0.12 = hard to wedge/flip; RULEBOOK: Doorstop nose lifts ONLY tall bots (Bastion/Juggernaut) -> NO pit/wall-pin shoving for us, use weapons), 4wd, brushless, lead pack (120 energy w/ Deep Cells, hammer 6/shot), club link (8 rules), cam. Weapons: sponsor flamer FRONT (20 thermal/s, 4.5 m, 40deg arc, 14 s fuel), pneumatic hammer TOP (31 kin/2.6 s, 0.9 m). Plates: AR500 front, mild steel L/R/rear.\nR1B1 RESULT: 5th, 2.51 pts, dealt 253 took 484, KO'd by GER at 18 s (too early; GER cannon/laser + scrum). Order JPN, USA, GER, BRA, FRA, KOR. USA 3 kills (2 pits). KOR did NOT accept our 40 pact (took JPN pact instead, honoured it). GER BROKE its pact with JPN at 25 s -> GER untrustworthy despite 'contracts honoured' talk. JPN honoured KOR pact.\nR1B2-PIT: same build, 150 pit pts to hull (65->215). Offered JPN pact 30 cr bond.\nR1B2-DIPLOMACY (Colosseum: pit ring round centre pad, spike walls E/W, SD from 72 s to centre r4.4 incl 2 pits): nobody messaged us. Plan 'Braise Lente' (8 rules): SD -> centre; hull<0.3 retreat far; charge helpless <5 m; first 20 s evade if 2+ within 6 m, else hold behind pillar cover until 18 s; then flank-rear engaged bots <10 m, kite prey/nearest at 3.5 m with flamer, fire all. Truce JPN onlyIfDeal until hostiles<=2. GOAL: survive to top two (sponsor 50 cr) - last time died at 18 s in the scrum. CHECK AFTER BATTLE: did JPN accept pact? did the waiting opening keep us alive? did we die to pits near centre in SD?\nNEXT BUYS (R2 workshop, funds ~120+stipend): md_ammo (+60% flamer fuel), top plate, faraday vs KOR tesla, telemetry level 1 to see damage sources. Consider wedge for pit kills (Into the Abyss challenge 150 cr).\nCOUNCIL R2: A Open garage (neutral for us) vs B First blood (helps JPN/USA fast killers). Lean A: B helps leaders.\nS1 LESSONS: patience + camera + finishing weak bots = kills. Early scrums kill us. Leader becomes everyone's bounty.\nRIVALS: JPN Juniper laser+nails, fast, honours deals. GER Oxbow cannon+laser, BETRAYER (broke JPN pact), killed us R1B1, says 'engineering error'. USA Umber disc+forks+oil, pit-shover, leader 16 pts, says rolls in on pits again. KOR Wrenfield forks+tesla, pact with JPN, ignored us, vows revenge on USA and to start in the brawl. BRA Vantage wedge+cannon+mines, touchline spike walls E/W, pays KOR to mark USA.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> S2 'La Flamme'.\nDEALS LEDGER: R1B1 offered KOR 40 pact (declined). R1B2 offered JPN 30 pact (pending, result after battle)."
+}

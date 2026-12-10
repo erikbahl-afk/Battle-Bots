@@ -1,0 +1,204 @@
+{
+ "tactics": {
+  "name": "Wall Closes In",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Stay inside the ring"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 8",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Finish the fallen"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.3",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Take the kill"
+   },
+   {
+    "if": "hull < 0.25 && threats >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Step back, keep teeth out"
+   },
+   {
+    "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 5",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Bulldoze into spikes"
+   },
+   {
+    "if": "alive(USA) && dist(USA) < 12 && fighting(USA)",
+    "do": {
+     "move": "flank",
+     "target": "USA",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Bell is busy: hit its side"
+   },
+   {
+    "if": "alive(USA) && dist(USA) < 7",
+    "do": {
+     "move": "flank",
+     "target": "USA",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Contract: USA"
+   },
+   {
+    "if": "alive(GER) && dist(GER) < 8",
+    "do": {
+     "move": "flank",
+     "target": "GER",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Contract: GER"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Third-party a fight"
+   },
+   {
+    "if": "dist(nearest) > 7",
+    "do": {
+     "move": "goto",
+     "to": "crate",
+     "fire": "all"
+    },
+    "label": "Grab a crate"
+   },
+   {
+    "if": "alive(USA)",
+    "do": {
+     "move": "flank",
+     "target": "USA",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Hunt the Bell"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "charge",
+     "target": "nearest",
+     "fire": "all"
+    },
+    "label": "Wall advances"
+   }
+  ],
+  "truces": [
+   {
+    "with": "JPN",
+    "until": "alive <= 2"
+   },
+   {
+    "with": "BRA",
+    "until": "alive <= 2"
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "JPN",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "JPN",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "BRA",
+   "accept": true
+  },
+  {
+   "from": "GER",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "GER",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "FRA",
+   "accept": true
+  },
+  {
+   "from": "USA",
+   "accept": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "JPN",
+   "stance": "accept",
+   "comment": "Third pact. Japan has kept every one. The Wall keeps its word too."
+  },
+  {
+   "about": "JPN",
+   "stance": "reject",
+   "comment": "Our camera is mounted, not spare. The Wall keeps its eyes."
+  },
+  {
+   "about": "GER",
+   "stance": "accept",
+   "comment": "Paid by the blow. The Bell is in range either way."
+  },
+  {
+   "about": "GER",
+   "stance": "reject",
+   "comment": "55 credits for our only eyes? No. We deliver damage, not cameras."
+  },
+  {
+   "about": "USA",
+   "stance": "accept",
+   "comment": "You pay honestly. Germany is a target anyway. Do not expect mercy for yourself."
+  },
+  {
+   "about": "FRA",
+   "stance": "accept",
+   "comment": "France broke a truce with us. Money is money; trust is not included."
+  },
+  {
+   "about": "BRA",
+   "stance": "accept",
+   "comment": "Brazil has never broken faith. Pact renewed. Assist Split suits workers like us."
+  }
+ ],
+ "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R3 challenge Headhunter (most kills in round) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1B1 6th 0. R1B2 5th 5.82. R2B1 4th 11.49 (KO JPN, KO'd by FRA under truce). R2B2 4th 10.32: KO'd GER 18 s, dealt 487 took 416, KO by USA 29 s. Standing 5th 27.63 after R2; USA leads 60.39 (979 cr), GER 41.16, JPN 39.81, FRA 29.05, BRA 6.49.\nR3 COUNCIL: Grinder in force (damage pool doubled). Damage dealt counts double; kills still pay sponsor + Headhunter 150.\nBUILD FACT: Doorstop = ONE top hardpoint (size 2). Disc FRONT only. Rear size 1. Payload 120. Lab: without wedge/lifter shoving = wall slams, little pit damage -> weapons first; shove only edge bots near hazards.\nR3B1 BOT: 'Wrecking Wall IV' (disc F, tesla T, ram Rr; AR500 F, spiked R, ceramic L/R; nanites). Bench: wp_forks.\nR3B1 PLAN 'Wall Closes In': ring safety > finish helpless > kill prey<0.3 > retreat if hull<0.25 & 2 threats > shove edge bots into spikes/pits > flank USA (contracts) > flank GER (contract) > third-party engaged > crates > hunt USA > charge nearest. All fire:all. Truces JPN+BRA until alive<=2.\nR3B1 DEALS: accepted pacts JPN 60 bond, BRA 50 bond. Accepted paid bounties: GER 120 & FRA 150 for 150 dmg on USA (each +50 league match), USA 150 for 150 dmg on GER. Our offer to JPN: 100 cr for 150 dmg on USA (pending).\nR4 COUNCIL LOBBY: favour A Assist split (rewards damage dealers, hurts USA kill-scavenging). B Opening bell favours JPN/fast.\nNEXT BUYS: telemetry L1 (learn what kills us); sim_lab; maybe scouting.\nDEALS POLICY: contract-backed only. Keep >=110 cr for bonds. Help whoever can beat USA. Paid no-risk bounties = accept. Pact only with proven keepers (JPN, BRA).\nRIVAL LOG S2: JPN - Wasp laser+nail guns, fast, now 'Kamaitachi Yoroi' w/ ceramic rear, foam flanks; KEPT pacts with us R1B2, R2B2; struck first on FRA truce R2B2. GER - cannon+laser, Messlatte III: neural ctrl, AR500 nose, mirror/ceramic flanks; broke JPN pact R1B1, struck first on USA truce R2B1; untrustworthy. USA - leader, Doorstop disc+oil+turret, adds cam+ammo rack+foam tail; pays bounties honestly (R2B1, R2B2) but KO'd us R1B1, R2B2. FRA - flamer+hammer, AR500/Faraday (tesla weak), now Ti/ceramic flanks+nanites; struck first under truce R2B1. BRA - wedge+mines+cannon, steel, honest every time (5 pacts kept); lobbies Assist Split.\nR3B1 PART OFFERS: JPN and GER each offered 55 cr for our Arena cam (we have only the mounted one) - declined."
+}

@@ -1,0 +1,28 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Toll for the Crown",
+    "rules": [
+      {"if": "sd && ring_dist < 1.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Back inside the ring"},
+      {"if": "has(FRA) && dist(FRA) < 4 && facing_me(FRA)", "do": {"move": "kite", "target": "FRA", "range": 8, "fire": "all"}, "label": "Stay off the flame"},
+      {"if": "has(helpless) && dist(helpless) < 7", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Ring the helpless"},
+      {"if": "hull < 0.35 && threats == 0 && hostiles >= 2", "do": {"move": "hold", "to": "repair", "fire": "all"}, "label": "Patch up on the pad"},
+      {"if": "alive(GER) && dmg_to(GER) > 0.45 && dist(GER) < 14", "do": {"move": "flank", "target": "GER", "side": "right", "fire": "all"}, "label": "Topple the crown"},
+      {"if": "alive(JPN) && dmg_to(JPN) > 0.45 && dist(JPN) < 14", "do": {"move": "flank", "target": "JPN", "side": "any", "fire": "all"}, "label": "Ground the wind"},
+      {"if": "alive(GER) && dmg_to(GER) < 0.12 && dist(GER) < 16", "do": {"move": "kite", "target": "GER", "range": 8, "fire": "target"}, "label": "Tag Germany"},
+      {"if": "alive(JPN) && dmg_to(JPN) < 0.12 && dist(JPN) < 16", "do": {"move": "kite", "target": "JPN", "range": 8, "fire": "target"}, "label": "Tag Japan"},
+      {"if": "alive(KOR) && dmg_to(KOR) < 0.12 && dist(KOR) < 16", "do": {"move": "kite", "target": "KOR", "range": 8, "fire": "target"}, "label": "Tag Korea"},
+      {"if": "alive(BRA) && dmg_to(BRA) < 0.12 && dist(BRA) < 16", "do": {"move": "kite", "target": "BRA", "range": 8, "fire": "target"}, "label": "Tag Brazil"},
+      {"if": "ammo(wp_turret) < 0.15", "do": {"move": "flank", "target": "nearest", "side": "any", "fire": "all"}, "label": "Guns dry: disc work"},
+      {"if": "true", "do": {"move": "kite", "target": "nearest", "range": 7, "fire": "all"}, "label": "Gunship patrol"}
+    ],
+    "truces": [
+      {"with": "KOR", "until": "hostiles <= 2", "onlyIfDeal": true, "retaliate": true}
+    ],
+    "modules": {}
+  },
+  "deals": [{"from": "GER", "accept": false}],
+  "reactions": [
+    {"about": "GER", "stance": "reject", "comment": "We kept our word, Germany. But the crown sits on your head now, and the Bell tolls for the crown. No pact."}
+  ],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship.\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts (195/break). 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone. Prefer no pacts: keep all 5 taggable.\nR1 19.96 pts. R2 workshop: turret, repair, 2 ceramic, ammo rack; voted A.\nR2B1 RESULT: 2nd, 13.02 pts, 1 kill (FRA 52 s), dealt 1034, took 742, ko'd by GER at 86 s. GER pact honored (bonds back), league logged GER 'struck first' at truce end - GER keeps letter of deals, hits hard once allowed. KOR hire on JPN paid 76/100 (115 dmg). Turret gunship WORKS.\nAfter R2B1: GER 39.3, JPN 33.28, USA 32.98, FRA 19.6, KOR 17.3, BRA 5.7. Giant Killer R2 = kills on GER/JPN.\nR2B2 PIT: Liberty Bell same, ammo rack removed (turret ammo limited). Hull 205/260, AR500 front 95/170, ceramic L 70 R 50.\nR2B2 DIPLOMACY: DECLINED GER pact renewal (25cr bond) - GER is leader 6.3 pts ahead, killed us twice, we want GER taggable for sponsor + Giant Killer kill; also we paid KOR 100cr (pro rata) for 150 dmg on GER. KOR onlyIfDeal truce until hostiles<=2.\nR2B2 TACTICS 'Toll for the Crown' (12 rules): ring return; kite FRA flamer at 8 if close+facing; punish helpless; hold on repair pad if hull<35% and no threats; finish GER (flank right, foam-left/right open) or JPN when dmg_to>0.45 (Giant Killer proxy, no sensor so hull() reads 1); tag rules GER/JPN/KOR/BRA kite 8 fire target until dmg_to>=0.12 (~25+ dmg) for sponsor 50cr; FRA tagged by patrol; ammo<15% -> disc flank nearest; catch-all kite nearest 7 fire all.\nVENUE Scrapyard: saws W/centre x2/E hit BOTTOM; spike walls N and S; magnets W/E; hazard surge ~40 s; ring from 74 s to r4.3 by 115 s.\nRIVALS: JPN Kamaitachi Kai Wasp laser+2 nail guns, titanium face, fast, keeps pacts w/ KOR. GER Messlatte II Brawler cannon+laser, mirror nose, steel rear, foam left; leader; killed us R1B2 and R2B1; offered pact renewal R2B2 (we declined). KOR Wrecking Wall II forks+tesla+ram, adding undercutter disc R2B2; exploited truce vs us R2B1 but paid deals; pacts with JPN/BRA/FRA. FRA La Flamme II flamer+hammer, 480 armour, Faraday, oil; broke truce on KOR R2B1. BRA Carrinho wedge+cannon+mines, steel all round, Hazard Insurance; last place.\nCOUNCIL R3: lean B Grinder (we deal most damage; A Headhunter suits GER/KOR finishers).\nDEALS: R2B1 GER pact honored both ways; R2B1 KOR hire paid 76. R2B2 declined GER pact (no promise broken). None broken by us.\nREVIEW after B2: did KOR hit GER (hire result)? did we tag 4 without ammo rack? did GER retaliate for declined pact? R3 workshop: new ammo rack, rear armour, maybe telemetry/sensor (hull() reads)."
+}

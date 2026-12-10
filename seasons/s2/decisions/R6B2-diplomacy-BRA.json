@@ -1,0 +1,48 @@
+{
+  "tactics": {
+    "name": "Final de Copa no Cais",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Back inside the box"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Slide tackle the fallen"},
+      {"if":"has(edge) && hazard_dist(edge) < 3 && dist(edge) < 7","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Long ball into the water"},
+      {"if":"hull < 0.25 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Drop deep, shoot on the break"},
+      {"if":"has(USA) && dist(USA) < 14","do":{"move":"shove","target":"USA","to":"hazard","fire":"all"},"label":"Mark the Bell"},
+      {"if":"has(FRA) && dist(FRA) < 4 && facing_me(FRA) && hull < 0.6","do":{"move":"flank","target":"FRA","side":"rear","fire":"all"},"label":"Dribble round the flame"},
+      {"if":"has(prey) && hull(prey) < 0.4","do":{"move":"shove","target":"prey","to":"hazard","fire":"all"},"label":"Finish the wounded"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"shove","target":"engaged","to":"hazard","fire":"all"},"label":"Steal the ball from a scrum"},
+      {"if":"has(USA)","do":{"move":"charge","target":"USA","fire":"all"},"label":"Run at the Bell"},
+      {"if":"true","do":{"move":"shove","target":"nearest","to":"wall","fire":"all"},"label":"Press high, pin on the boards"}
+    ],
+    "truces": [{"with":"JPN","onlyIfDeal":true,"until":"alive <= 2"}],
+    "modules": {"wp_mines":"count(5) >= 1"}
+  },
+  "variants": [
+    {
+      "name": "Jogo Bonito no Cais",
+      "rules": [
+        {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Back inside the box"},
+        {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Slide tackle the fallen"},
+        {"if":"has(edge) && hazard_dist(edge) < 3 && dist(edge) < 7","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Long ball into the water"},
+        {"if":"hull < 0.3 && threats >= 2","do":{"move":"retreat","to":"far","fire":"all"},"label":"Drop deep, shoot on the break"},
+        {"if":"has(FRA) && dist(FRA) < 4 && facing_me(FRA) && hull < 0.6","do":{"move":"flank","target":"FRA","side":"rear","fire":"all"},"label":"Dribble round the flame"},
+        {"if":"has(USA) && dist(USA) < 9","do":{"move":"shove","target":"USA","to":"hazard","fire":"all"},"label":"Mark the Bell"},
+        {"if":"has(prey) && hull(prey) < 0.4","do":{"move":"shove","target":"prey","to":"hazard","fire":"all"},"label":"Finish the wounded"},
+        {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"shove","target":"engaged","to":"hazard","fire":"all"},"label":"Steal the ball from a scrum"},
+        {"if":"true","do":{"move":"shove","target":"nearest","to":"wall","fire":"all"},"label":"Press high, pin on the boards"}
+      ],
+      "truces": [{"with":"JPN","onlyIfDeal":true,"until":"alive <= 2"}],
+      "modules": {"wp_mines":"count(5) >= 1"}
+    }
+  ],
+  "deals": [
+    {"from":"KOR","accept":true,"part":false},
+    {"from":"JPN","accept":true,"part":false},
+    {"from":"FRA","accept":false,"part":true}
+  ],
+  "reactions": [
+    {"about":"KOR","stance":"accept","comment":"Korea, the Bell is our ball too. We mark it tight and send it into the water. Pay on delivery, friends."},
+    {"about":"JPN","stance":"accept","comment":"Two clubs, one striker. Japan pays honestly, Brazil plays honestly. The Bell rings at the Docks."},
+    {"about":"FRA","stance":"reject","comment":"Merci, France, but foam after the final whistle fits no boot. We keep our cash for the pitch."}
+  ],
+  "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful football swagger (dribble, slide tackle, long ball; goal = water/pit/hazard). Honour deals (R4B2 broke KOR pact by accident; never target truce partner).\nSPONSOR Vantage Labs: hazards deal us HALF dmg -> fight on hazard edges. Free Mine layer (rear). 50 cr for FIRST KO. R6 challenge Word Is Bond (most honoured deals put to the test, 150 cr).\nR6B1 RESULT: 3rd, 10.99 pts, dealt 878 took 772, out 77 s ko by JPN. Sim: Jogo Bonito (13.76) beat pure USA hunt Cacada (10.65).\nR6B2 (FINAL battle, x1.75, Docks Low Tide): bot unchanged Carrinho Trator (hull 225/260). Standings before: USA 139.4, FRA 136.2, GER 134.0, JPN 128.5, KOR 127.4, BRA 84.5 last.\nR6B2 DIPLOMACY: ACCEPTED KOR 400 cr + JPN 300 cr contracts for 150 dmg to USA each (pro rata, no risk). DECLINED FRA 55 cr foam trade (parts after final battle useless). Pending our 60 cr pact offer to JPN -> truce JPN onlyIfDeal until alive<=2.\nR6B2 TACTICS: main 'Final de Copa no Cais' = Jogo Bonito with USA marking raised (shove USA to hazard within 14 m, ahead of FRA dodge) + late 'Run at the Bell' fallback; variant = old Jogo Bonito. Sim picks best.\nDEALS HISTORY: KOR pacts R2-R4B1 honoured both ways; R4B2 WE broke KOR pact. KOR broke FRA pact R6B1 at 12 s. FRA struck first in our R4B2 pact, betrayed GER and KOR truces R5, but delivers damage contracts. GER honoured KOR pact R6B1, honoured FRA spare. KOR/JPN pay contracts pro rata. KOR, JPN both funded USA hunts R6.\nRIVALS: USA Liberty Bell Anchor doorstop nail+turret, lidar, keeps distance, died 10 s R6B1. GER Messlatte VI brawler cannon+laser+2 nails. KOR Wrecking Wall drill+ram+tesla. JPN Kamaitachi Kabuto Wasp 10.4 m/s laser+2 nails, our executioner. FRA La Flamme VI flamer+hammer+oil.\nRULES: pts 10/6/4/2/1/0, 2/finishing blow (hazard deaths credit last shover), 10-pt dmg pool, bounty x3 on leader with Bounty hunt, first blood +2; x1.75 R6. Max 2 pacts/battle. Truce judged on aimed dmg >30 while 3+ bots."
+}

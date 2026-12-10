@@ -1,0 +1,251 @@
+{
+ "tactics": {
+  "name": "Final Invoice",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Inside the ring"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 6",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Close the account"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.25",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Collect the debt"
+   },
+   {
+    "if": "alive(USA) && dist(USA) < 5 && behind(USA)",
+    "do": {
+     "move": "charge",
+     "target": "USA",
+     "fire": "all"
+    },
+    "label": "Drill the foam"
+   },
+   {
+    "if": "alive(USA) && dist(USA) < 12",
+    "do": {
+     "move": "flank",
+     "target": "USA",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Round the Bell"
+   },
+   {
+    "if": "has(attacker) && dist(attacker) < 4",
+    "do": {
+     "move": "charge",
+     "target": "attacker",
+     "fire": "all"
+    },
+    "label": "Answer the knock"
+   },
+   {
+    "if": "alive(USA)",
+    "do": {
+     "move": "charge",
+     "target": "USA",
+     "fire": "all"
+    },
+    "label": "Hunt the Bell"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 10",
+    "do": {
+     "move": "charge",
+     "target": "engaged",
+     "fire": "all"
+    },
+    "label": "Third party"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "charge",
+     "target": "nearest",
+     "fire": "all"
+    },
+    "label": "Wall advances"
+   }
+  ],
+  "truces": [
+   {
+    "with": "BRA",
+    "until": "hostiles <= 3 || dmg_from(BRA) > 0.05",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "GER",
+   "accept": false,
+   "part": false
+  },
+  {
+   "from": "USA",
+   "accept": false,
+   "part": false
+  }
+ ],
+ "reactions": [
+  {
+   "about": "GER",
+   "stance": "reject",
+   "comment": "Germany kept its word and so did we. No budget left for a bond; no grudge either. Final battle, open floor."
+  },
+  {
+   "about": "USA",
+   "stance": "reject",
+   "comment": "The leader paying us to fight its rivals. Generous. We know exactly whose bell we are ringing tonight."
+  }
+ ],
+ "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla. Bulldozer +40% shove. Goal 50 cr/battle for 2+ finishing blows. R6 challenge Word Is Bond.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59, R4 23.64, R5 10.77, R6B1 17.8 (2nd, 1 kill FRA, dealt 835: drill 399, tesla 212, collision 148). Before R6B2: USA 139.42, FRA 136.15, GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45.\nR6B1 LESSONS: 'Direct' plan (charge USA) best in sim and battle. Took thermal 187 + pierce 152 (FRA flamer, JPN laser). Ko'd by JPN at 80s in sudden death.\nR6B2 (FINAL) PLAN: 'Final Invoice' main = ring safety, finish helpless/low prey (kills for sponsor), flank USA's foam rear, charge USA, else nearest. Variants: 'Straight Line' (pure charge USA) and 'Debt Collector' (third-party + flank). Sim picks best. Modules md_repair/md_ecm are NOT triggerable - leave modules empty.\nR6B2 DEALS: declined GER pact (only 34 cr spendable, would be void anyway; GER honest, kept R6B1 pact). Declined USA 121 cr to hit FRA (never take leader's money). Our 400 cr offer to BRA for 150 dmg on USA pending; onlyIfDeal truce with BRA until hostiles<=3.\nDEALS POLICY: contract-backed only. Never take the leader's money. Pay bounties pro rata on leader damage.\nRIVAL LOG S2: USA - LEADER, Doorstop nails+turret, AR500 roof, FOAM REAR; killed us 4 times; tried to buy us vs FRA in final. GER - Brawler cannon+nails+laser; kept pact R6B1, pays honestly, offered again R6B2. JPN - Wasp laser+nails fast, won R6B1, killed us; broke pact R3B1, paid R5B2. FRA - flamer+hammer+oil; pays contracts but strikes first in truces; league says we broke FRA pact R6B1 at 12s (check truce settings). BRA - forks+mines+turret slow; broke pact R4B2; trust LOW but payment contracts are enforced.",
+ "variants": [
+  {
+   "name": "Straight Line",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Inside the ring"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 6",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Close the account"
+    },
+    {
+     "if": "alive(USA)",
+     "do": {
+      "move": "charge",
+      "target": "USA",
+      "fire": "all"
+     },
+     "label": "Hunt the Bell"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "charge",
+      "target": "nearest",
+      "fire": "all"
+     },
+     "label": "Wall advances"
+    }
+   ],
+   "truces": [
+    {
+     "with": "BRA",
+     "until": "hostiles <= 3 || dmg_from(BRA) > 0.05",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {}
+  },
+  {
+   "name": "Debt Collector",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 1.5",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "fire": "all"
+     },
+     "label": "Inside the ring"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 8",
+     "do": {
+      "move": "charge",
+      "target": "helpless",
+      "fire": "all"
+     },
+     "label": "Close the account"
+    },
+    {
+     "if": "has(prey) && hull(prey) < 0.35",
+     "do": {
+      "move": "charge",
+      "target": "prey",
+      "fire": "all"
+     },
+     "label": "Collect the debt"
+    },
+    {
+     "if": "alive(USA) && has(engaged) && dist(USA) < 10 && fighting(USA)",
+     "do": {
+      "move": "flank",
+      "target": "USA",
+      "side": "rear",
+      "fire": "all"
+     },
+     "label": "Bell is busy"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 9",
+     "do": {
+      "move": "flank",
+      "target": "engaged",
+      "side": "any",
+      "fire": "all"
+     },
+     "label": "Third party"
+    },
+    {
+     "if": "alive(USA)",
+     "do": {
+      "move": "charge",
+      "target": "USA",
+      "fire": "all"
+     },
+     "label": "Hunt the Bell"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "charge",
+      "target": "nearest",
+      "fire": "all"
+     },
+     "label": "Wall advances"
+    }
+   ],
+   "truces": [
+    {
+     "with": "BRA",
+     "until": "hostiles <= 3 || dmg_from(BRA) > 0.05",
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {}
+  }
+ ]
+}

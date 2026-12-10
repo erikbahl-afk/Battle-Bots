@@ -1,0 +1,88 @@
+{
+ "tactics": {
+  "name": "Ginga da Arena",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back to the centre circle"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 6",
+    "do": {
+     "move": "shove",
+     "target": "helpless",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Slide tackle the fallen"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 8 && hazard_dist(edge) < 4",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Dribble into the goal"
+   },
+   {
+    "if": "hull < 0.3 && threats >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Counter-attack retreat"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 9",
+    "do": {
+     "move": "shove",
+     "target": "engaged",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Steal the ball"
+   },
+   {
+    "if": "has(prey)",
+    "do": {
+     "move": "shove",
+     "target": "prey",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Press the weak"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "wall",
+     "fire": "all"
+    },
+    "label": "Pin to the spikes"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_mines": "threats >= 1 && angle(nearest) > 1.6"
+  }
+ },
+ "deals": [],
+ "reactions": [],
+ "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful, swaggering football flair (dribble, studs, long ball, slide tackle, goal = pit/vent/spike). Clean team: honour every deal. Lesson s1: press early, buy allies early, never idle.\n\nS2 SPONSOR: Vantage Labs. Perk Hazard Insurance (hazards HALF damage to us) -> fight on hazard edges. Free Mine layer (rear/left/right, hits BOTTOM, 6 ammo, every 4 s, lend-only). Goal: 50 cr per battle for FIRST knockout (+2 pts first blood) -> open aggressively, hunt weakest/edge bot early.\n\n'Carrinho': doorstop/4wd/torque/lead/club(8 rules)/cam; wedge front, cannon top[0] (top[1] empty), mines rear, steel front. 36 kg spare payload. Slow (4 m/s). No base camp upgrades.\n\nR1B1 RESULT: 4th, 2.97 pts, 0 kills, dealt 163 took 382, KO'd by USA at 21 s. USA pitted KOR+GER; JPN won. LESSON: shredded early - only front armour; USA disc + forks got under/around us. R2: buy side/rear plates + telemetry.\n\nR1B2 (Colosseum, Triumph Court): started hull 175/260, drive 81. Tactics 'Ginga da Arena' (7 rules): SD->centre; shove helpless/edge/engaged/prey into hazard (pits + W/E spike walls); retreat far at hull<0.3 with 2+ threats; catch-all shove nearest to wall (pin 45/s); fire all always; mines when a threat is behind (angle>1.6). CHECK RESULT next phase: did edge-shoving land pit kills / first KO? If we die early again -> buy side/rear armour, consider kiting with cannon.\n\nDEALS: R1B2 offered KOR 40 cr for 100+ dmg to USA (truce KOR onlyIfDeal). Check ledger for acceptance/settlement. Nobody messaged us R1B2.\n\nCOUNCIL: prefer Motion B (first blood premium 4 pts) - fits our sponsor goal; A (open garage) helps teams with benches. Vote in R2 workshop.\n\nRIVALS S2: KOR 'Wrecking Wall' titanium forks + tesla + AR500, Bulldozer push, fast 6.9; honored JPN pact; wants revenge on USA (natural ally vs leader). JPN 'Kamaitachi' laser + nails, fast 8.9, light 78 kg (easy to shove into pits!), won R1B1, honored KOR pact. GER 'Messlatte' cannon + laser, hull 340, broke JPN pact (betrayer, calls it 'engineering error'). USA 'Liberty Bell' disc + forks + oil, 12 rules, leader (16), pitter, killed us; deals with leader unmatched. FRA 'La Flamme' flamer + hammer, 530 armour, 158 kg (hard to push), camper - plans to wait late.\n\nS1 RIVAL MEMORY: GER killed us 5x, FRA often, KOR marked us and took USA money to hit us.\n\nRULES: points 10/6/4/2/1/0, 2 per finishing blow (pit/hazard deaths credit last shover), 10-pt damage pool, bounty +3/+1 leader/runner-up, +2 first blood; x(1+0.15*(round-1)). Prize 21cr/pt+450. Deal match: pact +25%, payment +50% (max 50/battle), not for leader deals. Max 2 pacts/battle. Truces only judged on aimed damage. 2 part units out per round. Pit points 150/battle at L0. Damage carries between battles of a round. Passivity: no damage 15 s -> rising extra damage; camping 2 m for 15 s same. Wall pin 45/s to lifter. Tactics are written in the diplomacy phase, after pit."
+}

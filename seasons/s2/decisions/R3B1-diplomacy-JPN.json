@@ -1,0 +1,25 @@
+{
+  "tactics": {
+    "name": "Kaze no Ken - Bell Cutter",
+    "rules": [
+      {"if": "sd && ring_dist < 2.5", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "hull < 0.3 && hostiles >= 2", "do": {"move": "retreat", "to": "far", "face": "rear", "fire": "all"}, "label": "Withdraw, nails singing"},
+      {"if": "dist(nearest) < 5", "do": {"move": "kite", "target": "nearest", "range": 11, "speed": 1, "fire": "all"}, "label": "Wind slips the grip"},
+      {"if": "heat > 0.85", "do": {"move": "kite", "target": "nearest", "range": 14, "fire": "all"}, "label": "Cool at distance"},
+      {"if": "time < 20 && alive(USA) && dist(USA) < 16", "do": {"move": "kite", "target": "USA", "range": 11, "fire": "all"}, "label": "First wind: cut the Bell"},
+      {"if": "time < 20", "do": {"move": "kite", "target": "nearest", "range": 11, "fire": "all"}, "label": "First wind: open fire"},
+      {"if": "has(helpless) && dist(helpless) < 12", "do": {"move": "orbit", "target": "helpless", "range": 7, "fire": "all"}, "label": "Punish the fallen"},
+      {"if": "alive(USA) && dist(USA) < 20", "do": {"move": "kite", "target": "USA", "range": 11, "fire": "all"}, "label": "Contract: the Bell"},
+      {"if": "has(engaged) && dist(engaged) < 16", "do": {"move": "kite", "target": "engaged", "range": 11, "fire": "all"}, "label": "Feed on the fight"},
+      {"if": "alive(USA)", "do": {"move": "kite", "target": "USA", "range": 12, "fire": "all"}, "label": "Hunt the crown"},
+      {"if": "true", "do": {"move": "kite", "target": "weakest", "range": 11, "fire": "all"}, "label": "Hunt the weak"}
+    ],
+    "truces": [{"with": "KOR", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [{"from": "KOR", "accept": true, "part": false}],
+  "reactions": [
+    {"about": "KOR", "stance": "accept", "comment": "The Bell has rung long enough. Our blade was already pointed at it; Korea's coin only sharpens the edge."}
+  ],
+  "notes": "TEAM JAPAN NOTEBOOK - SEASON 2. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nS1: 6th - drifted builds. COMMIT TO ONE BUILD (Wasp laser kiter). Keep >8-9 m from melee/tesla/discs.\n\nSPONSOR: Juniper Energy, Overdrive (+20% speed/accel). Free md_repair. Goal: 50 cr if MOST damage in first 20 s -> open every battle firing.\n\nRESULTS: R1 1st+1st (32.56). R2B1 6th 0.72 (KO by KOR, USA paid KOR bounty on us). R2B2 3rd 6.53 (KO 46 s by USA; dealt 414 took 457: laser 287, nails 121; took pierce 180, kin 110). After R2: USA 60.39 (runaway, 8 kills), GER 41.16, JPN 39.81, FRA 29.05, KOR 27.63, BRA 6.49.\nLESSON R2: Wasp too fragile; bare flanks/rear got hit. Field = heavy Doorstops w/ undercutter discs (USA, KOR), flame+hammer (FRA), cannon+laser GER (mirror nose).\n\nPARTS: laser 18 thermal/s range 16 m arc 69 deg TURRET, AP30, 9 energy/s, mirrors/smoke stop it. Nailgun 4 pierce/0.18 s range 22 m arc 23 deg 160 ammo. Repair nanites 3 HP/s up to 150. Kite range 11-12 keeps laser + nails in reach while outside disc/flame range.\n\nR3B1 BOT 'Kamaitachi Yoroi': Wasp 2wd brushless lipo ct_pro (12 rules), F titanium / Rr ceramic / L+R foam, laser front, nailguns top+rear, bays repair+heatsink. Venue Colosseum: 6 pits ring centre pad, spike walls, sudden death 74 s -> 4 m at centre by 115 s. Round x1.3, council Grinder. Headhunter 150 cr.\nR3B1 DIPLOMACY: accepted KOR contract (100 cr for 150 dmg to USA, pro rata, +50 league match) - aligns with our anti-leader plan. Our pact offer to KOR (60 cr bond) pending; KOR truce onlyIfDeal until hostiles<=2. Part deal for KOR sn_cam pending.\nR3B1 TACTICS 'Kaze no Ken - Bell Cutter' (11 rules): ring-entry when sd; retreat far at hull<0.3 facing rear (nails); kite 11 m if anyone <5 m; cool at 14 m if heat>0.85; first 20 s fire at USA if within 16 else nearest (sponsor bonus); punish helpless; then kite USA 11-12 m all battle; fallback engaged/weakest. CHECK next report: did we hit 150 on USA? Did we die early again? Did kiting drag us into pits/spike walls?\nCOUNCIL R4 vote: B (Opening bell) fits sponsor/style. Vote B when asked.\n\nDEAL LEDGER: KOR - pacts honored R1B2, R2B2; took USA bounty on us R2B1; exploited USA truce; now pays us to hit USA (R3B1). GER - broke pact with us R1B1, broke truce with USA: NEVER trust GER. FRA - pact R2B2 honored but ledger lists JPN struck first on FRA truce R2B2 - our rule fired; make truce rules strict. USA - paid KOR to hunt us (R2B1) and GER (R2B2): hostile runaway leader; deals with USA unmatched. BRA - honors pacts with KOR; last place.\n\nDIPLOMACY: keep every promise. Coalition vs USA: damage contracts on USA to KOR/FRA, pacts with FRA/KOR. Never spare the leader for money. Consider lending/selling bench foam to GER only if it helps beat USA (GER untrustworthy though)."
+}

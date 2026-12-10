@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Messlatte: Abstand halten",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","speed":0.7,"fire":"all"},"label":"Into the safe ring"},
+      {"if":"near(hazard) < 2.2 && dist(nearest) > 3","do":{"move":"goto","to":"spawn","fire":"all"},"label":"Off the pit lip"},
+      {"if":"dist(USA) < 6 || dist(nearest) < 3.5","do":{"move":"retreat","to":"far","fire":"all"},"label":"Break contact, guns forward"},
+      {"if":"has(helpless) && dist(helpless) < 12","do":{"move":"kite","target":"helpless","range":8,"fire":"all"},"label":"Punish the stranded"},
+      {"if":"has(edge) && hazard_dist(edge) < 3 && dist(edge) < 15","do":{"move":"kite","target":"edge","range":10,"fire":"target"},"label":"Cannon them into the abyss"},
+      {"if":"has(USA) && dist(USA) < 22","do":{"move":"kite","target":"USA","range":13,"fire":"all"},"label":"Measure the leader"},
+      {"if":"has(engaged) && dist(engaged) < 18","do":{"move":"kite","target":"engaged","range":12,"fire":"all"},"label":"Shoot into the brawl"},
+      {"if":"true","do":{"move":"kite","target":"nearest","range":12,"fire":"all"},"label":"Hold 12 m, keep firing"}
+    ],
+    "truces": [],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "BOT 'Messlatte' (owned, all fitted, no bench): Brawler (hull 340 x1.12, payload 130, used 71; spare hardpoints L1 R1 Rr1, 2 bays; NOT invertible), 4wd, brushless, lipo, ct_club (8 rules, aim .09), wp_cannon FRONT (30 kin/2 s, 28 m, knockback, 22 ammo, sponsor part lend-only), wp_laser TOP turret (18 th/s, 16 m, 9 en/s). Armour steel front, foam rear.\nSPONSOR Oxbow: 50 cr per battle if we deal MOST damage. Fire from turn one.\nNEXT BUYS: srimech 90 (wedges/forks everywhere), pit_crew L1 450, titanium front, ct_pro 300, telemetry later.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured.\nR1B1: 3rd, 8.62 pts (1 kill FRA 18 s). Dealt 439 took 206. Out 29 s PITTED BY USA. JPN won (laser+nails+speed). Ranged kite works for damage, but we drifted near the pit ring.\n!! PACT BREACH (our clause bug): JPN truce 'until hostiles<=2' ended with 3 bots left -> hit JPN at 25 s -> pact broken, lost 25 cr, public 'betrayed' mark. FIX FOREVER: pact truces 'until hostiles <= 1'. Check every truce vs the 3+ bots rule.\nR1B2 PIT: 5 cr, no buys/deals. Same bot. Repairs hull ->312, drive ->103. Msg JPN: apology + clean slate (no reply, no offers to us this battle). Council: no vote field in diplomacy schema; mild lean A (open garage) if asked.\nR1B2 PLAN 'Abstand halten' (Colosseum, 8 rules): 1 SD ring_dist<1.5 goto center; 2 near(hazard)<2.2 -> goto spawn (anti-pit fix, spawns are 3.7 m clear); 3 USA<6 or any<3.5 -> retreat far firing; 4 helpless kite 8; 5 edge bot (hazard_dist<3) kite 10 cannon knockback toward pit (Into the Abyss); 6 kite USA 13 (leader); 7 kite engaged 12; 8 kite nearest 12. No truces (no deals). CHECK RESULT next phase: did near(hazard) rule stop pit deaths? did we top damage (50 cr)?\nRIVALS: USA Umber (leader 16; disc+forks+oil, ct_pro 12 rules, pit crew perk; pitted KOR and us R1B1) = main threat, never let it within 6 m. JPN Juniper (14.9, 69 cr; Wasp 8.9 m/s, laser+nails+nanites; kept pact w/ KOR; publicly 'remembers' our breach - rebuild trust with an honoured pact, offer bond when we have cash). KOR Wrenfield (0 pts, 50 cr; doorstop forks+tesla, Bulldozer; kept pact w/ JPN; vows revenge on USA - natural partner vs leader). BRA Vantage (110 cr; wedge+mines+cannon, slow 4 m/s, plays W/E spike walls; paying KOR to mark USA). FRA Quarry (120 cr; flame+hammer, 530 armour, slow 5.9, plans to wait then strike late; we KO'd it R1B1)."
+}

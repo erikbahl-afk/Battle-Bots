@@ -1,0 +1,66 @@
+{
+ "build": {
+  "name": "Liberty Bell",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_pro",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "left": "ar_ceramic",
+   "right": "ar_ceramic"
+  },
+  "mounts": {
+   "front": [
+    "wp_disc"
+   ],
+   "top": [
+    "wp_turret"
+   ],
+   "rear": [
+    "wp_oil"
+   ]
+  },
+  "bays": [
+   "md_repair"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 140
+  },
+  {
+   "slot": "controller",
+   "points": 11
+  },
+  {
+   "slot": "motor",
+   "points": 9
+  },
+  {
+   "slot": "armor.front",
+   "points": 35
+  }
+ ],
+ "message": {
+  "to": "KOR",
+  "text": "Korea: the crown is German now. 150 on Germany pays.",
+  "deal": {
+   "kind": "payment",
+   "amount": 100,
+   "condition": {
+    "type": "damage",
+    "target": "GER",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "The Bell took 742 and still rang 1034 back. Dead ammo rack comes out, every pit point goes into hull, nose and aim. Germany wears the crown; the Bell tolls for it. Team USA: Full Power.",
+ "lesson": "We keep the turret gunship and roam to tag everyone, but this time we save hull for the late ring and the German finish.",
+ "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship.\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts (195/break). 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone. Prefer no pacts: keep all 5 taggable.\nR1 19.96 pts. R2 workshop: turret, repair, 2 ceramic, ammo rack; voted A.\nR2B1 RESULT: 2nd, 13.02 pts, 1 kill (FRA 52 s), dealt 1034 (most likely), took 742, ko'd by GER at 86 s (1v1 after truce ended at alive<=2). GER pact HONORED (bonds back +6), though league logged GER 'struck first' in truce - GER keeps the letter of deals, hits hard once allowed. KOR hire on JPN paid 76/100 (115 dmg) - KOR delivers partially. Turret gunship WORKS: huge damage, ammo rack destroyed in fight.\nAfter R2B1: GER 39.3, JPN 33.28, USA 32.98, FRA 19.6, KOR 17.3, BRA 5.7. Giant Killer this round = kills on GER/JPN.\nR2B2 PIT: Liberty Bell same, ammo rack REMOVED (destroyed; Open garage swaps free; turret 120 ammo only -> fire selectively, don't waste on armoured fronts). Repairs: hull 140 (->205/260), controller 11 (full), motor 9 (full), AR500 front 35 (->95/170). Ceramic L 70, R 50 worn. Funds 322; hired KOR 100cr for 150 dmg on GER (pro rata). No pact offered.\nR2B2 TACTICS PLAN (write in diplomacy): no truces unless a deal was accepted. Turret on nearest untagged rival, kite 7-12 m, cycle all 5 to 25+ dmg (sponsor 50 cr). Focus GER/JPN when low for Giant Killer 150 + bounty. Disc only on pinned/turned bots near spike walls (N/S walls this map) or saws. Avoid floor magnets W/E. Ring 74 s to centre r 4.3 by 115 s - be central by 80 s. Avoid FRA flamer (LiPo); don't drop oil near FRA flame.\nVENUE Scrapyard (R2B2 map): saws W/centre x2/E hit BOTTOM; spike walls on N and S walls; magnets W/E; hazard surge ~40 s.\nRIVALS: JPN Kamaitachi Kai Wasp laser+2 nail guns, titanium face, fast, died first R2B1 (0.72 pts); keeps pacts w/ KOR. GER Messlatte II Brawler cannon+laser, mirror nose, steel rear, foam left (RIGHT flank open!), self-righter, ammo; leader; killed us R1B2 and R2B1. KOR Wrecking Wall II forks+tesla+ram, armoured all round, spare disc on bench; exploited truce vs us R2B1 (struck first) but deals paid; keeps pacts with JPN/BRA/FRA. FRA La Flamme II flamer+hammer, 480 armour, Faraday, rear oil; broke truce on KOR R2B1. BRA Carrinho wedge+cannon+mines, steel all round, Hazard Insurance; last place, picks venues.\nCOUNCIL R3: lean B Grinder (we deal most damage; A Headhunter suits GER/KOR finishers). Decide in R3 workshop.\nDEALS: R2B1 GER pact honored both ways; R2B1 KOR hire paid 76. None broken by us.\nREVIEW after B2: did KOR hit GER? did we tag 4 without ammo rack? was hull 205 enough? R3: telemetry? new ammo rack, rear armour."
+}

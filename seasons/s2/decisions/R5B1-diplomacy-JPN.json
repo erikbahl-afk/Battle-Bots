@@ -1,0 +1,39 @@
+{
+  "tactics": {
+    "name": "Kamaitachi: Sickle Wind",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Wind returns to the eye"},
+      {"if":"time > 68 && near(center) > 7","do":{"move":"goto","to":"center","fire":"all"},"label":"Gather before the storm"},
+      {"if":"has(helpless) && dist(helpless) < 10","do":{"move":"kite","target":"helpless","range":6,"fire":"all"},"label":"Strike the fallen"},
+      {"if":"dist(nearest) < 5","do":{"move":"kite","target":"nearest","range":10,"fire":"all"},"label":"Never touch the blade"},
+      {"if":"hull < 0.35 && hostiles >= 3","do":{"move":"kite","target":"nearest","range":14,"fire":"all"},"label":"Wounded wind keeps distance"},
+      {"if":"heat > 0.85","do":{"move":"kite","target":"nearest","range":13,"fire":"all"},"label":"Cool the edge"},
+      {"if":"time < 20","do":{"move":"kite","target":"nearest","range":9,"fire":"all"},"label":"First gust"},
+      {"if":"has(engaged) && dist(engaged) < 14","do":{"move":"kite","target":"engaged","range":9,"fire":"all"},"label":"Feed on the fight"},
+      {"if":"has(leader) && rank(leader) == 1 && dist(leader) < 16","do":{"move":"kite","target":"leader","range":10,"fire":"all"},"label":"Toll for the Bell"},
+      {"if":"true","do":{"move":"kite","target":"weakest","range":10,"fire":"all"},"label":"Wind cuts the weak"}
+    ],
+    "truces": [{"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "variants": [
+    {
+      "name": "Kamaitachi: Low Gale",
+      "rules": [
+        {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Wind returns to the eye"},
+        {"if":"time > 70 && near(center) > 7","do":{"move":"goto","to":"center","fire":"all"},"label":"Gather before the storm"},
+        {"if":"has(helpless) && dist(helpless) < 12","do":{"move":"orbit","target":"helpless","range":5,"fire":"all"},"label":"Strike the fallen"},
+        {"if":"dist(nearest) < 4","do":{"move":"kite","target":"nearest","range":8,"fire":"all"},"label":"Step off the blade"},
+        {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"kite","target":"nearest","range":14,"fire":"all"},"label":"Wounded wind keeps distance"},
+        {"if":"has(prey) && hull(prey) < 0.5","do":{"move":"orbit","target":"prey","range":7,"fire":"all"},"label":"Finish the prey"},
+        {"if":"has(exposed) && dist(exposed) < 10","do":{"move":"orbit","target":"exposed","range":7,"fire":"all"},"label":"Cut the open back"},
+        {"if":"true","do":{"move":"orbit","target":"nearest","range":8,"fire":"all"},"label":"Circling wind"}
+      ],
+      "truces": [{"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true}],
+      "modules": {}
+    }
+  ],
+  "deals": [{"from":"USA","accept":false,"part":true}],
+  "reactions": [{"about":"USA","stance":"reject","comment":"A fine motor, but our race outrunner already carries the wind. And we do not fund the leader's purse. Respectfully, no."}],
+  "notes": "TEAM JAPAN NOTEBOOK S2. Identity 'Kaze' (wind): fast, precise, disciplined hit-and-run laser kiter. Voice: calm, respectful, short samurai lines; praise rivals, never trash-talk, keep every promise. COMMIT TO ONE BUILD.\n\nSPONSOR Juniper Energy: Overdrive +20% speed. Free md_repair. 50 cr if MOST damage in first 20 s -> open every battle firing.\n\nRESULTS: R1 32.56 (1st,1st). R2 7.25. R3 20.47. R4 14.83 (R4B1 3rd, R4B2 6th KO by KOR 27 s). Before R5: USA 109.7, GER 101.7, KOR 98.9, JPN 75.1, FRA 71.9, BRA 42.8.\nLESSONS: we deal damage well but DIE EARLY (27-44 s) -> no placement pts. Killers: USA turret+undercutter, KOR shove/tesla, BRA wedge, FRA flamer. Damage carries B1->B2 (pit_crew L1). Avoid walls/spikes/pits. Laser 16 m turret 69deg; nailguns 22 m arc 23deg (rear+top). Buckler 90 pt front shield, repair 3 HP/s up to 150 - both passive.\n\nR5 WORKSHOP: bought md_buckler. R5B1 bot 'Kamaitachi Tate' = Wasp, 2wd, race, lipo, pro; laser F, nailgun T+Rr; armour F titanium, L mirror, R ceramic, Rr foam; bays repair+buckler. Bench: foam, heatsink. Funds 817.\nR5B1 TACTICS 'Sickle Wind': 10 rules, all kite (range 9-14) with fire all; ring/centre at 68 s; strike helpless; kite nearest first 20 s (sponsor); feed on engaged; leader (USA) toll; catch-all weakest. Variant 'Low Gale' = orbit 7-8 m, prey/exposed. Sim lab picks best -> check report next briefing and keep the winner style.\nDEAL R5B1: offered KOR 100 cr pact (truce onlyIfDeal until hostiles<=2). Declined USA brushless motor 150 cr (race motor faster; don't fund leader).\nCOUNCIL: R5 voted B (open garage, passed). R6 lean B (bounty x3 on leader helps chasers) - we are 4th, A only helps bottom two.\n\nDEAL LEDGER: KOR - honored pacts R1B2, R2B2; paid us 100 R3B1, 15/80 R4B1; earned our 100 on USA R4B1 (211 dmg). WE BROKE R3B1 pact with KOR - never again. KOR exploits others' truces, pitted us R3B1, KO'd us R2B1/R4B2. GER - broke pact with us R1B1; exploited KOR truce R3B2; R4B2 winner, 3 wins, low funds (234). USA - paid KOR to hunt us R2B1; paid us 80/200 R3B2; R5 tried to sell us a motor. FRA - honored R2B2 pact; betrayed BRA truce R4B2; won R4B2 with flamer (3 kills). BRA - broke KOR pact R4B2, struck first in truce with us R4B2; got 34 of our 120 on USA. Trust: KOR medium, USA/FRA contract-only, GER/BRA low.\nDIPLOMACY: keep every promise; damage contracts safe (pro-rata). Coalition vs leader USA (GER close). Never spare the leader for money. Keep cash for R6 contracts (we hold 817, among richest)."
+}

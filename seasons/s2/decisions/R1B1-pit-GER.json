@@ -1,0 +1,23 @@
+{
+  "build": {
+    "name": "Messlatte",
+    "chassis": "ch_brawler",
+    "drive": "dr_4wd",
+    "motor": "mo_brushless",
+    "power": "pw_lipo",
+    "controller": "ct_club",
+    "sensor": null,
+    "armor": { "front": "ar_steel", "rear": "ar_foam" },
+    "mounts": { "front": ["wp_cannon"], "top": ["wp_laser"] },
+    "bays": []
+  },
+  "message": {
+    "to": "JPN",
+    "text": "Germany offers a bonded truce. Ehrensache. Strike elsewhere first.",
+    "deal": { "kind": "pact", "amount": 25 }
+  },
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Messlatte: cannon slug from 28 metres, turret laser at 16. We measure, we push, the Colosseum pits do the rest. Praezision vor Bravado. Contracts honoured, always.",
+  "notes": "S2 R1 WORKSHOP: bought Brawler 300, 4wd 150, brushless 160, lipo 140, ct_club 130, laser 300, steel 50, foam 60 = 1290; 30 cr left. Bot 'Messlatte' (R1B1 fielded): wp_cannon FRONT (F[2], 30 kin/2 s, 28 m, knockback, 22 ammo) + wp_laser TOP turret (18 th/s, 16 m, 9 energy/s; lipo 140 + 7/s regen). Armour: steel FRONT, foam REAR (anti-diver/disc flank). Mass 71/130 kg, hull 340 x1.12 = 381. Spare hardpoints: L[1] R[1] Rr[1]. Spare payload ~59 kg. No bench parts (all fitted) -> nothing to sell/lend. Chose club (aim 0.09) over pro (0.05); if cannon misses at range, upgrade to ct_pro. Brawler NOT invertible: buy md_srimech (90) if flipper/drum/wedge-flips appear (KOR/BRA/USA all say 'low wedge'/forks -> flip risk real!).\nR1B1 PIT: offered JPN a 25 cr bonded pact (matched +25% if kept). JPN goal = most dmg first 20 s, they would dive us; pact steers them elsewhere. KEEP truce with JPN if accepted (onlyIfDeal). Did not lobby council (A open garage / B first blood): we have no bench, B helps JPN/BRA fast KO bots -> lean A or abstain.\nTACTIC PLAN: kite at 10-16 m (laser range) with cannon from up to 28 m; never enter tesla reach (3.2 m) of KOR; stay away from wedge/fork bots (KOR, USA, BRA all wedge/forks and want to push into pits) -> keep distance, keep off pit ring and spike walls (N/S). Use cannon knockback to shove rivals into pits/spikes (sponsor challenge 'Into the Abyss' 150 cr). FRA 'waits at the edge of the pits' with flamethrower -> laser it from 12-16 m, never close. Sponsor goal: most damage in battle = 50 cr -> fire from turn one. Finish weak bots. Sudden death 74 s: centre circle with 2 pits + repair pad.\nNEXT BUYS (priority): srimech (wedges everywhere); pit_crew L1 (450) for battle-2 repairs; titanium front; ct_pro; faraday if teslas. sim_lab later.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, contracts honoured (Ehrensache). Never break a pact.\nRIVALS: JPN Juniper (Overdrive, nanites, 'strikes first from afar', 'Kamaitachi', claims to keep every word) -> pact offered R1B1. KOR Wrenfield (tesla, Bulldozer, low wedge + titanium forks, 'fill the pits') -> biggest pit threat; S1: struck first in our truce but paid a contract. BRA Vantage (mines, hazard insurance, low wedge + cannon, plays touchline) -> avoid mine trail. USA Umber (disc, pit crew +30%, forks, 'everybody gets a taste') - broke a truce in S1. FRA Quarry (flamethrower, Deep Cells, goal top two, camps pit edges), defending champ. No deals settled yet this season."
+}

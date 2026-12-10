@@ -1,0 +1,187 @@
+{
+ "tactics": {
+  "name": "The Wall Walks",
+  "rules": [
+   {
+    "if": "has(helpless) && dist(helpless) < 9",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Finish it"
+   },
+   {
+    "if": "sd && ring_dist < 2",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Inside the ring"
+   },
+   {
+    "if": "hull < 0.3 && count(7) >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Break the pile-on"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.35",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "Close the account"
+   },
+   {
+    "if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 7",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Into the pit"
+   },
+   {
+    "if": "count(6) >= 3 && hull < 0.7",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Never alone with three"
+   },
+   {
+    "if": "alive(USA) && dist(USA) < 13",
+    "do": {
+     "move": "flank",
+     "target": "USA",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Ring the Bell"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 9",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Third party"
+   },
+   {
+    "if": "has(threat) && dist(threat) < 5",
+    "do": {
+     "move": "charge",
+     "target": "threat",
+     "fire": "all"
+    },
+    "label": "Nose to the threat"
+   },
+   {
+    "if": "alive(USA)",
+    "do": {
+     "move": "flank",
+     "target": "USA",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Hunt the Bell"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "flank",
+     "target": "nearest",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Keep moving"
+   }
+  ],
+  "truces": [
+   {
+    "with": "BRA",
+    "until": "hostiles <= 2",
+    "onlyIfDeal": true
+   },
+   {
+    "with": "JPN",
+    "until": "hostiles <= 2 || dmg_from(JPN) > 0.05",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "deals": [
+  {
+   "from": "JPN",
+   "accept": true
+  },
+  {
+   "from": "FRA",
+   "accept": true,
+   "part": false
+  },
+  {
+   "from": "FRA",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "GER",
+   "accept": false,
+   "part": false
+  },
+  {
+   "from": "GER",
+   "accept": false,
+   "part": true
+  },
+  {
+   "from": "BRA",
+   "accept": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "JPN",
+   "stance": "accept",
+   "comment": "Paid work on the Bell. We were going there anyway. No pact with Japan; contracts only."
+  },
+  {
+   "about": "GER",
+   "stance": "reject",
+   "comment": "No pact. Germany is the bot we must pass, and we do not shield it."
+  },
+  {
+   "about": "GER",
+   "stance": "reject",
+   "comment": "The foam is on our roof, not on a shelf. Not for sale."
+  },
+  {
+   "about": "FRA",
+   "stance": "accept",
+   "comment": "Two hundred for the Bell. The Wall delivers."
+  },
+  {
+   "about": "FRA",
+   "stance": "reject",
+   "comment": "Our heart is not for sale. The Twin-stack stays in the Wall."
+  },
+  {
+   "about": "BRA",
+   "stance": "accept",
+   "comment": "Fourth pact, same handshake. Brazil keeps its word; so do we."
+  }
+ ],
+ "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R4 challenge Giant Killer (kills on teams ranked above us = USA only) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59 (R3B1 1ST 44.43 5 kills; R3B2 6th 3.16, out at 19s ko by USA after taking 502: 193 pierce, 78 thermal - pile-on). Before R4: USA 96.31, KOR 75.22, GER 74.19, JPN 60.28, FRA 31.96, BRA 19.97.\nR4 WORKSHOP: bought pit_crew L2, sim_lab L1, telemetry L1, 2x ar_titanium, 1x ar_foam, WON mo_twin. Funds at R4B1: 274 (80 escrowed for our JPN offer).\nR4B1 BOT: 'Wrecking Wall V' = Doorstop, 4wd, mo_twin, lipo, ct_pro(12 rules), cam; F titanium, Rr titanium, L/R ceramic, T foam; F disc, T tesla, Rr ram; bay repair. 161 kg, push 1499N. Spares: ar_ar500, ar_spiked, wp_forks, mo_brushless. No wedge -> shove mostly wall slams; shove only bots already <2.5m from a hazard.\nR4B1 DEALS: accepted JPN 100cr + FRA 200cr for 150 dmg on USA (+50 league match each), BRA pact 60 bond (onlyIfDeal truce). Declined GER pact 120; declined GER buy of our fitted foam (70) and FRA buy of our fitted Twin-stack (225) - both parts are in the bot, FRA wants our 9kW edge. Our own offer to JPN: 80cr for 150 on USA (pending; JPN truce onlyIfDeal).\nR4B1 PLAN 'The Wall Walks': finish helpless > ring-safety in SD > retreat if hull<0.3 & 2+ near > kill prey<0.35 > shove edge bots into pits > retreat if 3+ within 6m & hull<0.7 > flank USA < 13m > third-party engaged > charge threat <5m > hunt USA > flank nearest. Always moving (R3B2 lesson). Check sim report next briefing: did USA focus pay? did we get 2 finishing blows?\nCOUNCIL R5 vote options: A First blood premium vs B Open garage (blunts USA Pit Crew Contract). Leaning B. Last council we voted A (Assist split), lost 2-4. Assist split in force R4: damage on a victim earns half its KO.\nDEALS POLICY: contract-backed only. Keep >=110 cr for bonds. Paid bounties on USA = accept. Pact only with proven keepers (BRA).\nRIVAL LOG S2: JPN - Wasp laser+nails fast, now 'Hayate' faster; BROKE pact R3B1; took USA bounty on us R3B2. Trust LOW, but delivers paid damage contracts; offers us USA bounties R4. GER - Brawler cannon+laser neural, rich (786); pays honestly; took bounties on us R3B2; R4 offered pact + wanted to buy our foam. Standings neighbour (74.19 vs our 75.22) - do not shield it. USA - leader 96.31, Doorstop disc+oil+turret, now 9kW + titanium nose (shove threat at pit rims); bountied and killed us R3B2. Main title rival. FRA - flamer+hammer+oil, Faraday rear (tesla weak), bitter at us but pays 200 for USA damage; R4 tried to buy our mo_twin for 225. BRA - wedge+mines+cannon, hazard insurance, 3 honored pacts + R4 4th. Ally."
+}

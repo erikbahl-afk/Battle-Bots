@@ -1,0 +1,51 @@
+{
+ "build": {
+  "name": "Wrecking Wall V",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_twin",
+  "power": "pw_lipo",
+  "controller": "ct_pro",
+  "sensor": "sn_cam",
+  "armor": {
+   "front": "ar_titanium",
+   "rear": "ar_titanium",
+   "left": "ar_ceramic",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_disc"
+   ],
+   "top": [
+    "wp_tesla"
+   ],
+   "rear": [
+    "wp_ram"
+   ]
+  },
+  "bays": [
+   "md_repair"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "JPN",
+  "text": "Hundred-fifty on the Bell, eighty credits. Contract, not promises.",
+  "deal": {
+   "kind": "payment",
+   "amount": 80,
+   "condition": {
+    "type": "damage",
+    "target": "USA",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Wrecking Wall V: a nine-kilowatt heart, titanium front and rear, ceramic flanks against fire and points. The Colosseum is a ring of pits. The Wall does not stand still in it. It pushes.",
+ "lesson": "We stop parking in the centre: we keep moving at the crowd's edge and shove whoever is busy toward pits and spikes.",
+ "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R4 challenge Giant Killer (kills on teams ranked above us = USA only) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59 (R3B1 1ST 44.43 5 kills; R3B2 6th 3.16, out at 19s ko by USA after taking 502: 193 pierce, 78 thermal - pile-on, everyone bountied us). Before R4: USA 96.31, KOR 75.22, GER 74.19, JPN 60.28, FRA 31.96, BRA 19.97.\nR4 WORKSHOP: bought pit_crew L2, sim_lab L1, telemetry L1, 2x ar_titanium, 1x ar_foam, WON mo_twin. Funds at R4B1 pit: 274.\nR4B1 PIT (Colosseum: 8 pits incl 4 around centre repair pad, spike walls W/E/N/S, flame vents S, sudden death 76s->centre 4m by 113s): fielded 'Wrecking Wall V' = Doorstop, 4wd, mo_twin, lipo, ct_pro, cam; F titanium, Rr titanium, L/R ceramic, T foam; F disc, T tesla, Rr ram; bay repair. 119/120 kg. Spares: ar_ar500, ar_spiked, wp_forks, mo_brushless.\nR4B1 DEAL: offered JPN 80 cr for 150 dmg on USA. No partDeal (no rival can mount our spares except GER for titanium/foam/twin, and GER is our standings neighbour - do not arm it).\nR4B1 TACTICS PLAN (write in diplomacy): keep moving, stay off the centre pad early. Priorities: finish helpless > kill prey<0.3 > shove edge/busy bots into pits/spikes (Bulldozer + 2400N) > USA (Giant Killer 150 cr + bounty) > charge nearest. Avoid being alone with 2+ hunters. Late: hold the final circle near the pad. Truce only if paired with a deal (onlyIfDeal).\nWHAT WORKED R3B1: plan 'Wall Closes In'. Pits = kills. Taking paid bounties on USA/GER while hitting them anyway = free money (made enemies).\nWHAT FAILED R3B2: stood still, got focused. Fix: mobility.\nCOUNCIL R5 vote options: A First blood premium (fast KO bots; BRA sponsor) vs B Open garage (free swaps; blunts USA Pit Crew Contract perk). Leaning B to blunt USA, unless A clearly helps our kill style more. Last council we voted A (Assist split), lost 2-4.\nDEALS POLICY: contract-backed only. Keep >=110 cr for bonds. Paid bounties on USA = accept. Pact only with proven keepers (BRA).\nRIVAL LOG S2: JPN - Wasp laser+nails fast; BROKE pact R3B1; took USA bounty on us R3B2 (60 dmg). Trust LOW, but delivers on paid damage contracts. GER - Brawler cannon+laser neural, rich (786); pays honestly; took bounties on us R3B2; paid us 56 spare-money. Pragmatic; standings neighbour. USA - leader 96.31, Doorstop disc+oil+turret+cam; pays honestly; bountied us and killed us R3B2. Main title rival. FRA - flamer+hammer, now 9kW motor, AR500/Faraday (tesla weak); bitter at us (we pitted them twice). BRA - wedge+mines+cannon, hazard insurance, picked Colosseum; 3 honored pacts with us. Ally candidate."
+}

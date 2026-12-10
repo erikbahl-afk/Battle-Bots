@@ -1,0 +1,16 @@
+{
+  "buy": [
+    {"part": "ch_doorstop", "qty": 1},
+    {"part": "dr_4wd", "qty": 1},
+    {"part": "mo_brushless", "qty": 1},
+    {"part": "pw_lipo", "qty": 1},
+    {"part": "ct_pro", "qty": 1},
+    {"part": "wp_lifter", "qty": 1},
+    {"part": "wp_oil", "qty": 1},
+    {"part": "ar_ar500", "qty": 1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "Liberty Bell rides again, lower and meaner. Colosseum has spiked walls and a ring of pits, and we brought forks. Everybody gets a taste of the disc. The Bell tolls for the crown. Team USA, Full Power.",
+  "notes": "IDENTITY / VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low-slung Doorstop disc-shover-carrier.\nS1 LESSONS: Walls/hazards won it, not weapons. Pin bots into walls/hazards when they are busy or turned. Never nose-to-nose within 3 m of a drill/plow. Engage by mid-fight; waiting scores nothing. Keep truces. KOR broke an R1 pact and struck us first in a truce in S1: no KOR truce without league-enforced terms. FRA (champion) pushed us to hit only GER for their own benefit.\nSPONSOR: Umber Energy. Free wp_disc. Pit Crew Contract (+30% pit pts: 195 at pit L0). Goal 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone, never tunnel.\nR1 WORKSHOP BUY (spent ~1325 of 1360): ch_doorstop, dr_4wd, mo_brushless, pw_lipo, ct_pro (flash sale 225, 12 rules), wp_lifter (private offer 160: grab+carry 5 s into pits/spike walls), wp_oil (rear), ar_ar500 (front). Disc on F[2], forks on T, oil on Rr. Mass ~80/120 kg, so room later for side plates, Faraday/hardener vs KOR tesla, gyro (78 offer) vs flippers/drums. No upgrades yet; consider sim_lab or scouting once cash returns (stipend 450 + 21cr/pt).\nR1 PLAN (Colosseum: spiked walls, pit ring around central repair pad): open on flanks, disc-tag every bot early (sponsor goal), then fork-grab busy/turned bots and carry them into pits or spike walls (sponsor challenge 'Into the Abyss' 150cr: most bots sent into pits/hazards). Oil behind us when chased. Pad only when clear. Avoid JPN's early rush head-on: let them commit, then pin. Close fast on GER cannon via flanks. Do not shove-match KOR (Bulldozer); get forks under them. BRA takes half hazard dmg: use disc on BRA, watch mines behind them.\nRIVAL SPONSORS: JPN Juniper (Overdrive, nanites, early-dmg goal). GER Oxbow (cannon, +12% hull, most-dmg goal). KOR Wrenfield (Bulldozer, tesla, 2-kill goal). BRA Vantage (mines, half hazard dmg, first-KO goal). FRA Quarry (flamer, Deep Cells, top-2 goal) - flamer lights our oil: drop slicks away from FRA.\nDEALS: none yet this season."
+}

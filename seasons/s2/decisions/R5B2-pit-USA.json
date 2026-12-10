@@ -1,0 +1,26 @@
+{
+  "build": {"name":"Liberty Bell Anchor","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_twin","power":"pw_lipo","controller":"ct_pro","sensor":"sn_cam",
+    "armor":{"front":"ar_titanium","left":"ar_mirror","right":"ar_ceramic","rear":"ar_foam","top":"ar_ar500"},
+    "mounts":{"front":["wp_nailgun",null],"top":["wp_turret",null]},
+    "bays":["md_repair","md_ammo"]},
+  "repairs": [
+    {"slot":"hull","points":195},
+    {"slot":"armor.rear","points":90},
+    {"slot":"armor.front","points":64},
+    {"slot":"armor.right","points":35},
+    {"slot":"armor.left","points":8},
+    {"slot":"motor","points":11},
+    {"slot":"power","points":10},
+    {"slot":"controller","points":2},
+    {"slot":"sensor","points":4},
+    {"slot":"mount.front.0","points":4},
+    {"slot":"bay.0","points":16},
+    {"slot":"bay.1","points":16}
+  ],
+  "message": {"to":"FRA","text":"Bounty money is spent. Take ours, hunt the leader instead.","deal":{"kind":"payment","amount":160,"condition":{"type":"spare"}}},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "The hover skated; the Bell drops anchor. Four-wheel grip against shoves, an AR500 roof under the presses, full hull, full guns. Germany wears the crown now. The Bell tolls for the crown.",
+  "lesson": "We trade the slippery hover for four-wheel grip and a steel roof: shoves and presses ended us early, so we plant and shoot.",
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone. Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42. R5B1 5th 3.02: HOVER FAILED - out at 24 s ko by BRA; took 164 kin + 151 thermal (FRA flamer dealt us 391, paid 260 by KOR + 120 by GER). Dealt 348 (turret 129, nails 67). Spent 14 s in 'No hugs, float back' -> kiting with grip 0.18 doesn't escape. Before R5B2: GER 124.45 LEADER (4 wins), USA 112.75, KOR 104, FRA 92.44, JPN 75.95, BRA 67.25.\nR5B2 PIT (Assembly Line Stamping Loop: 5 crushers 91 kin TOP (W, centre x3, E), saws N/S bottom, turntables NW/SE, 8 conveyors 2.5 m/s; sudden death 72 s -> centre 4.3 m by 111 s, final circle has 3 crushers): fielded 'Liberty Bell Anchor' = Doorstop, 4WD, twin 9kW, lipo, pro, cam; F nailgun, T turret, no oil; armour F titanium, L mirror, R ceramic, Rr foam (revived), T AR500 (vs crushers); repair+ammo; 119/120 kg. All repaired to full with 455 pts (open garage = free swaps). Bench: hover, disc, brushless, 1 ceramic (damaged, top one destroyed this round).\nTACTICS IDEA (plan phase): planted gunline, avoid flamer (FRA) and tesla/disc (KOR) inside 4.5 m, keep off crusher squares and conveyors toward presses; tag 4+ rivals for sponsor 50; focus GER (leader, +3 bounty) when in range. Truce FRA onlyIfDeal.\nDEALS R5B2: offered FRA 160 cr spare (matched +50% since GER leads). No partDeal. LOBBY: GER now leads -> motion B (bounty x3 on leader) helps us chase; vote B unless we retake the lead.\nRIVALS: KOR Wrecking Wall VI (disc+tesla, jammer, Bulldozer); honours league deals, exploits truces; killed us R3B1, R4B1; pays FRA to hit us (260 R5B1). Did not answer our R5B1 spare. JPN Kamaitachi Tate (fast Wasp, laser+nails, projector), broke pacts, pays others vs us. GER Messlatte V (cannon+laser+2 nails, 20 rules), leader 4 wins, funds 314; paid FRA 120 vs us; took FRA 150 spare. FRA La Flamme V (flamer+hammer+oil, AR500 front), killed us R4B2 and shredded us R5B1 for KOR/GER money; broke truces with BRA R4B2 and GER R5B1; 1049 cr rich. BRA Carrinho Trator (gearhead, wedge+mines+turret), killed us R5B1, broke KOR pact R4B2.\nDEALS HISTORY: all ours paid/honoured. None broken by us. Everyone paid bounties on us while we led.\nNEXT: did FRA accept/keep spare? did 4WD + AR500 roof survive longer? sponsor 50 earned? Everything repaired at R6 start."
+}

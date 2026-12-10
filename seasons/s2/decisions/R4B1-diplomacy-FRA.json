@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Le Gladiateur Patient",
+    "rules": [
+      {"if":"hull < 0.35 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, still burning"},
+      {"if":"near(pit) < 2.6 && threats >= 1 && sd == 0","do":{"move":"goto","to":"spawn","fire":"all"},"label":"Off the pit rim"},
+      {"if":"sd == 1 && ring_dist < 2.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring, not the hole"},
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Lights out"},
+      {"if":"time < 12 && hostiles >= 4","do":{"move":"hold","to":"spawn","fire":"all"},"label":"Let them collide"},
+      {"if":"has(engaged) && dist(engaged) < 11","do":{"move":"flank","target":"engaged","side":"rear","fire":"all"},"label":"Roast the busy back"},
+      {"if":"has(prey)","do":{"move":"kite","target":"prey","range":3,"fire":"all"},"label":"Slow roast the wounded"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"rear","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "S2 R4B1-DIPLO done (funds 905: 425 escrow, 480 spendable). Twin auction LOST (no mo_twin owned). pw_lead gone; fielding pw_lipo.\nBOT La Flamme IV: doorstop, 4wd, brushless, lipo, club(8 rules), cam; AR500 F, Ti L, ceramic R, faraday Rr; flamer F (4.5 m, 40deg, 14 s fuel x1.6 ammo rack), hammer T (0.9 m, 31 kin/2.6 s, hits TOP armour), oil Rr; bays ammo+repair (150 HP regen). LiPo+Deep Cells; explodes 60 thermal if destroyed.\nR4B1 PLAN 'Le Gladiateur Patient': retreat far at hull<0.35; pit-rim escape (near(pit)<2.6 & threats -> goto spawn) because KOR pitted us twice in R3; SD ring -> centre; charge helpless; hold spawn first 12 s; flank engaged backs; kite prey at 3 m; flank weakest rear. No truces (no pacts offered). Check time-in-rule report: did pit-escape fire? did we survive past 19 s?\nOFFERS R4B1: KOR 200 cr damage>=150 vs USA (sent in plan phase; result after battle). partDeal: buy KOR spare mo_twin 225 cr. If won: field in R5 (twin 20kg replaces brushless, drop ammo rack).\nCOUNCIL R5 vote: lean B (Open garage) - neutralises USA Pit Crew Contract, helps our bench. A favours fast KO bots (JPN/USA).\nNobody messaged us R4B1. Colosseum: 8 pits (centre x4 ring the repair pad, N/W/E/S), spike walls W x2/E x2/N/S, flame vents S x2, SD from 76 s to 4 m radius by 113 s.\nR3 RESULT: 6th & 5th, 2.91 pts. Pitted by KOR at 9 s and 19 s. Hammer best source (56).\nSTANDINGS start R4: USA 96.31, KOR 75.22, GER 74.19, JPN 60.28, FRA 31.96, BRA 19.97. Giant Killer: KOs on teams above us = 150 cr. Sponsor: 50 cr per top-two finish -> survival matters most. Assist split in force R4 (KO pts half to top damage dealer).\nRIVALS: USA Liberty Bell (doorstop disc oil turret, now 9 kW + Ti nose) leader, keeps pacts, killer (11 KOs). KOR Wrecking Wall V (9 kW, Ti F/R, ceramic flanks, pusher) EXPLOITS truces, pitted us twice, but delivers paid damage contracts. JPN Kamaitachi Hayate (fast wasp, laser, mirror flank) broke truces twice (us R2B2, KOR R3B1): never trust. GER Messlatte IV (cannon, laser, nanites, nail gun) pays contracts, R3B2 winner, rich (786). BRA Carrinho Ginga (wedge, mines, turret, Ti nose) honours pacts (KOR partner), hazard insurance - a wedge in a pit arena: dangerous to us.\nHISTORY: R1 5th,2nd; R2 3rd(2 KOs),2nd(549 dmg); R3 6th,5th.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II -> III -> IV."
+}

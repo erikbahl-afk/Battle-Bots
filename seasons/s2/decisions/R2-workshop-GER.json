@@ -1,0 +1,24 @@
+{
+  "buy": [
+    {
+      "part": "md_srimech",
+      "qty": 1
+    },
+    {
+      "part": "md_ammo",
+      "qty": 1
+    },
+    {
+      "part": "ar_mirror",
+      "qty": 1
+    }
+  ],
+  "sell": [],
+  "upgrades": [
+    "pit_crew"
+  ],
+  "council": "B",
+  "statement": "Messlatte, revised: it rights itself, carries more slugs, and a mirror for the wind from Japan. Germany measures twice and shoots from turn one. Praezision vor Bravado.",
+  "lesson": "Keeping the cannon-and-laser kite because it tops damage; adding a self-righter and pit crew so one wedge cannot end our round.",
+  "notes": "BOT 'Messlatte' (all owned): Brawler (hull 340 x1.12, payload 130; NOT invertible, now srimech), 4wd, brushless, lipo, ct_club (8 rules), wp_cannon FRONT (30 kin/2 s, 28 m, knockback, sponsor part lend-only), wp_laser TOP turret (18 th/s, 16 m). Armour steel front, foam rear. R2 BUYS: md_srimech 85 (bay), md_ammo 76 (bay, cannon 22->35 ammo; we ran dry-ish by 40 s), ar_mirror 136 (reflects 40% of beams/projectiles: vs JPN laser+nails, BRA cannon) -> fit mirror on a side (L or R) or swap with foam rear; keep steel front vs KOR forks/USA disc. Mass ~88/130. pit_crew L1 bought (250 pit pts per break). Funds after ~170.\nSPONSOR Oxbow: 50 cr per battle if we deal MOST damage. Fire from turn one. We dealt 439 and 469 in R1 (strong).\nCOUNCIL R2: voted B (first blood 4 pts; we got early KOs at 17 s and 20 s in R1B2).\nCHALLENGE R2 Giant Killer: only JPN ranks above us -> finishing JPN = 150 cr + 3 bounty. Wasp 270 hull, only 60 armour (foam front): cannon knockback + laser melts it. Target JPN when it is engaged/low.\nNEXT BUYS: telemetry 300 (see which rules work), titanium, ct_mil 303 (10 rules), sim_lab.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured.\nR1: B1 3rd 8.62 (pitted by USA 29 s), B2 3rd 13.39 (2 kills KOR 17 s, USA 20 s; KO by JPN 41 s). Round 22.01, rank 2.\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (3+ bots rule). R1B1 we broke JPN pact by clause bug -> 'betrayed' mark; JPN 'remembers calmly'. Rebuild with an honoured bonded pact when offered.\nPLAN 'Abstand halten' (8 rules) worked for damage: SD centre; near(hazard)<2.2 goto spawn (anti-pit); USA<6 or any<3.5 retreat firing; helpless kite 8; edge bot kite 10 knockback to pit; kite leader 13 (now JPN); kite engaged 12; kite nearest 12. Pit death fixed in B2 (died to JPN laser, not pit).\nRIVALS: JPN (leader 32.6, 1265 cr; Wasp laser+nails+nanites 8.9 m/s; kept pacts with KOR; killed us R1B2) = main target now. USA (19.96, 3rd; doorstop disc+lifter+oil, 12 rules, pits bots) keep >6 m. KOR (5.8; doorstop forks+tesla, kept JPN pacts, hates USA). FRA (9.5; flame+hammer 530 armour, slow, waits late). BRA (3.2; wedge+mines+cannon, slow, spike walls; picks venue; paid KOR vs USA pro rata - honest payer)."
+}

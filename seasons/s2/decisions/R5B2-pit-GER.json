@@ -1,0 +1,110 @@
+{
+ "build": {
+  "name": "Messlatte V",
+  "chassis": "ch_brawler",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "rear": "ar_titanium",
+   "left": "ar_mirror",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_cannon"
+   ],
+   "top": [
+    "wp_laser"
+   ],
+   "right": [
+    "wp_nailgun"
+   ],
+   "left": [
+    "wp_nailgun"
+   ],
+   "rear": [
+    "md_srimech"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_ammo"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 70
+  },
+  {
+   "slot": "armor.rear",
+   "points": 64
+  },
+  {
+   "slot": "armor.left",
+   "points": 46
+  },
+  {
+   "slot": "armor.front",
+   "points": 20
+  },
+  {
+   "slot": "mount.rear.0",
+   "points": 15
+  },
+  {
+   "slot": "drive",
+   "points": 7
+  },
+  {
+   "slot": "mount.front.0",
+   "points": 6
+  },
+  {
+   "slot": "armor.right",
+   "points": 5
+  },
+  {
+   "slot": "motor",
+   "points": 3
+  },
+  {
+   "slot": "power",
+   "points": 2
+  },
+  {
+   "slot": "mount.left.0",
+   "points": 2
+  }
+ ],
+ "message": {
+  "to": "KOR",
+  "text": "Sixty credits if your disc stays off us. Ehrensache.",
+  "deal": {
+   "kind": "payment",
+   "amount": 60,
+   "condition": {
+    "type": "spare"
+   }
+  }
+ },
+ "partDeal": {
+  "to": "JPN",
+  "kind": "trade",
+  "give": [
+   "ct_club"
+  ],
+  "want": [],
+  "amount": 100,
+  "payer": "recipient"
+ },
+ "partNote": "Spare Club-spec link, fair price, ready to fit.",
+ "statement": "Messlatte V goes out unchanged, fully restored to factory tolerance. Five wins taught us one thing: a measured line of fire beats a rushed charge. The presses are for others.",
+ "lesson": "We keep the ranged kite and same build: it won three straight. Only change: stay further from presses and pushers once sudden death starts.",
+ "notes": "R5B2-PIT (funds 314 before deals): LEADER 124.45, 4 wins, 7 kills. bot 'Messlatte V' unchanged = Brawler/4wd/brushless/lipo/neural; F AR500, Rr TITANIUM, L mirror, R ceramic, T foam; F cannon(28 m), T laser(16 m), L/R nailguns(22 m), Rr srimech; bays nanites+ammo. Payload 129/130, no room for heavier top. Repaired everything (240 of 350 pit pts).\nDEALS R5B2: offered KOR 60 cr spare (no league match - we lead, deals never matched while leader). Offered JPN ct_club sale 100 cr. FRA R5B1 paid us 150 for spare (we kept it) but ledger says FRA struck first in our truce R5B1 -> FRA truces need escape clause; we KO'd FRA at 76 s anyway.\nTACTICS: 'Fliessband-Takt' kite 13 m, priority ring > flipped > no-melee KOR/USA/BRA <6, FRA <5 > evade <4 > clear of hazard (near(hazard)<2.2 -> centre) > hull<0.3 retreat > helpless > edge (cannon into press) > engaged > USA > KOR > centre after 66 s > nearest. Sim: avg 13.48, place 1.8. Keep it.\nPACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact/payment deal. Never let catch-all rule target a truce partner.\nVENUE R5B2: Assembly Line Stamping Loop 39x24. Crushers x5 (W, centre x3, E) 91 kin TOP, 9 s cycle; saws N/S bottom 30/s; turntables NW/SE; conveyors 8. SD from 72 s -> r 4.3 m by 111 s, final circle has 3 crushers + 2 conveyors: dangerous centre late! Headhunter (most finishing blows round) 150 cr.\nCOUNCIL R6: WE ARE NOW LEADER -> motion B (tripled bounty on leader) hurts US. Lobby/vote A (Solidarity fund: helps bottom two, likely BRA/JPN, not our chasers). Do NOT vote B.\nSTANDINGS start R5B2: GER 124.45 (314), USA 112.75 (457), KOR 104 (628), FRA 92.44 (1049, rich, scored 20.5 last), JPN 75.95 (817), BRA 67.25 (413, scored 24.5 last). Multiplier R5 x1.6, R6 x1.75.\nRES: R1 22.01 R2 19.15 R3 33.03 R4 27.46; R5B1 WON 22.8 (884 dealt/390 taken).\nLESSON: ranged kiting works when not focused early; being focused early kills us. As leader expect focus fire and bounty hunting - buy spares from heaviest hitters. Hazard arenas: distance from pushers/wedges > damage. Volume of fire for Oxbow (most damage = 50 cr). Late battle: survive, let doorstops trade, finish the last one.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Bot names: measuring instruments (Messlatte series).\nRIVALS: USA (2nd; hover 'Liberty Bell Hover' nails+turret+oil, mirror flank -> use cannon/nails; paid KOR to kill us R2B2+R3B1) = main rival. KOR (doorstop disc+tesla+jammer; mercenary, settles contracts, honours bonded pacts) = threat. JPN (wasp laser+nails+mirror; broke pacts twice) untrustworthy. FRA (flame+hammer+oil; honoured bonded pacts, paid our contracts, but struck first in our unbonded truce R5B1; 1049 cr rich) = partner but watch. BRA (pusher gearhead, mines, hazard insurance; pitted us R4B1; broke KOR pact R4B2) = keep distance.\nNEXT: R5B2 diplomacy - check KOR answer; keep FRA/KOR truce only if deal; R6 is x1.75 - protect lead."
+}

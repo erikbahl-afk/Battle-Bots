@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "Liberty Rim Patrol",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the circle"},
+      {"if":"near(pit) < 2.5","do":{"move":"retreat","to":"spawn","fire":"all"},"label":"Off the rim, now"},
+      {"if":"dist(KOR) < 5 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"No dance with the Wall"},
+      {"if":"threats >= 2","do":{"move":"evade","fire":"all"},"label":"Break the pile-on"},
+      {"if":"hull < 0.3 && count(10) == 0 && sd == 0","do":{"move":"hold","to":"repair","fire":"all"},"label":"Quiet patch on the pad"},
+      {"if":"has(helpless) && dist(helpless) < 6 && near(pit) > 4","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Toll the helpless"},
+      {"if":"has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.5 && near(pit) > 4 && behind(edge)","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Escort them over"},
+      {"if":"has(exposed) && dist(exposed) < 4 && ready(wp_disc)","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Disc the open back"},
+      {"if":"time < 12","do":{"move":"hold","to":"spawn","fire":"all"},"label":"Ring the opening bell"},
+      {"if":"dist(nearest) < 4","do":{"move":"kite","target":"nearest","range":9,"fire":"all"},"label":"Keep the gunline"},
+      {"if":"has(engaged)","do":{"move":"kite","target":"engaged","range":10,"fire":"all"},"label":"Shell the busy fight"},
+      {"if":"true","do":{"move":"kite","target":"isolated","range":11,"fire":"all"},"label":"Tag the loner"}
+    ],
+    "truces": [{"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell V8, low Doorstop (wedge nose) disc-shover gunship (disc front, 360 turret top range 20 m, oil rear, nanites+ammo rack), mo_twin, titanium front, ceramic flanks, foam rear. 119/120 kg payload - no room for heavier plates.\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone; turret fire:all does the tagging. Max one pact.\nHISTORY: R1 19.96. R2 40.43. R3 35.92. R4B1 6th 3.91 (pit by KOR at 27 s; turret 389 of 521 dealt). After R4B1: USA 100.22 LEADER, KOR 89.28, GER 80.46, JPN 71.93, FRA 49.14, BRA 37.95. Leader deals get no league match.\nR4B1 LESSON: as leader we are the bounty: FRA paid KOR 200, JPN paid KOR 100, KOR paid JPN 80 - all to hit USA. KOR (disc+ram+tesla, 9 kW, Bulldozer) shoved us into a centre pit in 27 s. Turret opening worked for damage, but near the pit ring we die. GER ignored our 150 spare offer.\nR4B2 PLAN 'Liberty Rim Patrol' (12 rules, all fire:all): ring rule first (sd && ring_dist<2 -> center); near(pit)<2.5 -> retreat to spawn (spawns are 3.6 m clear of hazards); KOR within 5 m -> retreat far; 2+ threats -> evade; hull<0.3 & nobody in 10 m -> pad; helpless charge / edge shove / exposed disc only if we are >4 m from a pit; hold spawn first 12 s shooting; then kite engaged at 10 m, else isolated at 11 m (turret tags all 4+ for sponsor). Truce KOR onlyIfDeal (220 spare offer). No messages received this phase. Council R5: lean B open garage.\nRIVALS: KOR Wrecking Wall V (9 kW twin, titanium F+R, ceramic flanks, top foam, disc+ram+tesla pusher); honours league deals but exploits unenforced truces; takes everyone's money to kill us; killed us R3B1 and R4B1. JPN Kamaitachi Hayate (fast Wasp, laser+nails, mirror flank), vows 'cut the leader'; broke pacts twice; poor (239); pays KOR vs us. GER Messlatte IV cannon+laser+nails, neural 20 rules, sniper; ignored our spare; rich (786). FRA La Flamme IV flamer+hammer+oil, won R4B1; pays KOR vs us twice; rich (705). BRA Carrinho Ginga wedge+mines+turret, titanium nose, hazard insurance - pitted GER and KOR in R4B1, KOR's steady pact partner; BRA is the real pit threat too.\nDEALS: all ours paid/honoured. None broken by us.\nREVIEW NEXT: did KOR accept/keep the 220 spare? Did JPN buy brushless? Did pit-avoid + spawn-retreat keep us alive past 60 s? Did we tag 4+ rivals (sponsor 50)? If still leader, expect more bounties on us: consider buying scouting or paying a strong mid-table team (GER/FRA) to hit KOR."
+}

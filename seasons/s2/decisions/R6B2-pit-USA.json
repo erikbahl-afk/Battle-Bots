@@ -1,0 +1,17 @@
+{
+  "build": {"name":"Liberty Bell Anchor","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_twin","power":"pw_lipo","controller":"ct_pro","sensor":"sn_lidar","armor":{"front":"ar_titanium","left":"ar_mirror","right":"ar_ceramic","rear":"ar_foam","top":"ar_ar500"},"mounts":{"front":["wp_nailgun",null],"top":["wp_turret",null]},"bays":["md_repair","md_ammo"]},
+  "repairs": [
+    {"slot":"hull","points":195},
+    {"slot":"armor.left","points":110},
+    {"slot":"drive","points":69},
+    {"slot":"armor.right","points":20},
+    {"slot":"armor.rear","points":14},
+    {"slot":"armor.front","points":2}
+  ],
+  "message": {"to":"KOR","text":"Korea, the Flame burns everyone. Douse it, get paid.","deal":{"kind":"payment","amount":121,"condition":{"type":"damage","target":"FRA","min":150}}},
+  "partDeal": null,
+  "partNote": "",
+  "statement": "Liberty Bell Anchor, fully patched by the best pit crew in the league. Same gunline, every rival on the roll call. We lead the table into the final bell, and we intend to ring it.",
+  "lesson": "We keep the Anchor but stop opening in the crossfire: we hold back from the first scrum, then roll call everyone from range.",
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone. Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42, R5 28.58. R5B2 WON with Anchor 'Long Range Gunline' (kite 9-11 m). R6B1 DISASTER: 'Harbor Gunline' ko at 10 s by FRA, 6th, 1.11 pts; dealt 245 (turret 151), took 476 (pierce 113, kin 92, elec 56). Got focused at spawn: triple bounty makes us everyone's target. Only 'No knife fights' (7 s) and 'Roll call KOR' fired.\nSTANDINGS BEFORE R6B2: USA 139.42, FRA 136.15, GER 133.95, JPN 128.5, KOR 127.43, BRA 84.45. Final battle x1.75. Placement decides title -> SURVIVE FIRST.\nR6B1 deals: our 100 cr to FRA for GER damage refunded (FRA dealt 0 to GER). KOR and JPN each paid FRA vs us (pro rata 71). GER-KOR pact honored. KOR broke FRA pact at 12 s.\nR6B2 PIT: Anchor unchanged (payload exactly 120/120, no room for heavier swaps). Repaired everything (410 of 650 pts). Offer: all 121 cr to KOR for 150 dmg on FRA (KOR killed FRA in B1 and honours league payments). No part deal.\nR6B2 DIPLOMACY PLAN: survival-first. Open by backing away from the spawn scrum (kite 12+ early), fire:all from range; keep the ring rule; low hull kite far; focus FRA when in range (title rival); roll call others for sponsor. No truce with FRA (serial breaker). Any truce only with league bond.\nRIVALS: KOR honours league deals, breaks truces/pacts (broke FRA pact R6B1), paid FRA vs us. JPN broke pacts, paid KOR vs GER and FRA vs us. GER paid FRA vs us; kept KOR pact. FRA serial truce-breaker, killed us R6B1, rich (878). BRA broke KOR pact.\nDEALS HISTORY: all ours paid/honoured/refunded. None broken by us."
+}

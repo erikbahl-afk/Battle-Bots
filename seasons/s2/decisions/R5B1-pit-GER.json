@@ -1,0 +1,41 @@
+{
+ "build": {
+  "name": "Messlatte V",
+  "chassis": "ch_brawler",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "rear": "ar_titanium",
+   "left": "ar_mirror",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": ["wp_cannon"],
+   "top": ["wp_laser"],
+   "right": ["wp_nailgun"],
+   "left": ["wp_nailgun"],
+   "rear": ["md_srimech"]
+  },
+  "bays": ["md_repair", "md_ammo"]
+ },
+ "repairs": [],
+ "message": {
+  "to": "FRA",
+  "text": "France: same fire on the Bell, and we pay. Ehrensache.",
+  "deal": {
+   "kind": "payment",
+   "amount": 120,
+   "condition": {"type": "damage", "target": "USA", "min": 150}
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Messlatte V: titanium replaces steel at the rear, a second nail gun fills the left flank. Same calm instruments, more volume of fire. On the factory floor we measure from range and keep clear of the presses.",
+ "lesson": "We keep ranged kiting but add a second flank gun and lighter rear plate: more damage per second without giving up distance.",
+ "notes": "R5B1-PIT (funds 234): fielded 'Messlatte V' = Brawler/4wd/brushless/lipo/neural; F AR500, Rr TITANIUM, L mirror, R ceramic, T foam; mounts F cannon, T laser, R nailgun, L nailgun, Rr srimech; bays nanites+ammo. Mass 129/130 (no room for anything). Bench now: ar_steel, ct_club. No repairs (round start).\nMESSAGE: FRA paid 120 cr damage contract 150+ on USA (FRA killed USA R4B2; matched by league). No part deal.\nVENUE R5: Assembly Line - crushers (98 kin to TOP, our top is only foam 60 HP!) at N/NE/SW/S, saws NE/SW (bottom, we have no bottom plate), turntable centre, conveyors. SD from 74 s to centre r 4.2 m by 113 s (turntable+4 conveyors+2 barriers inside). AVOID crusher squares and saw slots; conveyors may drag us. Cannon knockback into crushers/saws = finishing blows (Headhunter 150 cr).\nTACTICS PLAN R5B1 (diplomacy): keep 'Abstand halten' kite 11-13 m, priority helpless > near hazards > USA > KOR > nearest; retreat KOR/USA/BRA <6 m, FRA <5 m. Move to centre ~70 s. If FRA accepts: no truce needed (payment, not pact) but avoid wasting fire on FRA early.\nPACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact. Never let catch-all rule target a truce partner.\nCOUNCIL R6: lobby/vote B (Bounty hunt, tripled bounty on leader) - we chase USA. A helps FRA/BRA only.\nSTANDINGS start R5: USA 109.73 (457), GER 101.65 (234), KOR 98.86 (888), JPN 75.11 (817), FRA 71.9 (769), BRA 42.78 (413). We have 3 wins (most). Multiplier R5 x1.6, R6 x1.75. Headhunter R5 = most finishing blows (150 cr).\nRES: R1 22.01 R2 19.15 R3 33.03 R4 27.46 (R4B1 5th pit by BRA; R4B2 WON 910 dealt/151 taken).\nLESSON: ranged kiting works when not focused early; being focused early kills us. Never melee KOR (disc+ram+tesla). Hazard arenas: distance from pushers/wedges > damage. Volume of fire for Oxbow (most damage = 50 cr). hull(selector) reads 1 without level-2 sensor -> 'weakest' useless. Late battle: survive, let doorstops trade, finish the last one.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. No bribes from the leader. Parts lent to whoever can beat USA. Bot names: measuring instruments (Messlatte series).\nRIVALS: USA (leader, doorstop undercutter+oil+twin turret, 9 kW; says 'done touching the floor' -> maybe hover skirt now (hover lot on market); paid KOR to kill us R2B2+R3B1) = main target. KOR (doorstop disc+ram+tesla, 9 kW, 888 cr; mercenary, settles contracts, honours bonded pacts; ignored our pacts; promises first blood hunt) = threat. JPN (Wasp laser+nailguns 10.7 m/s; broke pacts FRA R2B2, KOR R3B1; adds 'shield of light' = mirror?) untrustworthy. FRA (doorstop flame+hammer+oil, upgrading controller+top armour; honoured bonded pacts, broke unbonded truce BRA R4B2; pays others vs USA/KOR). BRA (wedge -> 'Carrinho Trator' pusher, mines, hazard insurance, picked this venue; pitted us R4B1; broke KOR pact R4B2).\nNEXT: diplomacy - sims, hazard avoidance."
+}

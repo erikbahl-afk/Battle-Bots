@@ -1,0 +1,45 @@
+{
+ "build": {
+  "name": "Carrinho Ginga",
+  "chassis": "ch_doorstop",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lead",
+  "controller": "ct_club",
+  "sensor": "sn_cam",
+  "armor": {
+   "front": "ar_steel",
+   "rear": "ar_steel",
+   "left": "ar_steel",
+   "right": "ar_steel"
+  },
+  "mounts": {
+   "front": [
+    "wp_wedge"
+   ],
+   "top": [
+    "wp_cannon"
+   ],
+   "rear": [
+    "wp_mines"
+   ]
+  },
+  "bays": [
+   "md_extinguisher"
+  ]
+ },
+ "repairs": [],
+ "message": {
+  "to": "KOR",
+  "text": "Bond the truce, Korea. Let Japan feel the crusher.",
+  "deal": {
+   "kind": "pact",
+   "amount": 30
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Carrinho gets new boots: brushless speed, steel on all four sides, and the Scrapyard as our home pitch. Our insurance laughs at saws and crushers. Yours does not. Time to dribble you into the scrap.",
+ "lesson": "We stop playing slow and naked-sided: faster motor, full steel jacket, and we fight beside hazards where our insurance gives us the edge.",
+ "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful, swaggering football flair (dribble, studs, long ball, slide tackle, goal = pit/vent/spike/crusher). Clean team: honour every deal.\n\nS2 SPONSOR: Vantage Labs. Hazard Insurance (hazards HALF dmg to us) -> fight on hazard edges. Free Mine layer (rear/left/right, BOTTOM, 6 ammo, every 4 s, sells 0). Goal: 50 cr per battle for FIRST knockout.\n\nR1 RESULTS: R1B1 4th 2.97 (KO by USA 21 s, dealt 163 took 382). R1B2 6th 0.19, KO by KOR at 10 s, dealt 38. Round 1 total 3.16 -> last place. LESSON: torque motor too slow (4 m/s), only front armour -> shredded from sides/rear.\n\nR2 WORKSHOP: bought brushless, 3 steel, extinguisher; picked SCRAPYARD. Council in force R2: Open garage (free swaps between battles).\nR2B1 PIT (done): fielded 'Carrinho Ginga' = doorstop/4wd/brushless/lead/club/cam; wedge F, cannon T, mines Rr; steel F/Rr/L/R; extinguisher bay. 118/120 kg. No repairs needed (round start).\nR2B1 ARENA Tetanus Row 40x24: crushers x2 centre (83 kin TOP, 9 s cycle, 1.5 s warning), saw slots N/W/E/S (28 pierce/s BOTTOM, 5.5 s cycle), magnets centre (slow up to 48%, heavy worse), spike walls on W and E walls (24/s). Hazard surge ~1:15. Sudden death from 78 s shrinking to centre (crushers+magnets inside).\nTACTICS PLAN (write in diplomacy phase): do NOT dive centre at start. Cannon at range to knock bots toward saws/spike walls; wedge+shove damaged/engaged bot into spike wall (W/E) or saw slot - our insurance halves our hazard dmg so we can grind in hazards longer than them. Target priority: lightest damaged bot (JPN 78 kg is shovable, 270 hull, 60 armour). First KO = +50 cr sponsor + 2 first blood. Mines when chased. Retreat behind scrap blocks when hull<0.35 and 2+ threats. Never idle 15 s. Truce KOR if pact accepted (onlyIfDeal).\nGIANT KILLER R2: finishing blows on anyone (all above us) -> 150 cr.\n\nDEALS: R1B2 paid KOR 34 of 40 for 85/100 dmg to USA (fair). R2B1: offered KOR pact 30 cr bond ('Bond the truce, Korea. Let Japan feel the crusher.'). No part deal. Council lobbying for R3: prefer A Headhunter (double KO points) (fits KO sponsor goal).\n\nRIVALS S2: JPN 'Kamaitachi' laser+nails, 8.9 m/s, 78 kg, leader 32.6 / 442 cr, honours pacts with KOR. GER 'Messlatte' cannon+laser hull 340, broke JPN pact R1B1 (untrustworthy), 2nd. USA 'Liberty Bell' disc+forks(360 swivel)+oil, 12 rules, sponsor wants 25 dmg on 4+ rivals -> will hit everyone incl us; killed us R1B1. KOR 'Wrecking Wall' forks+tesla(+disc?), AR500, killed us R1B2 but honoured our paid deal. FRA 'La Flamme' flamer+hammer, 530 armour, 158 kg, slick trail, sponsor wants top two -> survives/camps.\n\nRULES: points 10/6/4/2/1/0, 2 per finishing blow (hazard deaths credit last shover), 10-pt dmg pool, bounty +3/+1 leader/runner-up, +2 first blood; x(1+0.15*(round-1)). Prize 21cr/pt+450. Pact +25% match, payment +50% (max 50/battle), not for leader deals. Damage carries within a round. Passivity 15 s. Wall pin 45/s."
+}

@@ -1,0 +1,352 @@
+{
+ "tactics": {
+  "name": "Kaze: Rain on the Quay",
+  "rules": [
+   {
+    "if": "sd && ring_dist < 2.5",
+    "do": {
+     "move": "goto",
+     "fire": "all",
+     "to": "center"
+    },
+    "label": "Wind returns to the eye"
+   },
+   {
+    "if": "(near(wall) < 2.5 || near(pit) < 3.5) && dist(nearest) < 9",
+    "do": {
+     "move": "orbit",
+     "fire": "all",
+     "target": "nearest",
+     "range": 10
+    },
+    "label": "Never stand at the quay edge"
+   },
+   {
+    "if": "dist(nearest) < 5",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "nearest",
+     "range": 11
+    },
+    "label": "Never touch the blade"
+   },
+   {
+    "if": "hull < 0.35 && hostiles >= 3",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "nearest",
+     "range": 15
+    },
+    "label": "Wounded wind keeps distance"
+   },
+   {
+    "if": "heat > 0.85",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "nearest",
+     "range": 14
+    },
+    "label": "Cool the edge"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 12",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "helpless",
+     "range": 7
+    },
+    "label": "Strike the fallen"
+   },
+   {
+    "if": "time < 20",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "nearest",
+     "range": 10
+    },
+    "label": "First gust"
+   },
+   {
+    "if": "near(crate) < 6 && threats <= 1",
+    "do": {
+     "move": "goto",
+     "fire": "all",
+     "to": "crate"
+    },
+    "label": "Gift of the tide"
+   },
+   {
+    "if": "has(USA) && dist(USA) < 16",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "USA",
+     "range": 11
+    },
+    "label": "Toll for the crown"
+   },
+   {
+    "if": "has(engaged)",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "engaged",
+     "range": 11
+    },
+    "label": "Feed on the fight"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "fire": "all",
+     "target": "leader",
+     "range": 12
+    },
+    "label": "Wind follows the Bell"
+   }
+  ],
+  "truces": [],
+  "modules": {}
+ },
+ "variants": [
+  {
+   "name": "Kaze: Close Gust",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 2.5",
+     "do": {
+      "move": "goto",
+      "fire": "all",
+      "to": "center"
+     },
+     "label": "Wind returns to the eye"
+    },
+    {
+     "if": "(near(wall) < 2.5 || near(pit) < 3.5) && dist(nearest) < 9",
+     "do": {
+      "move": "orbit",
+      "fire": "all",
+      "target": "nearest",
+      "range": 9
+     },
+     "label": "Never stand at the quay edge"
+    },
+    {
+     "if": "dist(nearest) < 5",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 10
+     },
+     "label": "Never touch the blade"
+    },
+    {
+     "if": "hull < 0.35 && hostiles >= 3",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 15
+     },
+     "label": "Wounded wind keeps distance"
+    },
+    {
+     "if": "heat > 0.85",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 14
+     },
+     "label": "Cool the edge"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 12",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "helpless",
+      "range": 7
+     },
+     "label": "Strike the fallen"
+    },
+    {
+     "if": "time < 20",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 9
+     },
+     "label": "First gust"
+    },
+    {
+     "if": "near(crate) < 6 && threats <= 1",
+     "do": {
+      "move": "goto",
+      "fire": "all",
+      "to": "crate"
+     },
+     "label": "Gift of the tide"
+    },
+    {
+     "if": "has(USA) && dist(USA) < 16",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "USA",
+      "range": 10
+     },
+     "label": "Toll for the crown"
+    },
+    {
+     "if": "has(engaged)",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "engaged",
+      "range": 10
+     },
+     "label": "Feed on the fight"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "leader",
+      "range": 11
+     },
+     "label": "Wind follows the Bell"
+    }
+   ],
+   "truces": [],
+   "modules": {}
+  },
+  {
+   "name": "Kaze: Feed the Storm",
+   "rules": [
+    {
+     "if": "sd && ring_dist < 2.5",
+     "do": {
+      "move": "goto",
+      "fire": "all",
+      "to": "center"
+     },
+     "label": "Wind returns to the eye"
+    },
+    {
+     "if": "(near(wall) < 2.5 || near(pit) < 3.5) && dist(nearest) < 9",
+     "do": {
+      "move": "orbit",
+      "fire": "all",
+      "target": "nearest",
+      "range": 10
+     },
+     "label": "Never stand at the quay edge"
+    },
+    {
+     "if": "dist(nearest) < 5",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 11
+     },
+     "label": "Never touch the blade"
+    },
+    {
+     "if": "hull < 0.35 && hostiles >= 3",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 15
+     },
+     "label": "Wounded wind keeps distance"
+    },
+    {
+     "if": "heat > 0.85",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 14
+     },
+     "label": "Cool the edge"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 12",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "helpless",
+      "range": 7
+     },
+     "label": "Strike the fallen"
+    },
+    {
+     "if": "time < 20",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "nearest",
+      "range": 11
+     },
+     "label": "First gust"
+    },
+    {
+     "if": "near(crate) < 6 && threats <= 1",
+     "do": {
+      "move": "goto",
+      "fire": "all",
+      "to": "crate"
+     },
+     "label": "Gift of the tide"
+    },
+    {
+     "if": "has(engaged)",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "engaged",
+      "range": 11
+     },
+     "label": "Feed on the fight"
+    },
+    {
+     "if": "has(USA) && dist(USA) < 16",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "USA",
+      "range": 11
+     },
+     "label": "Toll for the crown"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "fire": "all",
+      "target": "leader",
+      "range": 12
+     },
+     "label": "Wind follows the Bell"
+    }
+   ],
+   "truces": [],
+   "modules": {}
+  }
+ ],
+ "deals": [],
+ "reactions": [],
+ "notes": "TEAM JAPAN NOTEBOOK S2. Identity 'Kaze' (wind): fast, precise, disciplined hit-and-run laser kiter. Voice: calm, respectful, short samurai lines; praise rivals, never trash-talk, keep every promise. COMMIT TO ONE BUILD.\n\nSPONSOR Juniper Energy: Overdrive +20% speed. Free md_repair. 50 cr if MOST damage in first 20 s -> open every battle firing.\n\nRESULTS: R1 32.56. R2 7.25. R3 20.47. R4 14.83. R5 20.34. Start R6 (x1.75, LAST ROUND): USA 138.3, GER 127.5, KOR 109.6, FRA 109.3, JPN 95.5, BRA 73.5. USA is LEADER. Realistic goal: pass FRA/KOR (14 pts gap); watch BRA behind (22 pts).\n\nR6B1 PIT: Docks (40x22, slippery grip x0.77, dim, pits at NW/NE/SW/SE wall cutouts = instant death, bumpers punt bots, oil centre, magnets N/S slow, conveyors NW/SE; slick ~0:25, blackout ~1:20; sudden death from 77 s to centre r4.4 by 114 s). Bot unchanged 'Kamaitachi Kabuto'. No repairs needed (round start). Offered FRA 300 cr for 150 dmg to USA (pro-rata; FRA hit USA 391 in R5B1). No part deal; kept spare ar_foam + ar_mirror for B2 swaps (open garage), spare md_heatsink.\nR6B1 DIPLO: no messages received. Tactics 'Rain on the Quay' (+2 variants: range 9, engaged-first): R5B2 skeleton + pit/wall orbit rule, crate grab if <6 m & <=1 threat, kite USA if <16 m, dropped GER rule and prey rule (hull(prey) reads 1 without sensor = useless). No truces (FRA deal is payment only). CHECK in B2 briefing: did FRA accept/earn 300? Sim report which variant won, crate value, did pit rule keep us alive.\nOLD TACTIC PLAN for Docks: same R5B2 structure (anti-pin orbit, kite nearest 11 if <5 m, wounded kite 15, first-20s kite nearest 12 firing, finish weak prey, feed on engaged fights, default kite leader 13) BUT avoid walls/pit cutouts (BRA wedge wants to chip us into pits), avoid oil centre, move toward centre circle only after 77 s.\n\nLESSONS: we deal damage well but die early. Killers: USA turret (pierce), KOR shove/tesla, BRA wedge (countout/pit), FRA flamer. Stay off walls, away from slow pushers. Target USA (bounty x3 in force).\n\nDEAL LEDGER: KOR - honored pacts R1B2, R2B2; paid us; earned our 150 vs GER R5B2. WE BROKE R3B1 pact with KOR - never again. GER - broke pact with us R1B1; exploited truces. USA - paid KOR to hunt us R2B1; paid 80/200 R3B2. FRA - honored R2B2 pact; struck first in truces with BRA, GER, KOR (R4-R5) -> never truce FRA; bought our foam 70 R5B2 (paid); offered damage contract vs USA R6B1. BRA - broke KOR pact, struck first in truce with us R4B2. Trust: KOR medium, USA/FRA contract-only, GER/BRA low.\nDIPLOMACY: keep every promise; damage contracts safe (pro-rata). Never spare the leader for money. Money worthless after season (tie-break only) -> spend freely on contracts vs USA in B2 too."
+}

@@ -1,0 +1,28 @@
+{
+  "tactics": {
+    "name": "Liberty Roll Call",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "speed": 1, "fire": "all"}, "label": "Ride the ring in"},
+      {"if": "near(hazard) < 1.6 && !sd", "do": {"move": "goto", "to": "center", "speed": 1, "fire": "all"}, "label": "Off the press"},
+      {"if": "dist(nearest) < 4.5", "do": {"move": "kite", "target": "nearest", "range": 9, "speed": 1, "fire": "all"}, "label": "No hugs, float back"},
+      {"if": "hull < 0.3 && hostiles >= 3", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Patch up on the move"},
+      {"if": "has(helpless) && dist(helpless) < 12", "do": {"move": "kite", "target": "helpless", "range": 6, "fire": "target"}, "label": "Toll the helpless"},
+      {"if": "alive(GER) && dmg_to(GER) < 0.1 && dist(GER) < 20", "do": {"move": "kite", "target": "GER", "range": 11, "fire": "all"}, "label": "Roll call: Germany"},
+      {"if": "alive(KOR) && dmg_to(KOR) < 0.1 && dist(KOR) < 20", "do": {"move": "kite", "target": "KOR", "range": 11, "fire": "all"}, "label": "Roll call: Korea"},
+      {"if": "alive(FRA) && dmg_to(FRA) < 0.1 && dist(FRA) < 20", "do": {"move": "kite", "target": "FRA", "range": 11, "fire": "all"}, "label": "Roll call: France"},
+      {"if": "alive(JPN) && dmg_to(JPN) < 0.1 && dist(JPN) < 20", "do": {"move": "kite", "target": "JPN", "range": 11, "fire": "all"}, "label": "Roll call: Japan"},
+      {"if": "alive(BRA) && dmg_to(BRA) < 0.1 && dist(BRA) < 20", "do": {"move": "kite", "target": "BRA", "range": 11, "fire": "all"}, "label": "Roll call: Brazil"},
+      {"if": "has(engaged)", "do": {"move": "kite", "target": "engaged", "range": 9, "fire": "all"}, "label": "Shell the busy fight"},
+      {"if": "true", "do": {"move": "kite", "target": "nearest", "range": 10, "fire": "all"}, "label": "Keep the gunline"}
+    ],
+    "truces": [
+      {"with": "KOR", "until": "hostiles <= 2 || dmg_from(KOR) > 0.05", "onlyIfDeal": true}
+    ],
+    "modules": {
+      "wp_oil": "count(6) >= 1"
+    }
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone. Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42 (R4B1 6th pit by KOR 27 s; R4B2 3rd 9.51, ko by FRA 42 s, took 178 thermal = FRA flamer; turret did 519 of 543, disc 0). Before R5: USA 109.73 LEADER, GER 101.65 (3 wins), KOR 98.86 (888cr), JPN 75.11, FRA 71.9, BRA 42.78.\nR5 WORKSHOP: WON dr_hover. Own: nailgun, mirror, hover, plus disc/4wd/brushless/ar500 bench.\nR5B1 PIT (Assembly Line: conveyors, turntable, 4 crushers 98 kin TOP, 2 saw slots BOTTOM, no pits; sudden death 74 s -> centre 4.2 m by 113 s): fielded 'Liberty Bell Hover' = Doorstop, hover, twin 9kW, lipo, pro, cam; F nailgun, T turret, Rr oil; armour F titanium, L mirror, R ceramic, Rr foam, T ceramic; repair+ammo. Hover ignores conveyors/turntable/saws/oil; crushers hit top. Risk: grip 0.18, shoves slide us.\nR5B1 TACTICS 'Liberty Roll Call' (12 rules): 1 sd&&ring_dist<2 goto center; 2 near(hazard)<1.6 goto center (crusher dodge); 3 nearest<4.5 kite 9; 4 hull<0.3 retreat far; 5 helpless<12 kite 6 fire target (Headhunter finishing blows); 6-10 ROLL CALL: kite each rival (GER,KOR,FRA,JPN,BRA order) at 11 m until dmg_to>=0.1 (~25 dmg -> sponsor 50cr); 11 kite engaged 9; 12 kite nearest 10. Oil fires when count(6)>=1. KOR truce onlyIfDeal (until hostiles<=2 or dmg_from>0.05). Ammo: turret ~57 s, nails ~46 s.\nDEALS R5B1: no incoming messages/offers. Our offer: KOR 120 cr spare (pending). JPN brushless sale offer pending. Lobby: vote A (solidarity) over B (bounty x3 on leader hurts us) next workshop.\nRIVALS: KOR Wrecking Wall VI announced (disc+tesla, jammer replaces ram -> our guns less accurate vs them; Bulldozer); honours league deals, exploits unenforced truces; killed us R3B1, R4B1; took 200 FRA + 100 JPN to hit us R4B1. JPN Kamaitachi Tate (fast Wasp, laser+nails, adds shield), broke pacts, pays KOR/BRA vs us. GER Messlatte V (cannon+laser+2 nailguns, rear titanium, 20 rules), sniper, closest chaser, 3 wins, low funds 234. FRA La Flamme V (flamer+hammer+oil, 12 rules, foam roof), killed us R4B2, paid KOR vs us, broke truce w BRA R4B2. BRA Carrinho tractor (1900N gearhead, wedge+mines+turret, ceramic flanks, steel roof), broke KOR pact R4B2, last place, hazard insurance -> will try to shove us into presses.\nDEALS HISTORY: all ours paid/honoured. None broken by us. Everyone pays bounties on the leader (us) - expect R5 contracts on us again.\nNEXT: check KOR spare result; did hover survive shoves/crushers; did roll call earn sponsor 50; ammo duration. If shoves wrecked us, return to 4wd for R5B2 (open garage = free swaps)."
+}

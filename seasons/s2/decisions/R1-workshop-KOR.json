@@ -1,0 +1,16 @@
+{
+  "buy": [
+    {"part": "ch_doorstop", "qty": 1},
+    {"part": "dr_4wd", "qty": 1},
+    {"part": "mo_brushless", "qty": 1},
+    {"part": "pw_lipo", "qty": 1},
+    {"part": "ct_club", "qty": 1},
+    {"part": "wp_forks", "qty": 1},
+    {"part": "ar_ar500", "qty": 1},
+    {"part": "ar_steel", "qty": 1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "The Iron Wall has learned to walk. Low wedge, titanium forks, a coil on top, and Wrenfield's push behind us. The Colosseum has pits. We intend to fill them.",
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves. Low pusher, forks-first, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale). Perk Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows (pit/hazard deaths credit last bot that shoved = our main kill route).\nS1 LESSONS: pure armour only absorbs; commit to damage from R1; never trust a truce without a contract.\n\nR1 WORKSHOP (Colosseum: ring of pits around central repair pad, spiked walls; challenge 'Into the Abyss' 150 cr for most bots sent into pits/hazards = fits us perfectly):\nBOUGHT: ch_doorstop 260, dr_4wd 150, mo_brushless 160, pw_lipo 140, ct_club 130, wp_forks 176 (private offer), ar_ar500 (front) 130, ar_steel (left) 50. Total 1196, ~44 cr left. No upgrades, no auctions.\nBOT 'Wrecking Wall': Doorstop F[2]=wp_forks (wedge 0.92, lifts anything -> lifted bot loses traction -> shove into pit), T[2]=wp_tesla (arcs 3 m, drains spinners), Rr[1] empty. Plates: AR500 front, steel left. Mass ~77/120 kg -> ~43 kg spare for rear weapon/plates later.\nNOTE: plow is size 3 and does NOT fit Doorstop/Brawler F[2]; needs Lancer/Bastion/Juggernaut F[3].\nBATTLE PLAN IDEA (8 rules on club): 1) ring/pit safety (never sit with rear to a pit edge). 2) target hostile near pit/hazard -> forks under, ram at full speed toward the pit. 3) helpless/flipped/low-hull bot -> finish it (2nd finishing blow = sponsor pay). 4) tesla always fire=all when within 3 m. 5) avoid head-on drum/bar spinners unless forks face them; flank instead. 6) don't wait passively: engage from start (passivity scores nothing). Use central repair pad only when hull<0.4 and pad clear.\nNEXT BUYS: rear ram or prod for Rr[1]; titanium/steel plates right/rear; md_srimech not needed (invertible); consider ct_pro (12 rules), sim_lab for testing tactics, telemetry.\nDEALS POLICY: contract-backed only. Sell spare parts to whoever can beat the leader.\nRIVAL LOG S2: JPN - Juniper (Overdrive, free repair, early-dmg goal) fast rusher, promised to 'keep our word'. BRA - Vantage (mines, hazard insurance, first-KO goal) - hazard-proof, harder to pit-kill. GER - Oxbow (cannon, Iron Frame, most-dmg goal). USA - Umber (undercutter disc, pit crew, spread dmg goal); S1 broke truce but paid contracts. FRA - Quarry (flamer, deep cells, top-two goal), S1 champion = early bounty target."
+}

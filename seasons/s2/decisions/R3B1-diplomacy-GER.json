@@ -1,0 +1,26 @@
+{
+  "tactics": {
+    "name": "Messlatte: Vermessung der Arena",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Stay inside the ring"},
+      {"if":"dist(KOR) < 6","do":{"move":"retreat","to":"far","fire":"all","face":"front"},"label":"No tesla contact"},
+      {"if":"dist(nearest) < 4.5","do":{"move":"retreat","to":"far","fire":"all","face":"front"},"label":"Break contact, keep shooting"},
+      {"if":"hull < 0.3 && hostiles >= 3 && threats >= 1","do":{"move":"evade","fire":"all"},"label":"Damaged: disengage"},
+      {"if":"near(hazard) < 1.6 && threats == 0","do":{"move":"goto","to":"center","fire":"all"},"label":"Off the spikes and pits"},
+      {"if":"sd && hull < 0.6 && threats == 0","do":{"move":"hold","to":"repair","fire":"all"},"label":"Pad in sudden death"},
+      {"if":"has(helpless) && dist(helpless) < 14","do":{"move":"kite","target":"helpless","range":7,"fire":"target"},"label":"Punish the helpless"},
+      {"if":"has(edge) && dist(edge) < 12 && hazard_dist(edge) < 2.5","do":{"move":"kite","target":"edge","range":9,"fire":"target"},"label":"Slug them into the hazard"},
+      {"if":"has(engaged) && dist(engaged) < 15","do":{"move":"kite","target":"engaged","range":11,"fire":"all"},"label":"Shoot into the brawl"},
+      {"if":"has(leader) && dist(leader) < 16","do":{"move":"kite","target":"leader","range":11,"fire":"all"},"label":"Measure the Bell"},
+      {"if":"has(prey)","do":{"move":"kite","target":"prey","range":11,"fire":"all"},"label":"Chip the nearest weak"},
+      {"if":"true","do":{"move":"kite","target":"nearest","range":11,"fire":"all"},"label":"Hold 11 m and fire"}
+    ],
+    "truces": [
+      {"with":"KOR","until":"hostiles <= 1 || dmg_from(KOR) > 0.15","onlyIfDeal":true}
+    ],
+    "modules": {}
+  },
+  "deals": [{"from":"BRA","accept":false,"part":true}],
+  "reactions": [{"about":"BRA","stance":"reject","comment":"The co-pilot is the heart of Messlatte. Precision is not for sale, not at half price."}],
+  "notes": "R3B1 DIPLO: declined BRA 320 cr for ct_neural (list 620; neural = our edge: 20 rules, 0.05 s, 0.02 aim). Plan 'Vermessung der Arena': 12 rules, kite 11 m cannon(28 m)+laser(16 m) fire all; keep >6 m from KOR (tesla, neural has 0% EMP hardening); retreat at <4.5 m; prefer helpless > edge-bot near hazard (cannon knockback) > engaged > leader USA > prey > nearest; SD: stay in ring, pad if hull<0.6. KOR truce onlyIfDeal (until hostiles<=1 || dmg_from(KOR)>0.15).\nBOT: 'Messlatte III' = Brawler, 4wd, brushless, lipo, ct_neural, cannon FRONT, laser TOP turret; armour FRONT ar500, REAR steel, LEFT mirror, RIGHT ceramic, TOP foam; bays srimech+ammo. Mass 116/130. Bench: ct_club (130 list, 8 rules, 10% EMP hardening).\nDEALS R3B1: offered KOR 120 cr for 150+ dmg to USA (escrowed). Part offer: buy sn_cam from KOR for 55 (level-2 sensor -> hull() readings). If accepted, fit sn_cam in R3B2 (40 pit pts).\nRESULTS: R1 22.01 (3rd,3rd), R2 19.15 (R2B1 1st 946 dmg; R2B2 5th, ko 18 s by KOR, paid 100 by USA). Rank 2 (41.16) behind USA 60.39 (8 kills). JPN 39.81 close.\nLESSON R2B2: being focused early kills us. Open with distance, shoot into others' fights, retreat earlier.\nCOUNCIL R4 vote: A Assist split (half KO pts to top damage dealer -> suits our damage style, hurts USA late-finisher kills) over B Opening bell (suits JPN Overdrive). Vote A.\nCOUNCIL history: R2 Open garage passed 5-1 (we lone B). R3 Grinder in force (we voted for it).\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Our parts are not for sale to cash buyers.\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ clear-attack escape dmg_from(X) > 0.15). Honour every bonded pact. Two 'struck first' marks (R1B1 clause bug, R2B1) -> never let a catch-all rule target a truce partner.\nRIVALS: USA (1st, 979 cr, doorstop disc+oil+twin turret, ceramic flanks, nanites, adds cam+ammo rack+foam tail; honoured R2B1 pact then paid KOR 100 to kill us R2B2) = main enemy. KOR (5th, 399 cr, doorstop disc+ram+tesla, says ceramic flanks+nanites+eyes; hired gun, honours all pacts and pays out contracts; exploited USA truce R2B1). JPN (3rd, 525 cr, Wasp laser+2 nail guns, now ceramic rear+foam flanks, nanites; struck first in FRA truce R2B2; killed us R1B2). FRA (4th, 725 cr, doorstop flame+hammer, oil, slow, adds titanium/ceramic flanks+nanites; struck first in KOR truce R2B1). BRA (6th, wedge+mines+cannon, steel, hazard insurance, nanites; honest payer; wants first KO; tried to buy our neural for 320 R3B1)."
+}

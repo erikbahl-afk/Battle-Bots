@@ -1,0 +1,76 @@
+{
+ "build": {
+  "name": "Messlatte IV",
+  "chassis": "ch_brawler",
+  "drive": "dr_4wd",
+  "motor": "mo_brushless",
+  "power": "pw_lipo",
+  "controller": "ct_neural",
+  "sensor": null,
+  "armor": {
+   "front": "ar_ar500",
+   "rear": "ar_steel",
+   "left": "ar_mirror",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_cannon"
+   ],
+   "top": [
+    "wp_laser"
+   ],
+   "right": [
+    "wp_nailgun"
+   ],
+   "rear": [
+    "md_srimech"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_ammo"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 123
+  },
+  {
+   "slot": "bay.1",
+   "points": 33
+  },
+  {
+   "slot": "drive",
+   "points": 30
+  },
+  {
+   "slot": "armor.front",
+   "points": 50
+  },
+  {
+   "slot": "bay.0",
+   "points": 14
+  }
+ ],
+ "message": {
+  "to": "BRA",
+  "text": "Pact, Brazil? Honest teams together; the leader is elsewhere.",
+  "deal": {
+   "kind": "pact",
+   "amount": 100
+  }
+ },
+ "partDeal": {
+  "to": "JPN",
+  "kind": "loan",
+  "part": "ct_club",
+  "amount": 35
+ },
+ "partNote": "A spare link for whoever cuts the leader.",
+ "statement": "Messlatte IV stays as built: same instruments, recalibrated. Hull and ammo rack restored, nose plate thickened. In the Colosseum we measure from range and stay off the pit rims. Praezision vor Bravado.",
+ "lesson": "We keep the ranged kit but hold further from pit rims and wedges: Brazil's shove ended us, so distance first, damage second.",
+ "notes": "R4B2-PIT (funds 786): build unchanged (no swap cost). Repairs 250: hull 123 (full 340), ammo rack +33 (full, avoid cook-off), drive +30 (97/110), front AR500 +50 (147/170), nanites +14 (24/40).\nMESSAGE: offered BRA bonded pact 100 cr (BRA pitted us R4B1 at 36 s; BRA honours bonded pacts). If accepted -> truce BRA onlyIfDeal 'hostiles<=1 || dmg_from(BRA)>0.15'. PARTS: offered loan ct_club to JPN 35 cr (they chase the leader). KOR pact 120 from R4B1 not in ledger -> KOR declined/ignored.\nR4B1 RESULT: 5th, 6.27 pts, pit by BRA at 36 s. FRA won (flame+hammer+oil), BRA 2nd. USA out first (27 s pit by KOR). Colosseum = pits around centre: wedges/pushers kill. Our Brawler push 1100 N vs doorstops 1499 N (KOR/USA) -> never close to pushers near pits.\nDIPLOMACY PLAN R4B2: kite 12-14 m, keep pits OUT of line behind us (stay near outer ring but off spike walls), retreat from BRA wedge <6 m and KOR <6 m; priority helpless > bots near pits (cannon knockback into pits = finishing blows, Giant Killer on USA/KOR) > USA > KOR > nearest. SD from 73 s: move to centre early (pad at centre).\nBOT 'Messlatte IV' = Brawler/4wd/brushless/lipo/neural; F AR500, Rr steel, L mirror, R ceramic, T foam; F cannon(28m,knockback), T laser(16m turret), R nailgun (side-facing, 22m), Rr srimech; bays nanites+ammo. Mass 127/130. No bottom plate. Bench: ct_club. Hardpoints single: F[2] L[1] R[1] Rr[1] T[2].\nCOUNCIL R5: vote B (Open garage) - blunts USA's Pit Crew Contract, we have bench parts/funds. A favours fast KO bots.\nSTANDINGS start R4B2: USA 100.22 (433), KOR 89.28 (609), GER 80.46 (786), JPN 71.93 (239), FRA 49.14 (705), BRA 37.95 (435). Giant Killer R4: finishing blows on USA/KOR = 150 cr. Assist split in force R4.\nRES: R1 22.01 R2 19.15 R3 33.03 R4B1 6.27.\nLESSON: ranged kiting (11-13 m) works when not focused early. Being focused early kills us. Never melee KOR (disc+ram+tesla). Pit arenas: distance from pushers/wedges matters more than damage. Volume of fire matters for Oxbow (most damage = 50 cr).\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. No bribes from the leader. Parts lent to whoever can beat USA. Bot names: measuring instruments.\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ escape dmg_from(X) > 0.15). Honour every bonded pact. Never let a catch-all rule target a truce partner.\nRIVALS: USA (leader, doorstop undercutter+oil+twin turret, 9 kW, Ti nose; tried to buy our silence R4B1; paid KOR to kill us R2B2+R3B1) = main target. KOR (doorstop disc+ram+tesla, 9 kW, now 609 cr from USA contracts; mercenary, settles contracts, honours bonded pacts with BRA, exploited unbonded truces; ignored our R4B1 pact). JPN (Wasp laser+nailguns 10.5 m/s; broke pacts FRA R2B2, KOR R3B1) = untrustworthy, but hunts leader. FRA (doorstop flame+hammer+oil, won R4B1, rich, pays others on KOR/USA, avoids pit rims). BRA (wedge Ti nose + mines + twin turret, hazard insurance, honest, pitted us R4B1, pacts with KOR)."
+}

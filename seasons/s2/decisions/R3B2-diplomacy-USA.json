@@ -1,0 +1,23 @@
+{
+  "tactics": {
+    "name": "Bell Ringer: Gunline",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Stay in the ring"},
+      {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"retreat","to":"far","face":"front","fire":"all"},"label":"Nose out, back off, keep shooting"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Toll the helpless"},
+      {"if":"alive(KOR) && dist(KOR) < 5 && facing_me(KOR) == 1 && hostiles >= 3","do":{"move":"kite","target":"KOR","range":7,"face":"front","fire":"all"},"label":"No nose-to-nose with the Wall"},
+      {"if":"has(edge) && dist(edge) < 5 && hazard_dist(edge) < 2.5","do":{"move":"shove","target":"edge","to":"hazard","fire":"all"},"label":"Help them into the pit"},
+      {"if":"has(exposed) && dist(exposed) < 6","do":{"move":"flank","target":"exposed","side":"rear","fire":"all"},"label":"Disc the open back"},
+      {"if":"hull < 0.55 && near(repair) < 2 && count(6) == 0","do":{"move":"hold","to":"repair","fire":"all"},"label":"Patch on the pad"},
+      {"if":"time < 25","do":{"move":"kite","target":"nearest","range":7,"face":"front","fire":"all"},"label":"Open with the turret, tag everyone"},
+      {"if":"has(engaged) && dist(engaged) < 12","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Crash the busy fight"},
+      {"if":"alive(KOR) && dmg_to(KOR) < 0.25","do":{"move":"stalk","target":"KOR","range":6,"fire":"all"},"label":"Gun on the crown"},
+      {"if":"true","do":{"move":"flank","target":"weakest","side":"any","fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [{"with":"JPN","until":"hostiles <= 2","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship (disc front, 360 turret top, oil rear, nanites+ammo rack).\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone; turret fire:all on every rule does the tagging. Max one pact (keeps 4 taggable).\nHISTORY: R1 19.96. R2 40.43. R3B1 Colosseum: 5th, 4.56, out at 20 s ko by KOR (dealt 414, took 701). KOR swept ALL five kills, 44.43 pts. After R3B1: KOR 72.06, USA 64.95, JPN 51.22, GER 47.36, FRA 29.72, BRA 15.91.\nR3B1 LESSON: GER, FRA AND KOR->JPN all paid to have us hit. KOR took our 150 cr AND took GER/FRA money to kill us: KOR is a mercenary, our hire money fed the leader. STOP hiring KOR. Hire others to hit KOR.\nR3B2 PLAN 'Bell Ringer: Gunline' (Colosseum, Grinder council = steady damage pays): opened kiting nearest at 7 m with turret fire:all for 25 s (survive the opening that killed us, tag everyone), never nose-to-nose with KOR (kite 7 m when its disc faces us), disc only on exposed/helpless backs, edge-shove near pits, pad when <55% and clear, then crash engaged fights and stalk KOR with turret until 25% dmg_to. Nose-out retreat <30% hull (rear foam was only 12/60). Truce JPN onlyIfDeal (200 cr offer for 150 dmg on KOR). No messages received this phase.\nR4 COUNCIL: prefer A Assist split (we do the work, KOR is the finisher) over B Opening bell (feeds JPN Overdrive).\nRIVALS: KOR Wrecking Wall IV disc+ram+tesla, AR500 nose, ceramic flanks, spiked rear, LEFT FLANK SAID BARE, nanites; pays/honours league deals but exploits every unenforced truce; sells hits on anyone. JPN Kamaitachi Yoroi Wasp laser+nails, fast; broke pact with KOR R3B1, took KOR's 100cr to hit us (189); now says it turns on KOR. GER Messlatte III Brawler cannon+laser, neural, AR500 nose; paid KOR 120 to hit us; low cash (217). FRA La Flamme III flamer+hammer; paid KOR 150 to hit us; now says it pays others to hit KOR - potential anti-KOR partner. BRA Carrinho wedge+cannon+mines, Hazard Insurance; KOR's steady pact partner (honours).\nDEALS: all ours paid/honoured. None broken by us.\nREVIEW NEXT: did JPN accept/hit KOR? Did the 25 s kite opening keep us alive? Turret tag 4+ rivals (sponsor 50)? If kiting scored little, go back to aggressive flank earlier. Consider recruiting FRA vs KOR next round."
+}

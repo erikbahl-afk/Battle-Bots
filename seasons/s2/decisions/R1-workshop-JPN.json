@@ -1,0 +1,16 @@
+{
+  "buy": [
+    {"part":"ch_wasp","qty":1},
+    {"part":"dr_2wd","qty":1},
+    {"part":"mo_brushless","qty":1},
+    {"part":"pw_lipo","qty":1},
+    {"part":"ct_club","qty":1},
+    {"part":"wp_laser","qty":1},
+    {"part":"wp_nailgun","qty":1},
+    {"part":"ar_foam","qty":1}
+  ],
+  "sell": [],
+  "upgrades": [],
+  "statement": "The wind does not wait. Team Japan strikes first, from afar, and keeps every word it gives. Respect to all five rivals. Meet Kamaitachi.",
+  "notes": "TEAM JAPAN NOTEBOOK - SEASON 2. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nS1 RECAP: 6th (114.28). FRA champ. Lesson: drifted between builds; 360 turret + hover kite (Fujin) was our only run. COMMIT TO ONE BUILD and refine. KOR coils/axe and FRA drill+tesla killed me close - keep >8-9 m from melee/tesla.\n\nSPONSOR: Juniper Energy, Overdrive (+20% speed/accel). Free md_repair (3 HP/s, 150/battle). Goal: 50 cr if MOST damage of all bots in first 20 s -> open every battle firing, never wait.\n\nR1 WORKSHOP (1200 cr): hover skirt (dr_hover T3) and twin auto-turret (wp_turret) NOT in shop/auction this round - watch for them later (they are the Fujin build). Bought bot 'Kamaitachi' (sickle wind): ch_wasp 170 + dr_2wd 70 + mo_brushless 160 + pw_lipo 140 + ct_club 130 + wp_laser 300 (F[2], turret-type beam, 16 m, instant hit, 69 deg arc, 18 thermal/s, 9 en/s) + wp_nailgun 120 (T[1], 22 m, 23 deg) + ar_foam 60 (front) + md_repair inside. Spent 1150, ~50 left. Mass ~51/85 kg -> room for armour later (titanium 8 kg ideal). LiPo 140+7/s sustains laser ~70 s. Laser is instant hit: perfect for the first-20-s damage goal. Weak: 270 hull, LiPo explodes if breached, mirrors/smoke stop laser.\nPlan R1 Colosseum: rush to 10-14 m of nearest bot, laser+nails from first second, then circle/kite at 10-14 m; flee anything inside 6 m (melee, tesla, flamer). Avoid centre pit ring and spike walls; use repair pad only if clear. Upgrade later: ct_pro (on sale 225 this round), titanium armour, hover+turret if listed, maybe sim_lab/telemetry.\n\nRIVAL SPONSORS S2: KOR Wrenfield (free tesla, Bulldozer push, wants 2 kills) -> close-range pusher, keep away. BRA Vantage (free mine layer, half hazard dmg, wants first KO) -> mines behind it, never chase BRA directly. GER Oxbow (free cannon, +12% hull, wants most dmg) -> ranged rival for damage goal, knockback into hazards. USA Umber (free undercutter, +30% pit, wants 25 dmg on 4 rivals). FRA Quarry (free flamethrower, +50% battery, wants top 2) -> champion, flame close, keep away.\n\nDIPLOMACY: keep every promise. Truces onlyIfDeal; pay for damage on the leader. Help whoever can stop a runaway leader. Ledger of kept/broken deals: (none yet).\nRIVALS S1 behaviour: FRA leader drill+tesla; USA accepted paid deal S1; GER drill+laser+caltrops; KOR coils/axe; BRA mid-table."
+}

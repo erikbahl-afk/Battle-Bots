@@ -1,0 +1,24 @@
+{
+  "tactics": {
+    "name": "Ginga do Ferro-Velho",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Stay on the pitch"},
+      {"if": "has(helpless) && dist(helpless) < 8", "do": {"move": "shove", "target": "helpless", "to": "hazard", "fire": "all"}, "label": "Slide tackle the fallen"},
+      {"if": "has(prey) && hull(prey) < 0.35", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Finish the move"},
+      {"if": "hull < 0.35 && threats >= 2", "do": {"move": "retreat", "to": "cover", "fire": "all"}, "label": "Fall back to defence"},
+      {"if": "has(edge) && dist(edge) < 8 && hazard_dist(edge) < 3", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Into the net"},
+      {"if": "time < 18 && threats == 0", "do": {"move": "kite", "target": "engaged", "range": 11, "fire": "all"}, "label": "Long ball at the busy"},
+      {"if": "has(engaged) && dist(engaged) < 10", "do": {"move": "shove", "target": "engaged", "to": "hazard", "fire": "all"}, "label": "Steal the ball"},
+      {"if": "true", "do": {"move": "shove", "target": "nearest", "to": "hazard", "fire": "all"}, "label": "Press high"}
+    ],
+    "truces": [
+      {"with": "KOR", "until": "hostiles <= 2"}
+    ],
+    "modules": {
+      "wp_mines": "dist(nearest) < 5"
+    }
+  },
+  "deals": [{"from": "KOR", "accept": true}],
+  "reactions": [{"about": "KOR", "stance": "accept", "comment": "Third pact, same wing. Korea keeps its word, Brazil keeps its word. Together we chase the top of the table."}],
+  "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful football swagger (dribble, slide tackle, long ball; goal = saw/spike/hazard). Clean team: honour every deal.\nSPONSOR Vantage Labs: hazards deal us HALF dmg -> fight on hazard edges. Free Mine layer (rear/L/R, BOTTOM, 6 ammo). 50 cr for FIRST KO of battle.\nBOT 'Carrinho Ginga': doorstop/4wd/brushless/lead/club(8 rules)/cam(hull readout 12 m); wedge F, cannon T (28 m, knockback), mines Rr; steel x4; extinguisher. 160 kg, 5.9 m/s. Bench empty.\nRESULTS: R1B1 4th 2.97 (KO USA). R1B2 6th 0.19 (KO KOR 10 s). R2B1 5th 2.57, KO by FRA 41 s, dealt 385 (best) took 463. 0 kills all season. Lesson: damage OK now, need survival + finishing blows. Old: slow motor/side-naked builds die early.\nR2B2 (Scrapyard) started hull 175/260, L armour 58/120 weak, ctrl 18/30. Tactics 'Ginga do Ferro-Velho' (8 rules): SD ring<2 goto center; shove helpless<8 ->hazard; charge prey hull<0.35; retreat cover hull<0.35&2+ threats; shove edge (<8 m, hazard_dist<3)->hazard; kite engaged 11 m first 18 s if no threats; shove engaged<10 ->hazard; catch-all shove nearest->hazard; mines dist<5; truce KOR until hostiles<=2 (unconditional, pact either way). Dropped repair-pad rule (no slot). Check result after battle: did earlier retreat threshold keep us alive past 41 s?\nDEALS: R1B2 paid KOR 34/40 (85/100 dmg USA). R2B1 pact KOR 40 honoured both ways (+match). R2B2: accepted KOR pact 50 bond; our own 40 offer to KOR pending. Council R3: want A Headhunter (KO style).\nRIVALS: KOR 'Wrecking Wall II' forks+tesla+ram (+undercutter disc nose announced R2B2), armoured; kept every pact with us and JPN -> reliable partner (but exploited a USA truce). GER leader 39.3, cannon+laser, mirror nose; broke truces vs JPN R1B1 and USA R2B1 -> NEVER trust. JPN 33.3, 442 cr, fast light laser+2 nail guns, pacts with KOR. USA 33.0 disc+twin auto-turret+oil, ceramic flanks, nanites, 12 rules; hits everyone (sponsor). FRA 19.6 flamer+hammer+oil, 480 armour, unchanged R2B2; betrayed KOR truce R2B1; killed us R2B1.\nSTANDINGS after R2B1: GER 39.3, JPN 33.3, USA 33.0, FRA 19.6, KOR 17.3, BRA 5.7. Giant Killer R2: KOs on anyone above us = everyone.\nRULES: pts 10/6/4/2/1/0, 2/finishing blow (hazard deaths credit last shover), 10-pt dmg pool, bounty +3/+1 leader/2nd, +2 first blood; x(1+0.15(r-1)). Prize 21cr/pt+450. Pact match +25%, payment +50% (max 50/battle), none with leader. Dmg carries within round. Passivity 15 s. Max 2 pacts/battle."
+}

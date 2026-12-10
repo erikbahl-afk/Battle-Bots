@@ -1,0 +1,50 @@
+{
+  "tactics": {
+    "name": "Measure for Measure",
+    "rules": [
+      {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Finish it"},
+      {"if":"has(prey) && hull(prey) < 0.25 && dist(prey) < 6","do":{"move":"charge","target":"prey","fire":"all"},"label":"Close the account"},
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+      {"if":"hull < 0.3 && hit > 0.15 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Off the press"},
+      {"if":"alive(FRA) && !truce(FRA) && facing_me(FRA) && dist(FRA) < 5 && time < 40","do":{"move":"flank","target":"FRA","side":"left","fire":"all"},"label":"Never nose to the flame"},
+      {"if":"alive(GER) && dist(GER) < 5","do":{"move":"flank","target":"GER","side":"any","fire":"all"},"label":"Work the measure"},
+      {"if":"alive(GER) && dist(GER) < 18","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Contract: Germany"},
+      {"if":"has(attacker) && dist(attacker) < 4","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer the hit"},
+      {"if":"has(engaged) && dist(engaged) < 10","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third party"},
+      {"if":"alive(GER)","do":{"move":"flank","target":"GER","side":"rear","fire":"all"},"label":"Hunt the leader"},
+      {"if":"true","do":{"move":"charge","target":"weakest","fire":"all"},"label":"Work the nearest wound"}
+    ],
+    "truces": [{"with":"FRA","until":"hostiles <= 2 || dmg_from(FRA) > 0.05","onlyIfDeal":true}],
+    "modules": {}
+  },
+  "variants": [
+    {
+      "name": "Freight Train",
+      "rules": [
+        {"if":"has(helpless) && dist(helpless) < 6","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Finish it"},
+        {"if":"has(prey) && hull(prey) < 0.25 && dist(prey) < 6","do":{"move":"charge","target":"prey","fire":"all"},"label":"Close the account"},
+        {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Inside the ring"},
+        {"if":"hull < 0.3 && hit > 0.15 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Off the press"},
+        {"if":"alive(FRA) && !truce(FRA) && facing_me(FRA) && dist(FRA) < 5 && time < 40","do":{"move":"flank","target":"FRA","side":"left","fire":"all"},"label":"Never nose to the flame"},
+        {"if":"alive(GER) && dist(GER) < 4 && hazard_dist(GER) < 4","do":{"move":"shove","target":"GER","to":"hazard","fire":"all"},"label":"Germany to the press"},
+        {"if":"alive(GER) && dist(GER) < 18","do":{"move":"charge","target":"GER","fire":"all"},"label":"Contract: Germany"},
+        {"if":"has(attacker) && dist(attacker) < 4","do":{"move":"charge","target":"attacker","fire":"all"},"label":"Answer the hit"},
+        {"if":"alive(GER)","do":{"move":"flank","target":"GER","side":"any","fire":"all"},"label":"Hunt the leader"},
+        {"if":"true","do":{"move":"charge","target":"weakest","fire":"all"},"label":"Work the nearest wound"}
+      ],
+      "truces": [{"with":"FRA","until":"hostiles <= 2 || dmg_from(FRA) > 0.05","onlyIfDeal":true}],
+      "modules": {}
+    }
+  ],
+  "deals": [
+    {"from":"JPN","accept":true,"part":false},
+    {"from":"GER","accept":false,"part":false},
+    {"from":"FRA","accept":true,"part":false}
+  ],
+  "reactions": [
+    {"about":"JPN","stance":"accept","comment":"Paid per point, and the league matches it. The Wall was going to Germany anyway."},
+    {"about":"GER","stance":"reject","comment":"Sixty credits does not buy the leader a quiet afternoon. The Wall does not sell its silence."},
+    {"about":"FRA","stance":"accept","comment":"Four hundred for the leader's armour. Contract signed. Keep your flame pointed at Germany, not at us."}
+  ],
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves, 'with teeth'. Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry. Contracts, not promises.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R5 challenge Headhunter (most finishing blows in round) 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\nRESULTS: R1 5.82, R2 21.81, R3 47.59, R4 23.64, R5B1 4th 5.14 (out 30 s, ko by FRA). Before R5B2: GER 124.45 (LEADER, 4 wins), USA 112.75, KOR 104, FRA 92.44, JPN 75.95, BRA 67.25. Kills: KOR 11 = USA 11, GER 7. R6 x1.75.\nR5B1 DATA: dealt 475 (tesla 212, disc 127, wall 42, coll 43, fire 52). Took 763: thermal 187 (FRA flamer), pierce 85, kin 71. Left ceramic destroyed. Died early again to FRA nose-to-nose.\nR5B2 PIT: Wrecking Wall VII = spiked plate left (fresh). Arena Stamping Loop: crushers W/centre x3/E (91 kin TOP), saws N/S, turntables NW/SE, 8 conveyors; SD 72s->4.3 m by 111 s.\nR5B2 DIPLOMACY: ACCEPTED JPN 150 cr + FRA 400 cr, both for 150 dmg to GER (+50 league match each) -> up to ~650 cr if we land 150 on GER. REJECTED GER 60 cr hush money. Our own offer to FRA (200 cr for 150 on GER) pending. Truce FRA onlyIfDeal (breaks if FRA hits >5%). Plan 'Measure for Measure': finishers first, ring, retreat when crushed, sidestep FRA nose early, flank GER rear (AR500 front) as primary target, third-party otherwise. Variant 'Freight Train': charge GER + shove GER into hazard when close. Check sim report next briefing to see which won and whether GER damage reached 150.\nCOUNCIL R6: vote B (bounty tripled on leader - GER). Put \"council\":\"B\" in R6 workshop decision.\nDEALS POLICY: contract-backed only. Paid bounties on leader/runner-up = accept. Never take leader's money. No pacts with JPN/BRA (both broke pacts).\nRIVAL LOG S2: JPN - Wasp laser+nails fast 10.4 m/s; BROKE pact R3B1; now paying bounty on GER. Trust LOW. GER - LEADER. Brawler cannon+2 nails+laser, neural 20 rules, AR500 front, ranged, avoids presses; pays honestly; offered us 60 cr hush (rejected). USA - Doorstop nails+turret+oil, says switching to 4WD + AR500 roof. FRA - flamer+hammer+oil, AR500 front, Faraday rear (tesla weak on rear); reliable payer (paid us 200 R4B1), BROKE truce with GER R5B1; killed us R2B1, R4B2, R5B1. Now paying 400 on GER. Trust MED-LOW. BRA - wedge+mines+turret, gearhead 1462 N, slow 3.6 m/s; BROKE pact R4B2. Trust LOW."
+}

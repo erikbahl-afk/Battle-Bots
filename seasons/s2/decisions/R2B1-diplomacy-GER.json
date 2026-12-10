@@ -1,0 +1,20 @@
+{
+  "tactics": {
+    "name": "Messband",
+    "rules": [
+      {"if": "sd && ring_dist < 3", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Ring: into the safe zone"},
+      {"if": "!sd && near(hazard) < 2.2", "do": {"move": "goto", "to": "spawn", "fire": "all"}, "label": "Off the saws and spikes"},
+      {"if": "dist(nearest) < 4 || dist(USA) < 6 || dist(KOR) < 5", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Rammers too close: back off firing"},
+      {"if": "has(helpless) && dist(helpless) < 12", "do": {"move": "kite", "target": "helpless", "range": 7, "fire": "all"}, "label": "Punish the helpless"},
+      {"if": "alive(JPN) && dmg_to(JPN) > 0.45 && dist(JPN) < 20", "do": {"move": "kite", "target": "JPN", "range": 11, "fire": "all"}, "label": "Giant Killer: finish Japan"},
+      {"if": "has(edge) && hazard_dist(edge) < 3 && dist(edge) < 14", "do": {"move": "kite", "target": "edge", "range": 10, "fire": "all"}, "label": "Knock the edge bot into the hazard"},
+      {"if": "has(engaged) && dist(engaged) < 16", "do": {"move": "kite", "target": "engaged", "range": 12, "fire": "all"}, "label": "Shell the busy ones"},
+      {"if": "true", "do": {"move": "kite", "target": "nearest", "range": 12, "fire": "all"}, "label": "Hold 12 m, keep firing"}
+    ],
+    "truces": [{"with": "USA", "until": "hostiles <= 1", "onlyIfDeal": true}],
+    "modules": {}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "BOT 'Messlatte II' R2B1 (all owned, all fitted): Brawler (hull 340 x1.12, payload 130, 2 bays; NOT invertible -> srimech in bay), 4wd, brushless, lipo, ct_club (8 rules), wp_cannon FRONT (30 kin/2 s, 28 m, knockback; ammo rack -> ~35 ammo; sponsor part lend-only), wp_laser TOP turret (18 th/s, 16 m). Armour: MIRROR front (thermal 70%, reflects 40% of beams/projectiles), STEEL rear, FOAM left. Bays srimech+ammo. Mass 88/130 (42 kg spare). Bench empty. pit_crew L1. Funds 170 (25 escrowed for USA bond).\nSPONSOR Oxbow: 50 cr per battle if we deal MOST damage. Fire from turn one (fire:all on every rule).\nCOUNCIL: R3 vote A Headhunter vs B Grinder -> vote B Grinder (we are the damage team; dilutes JPN KO+survival). Consider buying FRA/BRA votes for B.\nCHALLENGE R2 Giant Killer: only JPN ranks above us -> finishing JPN = 150 cr. R2B1 plan has rule 'finish Japan' once dmg_to(JPN)>0.45.\nR2B1 DIPLOMACY: offered USA 25 cr bonded pact; truce USA 'until hostiles <= 1' onlyIfDeal. No messages received. Check ledger next phase for USA answer.\nR2B1 PLAN 'Messband' (8 rules): SD ring_dist<3 goto centre; !sd near(hazard)<2.2 goto spawn; nearest<4 or USA<6 or KOR<5 retreat far firing; helpless kite 7; JPN finish kite 11 when dmg_to>0.45; edge bot (hazard_dist<3) kite 10 for knockback into saws/spikes; engaged kite 12; catch-all kite nearest 12. Evolution of R1 'Abstand halten'. Evaluate after battle: damage dealt vs most-damage bonus, time of death.\nNEXT BUYS: telemetry 300 (want damage sources), titanium 199, ct_mil 303 (10 rules), sim_lab.\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured.\nR1: B1 3rd 8.62 (pitted by USA 29 s), B2 3rd 13.39 (2 kills KOR 17 s, USA 20 s; KO by JPN 41 s). Round 22.01, rank 2.\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1'. R1B1 we broke JPN pact by clause bug -> 'betrayed' mark. Rebuild trust by honouring every bonded pact.\nRIVALS (R2B1 public statements): JPN (leader 32.6, 442 cr) Wasp 'Kamaitachi Kai': titanium front, faster controller, second nail gun aimed at chasers -> do not chase straight behind; let it come into cannon arc. Kept all pacts with KOR. Killed us R1B2. USA (19.96) doorstop disc+lifter+oil, added twin auto-turret top, ceramic flanks, nanites; 12 rules; pits bots; keep >6 m. KOR (5.8) doorstop forks+tesla, now armoured all sides, spiked rear ram; keep >5 m; kept JPN pacts. FRA (9.5) flame+hammer, Faraday skin, rear oil, slow, 530 armour. BRA (3.2) wedge+mines+cannon, brushless now, steel all sides, hazard insurance; honest payer (paid KOR pro rata)."
+}

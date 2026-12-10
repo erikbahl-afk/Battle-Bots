@@ -1,0 +1,22 @@
+{
+ "buy": [
+  {
+   "part": "sn_lidar",
+   "qty": 1
+  }
+ ],
+ "sell": [
+  "dr_hover",
+  "mo_brushless",
+  "wp_oil"
+ ],
+ "upgrades": [
+  "pit_crew",
+  "scouting",
+  "sim_lab"
+ ],
+ "council": "A",
+ "statement": "Final round. Five teams have a price on our heads, and we like those odds. The Anchor stays, the crew gets bigger, the eyes get sharper. Team USA, full power: the Bell tolls once more.",
+ "lesson": "We keep the long-range gunline that won R5B2 and spend on pit crew, scouting and sims: the whole field will hunt the leader.",
+ "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'.\nS1 LESSONS: Walls/hazards win. Pin bots into walls/hazards when busy. Never nose-to-nose within 3 m of drill/plow/disc. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, turret fire:all tags everyone. Max one pact.\nHISTORY: R1 19.96, R2 40.43, R3 35.92, R4 13.42, R5 28.58. R5B1 hover FAILED (ko 24 s by BRA, FRA flamer 391 on us, paid by KOR+GER). R5B2 WON with 'Liberty Bell Anchor' (Doorstop, 4WD, twin 9kW, lipo, pro, cam; F nailgun, T turret; armour F titanium, L mirror, R ceramic, Rr foam, T AR500; repair+ammo). Plan 'Long Range Gunline': kite at 9-11 m, fire:all. Dealt 678 (turret 433, nails 243), took 536 (thermal 163, pierce 86). Killed KOR 32 s and JPN 56 s. Rules used: Keep the gunline 22 s, Shell the busy fight 14 s, Roll call Korea 12 s.\nSTART R6: USA 138.31 LEADER, GER 127.49 (4 wins), KOR 109.63, FRA 109.31, JPN 95.45, BRA 73.46. x1.75 final round. Money worthless after season.\nR6 WORKSHOP: sold hover, brushless, oil. Bought pit_crew L3 (500 base, +30% = 650 pit pts for B2 repair), scouting L1 (2 rival builds seen per battle), sim_lab L1 (3 sims of our tactics), lidar (24 m detail, mines at 8 m vs BRA mine layer) -> swap in for cam. Bench: disc, spare ceramic (swap vs flamers). Voted A (B would triple bounty on US as leader).\nR6 PLAN: keep Anchor + gunline; survival > kills since we lead (placement is biggest pot). Kite off FRA flamer (<5 m) and KOR disc/tesla (<4.5 m) hard. Expect bounty dogpile on us: deals against us likely (KOR, JPN, GER, FRA all paid bounties on us before). Consider paying a rival to hit GER (main threat, 10.8 back) and a league-enforced spare/pact to earn Word Is Bond bonus (150 cr) - only with deal-honouring teams.\nRIVALS: KOR Wrecking Wall VII (disc+tesla, jammer, spiked left), honours league deals, exploits truces, paid FRA to hit us. JPN Kamaitachi Kabuto (fast Wasp, laser+2 nails, projector, foam roof), broke pacts. GER Messlatte V (cannon+laser+2 nails, 20 rules, Brawler), paid FRA vs us. FRA La Flamme V (flamer+hammer+oil, AR500 front), serial truce-breaker even when paid, rich. BRA Carrinho Trator (gearhead, wedge+mines+turret), broke KOR pact; picks R6 venue.\nDEALS HISTORY: all ours paid/honoured. None broken by us."
+}

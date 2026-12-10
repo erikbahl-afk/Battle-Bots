@@ -1,0 +1,95 @@
+{
+ "tactics": {
+  "name": "Le Bûcher du Colisée",
+  "rules": [
+   {
+    "if": "sd == 1 && ring_dist < 1.5",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Into the ring"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 7",
+    "do": {
+     "move": "charge",
+     "target": "helpless",
+     "fire": "all"
+    },
+    "label": "Hammer the fallen"
+   },
+   {
+    "if": "has(prey) && hull(prey) < 0.3 && dist(prey) < 6",
+    "do": {
+     "move": "charge",
+     "target": "prey",
+     "fire": "all"
+    },
+    "label": "The last flame"
+   },
+   {
+    "if": "hull < 0.3 && count(6) == 0",
+    "do": {
+     "move": "hold",
+     "to": "repair",
+     "fire": "all"
+    },
+    "label": "Mend on the pad"
+   },
+   {
+    "if": "hull < 0.5 && threats >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Oil and smoke"
+   },
+   {
+    "if": "has(exposed) && dist(exposed) < 6",
+    "do": {
+     "move": "flank",
+     "target": "exposed",
+     "side": "rear",
+     "fire": "all"
+    },
+    "label": "Roast the open back"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 14",
+    "do": {
+     "move": "flank",
+     "target": "engaged",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Roast the busy back"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "flank",
+     "target": "weakest",
+     "side": "any",
+     "fire": "all"
+    },
+    "label": "Come close, lights out"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 2 || dmg_from(KOR) > 0.08",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_oil": "dist(nearest) < 4 && hull < 0.7"
+  }
+ },
+ "deals": [],
+ "reactions": [],
+ "notes": "S2 R3B1-DIPLO (funds 725, 150 escrowed for KOR offer). Fielded La Flamme III: doorstop, 4wd, brushless, lead, ct_club (8 rules), sn_cam; armour F ar500, L titanium, R ceramic, Rr faraday; mounts F flamer, T hammer, Rr oil; bays ammo+repair. 159 kg, hull 260, armour 490.\nPLAN R3B1 'Le Bucher du Colisee': SD ring rule first; hammer helpless; finish prey <30% hull (Headhunter 150 cr, finishing blows); pad heal <30% when nobody within 6 m; retreat+oil when <50% and 2+ threats; roast exposed backs, then engaged bots; catch-all flank weakest. Truce KOR onlyIfDeal (if they took 150cr-for-150-dmg-on-USA).\nDEAL R3B1: offered KOR 150 cr for 150+ dmg to USA. Nobody messaged us. Check ledger next phase.\nCOUNCIL R4 PLAN: vote/lobby A Assist split - USA steals finishing blows (killed us R2B1, R2B2); we do the damage work. B (opening bell) favours JPN.\nVENUE Colosseum: 6 pits ring the centre pad, spike walls W/E/N/S, sudden death 74 s shrinking to centre (pit+pad inside). Grinder doubles damage pool -> steady flame/burn damage pays.\nR2B2 RESULT: 2nd, 9.46 pts, 0 KOs, dealt 549 (flamer 167, burning 91, hammer 158, fire 32), took 395 (elec 66 KOR tesla). KO by USA 59 s. Best rules: 'Come close, lights out' 26 s, 'Roast the busy back' 13 s, 'Burn the crown' 9 s. R2B1: 3rd 10.1, 2 KOs, killed by USA. R1: 5th, 2nd. Round scores R1 9.49, R2 19.56. Top-2 pays sponsor 50 cr.\nLESSONS: ambush + roast busy backs works; hammer best single damage; USA disc+turret kills us every time -> flank USA only when busy. Doorstop F[2] T[2] Rr[1]; payload 120 hard cap. Compare this battle's rule times to see if the finisher rule ('The last flame') lands KOs.\nSTANDINGS start R3: USA 60.39 (8 kills), GER 41.16, JPN 39.81, FRA 29.05, KOR 27.63, BRA 6.49.\nRIVALS: USA Liberty Bell (disc, oil, auto-turret, ceramic flanks, nanites, pro rig; says adding cam + ammo rack + foam tail) - keeps pacts, leader, our killer. GER Messlatte III (cannon+laser, neural, AR500 nose, mirror/ceramic flanks) - broke JPN pact R1B1, struck first vs USA R2B1: untrusted. JPN Kamaitachi Yoroi (fast Wasp, laser+nails, now ceramic rear + foam flanks) - pact R2B2 honored but struck first in our truce: wary. KOR Wrecking Wall IV (doorstop, disc, tesla, ram; adding cam, ceramic flanks, nanites) - keeps every pact, cashes paid hits; best partner vs USA. BRA Carrinho Ginga (wedge, mines, cannon, hazard insurance, adding nanites) - will shove into spikes/pits; last.\nDEALS: R2B1 KOR pact honored; R2B2 JPN pact honored (+10).\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> La Flamme II -> La Flamme III."
+}

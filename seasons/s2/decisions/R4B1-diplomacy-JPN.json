@@ -1,0 +1,264 @@
+{
+ "tactics": {
+  "name": "Kaze no Ma",
+  "rules": [
+   {
+    "if": "sd == 1 && ring_dist < 3",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "speed": 0.6,
+     "fire": "all"
+    },
+    "label": "Wind returns to the eye"
+   },
+   {
+    "if": "near(pit) < 2.3 && sd == 0",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Mind the pit"
+   },
+   {
+    "if": "near(wall) < 1.6 && dist(nearest) > 4",
+    "do": {
+     "move": "goto",
+     "to": "spawn",
+     "speed": 0.8,
+     "fire": "all"
+    },
+    "label": "Spikes behind: step out"
+   },
+   {
+    "if": "dist(nearest) < 5",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Never touch the blade"
+   },
+   {
+    "if": "heat > 0.88",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 14,
+     "fire": "none"
+    },
+    "label": "Cool the edge"
+   },
+   {
+    "if": "hull < 0.35 && enemies >= 3",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 15,
+     "fire": "all"
+    },
+    "label": "Wounded wind keeps distance"
+   },
+   {
+    "if": "alive(USA) && dist(USA) < 20",
+    "do": {
+     "move": "kite",
+     "target": "USA",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Contract: the Bell"
+   },
+   {
+    "if": "has(helpless) && dist(helpless) < 12",
+    "do": {
+     "move": "kite",
+     "target": "helpless",
+     "range": 8,
+     "fire": "all"
+    },
+    "label": "Strike the fallen"
+   },
+   {
+    "if": "has(engaged) && dist(engaged) < 16",
+    "do": {
+     "move": "kite",
+     "target": "engaged",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Feed on the fight"
+   },
+   {
+    "if": "has(leader)",
+    "do": {
+     "move": "kite",
+     "target": "leader",
+     "range": 12,
+     "fire": "all"
+    },
+    "label": "Hunt the leader"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "kite",
+     "target": "nearest",
+     "range": 11,
+     "fire": "all"
+    },
+    "label": "Wind cuts the nearest"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "dmg_from(KOR) > 0.08",
+    "retaliate": true,
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {}
+ },
+ "variants": [
+  {
+   "name": "Kaze no Ma - Close Edge",
+   "rules": [
+    {
+     "if": "sd == 1 && ring_dist < 3",
+     "do": {
+      "move": "goto",
+      "to": "center",
+      "speed": 0.6,
+      "fire": "all"
+     },
+     "label": "Wind returns to the eye"
+    },
+    {
+     "if": "near(pit) < 2.3 && sd == 0",
+     "do": {
+      "move": "retreat",
+      "to": "far",
+      "fire": "all"
+     },
+     "label": "Mind the pit"
+    },
+    {
+     "if": "near(wall) < 1.6 && dist(nearest) > 4",
+     "do": {
+      "move": "goto",
+      "to": "spawn",
+      "speed": 0.8,
+      "fire": "all"
+     },
+     "label": "Spikes behind: step out"
+    },
+    {
+     "if": "dist(nearest) < 5",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 9,
+      "fire": "all"
+     },
+     "label": "Never touch the blade"
+    },
+    {
+     "if": "heat > 0.88",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 14,
+      "fire": "none"
+     },
+     "label": "Cool the edge"
+    },
+    {
+     "if": "hull < 0.35 && enemies >= 3",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 15,
+      "fire": "all"
+     },
+     "label": "Wounded wind keeps distance"
+    },
+    {
+     "if": "alive(USA) && dist(USA) < 20",
+     "do": {
+      "move": "kite",
+      "target": "USA",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Contract: the Bell"
+    },
+    {
+     "if": "has(helpless) && dist(helpless) < 12",
+     "do": {
+      "move": "kite",
+      "target": "helpless",
+      "range": 8,
+      "fire": "all"
+     },
+     "label": "Strike the fallen"
+    },
+    {
+     "if": "has(engaged) && dist(engaged) < 16",
+     "do": {
+      "move": "kite",
+      "target": "engaged",
+      "range": 9,
+      "fire": "all"
+     },
+     "label": "Feed on the fight"
+    },
+    {
+     "if": "has(leader)",
+     "do": {
+      "move": "kite",
+      "target": "leader",
+      "range": 10,
+      "fire": "all"
+     },
+     "label": "Hunt the leader"
+    },
+    {
+     "if": "true",
+     "do": {
+      "move": "kite",
+      "target": "nearest",
+      "range": 9,
+      "fire": "all"
+     },
+     "label": "Wind cuts the nearest"
+    }
+   ],
+   "truces": [
+    {
+     "with": "KOR",
+     "until": "dmg_from(KOR) > 0.08",
+     "retaliate": true,
+     "onlyIfDeal": true
+    }
+   ],
+   "modules": {}
+  }
+ ],
+ "deals": [
+  {
+   "from": "KOR",
+   "accept": true
+  }
+ ],
+ "reactions": [
+  {
+   "about": "KOR",
+   "stance": "accept",
+   "comment": "A fair contract. The wind will find the Bell again; our blade keeps its word, as KOR kept theirs."
+  }
+ ],
+ "notes": "TEAM JAPAN NOTEBOOK - SEASON 2. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nS1: 6th - drifted builds. COMMIT TO ONE BUILD (Wasp laser kiter). Keep >8-9 m from melee/tesla/discs.\n\nSPONSOR: Juniper Energy, Overdrive (+20% speed/accel). Free md_repair (sells 0). Goal: 50 cr if MOST damage in first 20 s -> open every battle firing (fire:all on every rule).\n\nRESULTS: R1 1st+1st (32.56). R2 7.25 (KO by KOR, KO by USA). R3 20.47: R3B1 3rd 11.41 (dealt 788, took 205, PITTED by KOR 67 s). R3B2 3rd 9.06 (dealt 436; took 625 mostly pierce; KO by USA at 40 s). Before R4: USA 96.3, KOR 75.2, GER 74.2, JPN 60.3, FRA 32.0, BRA 20.0.\nLESSONS: build deals damage well; we die to USA (twin auto-turret pierce + undercutter) and KOR shove into pits. Damage carries B1->B2 -> pit_crew L1. Parts: laser 16 m turret 69deg arc (main dmg), nailguns 22 m 23deg arc.\n\nR4B1 BOT: 'Kamaitachi Hayate' = Wasp, 2wd, mo_race, lipo, ct_pro (12 rules); laser F, nailgun T+Rr; armour F titanium, Rr ceramic, L mirror, R foam; bays repair+heatsink. 111 kg, hull 270, armour 390, 10.5 m/s. Spare: 1 foam.\nR4B1 TACTICS 'Kaze no Ma (Wind's Interval)': 11 rules: SD ring->center; pit-rim retreat (<2.3 m); wall-spike step-out to spawn; kite nearest 11 if <5 m; heat>0.88 cool (fire none); hull<0.35 kite 15; Contract USA kite 12 if <20 m; helpless; engaged; leader; catch-all kite nearest. Variant: tighter ranges (9/10). Sim lab picks best. Next: check sim report (ranges, pit/spike deaths).\nKOR truce onlyIfDeal (until dmg_from(KOR)>0.08, retaliate) - if KOR hits us first, it is their break.\nCOUNCIL R5 motion: A First blood premium vs B Open garage. Lean B (A favours USA/KOR fast KO). Decide in workshop.\n\nDEALS R4B1: ACCEPTED KOR 80 cr for 150 dmg on USA (+40 match). Our offer to KOR: 100 cr for 150 on USA (result after battle). R4 council: Assist split (KO pts half to top damager - good for us, laser does the work).\n\nDEAL LEDGER: KOR - pacts honored R1B2, R2B2; paid us 100 cr R3B1. WE BROKE R3B1 pact with KOR (lost 60 bond) - shameful; any truce must exclude partner from every target rule. KOR exploits truces (USA, GER, FRA R3B1), pitted us; honors pacts with BRA. GER - broke pact with us R1B1; got 55 of our 150 contract on KOR (pro rata, fair). USA - paid KOR to hunt us R2B1; paid us 80 of 200 on KOR R3B2. USA is LEADER: hunt USA (bounty +3, Giant Killer 150 cr R4 for finishing blows on USA/KOR/GER). FRA - honored R2B2 pact; rich (905) but weak - possible buyer of contracts on USA. BRA - honors pacts with KOR, last place, hazard insurance in Colosseum.\nR4 claims: USA/KOR 9 kW pushers (pit danger); GER nanites+nailgun long range; FRA LiPo flame; BRA spin turret.\n\nDIPLOMACY: keep every promise; damage contracts are safe. Coalition vs leader USA. Never spare the leader for money."
+}

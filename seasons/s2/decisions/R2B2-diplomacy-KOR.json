@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "Wall Comes Down",
+    "rules": [
+      {"if":"sd == 1 && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Stay in the ring"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"charge","target":"helpless","fire":"all"},"label":"Finish the fallen"},
+      {"if":"hull < 0.3 && hostiles >= 2 && sd == 0","do":{"move":"hold","to":"repair","fire":"all"},"label":"Patch on the pad"},
+      {"if":"has(GER) && dist(GER) < 9 && fighting(GER)","do":{"move":"flank","target":"GER","side":"any","fire":"all"},"label":"Hit the leader while busy"},
+      {"if":"has(engaged) && dist(engaged) < 9","do":{"move":"flank","target":"engaged","side":"any","fire":"all"},"label":"Third-party the brawl"},
+      {"if":"has(exposed) && dist(exposed) < 5","do":{"move":"charge","target":"exposed","fire":"all"},"label":"Take the open back"},
+      {"if":"has(GER) && time > 10","do":{"move":"charge","target":"GER","fire":"all"},"label":"Bring down the crown"},
+      {"if":"true","do":{"move":"charge","target":"nearest","fire":"all"},"label":"Wall forward"}
+    ],
+    "truces": [
+      {"with":"JPN","until":"hostiles <= 1","onlyIfDeal":true},
+      {"with":"BRA","until":"hostiles <= 1","onlyIfDeal":true}
+    ],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"JPN","accept":true},
+    {"from":"USA","accept":true},
+    {"from":"BRA","accept":true}
+  ],
+  "reactions": [
+    {"about":"JPN","stance":"accept","comment":"Two pacts kept before. Last battle was business. Bond it again; the wall points at Germany."},
+    {"about":"USA","stance":"accept","comment":"Paid honestly last time. 150 on Germany is already our plan. The money is a courtesy."},
+    {"about":"BRA","stance":"accept","comment":"Third handshake. Brazil keeps its word, so do we. Headhunter gets our vote."}
+  ],
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves (now 'with teeth'). Low pusher, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Perk Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows. R2 challenge Giant Killer: kills on GER/JPN/USA/FRA (ranked above us) = 150 cr.\nS1 LESSONS: pure armour only absorbs; commit to damage; never trust a truce without a contract.\n\nRESULTS: R1B1 6th 0. R1B2 5th 5.82 (KO by GER 17 s). R2B1 4th 11.49: KO'd JPN 24 s (first blood+bounty), dealt 308 took 551, KO by FRA 45 s (FRA struck first under truce; pact still 'honored' = area/flame dmg not judged). USA bounty on JPN paid 76/100.\nBUILD FACT: Doorstop = ONE top hardpoint. Disc fits FRONT only.\nR2B2 BOT: 'Wrecking Wall III' disc F, tesla top, ram rear; AR500 F (89/170), spiked R, foam L/R nearly gone (18,13) -> flanks weak. Hull 190/260. Forks on bench.\nR2B2 DIPLOMACY (decided): accepted JPN pact 50 bond, BRA pact 40 (plus our 50 offer to BRA; largest stands), USA payment 100 cr for 150 dmg on GER (no risk). Truces JPN+BRA onlyIfDeal until hostiles<=1. Hostiles: GER, USA, FRA. Plan 'Wall Comes Down': ring/helpless finish/repair pad at hull<0.3/flank GER when fighting/third-party engaged/exposed backs/charge GER after 10 s/charge nearest. All fire all.\nCOUNCIL R3: vote A Headhunter (kills double = sponsor style; hurts GER damage sponsor). Promised BRA Headhunter.\nNEXT BUYS (R3 stipend): ct_pro for 12 rules; telemetry L1; ceramic/steel flanks to replace foam; level-2 sensor (hull(selector) reads 1 without it -> can't target wounded by hull).\nDEALS POLICY: contract-backed only. Keep >=50 cr for bonds. Sell/lend to whoever can beat leader (GER 39.3). Paid no-risk bounties = accept.\nRIVAL LOG S2: JPN - Wasp laser+2 nail guns, titanium face, fast; KEPT pacts R1B1+R1B2; we KO'd them R2B1 (no pact then); offered pact again R2B2 (accepted) - check if kept. GER - leader, cannon+laser, mirror nose, self-righter; BROKE pact JPN R1B1, struck first on USA truce R2B1; untrustworthy. USA - Doorstop disc+oil+twin turret, ceramic flanks, nanites; paid bounties honestly R2B1; bounty on GER R2B2. FRA - slow flamer+hammer, AR500/Faraday (tesla weak), oil; struck first & KO'd us R2B1 under truce - no truce without bond. BRA - wedge+mines+cannon, steel all round, hazard insurance; honest every time (bounty paid, pacts honored)."
+}

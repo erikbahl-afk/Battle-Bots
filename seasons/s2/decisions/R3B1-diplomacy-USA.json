@@ -1,0 +1,23 @@
+{
+  "tactics": {
+    "name": "Liberty Bell: Colosseum Toll",
+    "rules": [
+      {"if": "sd && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Beat the closing ring"},
+      {"if": "hull < 0.3 && count(7) == 0 && time > 30", "do": {"move": "hold", "to": "repair", "fire": "all"}, "label": "Patch up on the pad"},
+      {"if": "has(helpless) && dist(helpless) < 8", "do": {"move": "charge", "target": "helpless", "fire": "all"}, "label": "Punish the helpless"},
+      {"if": "has(prey) && hull(prey) < 0.3", "do": {"move": "charge", "target": "prey", "fire": "all"}, "label": "Ring the bell: finish"},
+      {"if": "alive(FRA) && dist(FRA) < 5 && facing_me(FRA)", "do": {"move": "kite", "target": "FRA", "range": 8, "fire": "all"}, "label": "Stay out of the flame"},
+      {"if": "alive(KOR) && dist(KOR) < 4 && facing_me(KOR) && hull < 0.6", "do": {"move": "kite", "target": "KOR", "range": 7, "fire": "all"}, "label": "Dodge the wall nose"},
+      {"if": "has(edge) && dist(edge) < 6 && hazard_dist(edge) < 2.5", "do": {"move": "shove", "target": "edge", "to": "hazard", "fire": "all"}, "label": "Into the spikes"},
+      {"if": "has(exposed) && dist(exposed) < 7", "do": {"move": "charge", "target": "exposed", "fire": "all"}, "label": "Disc to the back"},
+      {"if": "has(engaged) && dist(engaged) < 12", "do": {"move": "flank", "target": "engaged", "side": "any", "fire": "all"}, "label": "Crash the fight"},
+      {"if": "time < 10", "do": {"move": "stalk", "target": "nearest", "range": 7, "fire": "all"}, "label": "Open with the turret"},
+      {"if": "true", "do": {"move": "flank", "target": "nearest", "side": "any", "fire": "all"}, "label": "Roam and tag everyone"}
+    ],
+    "truces": [{"with": "KOR", "until": "hostiles <= 2", "onlyIfDeal": true}],
+    "modules": {"wp_oil": "threats >= 1 && hit > 0.04"}
+  },
+  "deals": [],
+  "reactions": [],
+  "notes": "IDENTITY/VOICE: 'Team USA - Full Power.' Showman, punchy, word is bond. Brand: 'the Bell tolls for the crown'. Bot: Liberty Bell, low Doorstop disc-shover turned gunship (disc front, 360 turret top, oil rear, nanites+ammo rack).\nS1 LESSONS: Walls/hazards win, not weapons. Pin bots into walls/hazards when busy/turned. Never nose-to-nose within 3 m of drill/plow. Engage by mid-fight. Keep truces. No KOR truce without league-enforced terms.\nSPONSOR: Umber. Free wp_disc. +30% pit pts. 50cr/battle for 25+ dmg on each of 4+ rivals -> ROAM, tag everyone; turret fire:all on every rule does the tagging. Max one pact (keeps 4 taggable).\nHISTORY: R1 19.96. R2 40.43: R2B1 2nd 13.02, R2B2 WON 27.41 (4 kills, survived, dealt 699 took 484). After R2: USA 60.39, GER 41.16, JPN 39.81, FRA 29.05, KOR 27.63, BRA 6.49. We lead: bounty on us, our deals get NO league match. Expect gang-ups (FRA statement aimed at us).\nR3 WORKSHOP: neural auction LOST (ct_pro, 12 rules). Council R3: Grinder (damage pool x2) - turret uptime is gold. Challenge Headhunter (most finishing blows round, 150cr).\nR3B1 (Colosseum): plan 'Colosseum Toll' 11 rules: ring>center, pad heal if hull<0.3 & nobody within 7m after 30s, punish helpless, finish prey<30%, kite FRA flamer at 8 if facing within 5, kite KOR nose if hull<0.6, shove edge bots into spikes/pits, disc to exposed backs, flank engaged fights, opening stalk 7m turret, catch-all flank nearest. Oil drops when threatened & hit. KOR hire: 150cr for 150 dmg on GER, truce onlyIfDeal until hostiles<=2. Funds 979 (150 escrow).\nR4 COUNCIL: prefer A Assist split (we do the work) over B Opening bell (feeds JPN Overdrive).\nRIVALS: GER Messlatte III Brawler cannon+laser, mirror nose (40% reflect) now AR500 nose + mirror/ceramic flanks; letter-of-pact but strikes at truce end; low cash. JPN Kamaitachi Yoroi Wasp laser+nails, fast, plated all round; betrayed FRA truce R2B2. KOR Wrecking Wall IV disc+ram+tesla, ceramic flanks+nanites+cam; exploited truce vs us R2B1 but always pays/honours league deals; reliable hire (115 JPN, 293 GER). FRA La Flamme III flamer+hammer, titanium/ceramic flanks, nanites; broke truce on KOR R2B1; openly targeting us. BRA Carrinho wedge+cannon+mines, Hazard Insurance, nanites, last place, wants first KO.\nDEALS: R2B1 GER pact honored; KOR hires paid (76, 100). R3B1 KOR offer pending. None broken by us.\nREVIEW NEXT: did KOR accept/hit GER? Did pad-heal rule get us killed in pit ring? Did turret tag 4+ rivals? Who ganged up on us?"
+}

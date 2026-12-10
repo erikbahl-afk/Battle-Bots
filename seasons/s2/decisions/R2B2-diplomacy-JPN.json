@@ -1,0 +1,25 @@
+{
+  "tactics": {
+    "name": "Kaze no Ken: Kogarashi",
+    "rules": [
+      {"if":"sd && ring_dist < 2","do":{"move":"goto","to":"center","fire":"all"},"label":"Into the ring"},
+      {"if":"dist(nearest) < 5","do":{"move":"kite","target":"nearest","range":11,"fire":"all"},"label":"Wind slips the grip"},
+      {"if":"hull < 0.3 && hostiles >= 3","do":{"move":"retreat","to":"far","fire":"all"},"label":"Withdraw, still cutting"},
+      {"if":"has(helpless) && dist(helpless) < 12","do":{"move":"kite","target":"helpless","range":7,"fire":"all"},"label":"Punish the fallen"},
+      {"if":"heat > 0.85","do":{"move":"kite","target":"nearest","range":14,"fire":"all"},"label":"Cool at distance"},
+      {"if":"time < 20 && has(prey)","do":{"move":"kite","target":"prey","range":11,"fire":"all"},"label":"First wind: chip the weak"},
+      {"if":"time < 20","do":{"move":"kite","target":"nearest","range":12,"fire":"all"},"label":"First wind: open fire"},
+      {"if":"alive(GER) && !facing_me(GER) && dist(GER) < 16 && los(GER)","do":{"move":"kite","target":"GER","range":11,"fire":"target"},"label":"Cut the crown's flank"},
+      {"if":"has(engaged) && dist(engaged) < 16","do":{"move":"kite","target":"engaged","range":11,"fire":"all"},"label":"Feed on the fight"},
+      {"if":"true","do":{"move":"kite","target":"weakest","range":12,"fire":"all"},"label":"Hunt the weak"}
+    ],
+    "truces": [
+      {"with":"FRA","until":"hostiles <= 2","onlyIfDeal":true,"retaliate":true},
+      {"with":"KOR","until":"hostiles <= 2","onlyIfDeal":true,"retaliate":true}
+    ],
+    "modules": {}
+  },
+  "deals": [{"from":"FRA","accept":true}],
+  "reactions": [{"about":"FRA","stance":"accept","comment":"France offers a fair bond. Japan's blade stays sheathed toward you while three stand. The crown is the mountain."}],
+  "notes": "TEAM JAPAN NOTEBOOK - SEASON 2. Identity: 'Kaze' (wind) - fast, precise, disciplined hit-and-run. Voice: calm, respectful, short samurai-style lines; praise rivals, never trash-talk, keep every promise.\n\nS1: 6th - drifted builds. COMMIT TO ONE BUILD. Keep >8-9 m from melee/tesla.\n\nSPONSOR: Juniper Energy, Overdrive (+20% speed/accel). Free md_repair (passive, 3 HP/s up to 150). Goal: 50 cr if MOST damage in first 20 s -> open every battle firing, never wait.\n\nR1 RESULT: 1st both battles (32.56). Kite plan 'Kaze no Ken' WORKED in R1.\nR2B1 DISASTER: 6th, 0.72 pts, KO at 24 s by KOR. Dealt 196 took 526. CAUSE: USA PAID KOR 100 cr to hit us for 150 dmg (KOR delivered 115). Lesson: when leading, expect paid hits; keep >=10-11 m in first 20 s, esp. from KOR forks+tesla.\nStandings after R2B1: GER 39.3, JPN 33.28, USA 32.98, FRA 19.59, KOR 17.31, BRA 5.73. GER leader; Giant Killer bonus (150 cr) = kill GER.\n\nR2B2 DECISION: plan 'Kaze no Ken: Kogarashi' (10 rules): ring safety, kite anything <5 m out to 11 m, retreat at hull<0.3, punish helpless, first 20 s kite prey/nearest at 11-12 m firing all (sponsor bonus), then cut GER only when GER is NOT facing us (mirror nose reflects 40% of laser/nails back; GER right side unarmoured, rear mild steel), else feed on engaged bots, catch-all kite weakest 12 m. Laser range 16 m turret arc 69 deg, nails 22 m. Accepted FRA pact (40 bond, truce until hostiles<=2, retaliate on). KOR pact (50 bond) offer pending - truce onlyIfDeal. Check results next briefing: did FRA keep it? did KOR accept?\n\nR3 WORKSHOP IDEAS: replace rear armour (no rear plate now), consider sensor (hull reading for weakest), telemetry upgrade to see damage sources. Rear nailgun mostly idle.\nArena Scrapyard: saws W/centre x2/E (bottom pierce), magnets W/E, repair pad centre, spike walls N/S. SD 74 s -> 4.3 m by 115 s.\nRival builds: GER mirror nose + cannon + turret laser, foam left, steel rear. USA AR500 front, ceramic flanks, undercutter, twin turret, oil. FRA flame+hammer, faraday rear, oil. BRA steel all round, wedge, mines, cannon, hazard insurance. KOR forks+tesla, AR500 front, foam flanks (laser burns foam) - says adding undercutter.\nCouncil R3: A Headhunter vs B Grinder. B (double damage pool) suits our chip style. No vote field in R2B2 diplomacy schema; vote B when asked.\n\nDEAL LEDGER: KOR - pacts R1B1, R1B2 honored both ways; R2B1 took USA bounty on us (hostile contract); exploited truce with USA R2B1. GER - broke pact with us R1B1, broke truce with USA R2B1: NEVER trust GER. FRA - struck first on KOR truce R2B1; we accepted FRA pact R2B2 (watch outcome). USA - paid KOR to hunt us: hostile. BRA - pacts with KOR honored.\n\nDIPLOMACY: keep every promise. Truces onlyIfDeal until hostiles<=2. Never spare the leader for money. Consider paying a hitter on GER with damage contracts."
+}

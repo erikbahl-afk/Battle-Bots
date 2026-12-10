@@ -1,0 +1,22 @@
+{
+  "build": {"name":"La Flamme V","chassis":"ch_doorstop","drive":"dr_4wd","motor":"mo_brushless","power":"pw_lipo","controller":"ct_pro","sensor":"sn_cam",
+    "armor":{"front":"ar_ar500","left":"ar_titanium","right":"ar_ceramic","rear":"ar_faraday","top":"ar_foam"},
+    "mounts":{"front":["wp_flamer"],"top":["wp_hammer"],"rear":["wp_oil"]},
+    "bays":["md_ammo","md_repair"]},
+  "repairs": [
+    {"slot":"hull","points":115},
+    {"slot":"armor.front","points":40},
+    {"slot":"armor.right","points":40},
+    {"slot":"drive","points":20},
+    {"slot":"power","points":13},
+    {"slot":"motor","points":7},
+    {"slot":"mount.front.0","points":10},
+    {"slot":"sensor","points":5}
+  ],
+  "message": {"to":"KOR","text":"Germany runs away. 400 for 150 damage. Vote B.","deal":{"kind":"payment","amount":400,"condition":{"type":"damage","target":"GER","min":150}}},
+  "partDeal": {"to":"JPN","kind":"trade","give":[],"want":["ar_foam"],"amount":70,"payer":"sender"},
+  "partNote": "A floor of foam for La Flamme. Fair price.",
+  "statement": "La Flamme V returns unchanged: the flame, the oil, the hammer all worked. Germany leads, so Germany is the target. Korea, you know our contracts pay. Come close, and the lights go out.",
+  "lesson": "We keep oil, flame and hammer, our best season damage, but now turn them on the leader Germany instead of buying its mercy.",
+  "notes": "S2 R5B2-PIT (funds 1049 before escrow; 400 escrowed KOR contract, 70 JPN foam buy). La Flamme V unchanged: doorstop 4wd brushless lipo ct_pro cam; flamer F, hammer T, oil Rr; AR500 F, titanium L, ceramic R, faraday Rr, foam TOP; bays ammo+repair. Mass 115/120 (bottom foam would make 119). Repairs: hull+115 (from 65 free), front+40, right+40, drive20, power13, motor7, flamer10, sensor5.\nR5B1 RESULT: 2nd, 20.54 pts, dealt 1113 (best ever): hammer 345, flamer 288, fire 152, burning 114. KO'd KOR 30s and BRA 62s. Finished by GER 76s AGAIN (R1B1, R4B2, R5B1). Paid GER 150 spare: GER honoured (0 dmg while 3+), then killed us. League logged 'FRA struck first in GER truce' R5B1 - our truce rules leaked aimed dmg; watch truce wiring. Earned KOR 260 + GER 120 for 391 dmg on USA.\nR5B2 PLAN: GER leader 124.45 vs us 92.44 (gap 32). Stop buying GER mercy; offered KOR 400 cr for 150 dmg to GER. Target GER when engaged/wounded; GER bounty +3. Assembly Line Stamping Loop: crushers W, centre x3, E (91 top dmg - foam roof); saws N,S (bottom); turntables NW,SE; conveyors. Surge ~45s, overdrive ~80s, SD 72s->4.3m by 111s (final circle has 3 crushers). Headhunter challenge this round (most finishing blows 150 cr) - we have 2 this round.\nPART DEAL: asked JPN to sell ar_foam 70 cr for a bottom plate (vs saws/discs). If bought, fit bottom next battle.\nCOUNCIL: vote B (Bounty hunt: triples bounty on leader, currently GER) - lobbied KOR for B.\nSTANDINGS before R5B2: GER 124.45, USA 112.75, KOR 104, FRA 92.44, JPN 75.95, BRA 67.25.\nDEALS HISTORY: KOR reliable - delivered contracts R3B1,R4B1, paid us 260 R5B1. GER honours paid spares/contracts but kills us late. BRA kept our pact R4B2, broke KOR pact. JPN broke truces - never trust. USA keeps pacts.\nRIVALS: GER Messlatte V (brawler cannon, laser, 2 nailguns, 20 rules, ranged; our killer). USA Liberty Bell Hover (7.6 m/s, 282N push, nails, turret, mirror L). KOR Wrecking Wall VI (disc, tesla, 9kW, jammer). JPN Kamaitachi Tate (wasp laser, nailguns, front projector). BRA Carrinho Trator (gearhead wedge, mines, turret, steel roof, hazard insurance).\nHISTORY: R1 5th,2nd; R2 3rd,2nd; R3 6th,5th; R4 1st,2nd; R5 2nd,?.\nVOICE: cool, elegant, French; 'Come close, and the lights go out.' Lineage La Foudre -> La Flamme -> II -> III -> IV -> V."
+}

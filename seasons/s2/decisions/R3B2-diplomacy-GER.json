@@ -1,0 +1,31 @@
+{
+  "tactics": {
+    "name": "Messbecher: Wall Survey",
+    "rules": [
+      {"if": "sd == 1 && ring_dist < 2", "do": {"move": "goto", "to": "center", "fire": "all"}, "label": "Into the ring"},
+      {"if": "sd == 1 && hull < 0.6 && count(5) == 0 && near(repair) < 6", "do": {"move": "hold", "to": "repair", "fire": "all"}, "label": "Pad in the final circle"},
+      {"if": "hull < 0.3 && enemies >= 2", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Disengage, keep shooting"},
+      {"if": "has(KOR) && dist(KOR) < 6", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Out of tesla and disc reach"},
+      {"if": "dist(nearest) < 4", "do": {"move": "retreat", "to": "far", "fire": "all"}, "label": "Too close: open the gap"},
+      {"if": "heat > 0.88", "do": {"move": "kite", "target": "nearest", "range": 14, "fire": "target"}, "label": "Cool at distance"},
+      {"if": "has(helpless) && dist(helpless) < 15", "do": {"move": "kite", "target": "helpless", "range": 9, "fire": "all"}, "label": "Punish the helpless"},
+      {"if": "has(edge) && hazard_dist(edge) < 2.5 && dist(edge) < 14", "do": {"move": "kite", "target": "edge", "range": 10, "fire": "target"}, "label": "Slug it into the pit"},
+      {"if": "has(KOR) && fighting(KOR) && dist(KOR) < 18", "do": {"move": "kite", "target": "KOR", "range": 11, "fire": "all"}, "label": "Contract: KOR while busy"},
+      {"if": "has(KOR) && dist(KOR) < 14 && dmg_to(KOR) < 0.7", "do": {"move": "kite", "target": "KOR", "range": 12, "fire": "all"}, "label": "Contract: KOR at range"},
+      {"if": "has(engaged) && dist(engaged) < 16", "do": {"move": "kite", "target": "engaged", "range": 11, "fire": "all"}, "label": "Shoot into the fight"},
+      {"if": "has(USA) && dist(USA) < 14", "do": {"move": "kite", "target": "USA", "range": 11, "fire": "all"}, "label": "Old debt: USA"},
+      {"if": "true", "do": {"move": "kite", "target": "nearest", "range": 11, "fire": "all"}, "label": "Measured fire"}
+    ],
+    "truces": [],
+    "modules": {}
+  },
+  "deals": [
+    {"from": "JPN", "accept": true, "part": false},
+    {"from": "FRA", "accept": true, "part": false}
+  ],
+  "reactions": [
+    {"about": "JPN", "stance": "accept", "comment": "Japan pays, Germany measures. The Wall gets surveyed from range, every slug invoiced."},
+    {"about": "FRA", "stance": "accept", "comment": "Accepted, France. Precision before bravado: the Wall will feel steady fire, not a reckless charge."}
+  ],
+  "notes": "R3B2 DIPLOMACY: accepted JPN (150+50 match) and FRA (140+50 match) contracts: 150 dmg to KOR each, pro rata, no risk. Dropped any KOR truce (KOR exploited our onlyIfDeal truce R3B1; our 120 cr spare offer to KOR pending - if they accepted and spared us, we pay; we did NOT declare a truce so no pact to betray). Plan 'Messbecher: Wall Survey': kite 11-12 m with cannon (28 m) + laser (16 m), never within 6 m of KOR (tesla 3.2 m, disc), shoot KOR when it is fighting others, punish helpless/edge bots, then USA, then nearest. SD: ring centre, pad if hull<0.6.\nR3B2 PIT (funds 217): kept 'Messlatte III' unchanged; hull 335/340. Left mirror 15/80, right ceramic 25/110, rear steel 41/120 weak. Front AR500 143/170.\nDEALS pending: KOR spare 120 cr; part buy ar_steel from BRA for 60 -> BOTTOM plate vs undercutter discs (KOR+USA) from R4B1.\nR3B1 RESULT: 4th, 6.2 pts, dealt 458, took 645, KO 62 s by KOR. KOR killed ALL five. KOR struck us despite onlyIfDeal truce (USA money > ours): KOR = mercenary, takes highest bid, but settles every contract.\nSTANDINGS before R3B2: KOR 72.06 (799 cr), USA 64.95 (829), JPN 51.22, GER 47.36 (217 cr), FRA 29.72, BRA 15.91.\nRESULTS: R1 22.01, R2 19.15, R3B1 6.2.\nLESSON R2B2/R3B1: being focused early kills us; KOR is a bot-killer (disc+ram+tesla, nanites). Open with distance, shoot into others' fights, retreat earlier, never fight KOR alone. Whole league now pays to hit KOR (JPN, FRA, USA bounty) - be the gun that cashes in from range.\nCOUNCIL R4 vote: A Assist split (suits our damage style; reduces KOR/USA finisher value). Vote A in R4 workshop.\nCOUNCIL history: R2 Open garage passed 5-1 (we lone B). R3 Grinder in force (we voted for it).\nIDENTITY: 'Praezision vor Bravado'. Calm engineering voice, Ehrensache: contracts honoured. Our parts are not for sale to cash buyers. Bot names: measuring instruments (Messlatte, Messbecher).\n!! PACT RULE FOREVER: pact truces 'until hostiles <= 1' (+ clear-attack escape dmg_from(X) > 0.15). Honour every bonded pact. Never let a catch-all rule target a truce partner.\nRIVALS: KOR (leader, doorstop undercutter+ram+tesla, AR500 front, ceramic flanks (left bare by own admission), spiked rear, nanites, cam; mercenary: settles payments but exploited truces with GER/USA/FRA R3B1). USA (2nd, 829 cr, doorstop undercutter+oil+twin turret, nanites; paid KOR to kill us R2B2 AND R3B1) = main enemy, now also anti-KOR. JPN (3rd, Wasp laser+2 nail guns, titanium front, foam flanks; broke KOR pact R3B1; paid us 150 offer on KOR R3B2) = untrustworthy but anti-KOR paymaster. FRA (5th, doorstop flame+hammer, oil; pays others on KOR; offered us 140 R3B2). BRA (6th, wedge+mines+cannon, honest, KOR pact partner; wanted our neural)."
+}

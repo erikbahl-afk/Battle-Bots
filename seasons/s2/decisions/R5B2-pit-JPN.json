@@ -1,0 +1,84 @@
+{
+ "build": {
+  "name": "Kamaitachi Kabuto",
+  "chassis": "ch_wasp",
+  "drive": "dr_2wd",
+  "motor": "mo_race",
+  "power": "pw_lipo",
+  "controller": "ct_pro",
+  "sensor": null,
+  "armor": {
+   "front": "ar_titanium",
+   "left": "ar_mirror",
+   "right": "ar_ceramic",
+   "top": "ar_foam"
+  },
+  "mounts": {
+   "front": [
+    "wp_laser"
+   ],
+   "top": [
+    "wp_nailgun"
+   ],
+   "rear": [
+    "wp_nailgun"
+   ]
+  },
+  "bays": [
+   "md_repair",
+   "md_buckler"
+  ]
+ },
+ "repairs": [
+  {
+   "slot": "hull",
+   "points": 132
+  },
+  {
+   "slot": "controller",
+   "points": 26
+  },
+  {
+   "slot": "power",
+   "points": 16
+  },
+  {
+   "slot": "motor",
+   "points": 13
+  },
+  {
+   "slot": "drive",
+   "points": 8
+  },
+  {
+   "slot": "mount.rear.0",
+   "points": 27
+  },
+  {
+   "slot": "armor.left",
+   "points": 17
+  },
+  {
+   "slot": "armor.right",
+   "points": 11
+  }
+ ],
+ "message": {
+  "to": "KOR",
+  "text": "Korea: break the German measure. Paid per point of damage.",
+  "deal": {
+   "kind": "payment",
+   "amount": 150,
+   "condition": {
+    "type": "damage",
+    "target": "GER",
+    "min": 150
+   }
+  }
+ },
+ "partDeal": null,
+ "partNote": "",
+ "statement": "Kamaitachi Kabuto: the spent foam leaves the tail, a fresh helmet of foam crowns the roof. Five presses wait on this floor. The wind will not bow beneath them.",
+ "lesson": "We keep the laser kiter but armour the roof against the presses and rebuild the brain: we fell at 24 s, so we must last.",
+ "notes": "TEAM JAPAN NOTEBOOK S2. Identity 'Kaze' (wind): fast, precise, disciplined hit-and-run laser kiter. Voice: calm, respectful, short samurai lines; praise rivals, never trash-talk, keep every promise. COMMIT TO ONE BUILD.\n\nSPONSOR Juniper Energy: Overdrive +20% speed. Free md_repair. 50 cr if MOST damage in first 20 s -> open every battle firing.\n\nRESULTS: R1 32.56 (1st,1st). R2 7.25. R3 20.47. R4 14.83. R5B1 6th 0.84 pts (countout by BRA at 24 s; took 502: pierce 174, kinetic 120; lost rear foam + controller). Before R5B2: GER 124.5, USA 112.8, KOR 104, FRA 92.4, JPN 76, BRA 67.3. GER is the LEADER now (4 wins, low funds 314).\nLESSONS: we deal damage well but DIE EARLY (24-44 s) -> no placement pts. Killers: USA turret, KOR shove/tesla, BRA wedge (countout = pinned/shoved), FRA flamer. Sim lab liked 'Sickle Wind' (kite 9-14 m) but real battle went badly: we got caught early. Next time: keep MORE distance in first 20 s, avoid walls/corners (countout), stay away from slow pushers BRA/KOR. Damage carries B1->B2 (pit_crew L1). Laser 16 m turret 69deg; nailguns 22 m arc 23deg. Buckler 90 front shield, repair 3 HP/s up to 150.\n\nR5B2 PIT (Assembly Line Stamping Loop: crushers x5 91 kin TOP, saws N/S bottom, conveyors 2.5 m/s, turntables NW/SE, sudden death 72 s -> 4.3 m centre by 111 s). Open garage = free swaps. Fielded 'Kamaitachi Kabuto': same as Tate but rear plate removed (destroyed foam) and fresh spare foam on TOP vs presses. Repairs: hull +132 (->200), controller full, power, motor, drive, rear nailgun, mirror, ceramic +11. Bench: destroyed foam, heatsink. Funds 817.\nDEAL R5B2: offered KOR 150 cr for 150 dmg to GER (pro rata). Coalition now vs GER.\nCOUNCIL: R6 vote B (bounty x3 on leader GER helps chasers; we are 5th, A helps us only if we stay bottom two - reconsider: if we are bottom two at R6 start, A = 200 cr). Decide at workshop by standings.\nR6 PLAN: full repair between rounds. Consider ct_club? no. Keep kiter; maybe more armour / slower but survive. Use funds (817) on parts or contracts - money worthless at season end.\n\nDEAL LEDGER: KOR - honored pacts R1B2, R2B2; paid us 100 R3B1, 15/80 R4B1; earned our 100 on USA R4B1. WE BROKE R3B1 pact with KOR - never again. KOR pitted us R3B1, KO'd us R2B1/R4B2. GER - broke pact with us R1B1; exploited KOR truce R3B2; R5B1 took FRA's 150 spare money and won. USA - paid KOR to hunt us R2B1; paid us 80/200 R3B2. FRA - honored R2B2 pact; betrayed BRA truce R4B2 and GER truce R5B1 (struck first). BRA - broke KOR pact R4B2, struck first in truce with us R4B2; countout us R5B1. Trust: KOR medium, USA/FRA contract-only, GER/BRA low.\nDIPLOMACY: keep every promise; damage contracts safe (pro-rata). Never spare the leader for money. Spend cash in R6 (no value after season)."
+}

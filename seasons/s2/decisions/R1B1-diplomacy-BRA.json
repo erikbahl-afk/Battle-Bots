@@ -1,0 +1,88 @@
+{
+ "tactics": {
+  "name": "Ginga do Abismo",
+  "rules": [
+   {
+    "if": "has(helpless) && dist(helpless) < 8",
+    "do": {
+     "move": "shove",
+     "target": "helpless",
+     "to": "pit",
+     "fire": "all"
+    },
+    "label": "Slide tackle the fallen"
+   },
+   {
+    "if": "sd && ring_dist < 2",
+    "do": {
+     "move": "goto",
+     "to": "center",
+     "fire": "all"
+    },
+    "label": "Back to the centre circle"
+   },
+   {
+    "if": "has(edge) && dist(edge) < 8 && hazard_dist(edge) < 3",
+    "do": {
+     "move": "shove",
+     "target": "edge",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Dribble them into goal"
+   },
+   {
+    "if": "hull < 0.25 && threats >= 2",
+    "do": {
+     "move": "retreat",
+     "to": "far",
+     "fire": "all"
+    },
+    "label": "Counter-attack lane"
+   },
+   {
+    "if": "has(prey) && dist(prey) < 6",
+    "do": {
+     "move": "shove",
+     "target": "prey",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Press the weak"
+   },
+   {
+    "if": "dist(nearest) > 9",
+    "do": {
+     "move": "charge",
+     "target": "nearest",
+     "face": "front",
+     "fire": "all"
+    },
+    "label": "Long ball on the run"
+   },
+   {
+    "if": "true",
+    "do": {
+     "move": "shove",
+     "target": "nearest",
+     "to": "hazard",
+     "fire": "all"
+    },
+    "label": "Studs up, push to goal"
+   }
+  ],
+  "truces": [
+   {
+    "with": "KOR",
+    "until": "hostiles <= 1",
+    "onlyIfDeal": true
+   }
+  ],
+  "modules": {
+   "wp_mines": "count(5) >= 1 && angle(nearest) > 2"
+  }
+ },
+ "deals": [],
+ "reactions": [],
+ "notes": "IDENTITY: Team Brazil = 'Ginga' pit-pushers. Voice: joyful, swaggering football flair (dribble, studs, long ball, slide tackle, goal = pit/vent/spike). Clean team: honour every deal. Lesson s1: press early, buy allies early, never idle.\n\nS2 SPONSOR: Vantage Labs. Perk Hazard Insurance (hazards HALF damage to us) -> fight on hazard edges. Free Mine layer (rear/left/right, hits BOTTOM, 6 ammo, every 4 s, lend-only). Goal: 50 cr per battle for FIRST knockout (+2 pts first blood) -> open aggressively, hunt weakest/edge bot early.\n\nR1B1 'Carrinho': doorstop/4wd/torque/lead/club(8 rules)/cam; wedge front, cannon top[0] (28 m, 30/2 s, knockback; top[1] empty), mines rear, steel front. Mass 84/120 -> 36 kg spare for armour (titanium 8kg/210cr later). Funds 110 (25 escrowed for KOR bond), no base camp upgrades.\n\nR1B1 ARENA Colosseum: 6 pits ring the centre repair pad (N, W x2, E x2, S), spike walls N and S (25/s, 12.5 for us), flame vents NE/SW (26/s, half for us), sudden death from 74 s shrinks to centre (2 pits + pad inside). Sponsor challenge R1 'Into the Abyss' (most bots into pits/hazards, 150 cr).\n\nR1B1 TACTICS 'Ginga do Abismo': shove helpless->pit; SD -> centre; shove edge bot (hazard_dist<3) in; low hull retreat firing; shove prey; charge+cannon if far; catch-all shove nearest->hazard. Mines when bot behind <5 m. KOR truce onlyIfDeal. CHECK: pit kills from edge-shove? first KO? cannon knockback useful? If only wall pins, retune.\n\nR1B1 DIPLOMACY: offered KOR a 25 cr pact (two pit-pushers; avoid mutual shoving war vs Bulldozer). Check ledger: did KOR accept and keep it? Nobody messaged us. Council vote: prefer Motion B (first blood premium 4 pts) - fits our sponsor goal and early-press style; buy votes for B if affordable (vote in R2 workshop).\n\nRIVALS S2 (R1 claims): KOR 'Wrecking Wall' low titanium forks + tesla + AR500 nose, wants to fill pits (direct rival style, Bulldozer +40% push - don't contest head-on, cannon them). JPN 'Kamaitachi' laser + nails at range, Overdrive speed, first-20s damage goal. GER 'Messlatte' cannon 28 m + turret laser 16 m, pushes toward pits, claims to honour contracts (s1 killed us 5x). USA 'Liberty Bell' low disc + forks + oil, spray damage. FRA 'La Flamme' low wedge + flamer + hammer, patient pit-edge camper, defending champ, plays top two (flamer is a weapon: no insurance; don't shove into FRA's front). Many low fork bots may get under our wedge.\n\nS1 RIVAL MEMORY: GER killed us 5x, FRA often, KOR marked us and took USA money to hit us. Treat USA paid contracts with caution. No s2 deals settled yet.\n\nRULES: points 10/6/4/2/1/0, 2 per finishing blow (pit/hazard deaths credit last shover), 10-pt damage pool, bounty +3/+1 leader/runner-up, +2 first blood; x(1+0.15*(round-1)). Prize 21cr/pt+450.  Deal match: pact +25%, payment +50% (max 50/battle). 2 part units out per round. Pit points 150/battle at L0. Damage carries between battles of a round. Vote pay: {kind:payment,amount,condition:{type:vote,motion}}."
+}

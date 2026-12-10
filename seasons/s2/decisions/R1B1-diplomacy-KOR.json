@@ -1,0 +1,27 @@
+{
+  "tactics": {
+    "name": "Freight Into the Abyss",
+    "rules": [
+      {"if":"sd && ring_dist < 1.5","do":{"move":"goto","to":"center","fire":"all"},"label":"Stay inside the ring"},
+      {"if":"has(helpless) && dist(helpless) < 7","do":{"move":"shove","target":"helpless","to":"hazard","fire":"all"},"label":"Finish what we start"},
+      {"if":"has(edge) && hazard_dist(edge) < 3.5 && dist(edge) < 10","do":{"move":"shove","target":"edge","to":"hazard","speed":1,"fire":"all"},"label":"Edge bot into the pit"},
+      {"if":"hull < 0.25 && threats == 0 && hostiles >= 3","do":{"move":"hold","to":"repair","fire":"all"},"label":"Patch on the pad"},
+      {"if":"has(engaged) && dist(engaged) < 8","do":{"move":"shove","target":"engaged","to":"hazard","fire":"all"},"label":"Hit the busy one"},
+      {"if":"dist(nearest) < 2.5 && hazard_dist(nearest) > 6","do":{"move":"shove","target":"nearest","to":"wall","fire":"all"},"label":"Pin to the wall"},
+      {"if":"true","do":{"move":"shove","target":"edge","to":"hazard","speed":1,"fire":"all"},"label":"Hunt the pit edge"}
+    ],
+    "truces": [{"with":"JPN","onlyIfDeal":true,"until":"hostiles <= 2 || dmg_from(JPN) > 0.05"}],
+    "modules": {}
+  },
+  "deals": [
+    {"from":"JPN","accept":false,"part":false},
+    {"from":"FRA","accept":false,"part":false},
+    {"from":"BRA","accept":false,"part":false}
+  ],
+  "reactions": [
+    {"about":"JPN","stance":"ignore","comment":"Our own bonded offer stands. Theirs exceeds our purse. If they accept ours, the Wall keeps its word."},
+    {"about":"FRA","stance":"reject","comment":"Forty credits to stand beside the champion at a pit edge? The Wall does not rent itself out. See you at the rim."},
+    {"about":"BRA","stance":"reject","comment":"Two pushers, six pits. Only one of us leaves the touchline. Bulldozer prefers to find out."}
+  ],
+  "notes": "S2 IDENTITY: Team Korea = 'The Iron Wall' that moves. Low pusher, forks-first, never flinch, finish what we start. Voice: calm, disciplined, dry.\nSPONSOR: Wrenfield Freight. Free wp_tesla (0 resale, lend-only). Perk Bulldozer +40% shove. Goal: 50 cr/battle for 2+ finishing blows (pit/hazard deaths credit last bot that shoved = our main kill route).\nS1 LESSONS: pure armour only absorbs; commit to damage from R1; never trust a truce without a contract.\n\nR1 WORKSHOP (Colosseum: ring of 6 pits around central repair pad, spike walls N and S, flame vents NE/SW; challenge 'Into the Abyss' 150 cr for most bots sent into pits/hazards = fits us). Funds after workshop 44 cr (25 escrowed for our JPN offer, 19 spendable).\nR1B1 BOT: 'Wrecking Wall' = Doorstop, 4wd, brushless, lipo, club (8 rules); F=wp_forks (wedge 0.92 -> real shove/pit plan works), T=wp_tesla (16/s, 3.2 m, hits all within 3 m). AR500 front, steel rear. 119 kg, 1100 N push, 6.9 m/s.\nR1B1 DIPLOMACY: incoming pacts JPN 25, FRA 40, BRA 25 all void (budget 19) -> declined all. Our own 25 cr pact offer to JPN pending (truce JPN onlyIfDeal, ends at hostiles<=2 or JPN dmg >5%). LESSON: keep spendable cash >= 25-40 if we want to accept bonded pacts.\nR1B1 PLAN 'Freight Into the Abyss' (7 rules): ring safety in SD -> shove helpless into hazard -> shove edge bot (hazard_dist<3.5, <10 m) -> pad heal only hull<0.25 and no threats -> shove engaged bot -> wall pin nearest if far from hazards -> catch-all shove edge to hazard. Tesla fire all. Engage from second 1, no waiting.\nTO REVIEW AFTER B1: did pit kills land? how many finishing blows? did shoving edge leave us exposed near pits ourselves? Did JPN accept and keep the pact?\nCOUNCIL R2 (vote in next workshop as \"council\"): A open garage (spare-parts teams), B first blood premium (fast KO bots: JPN, BRA). Lean A or sell vote (payment w/ vote condition) to whoever pays.\nNEXT BUYS: rear ram/prod for Rr[1]; side plates; consider ct_pro, sim_lab, telemetry, scouting.\nNOTE: plow is size 3 and does NOT fit Doorstop F[2].\nDEALS POLICY: contract-backed only. Sell/lend parts to whoever can beat the leader.\nRIVAL LOG S2: JPN - Juniper (Overdrive, free repair, early-dmg goal) 'Kamaitachi' laser+nails rusher; offered us 25 bond pact (we couldn't afford). BRA - Vantage (mines, hazard insurance, first-KO goal) 'Carrinho' low wedge + cannon + rear mines (don't chase it from behind); offered 25 pact. GER - Oxbow (cannon, Iron Frame, most-dmg goal) 'Messlatte' cannon + turret laser, long range, says it honours contracts; no offer. USA - Umber (undercutter disc, pit crew, spread-dmg goal) 'Liberty Bell' disc front, forks top, oil rear; S1 broke truce but paid contracts; no offer. FRA - Quarry (flamer, deep cells, top-two goal) 'La Flamme' low wedge flamer + hammer, waits at pit edges -> prime shove target but dangerous up front (flank it); offered 40 pact; S1 champion, richest (120)."
+}
