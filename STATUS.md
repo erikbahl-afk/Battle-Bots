@@ -303,3 +303,19 @@ All items of the work order above are in, plus one that was listed under "Not do
 - **Checks:** type checks clean, 106/106 tests, scripted six-round season with `--carry s2` valid (boosts, wagers, trades and loans all occurred), viewer sweep of Seasons 1 and 2 and the scripted season at both sizes without console errors. No new soak: src/engine is unchanged since the last 300-battle soak.
 - **reh5** (mid-tier principals at low effort, 2×2, seed 78, `--carry s2`): 17 phases, 94 agents, 0 errors, 622 s, 6.59M tokens. Show data valid; access audit found nothing. Battles 54, 80, 40, 52 s. Chassis entries: Brawler 12, Doorstop 8, Wasp 4. Five boosts bought. Deals: 12 pacts accepted (10 kept, 2 broken), no payments, wagers or part offers, so the contract cap and the wager are still untested with model-run teams. One team ran away with it (89 points to 43).
 - **Season 3** (`s3`, seed 2028, 6×2, `--carry s2`, snapshot 4e01388, six principals on the top model tier at medium effort) started 10:54 PST.
+
+## Pit boosts measured after the freeze: no detectable effect (11:05 PST)
+
+Measured with the lab runner on the actual Season 2 builds (`npm run lab` field runner, `--mods`), 180 paired battles per boost, same seeds with and without the boost on one entry:
+
+| Boost | Price | Change in points per battle (± standard error) |
+|---|---|---|
+| Nitro shot | 140 cr | −0.07 ± 0.38 |
+| Fresh cells | 110 cr | +0.05 ± 0.11 |
+| Ablative wrap | 160 cr | +0.22 ± 0.17 |
+| Hazard boots | 120 cr | +0.10 ± 0.12 |
+| Quick loaders | 180 cr | +0.34 ± 0.38 |
+
+None is distinguishable from zero, and the best case returns about 0.06 cr of prize money per credit spent. For scale, the sponsor perk Iron Frame measured +0.63 points per battle in the same test. So as built the boosts are a money sink with a label, not a decision. Season 3 was already running on the frozen snapshot, so it plays with them as they are.
+
+Not applied, for the next pass: either price them at 15–30 cr, or (better) replace the percentage boosts with one-battle items that change what a bot can do (a second flip charge, one smoke canister, a single hazard immunity), so the purchase is a read on the opponent and the venue instead of a small multiplier.
