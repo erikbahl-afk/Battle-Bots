@@ -114,9 +114,11 @@ export function checkPartOffer(state: SeasonState, team: TeamId, to: TeamId, raw
   if (raw.kind === 'loan') {
     if (!isPart(raw.part)) { warnings.push('message.deal.part must be the id of the part you lend; deal dropped'); return null; }
     if (!nextBattleKey(state)) { warnings.push('message.deal: no battle is left after this one, so nothing can be lent; deal dropped'); return null; }
-    const p = giveProblem(state, team, to, [raw.part], false);
-    if (p) { warnings.push(`message.deal: ${p}; deal dropped`); return null; }
-    return { kind: 'loan', amount, part: raw.part };
+    const borrow = raw.borrow === true;
+    if (borrow && amount > budget) { warnings.push(`message.deal.amount ${amount} is more than the ${budget} cr you can escrow for the fee; deal dropped`); return null; }
+    const p = borrow ? giveProblem(state, to, team, [raw.part], false) : giveProblem(state, team, to, [raw.part], false);
+    if (p) { warnings.push(`message.deal: ${p}${borrow ? ' (the lender could not lend it)' : ''}; deal dropped`); return null; }
+    return borrow ? { kind: 'loan', amount, part: raw.part, borrow: true } : { kind: 'loan', amount, part: raw.part };
   }
   const give = ids(raw.give);
   const want = ids(raw.want);
@@ -141,25 +143,32 @@ export function isPartDeal(d: { offer: DealOffer }): boolean {
   return d.offer.kind === 'trade' || d.offer.kind === 'loan';
 }
 
+/** Lender and borrower of a loan deal (a borrow request is sent by the borrower). */
+export function loanSides(d: { from: TeamId; to: TeamId; offer: DealOffer }): { lender: TeamId; borrower: TeamId } {
+  return d.offer.borrow ? { lender: d.to, borrower: d.from } : { lender: d.from, borrower: d.to };
+}
+
 export function partSenderEscrow(o: DealOffer): number {
+  if (o.kind === 'loan' && o.borrow) return Math.max(0, Math.round(o.amount));
   return o.kind === 'trade' && (o.payer ?? 'sender') === 'sender' ? Math.max(0, Math.round(o.amount)) : 0;
 }
 
 export function partRecipientEscrow(o: DealOffer): number {
-  if (o.kind === 'loan') return Math.max(0, Math.round(o.amount));
+  if (o.kind === 'loan') return o.borrow ? 0 : Math.max(0, Math.round(o.amount));
   return o.kind === 'trade' && o.payer === 'recipient' ? Math.max(0, Math.round(o.amount)) : 0;
 }
 
-/** Diplomacy hook: can the recipient accept now? (It must still own what is wanted from it.) Error text or null. */
+/** Diplomacy hook: can the recipient accept now? (It must still own what is wanted or borrowed from it.) Error text or null. */
 export function acceptProblem(state: SeasonState, d: DealRecord): string | null {
   const o = d.offer;
   if (o.kind === 'trade' && o.want?.length) return giveProblem(state, d.to, d.from, o.want, true, o.give ?? []);
+  if (o.kind === 'loan' && o.borrow) return giveProblem(state, d.to, d.from, [o.part!], false);
   return null;
 }
 
 function settleCheck(state: SeasonState, d: DealRecord): string | null {
   const o = d.offer;
-  if (o.kind === 'loan') return giveProblem(state, d.from, d.to, [o.part!], false) ?? (nextBattleKey(state) ? null : 'no battle is left');
+  if (o.kind === 'loan') { const { lender, borrower } = loanSides(d); return giveProblem(state, lender, borrower, [o.part!], false) ?? (nextBattleKey(state) ? null : 'no battle is left'); }
   if (o.give?.length) { const p = giveProblem(state, d.from, d.to, o.give, true, o.want ?? []); if (p) return p; }
   if (o.want?.length) { const p = giveProblem(state, d.to, d.from, o.want, true, o.give ?? []); if (p) return p; }
   return null;
@@ -251,16 +260,17 @@ export function settlePartDeal(state: SeasonState, d: DealRecord): DealRecord {
   const parts: NonNullable<DealRecord['parts']> = [];
   if (o.kind === 'loan') {
     const key = nextBattleKey(state)!;
-    moveUnit(state, d.from, d.to, o.part!, null, true);
-    bumpOut(state, d.from, 1);
-    cashMove(state, d.to, d.from, o.amount);
-    (state.loans ??= []).push({ id: d.id, lender: d.from, borrower: d.to, part: o.part!, returnsAfter: key });
-    parts.push({ id: o.part!, from: d.from, to: d.to });
+    const { lender, borrower } = loanSides(d);
+    moveUnit(state, lender, borrower, o.part!, null, true);
+    bumpOut(state, lender, 1);
+    cashMove(state, borrower, lender, o.amount);
+    (state.loans ??= []).push({ id: d.id, lender, borrower, part: o.part!, returnsAfter: key });
+    parts.push({ id: o.part!, from: lender, to: borrower });
     out.outcome = 'paid';
-    out.transfer = o.amount > 0 ? { from: d.to, to: d.from, amount: o.amount } : null;
+    out.transfer = o.amount > 0 ? { from: borrower, to: lender, amount: o.amount } : null;
     out.returnsAfter = key;
     out.parts = parts;
-    out.note = `${NAME(d.from)} lends ${NAME(d.to)} its ${nm(o.part!)} for ${key}${o.amount ? ` for ${o.amount} cr` : ''}; it comes back after that battle.`;
+    out.note = `${NAME(lender)} lends ${NAME(borrower)} its ${nm(o.part!)} for ${key}${o.amount ? ` for ${o.amount} cr` : ''}; it comes back after that battle.`;
     return out;
   }
   const give = o.give ?? [];
@@ -313,9 +323,25 @@ export function returnLoans(state: SeasonState, key: string): string[] {
   return notes;
 }
 
+/** One plain line (at most 10 words) describing a part offer, for the diplomacy scene's transmission list. */
+export function partOfferLine(o: DealOffer): string {
+  const short = (id: string) => (CATALOG[id]?.name ?? id).split(/\s+/).slice(0, 2).join(' ');
+  const cr = o.amount ? `${o.amount} cr` : 'free';
+  let t: string;
+  if (o.kind === 'loan') t = o.borrow ? `Borrow request: your ${short(o.part!)}, ${cr}.` : `Loan offer: our ${short(o.part!)}, ${cr}.`;
+  else {
+    const g = (o.give ?? []).length; const w = (o.want ?? []).length;
+    const gs = g === 1 ? short(o.give![0]) : `${g} parts`;
+    const ws = w === 1 ? short(o.want![0]) : `${w} parts`;
+    t = g && w ? `Trade: our ${gs} for your ${ws}${o.amount ? `, plus ${o.amount} cr` : ''}.` : g ? `For sale: our ${gs}, ${cr}.` : `We buy your ${ws}, ${cr}.`;
+  }
+  return t.split(/\s+/).slice(0, 10).join(' ');
+}
+
 // ───────────── briefing text ─────────────
 
 export function describePartOffer(o: DealOffer): string {
+  if (o.kind === 'loan' && o.borrow) return `asks to borrow your ${nm(o.part!)} for its next battle${o.amount ? `, paying ${o.amount} cr` : ', free'}`;
   if (o.kind === 'loan') return `loan of ${nm(o.part!)} for your next battle${o.amount ? `, fee ${o.amount} cr` : ', free'}`;
   const cash = o.amount ? `; ${o.payer === 'recipient' ? 'you pay' : 'they pay'} ${o.amount} cr` : '';
   return `trade: they give ${(o.give ?? []).map(nm).join(', ') || 'nothing'}, they want ${(o.want ?? []).map(nm).join(', ') || 'nothing'}${cash}`;
@@ -324,6 +350,10 @@ export function describePartOffer(o: DealOffer): string {
 /** Diplomacy: what accepting an incoming trade/loan means for `team` (the recipient). */
 export function explainPartOffer(state: SeasonState, d: DealRecord, team: TeamId): string {
   const o = d.offer;
+  if (o.kind === 'loan' && o.borrow) {
+    const p = acceptProblem(state, d);
+    return `BORROW REQUEST — ${d.from} asks to borrow your ${nm(o.part!)} (\`${o.part}\`) for its next battle (${nextBattleKey(state) ?? '—'})${o.amount ? `, paying you ${o.amount} cr (already escrowed)` : ' for free'}. If you accept, the part leaves after this battle and comes back after that battle with whatever damage it took; it counts toward your ${state.config.trades?.maxPartsOut} parts out this round.${p ? ` **You cannot accept now:** ${p}.` : ''}`;
+  }
   if (o.kind === 'loan') {
     return `LOAN — ${d.from} lends you its ${nm(o.part!)} (\`${o.part}\`) for your next battle (${nextBattleKey(state) ?? '—'})${o.amount ? ` for a fee of ${o.amount} cr (escrowed when you accept, paid when the part arrives)` : ' for free'}. It arrives after this battle, can be fitted in your next pit, and goes back after that battle with whatever damage it took. You cannot sell, trade or lend it.`;
   }
@@ -361,7 +391,22 @@ export function tradeRulebook(state: SeasonState): string[] {
 
 /** A scripted trade or loan: a spare unit (owned, not in the last bot, not the sponsor part) lent or sold to a rival. */
 export function scriptedPartOffer(state: SeasonState, team: TeamId, pick: <T>(xs: T[]) => T, chance: (p: number) => boolean, avail: number): { to: TeamId; deal: DealOffer } | null {
-  if (!tradesOn(state) || partsOutLeft(state, team) < 1) return null;
+  if (!tradesOn(state)) return null;
+  if (chance(0.4)) { // ask a rival: buy or borrow one of its spare parts
+    const to = pick(TEAM_IDS.filter((t) => t !== team));
+    const ts = state.teams[to];
+    const used: Record<string, number> = {};
+    if (ts.lastBuild) for (const x of slotList(ts.lastBuild)) used[x.partId] = (used[x.partId] ?? 0) + 1;
+    const spare = Object.keys(ownInventory(state, to)).filter((id) => ownFree(state, to, id) - (used[id] ?? 0) > 0 && CATALOG[id].category !== 'chassis');
+    if (!spare.length) return null;
+    const id = pick(spare);
+    const raw = chance(0.5)
+      ? { kind: 'loan', part: id, amount: Math.min(avail, chance(0.5) ? 30 : 60), borrow: true }
+      : { kind: 'trade', give: [], want: [id], amount: Math.min(avail, Math.round(marketPrice(state, id) * 0.5 / 10) * 10), payer: 'sender' };
+    const off = checkPartOffer(state, team, to, raw, [], avail);
+    return off ? { to, deal: off } : null;
+  }
+  if (partsOutLeft(state, team) < 1) return null;
   const s = state.teams[team];
   const used: Record<string, number> = {};
   if (s.lastBuild) for (const x of slotList(s.lastBuild)) used[x.partId] = (used[x.partId] ?? 0) + 1;

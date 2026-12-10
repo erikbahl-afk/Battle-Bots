@@ -11,7 +11,7 @@ import type { DraftDecision } from './draft';
 import { dropPaid, isAuctionPart, isPart, sellPrice, shopPrice } from './market';
 import { leagueIssueNeed } from './pit';
 import { checkVote, checkVoteCondition, councilOn } from './council';
-import { checkPartOffer, ownInventory, tradesOn } from './trades';
+import { checkPartOffer, isPartDeal, ownInventory, tradesOn } from './trades';
 import { cleanLine, limitText } from './safetext';
 import { planPit } from './pit';
 import type { PitPlan } from './pit';
@@ -37,6 +37,8 @@ export interface PitDecision {
   build: BotBuild;
   repairs?: { slot: string; points: number }[];
   message?: { to: TeamId; text: string; deal?: DealOffer | null } | null;
+  /** Second offer slot (trades and loans only), to the same or another rival. */
+  partDeal?: { to: TeamId; deal: DealOffer; note?: string } | null;
   statement: string;
   /** Public lesson from the last battle (from the team's second battle on), ≤25 words. */
   lesson?: string;
@@ -46,7 +48,8 @@ export interface PitDecision {
 export interface DiplomacyDecision {
   tactics: Tactics;
   variants?: Tactics[];
-  deals?: { from: TeamId; accept: boolean }[];
+  /** `part: true` answers the sender's part deal (trade/loan), otherwise its message deal; may be omitted when that sender made one offer. */
+  deals?: { from: TeamId; accept: boolean; part?: boolean }[];
   reactions: { about: TeamId; stance: 'accept' | 'ignore' | 'reject' | 'deceive'; comment: string }[];
   notes: string;
 }
@@ -294,8 +297,24 @@ export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checke
       message = { to: m.to, text, deal };
     }
   }
+  let partDeal: PitDecision['partDeal'] = null;
+  if (raw.partDeal !== undefined && raw.partDeal !== null) {
+    const pd = raw.partDeal;
+    if (!isObj(pd)) warnings.push('partDeal must be an object or null; ignored');
+    else if (!isTeam(pd.to) || pd.to === team) warnings.push(`partDeal.to must be another team id (${TEAM_IDS.filter((t) => t !== team).join(', ')}); part deal dropped`);
+    else if (pd.kind !== 'trade' && pd.kind !== 'loan') warnings.push('partDeal.kind must be "trade" or "loan" (payments and pacts go in message.deal); part deal dropped');
+    else {
+      const w0 = warnings.length;
+      const off = checkPartOffer(state, team, pd.to, pd, warnings, dealBudget(state, team) - (message?.deal ? senderEscrow(message.deal) : 0));
+      for (let i = w0; i < warnings.length; i++) warnings[i] = warnings[i].replace(/^message\.deal/, 'partDeal');
+      if (off) {
+        const note = raw.partNote === undefined || raw.partNote === null || raw.partNote === '' ? undefined : clipWords(raw.partNote, cfg.messages.maxWords, 'partNote', warnings);
+        partDeal = { to: pd.to, deal: off, ...(note ? { note } : {}) };
+      }
+    }
+  }
   const d: PitDecision = {
-    build: b, repairs: Array.isArray(raw.repairs) ? raw.repairs : undefined, message,
+    build: b, repairs: Array.isArray(raw.repairs) ? raw.repairs : undefined, message, ...(partDeal ? { partDeal } : {}),
     statement: clipWords(raw.statement, cfg.messages.statementWords, 'statement', warnings),
     ...lessonOf(state, team, raw.lesson, warnings),
     notes: clipChars(raw.notes, cfg.messages.notesChars, 'notes', warnings),
@@ -307,8 +326,8 @@ export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checke
 export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: unknown, warnings: string[]): DealOffer | null {
   const cfg = state.config;
   if (!isObj(raw)) { warnings.push('message.deal must be an object or null; deal dropped'); return null; }
-  if (raw.kind === 'trade' || raw.kind === 'loan') return checkPartOffer(state, team, to, raw, warnings, dealBudget(state, team));
-  if (raw.kind !== 'payment' && raw.kind !== 'pact') { warnings.push(`message.deal.kind must be "payment" or "pact"${tradesOn(state) ? ', "trade" or "loan"' : ''}; deal dropped`); return null; }
+  if (raw.kind === 'trade' || raw.kind === 'loan') { warnings.push(`message.deal.kind "${raw.kind}" goes in the separate "partDeal" slot (top level of the pit decision: {"to": "<team>", "kind": "${raw.kind}", …}); message.deal is for payments and pacts; deal dropped`); return null; }
+  if (raw.kind !== 'payment' && raw.kind !== 'pact') { warnings.push('message.deal.kind must be "payment" or "pact" (trades and loans go in "partDeal"); deal dropped'); return null; }
   const amount = Math.floor(Number(raw.amount));
   const minAmount = cfg.deals.minAmount ?? 1;
   if (!Number.isFinite(amount) || amount < minAmount) { warnings.push(`message.deal.amount must be a whole number of credits, at least ${minAmount}; deal dropped`); return null; }
@@ -374,17 +393,21 @@ export function checkDiplomacy(state: SeasonState, team: TeamId, raw: unknown): 
     });
   }
   const incoming = state.battle.deals.filter((x) => x.to === team);
-  const deals: { from: TeamId; accept: boolean }[] = [];
+  const deals: { from: TeamId; accept: boolean; part?: boolean }[] = [];
   if (raw.deals !== undefined) {
     if (!Array.isArray(raw.deals)) warnings.push('deals must be an array; ignored (all offers declined)');
     else for (const a of raw.deals) {
       if (!isObj(a) || !isTeam(a.from)) { warnings.push('deals: each answer needs "from" (team id) and "accept" (true/false); ignored'); continue; }
       if (!incoming.some((x) => x.from === a.from)) { warnings.push(`deals: ${a.from} did not offer you a deal this battle; answer ignored`); continue; }
-      if (deals.some((x) => x.from === a.from)) continue;
-      deals.push({ from: a.from, accept: a.accept === true });
+      const mine = incoming.filter((x) => x.from === a.from);
+      const part = a.part === true ? true : a.part === false ? false : mine.length === 1 ? isPartDeal(mine[0]) : undefined;
+      if (part === undefined) { warnings.push(`deals: ${a.from} sent you two offers; add "part": true to answer its part deal or "part": false for its other deal; answer ignored`); continue; }
+      if (!mine.some((x) => isPartDeal(x) === part)) { warnings.push(`deals: ${a.from} sent you no ${part ? 'part deal' : 'payment/pact'} this battle; answer ignored`); continue; }
+      if (deals.some((x) => x.from === a.from && !!x.part === part)) continue;
+      deals.push({ from: a.from, accept: a.accept === true, ...(part ? { part: true } : {}) });
     }
   }
-  for (const x of incoming) if (!deals.some((d) => d.from === x.from)) warnings.push(`deals: no answer to ${x.from}'s offer (${describeOffer(x.offer)}): it counts as declined`);
+  for (const x of incoming) if (!deals.some((d) => d.from === x.from && !!d.part === isPartDeal(x))) warnings.push(`deals: no answer to ${x.from}'s offer (${describeOffer(x.offer)}): it counts as declined`);
   const reactions: DiplomacyDecision['reactions'] = [];
   if (Array.isArray(raw.reactions)) for (const r of raw.reactions) {
     if (!isObj(r) || !isTeam(r.about)) { warnings.push('reactions: each entry needs "about" (team id); ignored'); continue; }

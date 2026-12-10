@@ -896,3 +896,11 @@ blockquote.lead-q.xxl { font-size: 13.5px; line-height: 1.18; }
 }
 .tp-deal .ic, .tp-truce .ic { width: 13px; height: 13px; margin-right: 3px; }
 .key-row .ic { width: 16px; height: 16px; margin-left: 4px; } .tx-plan .ic { width: 13px; height: 13px; }
+
+/* draft cards with perks: part and goal share a row so six revealed cards fit 1280x720 */
+@media (min-width: 700px) {
+  .pick .perks { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .pick .perk-head { margin: 0; }
+  .pick .perk.part span { overflow-wrap: anywhere; }
+  blockquote.pick-q { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}

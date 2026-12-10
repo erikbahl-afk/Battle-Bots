@@ -188,7 +188,7 @@ function draft(s: Extract<Scene, { type: 'draft' }>, show: Show): SceneView {
       <div class="pick-body">
         <header><span class="pick-no">${p.order}</span>${flagSvg(t.id)}<b>${esc(t.id)}</b><i class="pick-arrow">signs</i>${p.bonus ? `<span class="sweet">+${cr(p.bonus)}</span>` : ''}</header>
         <h3>${esc(sp.name)}</h3>
-        <p class="tagline">${esc(sponsorTagline(sp))}</p>
+        ${perkOf(sp) ? '' : `<p class="tagline">${esc(sponsorTagline(sp))}</p>`}
         ${perkOf(sp) ? `<div class="perk-head" title="${esc(perkOf(sp)!.desc)}">${icon('tag', 'Sponsor perk')}<div><b>${esc(perkOf(sp)!.name)}</b><span>${esc(perkOf(sp)!.desc)}</span></div></div>` : ''}
         <div class="perks"><div class="perk part">${partGlyphSvg(sp.part, lookup)}<span><small>FREE PART</small>${esc(partName(show, sp.part))}</span></div>${sp.discount ? `<div class="perk off"><b>−${Math.round(sp.discount * 100)}%</b><span>on ${esc(sp.familyLabel)} <small>ALL SEASON</small></span></div>` : ''}${sp.clause ? `<div class="perk clause"><b>+${esc(cr(sp.clause.bonus))}</b><span><small>GOAL · EACH BATTLE</small>${esc(sp.clause.desc)}</span></div>` : ''}</div>
         ${p.comment ? `<blockquote class="pick-q">“${esc(p.comment)}”</blockquote>` : ''}

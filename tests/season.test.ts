@@ -8,7 +8,7 @@ import { CATALOG } from '../src/data/catalog';
 import { makeConfig } from '../src/season/config';
 import { settleDeal } from '../src/season/deals';
 import type { HitLite } from '../src/season/deals';
-import { checkPit, checkWorkshop } from '../src/season/decisions';
+import { checkDiplomacy, checkPit, checkWorkshop } from '../src/season/decisions';
 import { buildShow } from '../src/season/io';
 import { scriptedDecide } from '../src/season/managers/scripted';
 import { owners, resolveAuctions, rollStock } from '../src/season/market';
@@ -975,7 +975,7 @@ function ctStep(st: SeasonState, patch: Partial<Record<TeamId, Record<string, un
   const phase = st.cursor.phase;
   for (const t of TEAM_IDS) {
     const d = { ...(scriptedDecide(st, t) as Record<string, unknown>) };
-    if (phase === 'pit') d.message = null;
+    if (phase === 'pit') { d.message = null; delete d.partDeal; }
     if (phase === 'diplomacy') d.deals = st.battle.deals.filter((x) => x.to === t).map((x) => ({ from: x.from, accept: false }));
     decs[t] = { ...d, ...(patch[t] ?? {}) };
   }
@@ -1105,8 +1105,11 @@ const gift = (st: SeasonState, t: TeamId, id: string, price?: number) => {
   st.teams[t].inventory[id] = (st.teams[t].inventory[id] ?? 0) + 1;
   if (price !== undefined) ((st.teams[t].paid ??= {})[id] ??= []).push(price);
 };
-const offerOf = (st: SeasonState, from: TeamId, to: TeamId, deal: unknown) =>
-  checkPit(st, from, { ...(scriptedDecide(st, from) as object), message: { to, text: 'Parts deal.', deal } });
+/** Offer a trade/loan in the partDeal slot; returns the cleaned offer in the old message shape for brevity. */
+const offerOf = (st: SeasonState, from: TeamId, to: TeamId, deal: unknown) => {
+  const r = checkPit(st, from, { ...(scriptedDecide(st, from) as object), message: null, partDeal: { to, ...(deal as object) } });
+  return { warnings: r.warnings, decision: { message: { deal: r.decision.partDeal?.deal ?? null } } };
+};
 
 test('trade: offers are checked for ownership, the parts-out cap and a fieldable bot on both sides', () => {
   const st = ctPit();
@@ -1143,7 +1146,7 @@ test('trade: settled after the battle with no league match; credits and parts co
   const u0 = units(st);
   const drums0 = st.teams.GER.inventory.wp_drum ?? 0;
   ctStep(st, {
-    USA: { message: { to: 'GER', text: 'A gift and a sale.', deal: { kind: 'trade', give: ['wp_drum', 'ar_titanium'], want: [], amount: 0, payer: 'recipient' } } },
+    USA: { partDeal: { to: 'GER', ...{ kind: 'trade', give: ['wp_drum', 'ar_titanium'], want: [], amount: 0, payer: 'recipient' } } },
   });
   ctStep(st, { GER: { deals: [{ from: 'USA', accept: true }] } });
   assert.equal(st.cursor.phase, 'pit');
@@ -1189,8 +1192,8 @@ test('trade: a part promised twice moves once; the second deal is called off and
   gift(st, 'USA', 'wp_drum', 400);
   const u0 = units(st);
   ctStep(st, {
-    USA: { message: { to: 'GER', text: 'Drum for you.', deal: { kind: 'trade', give: ['wp_drum'], want: [], amount: 100, payer: 'recipient' } } },
-    KOR: { message: { to: 'USA', text: 'We buy your drum.', deal: { kind: 'trade', give: [], want: ['wp_drum'], amount: 250, payer: 'sender' } } },
+    USA: { partDeal: { to: 'GER', ...{ kind: 'trade', give: ['wp_drum'], want: [], amount: 100, payer: 'recipient' } } },
+    KOR: { partDeal: { to: 'USA', ...{ kind: 'trade', give: [], want: ['wp_drum'], amount: 250, payer: 'sender' } } },
   });
   assert.equal(st.battle.deals.length, 2);
   ctStep(st, { GER: { deals: [{ from: 'USA', accept: true }] }, USA: { deals: [{ from: 'KOR', accept: true }] } });
@@ -1225,7 +1228,7 @@ test('trade: a loan crosses the round boundary, cannot be sold, traded or lent o
   assert.equal(st.cursor.phase, 'pit');
   gift(st, 'USA', 'sn_cam', 90);
   const u0 = units(st);
-  ctStep(st, { USA: { message: { to: 'GER', text: 'Borrow our camera.', deal: { kind: 'loan', part: 'sn_cam', amount: 40 } } } });
+  ctStep(st, { USA: { partDeal: { to: 'GER', ...{ kind: 'loan', part: 'sn_cam', amount: 40 } } } });
   const l0 = { USA: st.teams.USA.ledger.deals, GER: st.teams.GER.ledger.deals };
   ctStep(st, { GER: { deals: [{ from: 'USA', accept: true }] } });
   assert.equal(st.teams.USA.ledger.deals - l0.USA, 40, 'the fee moves, nothing is created');
@@ -1272,4 +1275,71 @@ test('trade: a loan crosses the round boundary, cannot be sold, traded or lent o
   s2.teams.GER.benched = {};
   returnLoans(s2, 'R1B1');
   assert.deepEqual(s2.teams.USA.benched?.sn_cam, [5], 'the lender gets it back damaged');
+});
+
+test('trade: second offer slot — one payment/pact and one part deal from the same sender to the same rival, answered separately', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  gift(st, 'USA', 'wp_drum', 400);
+  ctStep(st, { USA: { message: { to: 'GER', text: 'Spare us.', deal: { kind: 'payment', amount: 100, condition: { type: 'spare' } } }, partDeal: { to: 'GER', kind: 'trade', give: ['wp_drum'], want: [], amount: 120, payer: 'recipient' } } });
+  assert.equal(st.battle.deals.length, 2);
+  assert.equal(new Set(st.battle.deals.map((d) => d.id)).size, 2);
+  const dip = [...st.battle.messages].filter((m) => m.from === 'USA');
+  assert.equal(dip.length, 2, 'the part offer is its own transmission row');
+  for (const m of dip) assert.ok(m.text.split(/\s+/).length <= 10, m.text);
+  // An answer without "part" is ambiguous when one sender made two offers.
+  const amb = checkDiplomacy(st, 'GER', { ...(scriptedDecide(st, 'GER') as object), deals: [{ from: 'USA', accept: true }] });
+  assert.ok(amb.warnings.some((w) => w.includes('two offers')), amb.warnings.join('\n'));
+  ctStep(st, { GER: { deals: [{ from: 'USA', accept: true, part: true }, { from: 'USA', accept: false, part: false }] } });
+  const recs = st.dealLog.filter((d) => d.from === 'USA' && d.to === 'GER');
+  assert.equal(recs.find((d) => d.offer.kind === 'trade')!.outcome, 'paid');
+  assert.equal(recs.find((d) => d.offer.kind === 'payment')!.status, 'declined');
+  for (const t of TEAM_IDS) assert.equal(st.teams[t].reserved, 0);
+});
+
+test('trade: wrong kind in the wrong slot is dropped with a message pointing to the right slot', () => {
+  const st = ctPit();
+  st.teams.USA.funds = 3000;
+  gift(st, 'USA', 'wp_drum', 400);
+  const base = scriptedDecide(st, 'USA') as object;
+  const a = checkPit(st, 'USA', { ...base, message: { to: 'GER', text: 'x', deal: { kind: 'loan', part: 'wp_drum', amount: 0 } } });
+  assert.equal(a.decision.message!.deal, null);
+  assert.ok(a.warnings.some((w) => w.includes('partDeal')), a.warnings.join('\n'));
+  const b = checkPit(st, 'USA', { ...base, message: null, partDeal: { to: 'GER', kind: 'pact', amount: 100 } });
+  assert.equal(b.decision.partDeal, undefined);
+  assert.ok(b.warnings.some((w) => w.includes('message.deal')), b.warnings.join('\n'));
+});
+
+test('trade: borrow requests — the recipient lends, the sender pays the fee; same guards as a loan offer', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  const req = (part: string, amount = 60) => offerOf(st, 'USA', 'GER', { kind: 'loan', part, amount, borrow: true });
+  delete st.teams.GER.inventory.wp_drum;
+  assert.equal(req('wp_drum').decision.message!.deal, null, 'the lender must own it');
+  gift(st, 'GER', 'wp_drum', 400);
+  assert.ok(req('wp_drum').decision.message!.deal);
+  assert.equal(req('wp_drum', 100000).decision.message!.deal, null, 'fee above the cap or budget');
+  st.teams.GER.partsOut = { round: st.cursor.round, n: st.config.trades!.maxPartsOut };
+  assert.equal(req('wp_drum').decision.message!.deal, null, "the lender's parts-out cap counts");
+  st.teams.GER.partsOut = undefined;
+  const allMotors = Object.entries(ownInventory(st, 'GER')).filter(([id]) => CATALOG[id].category === 'motor');
+  if (allMotors.length === 1 && allMotors[0][1] === 1) assert.equal(req(allMotors[0][0]).decision.message!.deal, null, 'the lender keeps a legal bot');
+  const usa0 = st.teams.USA.inventory.wp_drum ?? 0;
+  const l0 = { USA: st.teams.USA.ledger.deals, GER: st.teams.GER.ledger.deals };
+  ctStep(st, { USA: { partDeal: { to: 'GER', kind: 'loan', part: 'wp_drum', amount: 60, borrow: true } } });
+  assert.ok(st.teams.USA.reserved >= 60, 'the borrower escrows the fee');
+  ctStep(st, { GER: { deals: [{ from: 'USA', accept: true }] } });
+  const rec = st.dealLog.find((d) => d.offer.kind === 'loan')!;
+  assert.equal(rec.outcome, 'paid');
+  assert.deepEqual(rec.transfer, { from: 'USA', to: 'GER', amount: 60 });
+  assert.equal(st.teams.USA.ledger.deals - l0.USA, -60); assert.equal(st.teams.GER.ledger.deals - l0.GER, 60);
+  assert.equal(st.teams.USA.inventory.wp_drum, usa0 + 1);
+  assert.equal(st.teams.USA.borrowed!.wp_drum, 1);
+  assert.equal(st.loans![0].lender, 'GER');
+  assert.equal(st.teams.GER.partsOut!.n, 1);
+  // The borrower cannot sell it on.
+  assert.equal(offerOf(st, 'USA', 'KOR', { kind: 'trade', give: Array(usa0 + 1).fill('wp_drum'), want: [], amount: 0 }).decision.message!.deal, null);
+  ctStep(st); ctStep(st);
+  assert.equal(st.teams.USA.borrowed?.wp_drum ?? 0, 0);
+  assert.equal(st.teams.GER.inventory.wp_drum, 1, 'back with the lender');
 });

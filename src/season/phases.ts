@@ -22,7 +22,7 @@ import { buildChanges, planPit } from './pit';
 import { draftEnabled, fallbackDraft, initDraft, resolveDraft, waitingTeams } from './draft';
 import type { DraftDecision } from './draft';
 import { activeInfo, councilEngine, councilRules, councilStipend, countVotes, deferVoteDeal, isVoteDeal, lobbying, openBallot, tableMotions } from './council';
-import { acceptProblem, isPartDeal, returnLoans, settlePartDeal } from './trades';
+import { acceptProblem, isPartDeal, partOfferLine, returnLoans, settlePartDeal } from './trades';
 import { runSimLab } from './simlab';
 import { judgeClauses, sponsorMods, sponsorOf } from './sponsors';
 import { GOALS } from './goals';
@@ -372,6 +372,14 @@ function resolvePit(state: SeasonState, decisions: Record<TeamId, PitDecision>):
         }
       }
     }
+    if (d.partDeal) { // second offer slot: trades and loans (own transmission row in the diplomacy scene)
+      const esc = senderEscrow(d.partDeal.deal);
+      if (esc <= dealBudget(state, t)) {
+        s.reserved += esc;
+        state.battle.messages.push({ from: t, to: d.partDeal.to, text: d.partDeal.note ?? partOfferLine(d.partDeal.deal), deal: d.partDeal.deal });
+        state.battle.deals.push({ id: `R${c.round}B${c.battle}-${t}-${d.partDeal.to}-part`, from: t, to: d.partDeal.to, offer: d.partDeal.deal, status: 'declined' });
+      }
+    }
   }
   // Patch the battle_intro lineup with the bots actually fielded.
   const intro = [...state.scenes].reverse().find((sc) => sc.type === 'battle_intro');
@@ -392,7 +400,8 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
   const c = state.cursor;
   // Deal answers, in a deterministic order.
   for (const deal of state.battle.deals) {
-    const ans = decisions[deal.to].deals?.find((a) => a.from === deal.from);
+    const mine = state.battle.deals.filter((x) => x.from === deal.from && x.to === deal.to);
+    const ans = decisions[deal.to].deals?.find((a) => a.from === deal.from && (a.part === undefined ? mine.length === 1 : !!a.part === isPartDeal(deal)));
     const sender = state.teams[deal.from];
     if (ans?.accept) {
       const need = recipientEscrow(deal.offer);

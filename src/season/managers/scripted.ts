@@ -353,8 +353,12 @@ export function scriptedPit(state: SeasonState, team: TeamId): PitDecision {
   }
   if (validateBuild(build, s.inventory).length || planPit(state, team, build).errors.length) build = fallbackBuild(state, team);
   const message = makeMessage(state, team, rng);
+  // Second offer slot: sometimes a trade, loan, buy request or borrow request (so sims exercise them).
+  const left = available(state, team) - (message?.deal?.kind === 'pact' || message?.deal?.kind === 'payment' ? message.deal.amount : 0);
+  const po = rng.chance(0.35) ? scriptedPartOffer(state, team, (xs) => rng.pick(xs), (x) => rng.chance(x), Math.max(0, left)) : null;
+  const partDeal = po ? { to: po.to, deal: po.deal } : null;
   const lesson = s.results.length ? scriptedLesson(state, team) : undefined;
-  return { build, message, statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
+  return { build, message, ...(partDeal ? { partDeal } : {}), statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
 }
 
 function makeMessage(state: SeasonState, team: TeamId, rng: Rng): PitDecision['message'] {
@@ -391,10 +395,6 @@ function makeMessage(state: SeasonState, team: TeamId, rng: Rng): PitDecision['m
     const offer: DealOffer = { kind: 'payment', amount: amt(60, 150), condition: { type: 'vote', motion } };
     if (offer.amount >= (state.config.deals.minAmount ?? 1)) return { to: rng.pick(others.filter((t) => t !== leader)), text: `Vote ${motion} at the council. We pay.`, deal: offer };
   }
-  if (rng.chance(0.15)) {
-    const po = scriptedPartOffer(state, team, (xs) => rng.pick(xs), (x) => rng.chance(x), avail);
-    if (po) return { to: po.to, text: po.deal.kind === 'loan' ? 'Borrow this for your next fight.' : 'Spare part for sale, fair price.', deal: po.deal };
-  }
   return { to: rng.chance(0.5) ? leader : rng.pick(others), text: rng.pick(p.lines.taunt), deal: null };
 }
 
@@ -410,7 +410,7 @@ export function scriptedDiplomacy(state: SeasonState, team: TeamId): DiplomacyDe
   const tactics: Tactics = clone(best?.tactics ?? DEFAULT_TACTICS);
   const maxRules = (CATALOG[build.controller] as { maxRules?: number }).maxRules ?? 5;
   const truces: NonNullable<Tactics['truces']> = [];
-  const answers: { from: TeamId; accept: boolean }[] = [];
+  const answers: { from: TeamId; accept: boolean; part?: boolean }[] = [];
   const reactions: DiplomacyDecision['reactions'] = [];
   const avail0 = available(state, team);
   let availLeft = avail0;
@@ -442,7 +442,7 @@ export function scriptedDiplomacy(state: SeasonState, team: TeamId): DiplomacyDe
       if (accept) reactions.push({ about: d.from, stance: 'accept', comment: 'Easy money.' });
     }
     if (!accept) reactions.push({ about: d.from, stance: 'reject', comment: 'Not interested.' });
-    answers.push({ from: d.from, accept });
+    answers.push({ from: d.from, accept, part: d.offer.kind === 'trade' || d.offer.kind === 'loan' });
   }
   // Truces for deals we offered ourselves (only take effect if accepted).
   for (const d of state.battle.deals.filter((x) => x.from === team)) {

@@ -25,7 +25,9 @@ for sc in show["scenes"]:
         print("\n== DRAFT")
         for p in sc["picks"]:
             s = p["sponsor"]
-            print(f" {p['order']}. {p['team']} -> {s['name']} ({s['part']}, -{round(s['discount'] * 100)}% {s['family']}) \"{p['comment']}\"")
+            perk = (s.get('perk') or {}).get('name') or (f"-{round(s.get('discount', 0) * 100)}% {s.get('family')}" if s.get('family') else '')
+            goal = (s.get('clause') or {}).get('desc', '')
+            print(f" {p['order']}. {p['team']} -> {s['name']} ({s['part']}; {perk}; goal: {goal}) \"{p['comment']}\"")
     elif t == "workshop":
         print(f"\n== WORKSHOP R{rnd} venue {sc['venue']['key']} picked by {sc.get('venuePickedBy')}")
         for c in sc["cards"]:

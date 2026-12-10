@@ -816,6 +816,8 @@ export interface DealOffer {
   payer?: 'sender' | 'recipient';
   /** loan only: the part the sender lends for the recipient's next battle. */
   part?: string;
+  /** Loan only: true = the sender asks to BORROW `part` from the recipient (sender pays the fee). */
+  borrow?: boolean;
 }
 
 export interface DealRecord {
