@@ -136,3 +136,20 @@ Owner decisions since the first session:
 - Open balance items: armoured corner "turtle" still wins 52% of budget-pool battles (target 30%; candidates measured in
   `src/lab/NOTES.md`), mirror/lidar/EMP counters untested, floor saws negligible.
 - Open viewer items: pit overflow with lessons, declutter of a second distant fight, winner card at 4× speed, purse line.
+
+## Owner decisions, 2026-12-09 21:55 PST
+
+- Viewer must be first-class on phone and desktop.
+- Season 1: 6 rounds × 2 battles, all six teams on the strongest model tier. Work stays on branch `claude/iron-summit` (no PR).
+- Scoring: bonus points for the first knockout of a battle (shown with a knife icon). Prefer carrots that reward aggression and
+  moving around the board (for example sponsor goals such as most distance travelled) over penalties. No placement gate.
+- Sponsor draft stays, but not the −20% part-family discount ("limits creativity"): each sponsor gives a unique perk instead
+  (move speed, armour multiplier and similar) plus a style goal. Orchestrator's call, flagged to the owner: the free signature
+  part stays because it is what produced six different builds; "most distance" only counts for bots that did ≥10% of the damage.
+- End-of-season purse: cut. Final funds are a tie-break only.
+- Deal credit line: owner unsure; kept for Season 1 pending their answer. Owner wants more forms of diplomacy explored:
+  planned for Season 1 are public bounties and grudge matches; a league council vote on rule changes is planned for Season 2.
+- Commentary: keep, and make it sound like real sports commentary (timed play-by-play during the replay plus a wrap).
+- "What we learned": keep, but it must say how the team will change or keep its strategy, not restate what happened.
+- Viewer: less information per screen. Results: no damage grid; a bar chart ordered by how long each bot lasted, bar = damage,
+  knockout count, knife for first knockout. Use recognisable symbols instead of words where possible.
