@@ -289,3 +289,17 @@ Evidence is in docs/SEASON2-ANALYSIS.md. The leader numbers below are from my ow
 **Also:** E. say in the briefing that "spare us" payments are paid in proportion to the time the payer stayed in the fight, and state the league-match cap. Viewer builder: shorten the workshop scene.
 
 **Not doing:** a late money sink (one-battle boosts bought in the pit). It is the right next feature for the unspent cash, but it touches the same files as A to F and there is no time to test it before Season 3.
+
+## Season 3 pass done, rehearsal reh5, Season 3 started (10:30–10:55 PST)
+
+All items of the work order above are in, plus one that was listed under "Not doing":
+
+- **A1/A2 (43d6ffb):** hit contracts at most 150 cr and two per target per battle; Bounty hunt doubles the leader bounty.
+- **B1/B2/F (8c19e6c):** a sold chassis returns what was paid for it; the workshop briefing has a results-by-chassis table (this season and last); a venue hosts at most two rounds.
+- **C/D/E (43d6ffb):** parts market lists only rivals' spares; a wager example opens the deal rules; spare-payment proration is stated.
+- **Pit boosts (4e01388):** five one-battle upgrades bought in the pit (Nitro shot 140 cr, Fresh cells 110, Ablative wrap 160, Hazard boots 120, Quick loaders 180), at about a third to a half of a sponsor perk's strength, one per battle, no effect on the score. A sink for unspent cash. Their effect on battle outcomes was not measured in the lab.
+- **Viewer round 7 (3df9d7e, 1b3d2cb):** workshop scene overflow down from +464…568 px to +197…291 px; void deals show their reason in diplomacy and results; boost chip on the pit card, boosts column in payouts, legend entries. Published to the artifact for Seasons 1 and 2 as version 1796929092-b497.
+- **Balance lab, no change:** with the actual Season 2 builds, the ranged kiters' edge shrinks as more teams copy them (2 kiters: 8.2–8.7 points each; 4 kiters: 7.0–7.9) and a melee pusher becomes the best single entry (10.2). Battles get longer (median 66 → 80 → 86 s with 2, 4, 6 kiters) and more reach sudden death (38% → 63% → 81%), none hit the time limit. Counters such as mirror armour, ECM and smoke were not tested.
+- **Checks:** type checks clean, 106/106 tests, scripted six-round season with `--carry s2` valid (boosts, wagers, trades and loans all occurred), viewer sweep of Seasons 1 and 2 and the scripted season at both sizes without console errors. No new soak: src/engine is unchanged since the last 300-battle soak.
+- **reh5** (mid-tier principals at low effort, 2×2, seed 78, `--carry s2`): 17 phases, 94 agents, 0 errors, 622 s, 6.59M tokens. Show data valid; access audit found nothing. Battles 54, 80, 40, 52 s. Chassis entries: Brawler 12, Doorstop 8, Wasp 4. Five boosts bought. Deals: 12 pacts accepted (10 kept, 2 broken), no payments, wagers or part offers, so the contract cap and the wager are still untested with model-run teams. One team ran away with it (89 points to 43).
+- **Season 3** (`s3`, seed 2028, 6×2, `--carry s2`, snapshot 4e01388, six principals on the top model tier at medium effort) started 10:54 PST.
