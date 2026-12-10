@@ -67,6 +67,21 @@ so real agents probably spend more. If they do not, raise `startFunds` 1200 → 
   scripted teams end with ~3000 cr, so nearly everyone hits the 10-point cap (mean 9.9); LLM teams spent down to
   16–190 cr in the rehearsal, so for them the purse stays marginal and linear.
 
+## Season 2 rules pass
+- Economy defaults: stipend 450 (was 550), prizePerPoint 14 (was 12; 21 cr/pt at 6×2), pit crew 450/700/1000 (was
+  300/500/800), machine shop and sponsorship disabled, auctions `lots` 2 general + showcase with `reserveMult` 0.75
+  (showcase 0.4). Upkeep stays 0 (0.1 cut last place's bot to 0.75× of a round-1 bot).
+- Sim metrics added: idle cash after each workshop (round 3+) ÷ that round's income; last place's final bot value ÷
+  the field's average round-1 bot. Scripted managers stop buying once their ladder is complete, so idle cash rises
+  in late rounds whatever the stipend/prize split: the <15% target needs LLM managers (or a sink) to judge.
+- Pacts and spares settle on `BattleResult.aimed` (fallback: total damage). `aimedSeries` in deals.ts.
+- `init --carry <id>` (`src/season/carry.ts`): `state.previous`, "Last season" block in draft / round-1 workshop
+  briefings, draft order = reverse of last table, `season_intro.previous`.
+- Council: expected-effect lines in the workshop briefing; `round_results.councilEffect` (`src/season/councileffect.ts`)
+  shown in the next workshop briefing; motions `assist_split` vs `opening_bell` added as a pair.
+- Dealmaker: `ledger.deals` (all settlements incl. council vote payments, trades, loans) vs payouts `deals` (battle
+  deals only). s1 USA: 858 = 783 + 75 vote payment. The award now states the split.
+
 ## Round 3 (owner rulings, Season 1 = 6×2)
 - **Purse cut** (points, text, finale data). Standings: points, wins, finishing blows, then funds (tie-break only).
 - **Deal credit off** (`creditPerBattle` 0; text only appears when a season turns it on). Code kept for old seasons.

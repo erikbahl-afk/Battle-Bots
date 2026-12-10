@@ -608,7 +608,7 @@ function diplomacy(s: Extract<Scene, { type: 'diplomacy' }>, show: Show, idx: nu
       <ol class="full" hidden>${p.rules.map((r, j) => rule(r, j, true)).join('')}</ol>
     </article>`;
   };
-  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">R${s.round} · BATTLE ${s.battle} · DIPLOMACY</span><h1>Intercepted transmissions</h1><p class="sc-sub key-row">${icon('speech')} promise (words only) · ${icon('peace')} truce in a plan (→ one-way, ⇄ mutual) · ${icon('coin')} payment · ${icon('handshake')} pact · ${icon('swap')} trade · ${icon('hourglass')} loan</p></header>
+  root.innerHTML = `<header class="sc-head slim"><span class="sc-kick">R${s.round} · BATTLE ${s.battle} · DIPLOMACY</span><h1>Intercepted transmissions</h1><p class="sc-sub key-row">${icon('speech')} promise (words only) · ${icon('peace')} truce in a plan (→ one-way, ⇄ mutual) · ${icon('coin')} payment · ${icon('handshake')} pact · ${icon('swap')} trade · ${icon('hourglass')} loan · ${icon('wager')} wager</p></header>
     <div class="dip-grid">
       <div class="dip-tx">${msgs ? `<div class="txs">${msgs}</div>` : '<p class="note">Radio silence: nobody sent a message before this battle.</p>'}${looseHtml}</div>
       ${s.plans?.length ? `<div class="dip-plans"><h2 class="blk-h">Battle plans <small>first true rule wins · click a plan for all rules</small></h2><div class="plans">${s.plans.map(plan).join('')}</div></div>` : ''}
