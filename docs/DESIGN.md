@@ -208,6 +208,31 @@ conditions would be gifts in disguise.
 - A truce with `onlyIfDeal: true` is stripped before the battle unless a deal between those two teams was accepted.
   Accepting a deal never inserts truces: honouring it is each team's choice, judged on damage actually dealt.
 
+### League council *(config `council`; new seasons)*
+
+At each round intro except the last, the league tables two motions (A, B) for the next round's battles, drawn by seed
+from an 11-motion pool in `src/season/council.ts` (engine overrides via `BattleConfig.council` — bounty hunt, hazard
+surge, early overtime, first blood premium, soft plates, no camping; scoring via `BattleRules` — headhunter, grinder;
+season effects — lean pit, open garage, solidarity fund). Teams lobby during the round with messages and **vote
+payments** (`payment` with `condition: {type: "vote", motion}`: escrowed at that battle, settled at the count — paid if
+the recipient voted as agreed, refunded otherwise; no league match). The next workshop decision carries
+`council: "A" | "B"`; majority of votes cast wins, a tie goes to the vote of the lowest-ranked team that voted, nobody
+voting = A; the winner applies to every battle of that round. No motion names a team or pays one directly. Show:
+`round_intro.council`, `workshop.council` (votes, tally, result, settled vote deals), `battle_intro.rule`,
+`RoundPayout.council` (solidarity stipend).
+
+### Part trades and loans *(config `trades`; new seasons)*
+
+The pit message's deal may be a **trade** (`give` / `want` part-id lists, one entry per unit, `amount` ≥ 0 paid by
+`payer` "sender" | "recipient") or a **loan** (`part`, fee `amount` paid by the borrower). Answered in diplomacy like
+other deals (still one offer per team per battle); settled after that battle (parts usable from the next pit). A loan
+returns after the borrower's next battle with its damage, across a round boundary if needed. Guards: ownership checked
+at offer, acceptance and settlement (a part promised twice moves once); at most `trades.maxPartsOut` (2) units out per
+team per round; both sides must keep a legal bot; borrowed units cannot be sold, traded or lent on; sponsor signature
+parts can be lent, not traded; tier-3 trades respect `auction.maxOwners`; the received unit's resale basis is
+min(value actually paid, the giver's basis), so gifts resell for 0; no league match. `DealRecord.parts` lists the units
+moved, `returnsAfter` the loan's return battle.
+
 ## 5. Agent decisions
 
 `season.ts step` writes `seasons/<id>/briefings/<phase-key>-<TEAM>.md` and expects
@@ -232,6 +257,7 @@ text fenced as `«…»` under a notice that it is untrusted and carries no leag
   "sell": ["ar_steel"],                                           // part ids, one unit each
   "upgrades": ["pit_crew"],                                       // buys the next level of each
   "venue": "foundry",                                             // only the drafting team; missing/invalid → first option
+  "council": "A",                                                 // round 2+ when a ballot is open; missing/invalid = abstain
   "statement": "≤40 words for the broadcast",
   "lesson": "≤25 words, public: what we will change or keep, and why (not a recap)",   // optional, round 2+ → WorkshopCard.lesson
   "notes": "private notebook, ≤3000 chars, returned verbatim in the next briefing" }
@@ -241,6 +267,8 @@ text fenced as `«…»` under a notice that it is untrusted and carries no leag
   "repairs": [{ "slot": "hull", "points": 120 }],                 // optional; rest auto-spent
   "message": { "to": "USA", "text": "ten words max",
                "deal": { "kind": "payment", "amount": 120, "condition": { "type": "spare" } } },   // deal optional; message may be null
+  // other deals: {"kind":"payment",…,"condition":{"type":"vote","motion":"A"}} | {"kind":"trade","give":[…],"want":[…],"amount":0,"payer":"sender"}
+  //              | {"kind":"loan","part":"ar_titanium","amount":40}
   "statement": "≤40 words: what we changed and why",
   "lesson": "≤25 words, public: what we will change or keep, and why", // optional, from the team's 2nd battle → PitCard.lesson
   "notes": "…" }

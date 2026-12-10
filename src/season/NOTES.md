@@ -195,3 +195,53 @@ prototype keys in build/repairs/deals/reactions/truces (rejected or ignored, no 
 briefing reads a same-phase decision; scripted examples use only the team's own state), atomic state writes and
 deterministic re-resolution after a crash. Economy sim after the fixes (10 seeds): spend 53.5% of top kit, income
 leader/last 1.76, tier-3 owners 2.0, 0 fallbacks.
+
+## League council, part trades and loans (round 4)
+Files: `council.ts`, `trades.ts` (logic); small hooks in `phases.ts` (round intro tables, workshop counts, battle intro
+shows the rule, fight passes `rules`/`council` to the engine, defers vote deals, settles part deals, returns loans),
+`decisions.ts` (`council` vote, `trade`/`loan` offers, `vote` condition, borrowed units excluded from selling),
+`pit.ts` (pit-point multiplier, free swaps, parts traded away are not benched), `market.ts` (borrowed units are not
+"owned" for the tier-3 cap), `deals.ts` (escrow/description delegation), `briefing.ts`, `managers/scripted.ts`.
+Config: `council: { enabled, solidarity, pool? }`, `trades: { enabled, maxPartsOut }`, both on in `DEFAULT_CONFIG`,
+absent (= off) in seasons created earlier, so `seasons/reh1` is unchanged.
+
+- **Council.** Round r < rounds: two motions drawn by seed (not the pair being voted this round). Lobbying in round r
+  (messages, `payment` with `condition: {type: "vote", motion}`), vote `council: "A"|"B"` in round r+1's workshop;
+  majority of votes cast; tie → the vote of the lowest-ranked team that voted; nobody votes → A. The motion applies to
+  every battle of round r+1. Votes are public in the workshop scene (`council: CouncilVote`), the motions in the round
+  intro (`council: {forRound, motions}`), the rule in force in each battle intro (`rule`). Pool (11): bounty hunt,
+  hazard surge, early overtime, first blood premium, soft plates, no camping (engine `BattleConfig.council`), headhunter,
+  grinder (`BattleRules`), lean pit, open garage, solidarity fund (season). None names a team; solidarity pays the two
+  lowest-ranked teams at round start (`RoundPayout.council`), which is the only motion that moves money.
+- **Vote payments** are escrowed at the round-r battle (sender's reservation stays through round results and round
+  intro), settled at the count: paid if the recipient's counted vote matches, refunded otherwise
+  (`CouncilVote.deals`, also in `dealLog`). No league match (the recipient's cost is its vote). Not offered in the last
+  round (nothing lobbied).
+- **Trades and loans** are the pit message's deal (`kind: "trade" | "loan"`), answered in diplomacy, settled after that
+  battle in `fight()` (outcome `paid` = done, `refunded` = called off, so `viewer/check-show.cjs` accepts them). A loan
+  returns after the borrower's next battle (`DealRecord.returnsAfter`, `SeasonState.loans`), across a round boundary if
+  needed, with its damage (mid-round it lands on the lender's bench).
+
+Exploits considered and how each is closed (each has a `trade:`/`council:` test):
+1. *Promise a part you do not have / promise it twice:* ownership checked at offer, at acceptance (wanted parts) and at
+   settlement; the second of two deals for one unit is called off and both escrows are released.
+2. *Pump the resale cap through a gift chain:* the received unit's basis = min(value actually paid for it, the giver's
+   basis for the unit it hands over; free units carry 0), so the pair's total basis never grows; a gift resells for 0.
+3. *Strip a team / leave a team unable to fight:* each side's kept parts must still make `starterBuild`; after loans
+   return, `ensureFieldable` runs for every team.
+4. *Launder a borrowed part:* borrowed units are excluded from selling (`ownInventory`), from trade/loan offers
+   (`ownFree`) and from the tier-3 owner count.
+5. *Mass transfers / dumping:* at most `trades.maxPartsOut` (2) units out per team per round, ≤ 4 units per trade,
+   amount ≤ `deals.maxAmount`; no league match on any part deal or vote deal.
+6. *Sell a sponsor's free signature part:* trade refused, loan allowed. Tier-3 trades respect `auction.maxOwners`.
+7. *Mint credits:* every settlement moves cash between the two teams only (escrows released first); tests check total
+   funds and per-id part counts before and after.
+8. *Rig the council:* a motion never hands points or money to a named team; ties favour the last-placed voter (the
+   owner's catch-up intent); a vote deal pays only for a counted vote.
+
+Open (owner): the price of a trade is free (owner's call), so an overpriced trade is a cash gift bounded by
+`deals.maxAmount` per battle and the parts-out cap — same as an unconditional payment would be. The "extra showcase
+lot" motion idea was replaced by season motions because lots are rolled at the round intro, before the count.
+Sims (6 seeds, 6×3 defaults, scripted): 29 trade and 31 loan offers, 7 trades and 20 loans done; 13 vote deals
+offered, 8 paid; 30 counts (15 majority, 15 tie-breaks); no escrow, loan or borrowed unit left at season end, no
+negative funds.
