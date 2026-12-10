@@ -987,3 +987,5 @@ details.unsold>summary::before{content:'▸ '}details.unsold[open]>summary::befo
   .sc-workshop .council.vote>*:not(.motion):not(.votes){grid-column:1/-1}
   .sc-workshop .council .motion p{font-size:12px}
 }
+.deals.compact .dw{flex:1 1 150px}
+.deals.compact .dl-note{flex-basis:100%}
