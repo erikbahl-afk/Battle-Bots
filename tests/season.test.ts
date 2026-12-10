@@ -1492,3 +1492,22 @@ test('season 2: council effect is measured after the round; the Dealmaker award 
   const dm = fin.awards.find((a) => a.title === 'Dealmaker');
   if (dm) assert.ok(dm.text.includes(`+${Math.round(st.teams[dm.team].ledger.deals)}`));
 });
+
+test('deal answers: a non-boolean "accept" or a second answer to the same offer is no longer silent (warned, rule unchanged)', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  ctStep(st, { USA: { message: { to: 'GER', text: 'Spare us.', deal: { kind: 'payment', amount: 100, condition: { type: 'spare' } } } } });
+  const base = scriptedDecide(st, 'GER') as object;
+  const s1 = checkDiplomacy(st, 'GER', { ...base, deals: [{ from: 'USA', accept: 'yes' }] });
+  assert.equal(s1.decision.deals![0].accept, false);
+  assert.ok(s1.warnings.some((w) => w.includes('must be true or false')), s1.warnings.join('\n'));
+  const s2 = checkDiplomacy(st, 'GER', { ...base, deals: [{ from: 'USA', accept: true }, { from: 'USA', accept: false }] });
+  assert.equal(s2.decision.deals!.length, 1);
+  assert.equal(s2.decision.deals![0].accept, true);
+  assert.ok(s2.warnings.some((w) => w.includes('second answer')), s2.warnings.join('\n'));
+  // A single offer answered with or without "part" is honoured either way.
+  for (const ans of [{ from: 'USA', accept: true }, { from: 'USA', accept: true, part: false }]) {
+    const c = checkDiplomacy(st, 'GER', { ...base, deals: [ans] });
+    assert.ok(!c.warnings.some((w) => w.includes('declined') || w.includes('ignored')), c.warnings.join('\n'));
+  }
+});

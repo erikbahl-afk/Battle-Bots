@@ -473,9 +473,11 @@ export function tradeBriefing(state: SeasonState, team: TeamId): string[] {
     ? `- **Your bench:** ${mine.map((id) => { const m = mounters(id); return `${nm(id)} \`${id}\` (shop ${shopPrice(state, team, id)}, league buys back ${sellPrice(state, team, id)}; can mount it now: ${m.join(', ') || 'nobody'})`; }).join('; ')}. Any price between shop and buy-back leaves both sides better off than dealing with the league.`
     : '- **Your bench:** empty (every part you own was in your last bot).');
   const st = standings(state);
-  if (st.length > 2 && st[1].score > 0 && st[0].score > st[1].score * 1.2) {
-    const chaser = st[0].team === team ? st[2].team : st[1].team;
-    out.push(`- **Catch-up:** ${TEAMS[st[0].team].country} (${st[0].team}) leads ${st[0].score} to ${st[1].score}. Arming or lending to the team best placed to beat it (${chaser === team ? 'you' : chaser}) costs the giver little and is how a runaway lead gets caught.`);
+  // Not shown to the leader itself (it is advice on catching the leader).
+  if (st.length > 2 && st[0].team !== team && st[1].score > 0 && st[0].score > st[1].score * 1.2) {
+    const chaser = st[1].team;
+    const lead = TEAMS[st[0].team].country === st[0].team ? st[0].team : `${TEAMS[st[0].team].country} (${st[0].team})`;
+    out.push(`- **Catch-up:** ${lead} leads ${st[0].score} to ${st[1].score}. Arming or lending to the team best placed to beat it (${chaser === team ? 'you' : chaser}) costs the giver little and is how a runaway lead gets caught.`);
   }
   const wantId = use[0] ?? ids[0] ?? 'ar_titanium';
   const from = holders[wantId]?.[0] ?? TEAM_IDS.find((t) => t !== team)!;
