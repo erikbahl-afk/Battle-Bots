@@ -24,7 +24,7 @@ class Player {
     if (SPEEDS.includes(sp)) this.speed = sp;
     root.innerHTML = `
       <header class="topbar">
-        <div class="brand"><span class="brand-mark"></span><b>IRON SUMMIT</b><span class="brand-season">${esc(show.title ?? '')}</span></div>
+        <div class="brand"><span class="brand-mark"></span><b>IRON SUMMIT</b><span class="brand-season">${esc((show.title ?? '').replace(/^\s*iron summit\s*[—–:\-|·]*\s*/i, ''))}</span></div>
         <div class="crumb"><span class="crumb-kick"></span><span class="crumb-title"></span></div>
         <div class="live"><i></i>REPLAY</div>
       </header>

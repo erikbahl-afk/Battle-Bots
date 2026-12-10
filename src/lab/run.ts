@@ -10,6 +10,8 @@ import { Rng } from '../shared/rng';
 import { TEAM_IDS } from '../shared/types';
 import type { Entrant } from '../shared/types';
 import { ARCH, ARCHETYPES } from './archetypes';
+import { C } from '../engine/constants';
+import { CATALOG } from '../data/catalog';
 
 interface Row { id: string; place: number; pts: number; dealt: number; taken: number; cause: string; alive: number; kills: number; by?: string | null; lost?: string[]; src?: Record<string, number> }
 interface Rec { seed: number; theme: string; dur: number; rows: Row[]; ms: number }
@@ -17,6 +19,24 @@ interface Rec { seed: number; theme: string; dur: number; rows: Row[]; ms: numbe
 function arg(name: string, dflt?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : dflt;
+}
+
+// Lab-only overrides for A/B tests without editing files:
+//   --set KEY=value,KEY=value          engine constants (numbers, true/false)
+//   --cat part.field=value,part.a.b=v  catalog numbers (e.g. ar_steel.cost=70, wp_saw.dmg.pierce=20)
+const num = (v: string) => (v === 'true' ? true : v === 'false' ? false : Number(v));
+for (const kv of (arg('set') ?? '').split(',').filter(Boolean)) {
+  const [k, v] = kv.split('=');
+  if (!(k in C)) throw new Error(`--set: unknown constant ${k}`);
+  (C as any)[k] = num(v);
+}
+for (const kv of (arg('cat') ?? '').split(',').filter(Boolean)) {
+  const [path, v] = kv.split('=');
+  const [id, ...keys] = path.split('.');
+  let o: any = CATALOG[id];
+  if (!o) throw new Error(`--cat: unknown part ${id}`);
+  for (const k of keys.slice(0, -1)) o = o[k] ??= {};
+  o[keys[keys.length - 1]] = num(v);
 }
 
 const COST: Record<string, number> = new Proxy(Object.fromEntries(ARCHETYPES.map((a) => [a.id, buildStats(a.build).cost])), {

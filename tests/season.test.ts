@@ -772,3 +772,19 @@ test('red team: a season stored before the fixes (config without the new fields)
     assert.ok(!st.dealLog.some((d) => d.fine), 'no pact fines on old seasons');
   }
 });
+
+test('public lesson: ignored before it is due, clipped to 25 words, carried to workshop and pit cards', () => {
+  const st = workshopState();
+  const early = checkWorkshop(st, 'USA', { buy: [], sell: [], upgrades: [], lesson: 'too early' });
+  assert.ok(early.warnings.some((w) => w.includes('lesson')));
+  assert.equal(early.decision?.lesson, undefined);
+  const done = runShort(3);
+  const show = buildShow(done);
+  const ws = show.scenes.filter((s) => s.type === 'workshop') as Extract<typeof show.scenes[number], { type: 'workshop' }>[];
+  assert.ok(ws[0].cards.every((c) => !c.lesson), 'no lesson in round 1');
+  assert.ok(ws[1].cards.some((c) => c.lesson), 'lessons from round 2');
+  const pits = show.scenes.filter((s) => s.type === 'pit') as Extract<typeof show.scenes[number], { type: 'pit' }>[];
+  assert.ok(pits[0].cards.every((c) => !c.lesson));
+  assert.ok(pits[1].cards.some((c) => c.lesson));
+  for (const s of [...ws, ...pits]) for (const c of s.cards) if (c.lesson) assert.ok(countWords(c.lesson) <= 25);
+});

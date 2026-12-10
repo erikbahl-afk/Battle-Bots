@@ -365,7 +365,7 @@ export class Sim {
   /** Passivity: a bot that has not dealt damage for PASSIVE_GRACE s takes progressively more. */
   passiveMult(b: Bot): number {
     const idle = this.t - b.lastDealtT - C.PASSIVE_GRACE;
-    const camp = C.CAMP_ON ? b.campT - C.PASSIVE_GRACE : 0;
+    const camp = C.CAMP_ON ? b.campT : 0;
     if (idle <= 0 && camp <= 0) return 1;
     if (idle > 0 && !b.passiveNoted) { b.passiveNoted = true; this.note(`${b.team} is warned for passivity: it takes extra damage until it lands a hit`); }
     if (camp > 0 && !b.campNoted) { b.campNoted = true; this.note(`${b.team} is warned for camping: it takes extra damage until it leaves its spot`); }
@@ -778,9 +778,19 @@ export class Sim {
       // a bot on its back is helpless too: if it cannot right itself it is counted out
       if (!b.mobile || (C.FLIP_COUNTS_OUT && b.has('flipped'))) b.immobileT += dt; else b.immobileT = 0;
       if (b.immobileT >= this.cfg.rules.countOut) this.eliminate(b, 'countout', this.creditFor(b));
-      // camping: staying within CAMP_RADIUS of one spot while CAMP_MIN_ALIVE+ bots are alive
-      if (!(Math.hypot(b.x - b.campX, b.y - b.campY) <= C.CAMP_RADIUS)) { b.campX = b.x; b.campY = b.y; b.campT = 0; b.campNoted = false; }
-      else if (this.aliveBots.length >= C.CAMP_MIN_ALIVE) b.campT += dt;
+      // camping: every position of the last PASSIVE_GRACE s within CAMP_RADIUS of where it is now, with
+      // CAMP_MIN_ALIVE+ bots alive. The clock climbs while camping and drains at the same rate once it moves on.
+      b.campAcc += dt;
+      if (b.campAcc >= 1) {
+        b.campAcc -= 1;
+        b.campTrail.push(b.x, b.y);
+        const keep = 2 * Math.round(C.PASSIVE_GRACE);
+        if (b.campTrail.length > keep) b.campTrail.splice(0, b.campTrail.length - keep);
+        let camping = b.campTrail.length >= keep && this.aliveBots.length >= C.CAMP_MIN_ALIVE;
+        for (let k = 0; camping && k < b.campTrail.length; k += 2) if (Math.hypot(b.campTrail[k] - b.x, b.campTrail[k + 1] - b.y) > C.CAMP_RADIUS) camping = false;
+        if (camping) b.campT += 1;
+        else { b.campT = Math.max(0, b.campT - 1); if (b.campT === 0) b.campNoted = false; }
+      }
     }
 
     if (this.step_ % 2 === 0) {

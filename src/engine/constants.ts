@@ -109,5 +109,12 @@ export const C = {
   CAMP_ON: true,
   CAMP_RADIUS: 2,
   CAMP_MIN_ALIVE: 3,
+  // Scoring. Placement points are scaled by min(1, own share of all bot-on-bot damage / PLACE_GATE)
+  // ("you bank full placement points only if you did your share of the fighting"); 0 = off.
+  PLACE_GATE: 0,
+  // Take-out credit split: the finisher gets KILL_FINISHER_SHARE of the kill and bounty points, everyone who damaged
+  // the victim shares the rest in proportion to the damage they dealt it.
+  KILL_SPLIT: false,
+  KILL_FINISHER_SHARE: 0.4,
   SD_NO_RECHARGE: true, // during sudden death repair modules, repair pads and shield regeneration stop
 } as const;

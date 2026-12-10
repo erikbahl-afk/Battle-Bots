@@ -595,7 +595,7 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
   root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle} · RESULTS`, `${team(teams[0]).country} wins`, `${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)} of fighting`)}
     ${booth}
     <div class="res-grid">
-      <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th>Bot</th><th>Fate</th><th class="r" title="Placement">PL</th><th class="r" title="Knockouts">KO</th><th class="r" title="Damage pool">DMG</th><th class="r" title="Bounty">BTY</th><th class="r">PTS</th></tr></thead><tbody>${rows}</tbody></table>`)}
+      <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th class="c-bot">Bot</th><th class="c-fate">Fate</th><th class="r" title="Placement">PL</th><th class="r" title="Knockouts">KO</th><th class="r" title="Damage pool">DMG</th><th class="r" title="Bounty">BTY</th><th class="r">PTS</th></tr></thead><tbody>${rows}</tbody></table>`)}
         ${awards}${deals}${pacts}</div>
       <div>${section('Damage matrix', matrix)}${s.standings?.length ? section('Season standings', standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined })) : ''}</div>
     </div>`;

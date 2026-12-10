@@ -1,4 +1,5 @@
 import type { BattleRules, Elimination, PointsBreakdown, TeamId } from '../shared/types';
+import { C } from './constants';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -18,9 +19,21 @@ export function scoreBattle(
   placements.forEach((t, i) => { out[t].placement = rules.placement[i] ?? 0; });
   for (const e of eliminations) {
     if (e.cause === 'survived' || !e.by || e.by === e.team || !out[e.by]) continue;
-    out[e.by].kills += rules.killPoints;
     const rank = ranks[e.team];
-    if (rank && rules.bounty[rank - 1]) out[e.by].bounty += rules.bounty[rank - 1];
+    const prize = rules.killPoints;
+    const bounty = rank && rules.bounty[rank - 1] ? rules.bounty[rank - 1] : 0;
+    // take-out credit: the finisher gets KILL_FINISHER_SHARE, the rest is split by damage dealt to the victim
+    let hurt = 0;
+    for (const a of placements) if (a !== e.team) hurt += damage[a]?.[e.team] ?? 0;
+    const fin = C.KILL_SPLIT && hurt > 0 ? C.KILL_FINISHER_SHARE : 1;
+    out[e.by].kills += prize * fin;
+    out[e.by].bounty += bounty * fin;
+    if (fin < 1) for (const a of placements) {
+      if (a === e.team) continue;
+      const w = (1 - fin) * (damage[a]?.[e.team] ?? 0) / hurt;
+      out[a].kills += prize * w;
+      out[a].bounty += bounty * w;
+    }
   }
   const dealt: Record<string, number> = {};
   let total = 0;
@@ -31,6 +44,8 @@ export function scoreBattle(
     total += s;
   }
   if (total > 0) for (const a of placements) out[a].damage = (rules.damagePool * dealt[a]) / total;
+  // activity gate: full placement points only for a bot that did its share of the fighting
+  if (C.PLACE_GATE > 0 && total > 0) for (const a of placements) out[a].placement *= Math.min(1, dealt[a] / total / C.PLACE_GATE);
   for (const t of placements) {
     const p = out[t];
     p.placement = r2(p.placement * rules.multiplier);

@@ -67,9 +67,25 @@ so real agents probably spend more. If they do not, raise `startFunds` 1200 → 
   scripted teams end with ~3000 cr, so nearly everyone hits the 10-point cap (mean 9.9); LLM teams spent down to
   16–190 cr in the rehearsal, so for them the purse stays marginal and linear.
 
+## Season length 6×2 (sims, 30 seeds 100–129, defaults)
+- Prize rate scales with battles per round: `prizeRate = prizePerPoint × prizeRefBattles (3) / battlesPerRound`
+  (18 cr/pt at 6×2), so a round's prize pool stays ~the same. Results: prize 2263 cr per team-season (6×3: 2256);
+  parts spending 54.2% of the top kit (target 55–65; 6×3 54.6); income leader/last median 1.54, mean 1.58 (≤1.8);
+  tier-3 max owners 1.93, none >2; score leader/last median 2.73, spread 130; lead changes 2.07; R2 leader wins 33%;
+  Spearman 0.76; Gini .15→.21; clauses 187 cr (best 350), challenge 126 cr; purse mean 9.85 (cap binds again).
+- Clause hit rates at 6×2: family damage 40%, top two 25%, first KO 18%, 4+ rivals 27%, pit/count-out 25%, hull 9%.
+
+## Public lessons and rulebook engine rules
+- `lesson` (≤25 words, `limitText` cleaned like statements, public) on workshop decisions from round 2 and pit
+  decisions from the team's second battle; carried to `WorkshopCard.lesson` / `PitCard.lesson`. Too early → dropped
+  with a warning. Notes stay private.
+- `enginerules.ts`: the rulebook's "Engine rules you must know" section uses the first `src/lab/NOTES.md` section whose
+  heading starts with "Rulebook", if the balance stream writes one; until then a 5-bullet fallback (overtime ramp,
+  passivity clock, wall pin, flipped count-outs/srimech, counter-armour wear by fit).
+
 ## Known problems / notes
-- Replay `hit` events miss damage-over-time (burn): deal settlement scales each pair's hit series toward
-  `result.damage` (≤ ×1.5).
+- Replay `hit` events used to miss damage-over-time (burn), so deal settlement scales each pair's hit series toward
+  `result.damage` (≤ ×1.5). The lab notes say hit events now cover all credited damage, so the scaling is ~a no-op.
 - Engine: a KO'd bot ends with hull 0 and often dead drive/motor; without help it is counted out at 8 s in the next
   battle. Season layer applies `pit.hullFloor` and `pit.coreFloor` (25%) as free league patches.
 - Scripted managers hoard money when their next rung needs an unlisted tier-3 part, so sims understate spending.

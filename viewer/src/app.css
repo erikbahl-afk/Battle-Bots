@@ -608,3 +608,38 @@ blockquote.pick-q { margin: 0; padding: 0 0 0 10px; border-left: 3px solid var(-
 blockquote.lead-q.xxl { font-size: 13.5px; line-height: 1.18; }
 .refl-card blockquote.lead-q.xxl { font-size: 16px; }
 .pit-card.q-long .pit-bp svg.bp { max-height: 112px; }
+
+/* ───────── phones in portrait ───────── */
+@media (max-width: 700px) and (min-height: 501px) {
+  body { font-size: 14px; }
+  .topbar { height: 38px; gap: 8px; padding: 0 8px; } .brand b { font-size: 15px; letter-spacing: .08em; } .brand-mark { width: 16px; height: 16px; }
+  .brand-season, .live { display: none; } .crumb-title { font-size: 14px; } .crumb-kick { font-size: 11px; padding: 1px 5px; } .crumb { gap: 6px; }
+  .controls { padding: 5px 6px; gap: 4px; flex-wrap: nowrap; } .btn { height: 34px; padding: 0 8px; } .btn span, .btn-play .lbl { display: none; }
+  .btn-play { min-width: 0; } .speed button { padding: 0 6px; height: 32px; font-size: 13px; }
+  .progress { display: none; } .counter { min-width: 0; margin-left: auto; font-size: 13px; }
+  .drawer { top: 42px; bottom: 46px; }
+  .scene { padding: 10px 10px 18px; } .sc-head h1 { font-size: 26px; }
+  .scene-battle { padding: 4px; }
+  .bt { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto auto auto; gap: 3px; }
+  .bt-stage { grid-column: 1 / -1 !important; grid-row: 1 !important; min-height: 46vh; }
+  .tp { grid-column: auto !important; grid-row: auto !important; padding: 3px 5px; gap: 2px; border-left-width: 3px; }
+  .tp-head { gap: 4px; } .tp-head svg.flag { display: none; }
+  .tp-head b { font-size: 14px; } .tp-name, .tp-pips, .tp-bar.heat, .tp-bar.en, .tp-rule { display: none; }
+  .tp-pts { font-size: 13px; min-width: 0; margin-left: auto; } .tp-bar.hull { height: 10px; } .tp-bar.hull span { font-size: 10px; top: -2px; }
+  .tp-ko { font-size: 10px; padding: 1px 4px; }
+  .tp-deal { font-size: 10px; padding: 1px 4px; } .tp-deal .dl-t { display: none; }
+  .bt-scrub { grid-column: 1 / -1; font-size: 12px; }
+  .bt-clock { padding: 1px 8px 2px; } .bt-clock b { font-size: 18px; } .bt-clock span { font-size: 9px; }
+  .bt-feed { max-width: 40%; } .bt-feed div { font-size: 11px; padding: 1px 5px; }
+  .co-kick, .co-text { font-size: 12px; padding: 3px 7px; } .bt-callout { bottom: 8px; max-width: 100%; }
+  .bt-bigplay { font-size: 17px; padding: 10px 18px; white-space: nowrap; }
+  .tbl { font-size: 13px; } .tbl th, .tbl td { padding: 3px 4px; }
+  .tbl.placings .c-bot, .tbl.placings .c-fate, .tbl.placings td.bot, .tbl.placings td.fate { display: none; }
+  .hero-title { font-size: 30px; } .round-num b { font-size: 56px; } .champ h1 { font-size: 28px; } .champ-flag svg.flag { width: 72px; height: 48px; }
+  .teams6 { grid-template-columns: repeat(3, 1fr); }
+  .picks, .format { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) and (min-height: 501px) {
+  .booth { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 6px 10px; } .booth-txt p { font-size: 16px; }
+  .booth.clamp .booth-txt { max-height: calc(16px * 1.25 * 3 + 6px); } .booth-more { justify-self: end; }
+}

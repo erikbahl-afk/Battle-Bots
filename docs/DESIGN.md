@@ -295,6 +295,10 @@ Viewer requirements:
   team's battle plan (`PlanCard`).
 - **Results**: placements with points breakdown, damage matrix, awards, settled deals, standings; round
   results with payouts and a standings chart over time.
+- **Season data added in round 2** (all optional, older shows lack them): `draft` scene (`picks` with sponsor, order,
+  comment, bonus; `unpicked`); `Show.sponsors` (team → `SponsorInfo` incl. `clause`); `battle_results.clauses`
+  (clauses earned); `RoundPayout.clause` / `dealCredit`; `season_finale.purse`; `WorkshopCard.lesson` /
+  `PitCard.lesson` (public one-liners); `Show.meta.deals = { tolerance, minBots }` (deal judging parameters).
 - Look: live sports broadcast in an industrial arena — dark steel, painted hazard stripes,
   team-colour lighting, condensed scoreboard type, lower-thirds. Not a generic dashboard.
 - Constraints: static files only (index.html + bundled JS/CSS + JSON loaded by relative path);
