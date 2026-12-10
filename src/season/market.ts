@@ -39,6 +39,8 @@ export function marketSellPrice(state: SeasonState, team: TeamId, id: string): n
  * to resell can never print money. `inv`/`paid` let a plan simulate several sells in a row.
  */
 export function sellPrice(state: SeasonState, team: TeamId, id: string, paid?: Record<string, number[]>, inv?: Record<string, number>): number {
+  // Season 3: chassis trade-in — a chassis sells back for exactly what was paid for that unit (free units: nothing).
+  if (state.config.economy.chassisTradeIn && CATALOG[id]?.category === 'chassis') return Math.floor(unitBasis(state, team, id, paid, inv));
   const base = marketSellPrice(state, team, id);
   const cap = state.config.economy.resaleCapOfPaid;
   if (cap === undefined) return base;

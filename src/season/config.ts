@@ -46,6 +46,8 @@ export interface SeasonConfig {
      * so a round's prize pool does not shrink when a round has fewer battles. Undefined = rate used as is.
      */
     prizeRefBattles?: number;
+    /** Season 3: selling a chassis returns what was paid for that unit (free units: nothing). Undefined = normal resale (older seasons). */
+    chassisTradeIn?: boolean;
   };
 
   market: {
@@ -145,6 +147,8 @@ export interface SeasonConfig {
 
   /** From round 2 the last-ranked team picks the venue from two options in its workshop decision. */
   venueDraft: boolean;
+  /** Season 3: a venue hosts at most this many rounds per season. Undefined = no limit (older seasons). */
+  venueMaxRounds?: number;
 
   /**
    * Pre-season sponsor draft (optional: seasons created before it have no `sponsorDraft` and skip it).
@@ -228,7 +232,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   rounds: 6,
   battlesPerRound: 3,
   roundMultiplierStep: 0.15,
-  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 14, stipend: 450, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, prizeRefBattles: 3 },
+  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 14, stipend: 450, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, prizeRefBattles: 3, chassisTradeIn: true },
   market: { minMult: 0.6, maxMult: 1.8, risePerUnit: 0.08, fallIfUnsold: 0.06, drift: 0.1, shocks: [2, 3], shockSize: 0.25 },
   shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.4, maxWinsPerTeam: 1, maxOwners: 2, lots: 2, reserveMult: 0.75 },
@@ -236,6 +240,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 0, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true, damageProRata: true, match: { payment: 0.5, pact: 0.25, capPerBattle: 50 } },
   upkeepRate: 0,
   venueDraft: true,
+  venueMaxRounds: 2,
   sponsorDraft: { enabled: true, extra: 2, discount: 0, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50, perks: true },
   council: { enabled: true, solidarity: 200 },
   trades: { enabled: true, maxPartsOut: 2 },

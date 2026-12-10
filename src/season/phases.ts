@@ -177,6 +177,25 @@ export function ensureFieldable(state: SeasonState, team: TeamId): string[] {
 
 // ───────────── round intro ─────────────
 
+/** Rounds each venue has hosted so far this season (from the battles already fought). */
+export function venueRounds(state: SeasonState): Record<string, number> {
+  const seen = new Set<string>();
+  const out: Record<string, number> = {};
+  for (const b of state.publicBattles) {
+    const k = `${b.round}|${b.venue}`;
+    if (!b.venue || seen.has(k)) continue;
+    seen.add(k);
+    out[b.venue] = (out[b.venue] ?? 0) + 1;
+  }
+  return out;
+}
+
+/** True if the venue already hosted the season's limit of rounds. */
+export function venueFull(state: SeasonState, key: string): boolean {
+  const max = state.config.venueMaxRounds;
+  return max !== undefined && max > 0 && (venueRounds(state)[key] ?? 0) >= max;
+}
+
 function roundIntro(state: SeasonState): void {
   const cfg = state.config;
   const r = state.cursor.round;
@@ -191,12 +210,15 @@ function roundIntro(state: SeasonState): void {
   rollStock(state, rng.fork(2));
   const vr = rng.fork(3);
   const st = standings(state);
+  // Season 3: a venue hosts at most `venueMaxRounds` rounds per season (absent = no limit).
+  const open = VENUES.map((v) => v.key).filter((k) => !venueFull(state, k));
+  const venuePool = open.length >= 2 ? open : VENUES.map((v) => v.key);
   if (r > 1 && cfg.venueDraft) {
-    const pool = VENUES.map((v) => v.key);
+    const pool = [...venuePool];
     vr.shuffle(pool);
     state.round.venueOptions = pool.slice(0, 2);
     state.round.venuePicker = st[st.length - 1].team;
-  } else state.round.venue = vr.pick(VENUES).key;
+  } else state.round.venue = vr.pick(venuePool);
   state.round.startRanks = battleRanks(state);
   const ch = pickChallenge(state, rng.fork(4));
   state.round.challenge = ch.challenge;
