@@ -1,3 +1,161 @@
-// Economy sims — implemented in stage 3.
+// Economy sims: many scripted seasons without replays, one JSON line per season; then aggregate per economy mode.
+//   season.ts sim --n 20 --from 1 --mode merit --raw tmp/merit-a.jsonl
+//   season.ts sim --agg tmp/merit-a.jsonl,tmp/merit-b.jsonl,tmp/catchup-a.jsonl
+import { appendFileSync, readFileSync } from 'node:fs';
+import { CATALOG } from '../data/catalog';
+import { TEAM_IDS } from '../shared/types';
+import type { TeamId } from '../shared/types';
 import type { SeasonConfig } from './config';
-export function cmdSim(_o: { n: number; from: number; raw?: string; agg?: string; cfg: SeasonConfig }): void { throw new Error('not implemented yet'); }
+import { scriptedDecide } from './managers/scripted';
+import { runSeason } from './phases';
+import { newState, standings } from './state';
+import type { SeasonState } from './state';
+import { topBuildCost } from './text';
+
+export interface SimRecord {
+  seed: number;
+  mode: string;
+  rounds: number;
+  battles: number;
+  upkeep: number;
+  lotFraction: number;
+  final: Record<string, number>;
+  /** Ranks after each round. */
+  ranks: Record<string, number>[];
+  /** Funds after each round's payout. */
+  funds: Record<string, number>[];
+  income: Record<string, number>;
+  partsSpend: Record<string, number>;
+  upgradeSpend: Record<string, number>;
+  /** Number of teams owning each tier-3 part at season end (parts owned by nobody omitted). */
+  t3owners: Record<string, number>;
+  deals: { offered: number; accepted: number; paid: number; broken: number; honored: number; volume: number };
+  fallbacks: number;
+  topKit: number;
+  ms: number;
+}
+
+export function simulate(seed: number, cfg: SeasonConfig, topKit: number): SimRecord {
+  const t0 = Date.now();
+  const state = newState(`sim${seed}`, seed, cfg, 'scripted');
+  state.replays = false;
+  const ranks: Record<string, number>[] = [];
+  const funds: Record<string, number>[] = [];
+  runSeason(state, scriptedDecide, {
+    log: (k) => {
+      if (k.endsWith('-results')) {
+        const st = standings(state);
+        ranks.push(Object.fromEntries(st.map((r) => [r.team, r.rank])));
+        funds.push(Object.fromEntries(TEAM_IDS.map((t) => [t, Math.round(state.teams[t].funds)])));
+      }
+    },
+  });
+  return record(state, seed, ranks, funds, topKit, Date.now() - t0);
+}
+
+function record(state: SeasonState, seed: number, ranks: Record<string, number>[], funds: Record<string, number>[], topKit: number, ms: number): SimRecord {
+  const by = <T>(f: (t: TeamId) => T) => Object.fromEntries(TEAM_IDS.map((t) => [t, f(t)])) as Record<string, T>;
+  const t3owners: Record<string, number> = {};
+  for (const id of Object.keys(CATALOG)) {
+    if (CATALOG[id].tier !== 3) continue;
+    const n = TEAM_IDS.filter((t) => (state.teams[t].inventory[id] ?? 0) > 0).length;
+    if (n) t3owners[id] = n;
+  }
+  const d = state.dealLog;
+  return {
+    seed, mode: state.config.economy.mode, rounds: state.config.rounds, battles: state.config.battlesPerRound, upkeep: state.config.upkeepRate,
+    lotFraction: state.config.auction.lotFraction,
+    final: by((t) => state.teams[t].score), ranks, funds,
+    income: by((t) => state.teams[t].ledger.income), partsSpend: by((t) => state.teams[t].ledger.parts), upgradeSpend: by((t) => state.teams[t].ledger.upgrades),
+    t3owners,
+    deals: {
+      offered: d.length, accepted: d.filter((x) => x.status === 'accepted').length, paid: d.filter((x) => x.outcome === 'paid').length,
+      broken: d.filter((x) => x.outcome === 'broken').length, honored: d.filter((x) => x.outcome === 'honored').length,
+      volume: d.reduce((a, x) => a + (x.transfer?.amount ?? 0), 0),
+    },
+    fallbacks: TEAM_IDS.reduce((a, t) => a + state.teams[t].fallbacks.length, 0), topKit, ms,
+  };
+}
+
+// ───────────── aggregation ─────────────
+
+const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
+
+function gini(xs: number[]): number {
+  const s = [...xs].map((x) => Math.max(0, x)).sort((a, b) => a - b);
+  const n = s.length;
+  const tot = s.reduce((a, b) => a + b, 0);
+  if (!tot) return 0;
+  let acc = 0;
+  s.forEach((x, i) => { acc += (2 * (i + 1) - n - 1) * x; });
+  return acc / (n * tot);
+}
+
+function spearman(a: Record<string, number>, b: Record<string, number>): number {
+  const n = TEAM_IDS.length;
+  let d2 = 0;
+  for (const t of TEAM_IDS) d2 += (a[t] - b[t]) ** 2;
+  return 1 - (6 * d2) / (n * (n * n - 1));
+}
+
+export function aggregate(recs: SimRecord[]): string {
+  const groups = new Map<string, SimRecord[]>();
+  for (const r of recs) {
+    const k = `${r.mode} upkeep=${r.upkeep} lots=${r.lotFraction} ${r.rounds}x${r.battles}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(r);
+  }
+  const out: string[] = [];
+  for (const [k, rs] of groups) {
+    const leaderOf = (rk: Record<string, number>) => TEAM_IDS.find((t) => rk[t] === 1)!;
+    const spread = rs.map((r) => { const v = Object.values(r.final); return Math.max(...v) - Math.min(...v); });
+    const ratio = rs.map((r) => { const v = Object.values(r.final); return Math.max(...v) / Math.max(1, Math.min(...v)); });
+    const leadChanges = rs.map((r) => r.ranks.slice(1).filter((rk, i) => leaderOf(rk) !== leaderOf(r.ranks[i])).length);
+    const r2won = rs.filter((r) => r.ranks.length >= 2 && leaderOf(r.ranks[1]) === leaderOf(r.ranks[r.ranks.length - 1])).length / rs.length;
+    const corr = mean(rs.flatMap((r) => r.ranks.slice(1).map((rk, i) => spearman(r.ranks[i], rk))));
+    const nR = Math.max(...rs.map((r) => r.funds.length));
+    const giniByRound = Array.from({ length: nR }, (_, i) => mean(rs.filter((r) => r.funds[i]).map((r) => gini(Object.values(r.funds[i])))));
+    const medSpendShare = rs.map((r) => median(Object.values(r.partsSpend)) / r.topKit);
+    const t3max = rs.map((r) => Math.max(0, ...Object.values(r.t3owners)));
+    const t3over2 = rs.map((r) => Object.values(r.t3owners).filter((n) => n > 2).length);
+    const incomeRatio = rs.map((r) => {
+      const fr = r.ranks[r.ranks.length - 1];
+      const lead = TEAM_IDS.find((t) => fr[t] === 1)!;
+      const last = TEAM_IDS.find((t) => fr[t] === TEAM_IDS.length)!;
+      return r.income[lead] / Math.max(1, r.income[last]);
+    });
+    const richest = rs.map((r) => Math.max(...Object.values(r.funds[r.funds.length - 1])));
+    const f2 = (x: number) => (Number.isFinite(x) ? x.toFixed(2) : 'n/a');
+    out.push(`## ${k}  (${rs.length} seasons, top kit ≈ ${rs[0].topKit} cr)`);
+    out.push(`- final score spread (max−min): mean ${f2(mean(spread))}, median ${f2(median(spread))}; leader/last ratio median ${f2(median(ratio))}`);
+    out.push(`- lead changes between rounds: mean ${f2(mean(leadChanges))}; round-2 leader wins the season: ${(r2won * 100).toFixed(0)}%`);
+    out.push(`- round-to-round rank correlation (Spearman): ${f2(corr)}`);
+    out.push(`- funds Gini after each round: ${giniByRound.map(f2).join(' / ')}; richest team's final funds median ${f2(median(richest))}`);
+    out.push(`- scarcity: median team's lifetime parts spending = ${f2(mean(medSpendShare) * 100)}% of the top kit (target 55–65%)`);
+    out.push(`- tier-3: max teams owning one tier-3 part: mean ${f2(mean(t3max))} (target ≤2); parts owned by >2 teams per season: mean ${f2(mean(t3over2))}`);
+    out.push(`- lifetime income, final leader ÷ last: median ${f2(median(incomeRatio))}, mean ${f2(mean(incomeRatio))} (target ≤1.8 in merit)`);
+    out.push(`- deals per season: offered ${f2(mean(rs.map((r) => r.deals.offered)))}, accepted ${f2(mean(rs.map((r) => r.deals.accepted)))}, paid ${f2(mean(rs.map((r) => r.deals.paid)))}, pacts honoured ${f2(mean(rs.map((r) => r.deals.honored)))}, broken ${f2(mean(rs.map((r) => r.deals.broken)))}, volume ${f2(mean(rs.map((r) => r.deals.volume)))} cr`);
+    out.push(`- fallbacks per season ${f2(mean(rs.map((r) => r.fallbacks)))}; ${f2(mean(rs.map((r) => r.ms)) / 1000)} s per season`);
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+export function cmdSim(o: { n: number; from: number; raw?: string; agg?: string; cfg: SeasonConfig }): void {
+  if (o.agg) {
+    const recs: SimRecord[] = [];
+    for (const f of o.agg.split(',')) for (const line of readFileSync(f, 'utf8').split('\n')) if (line.trim()) recs.push(JSON.parse(line));
+    console.log(aggregate(recs));
+    return;
+  }
+  const top = topBuildCost().cost;
+  const recs: SimRecord[] = [];
+  for (let i = 0; i < o.n; i++) {
+    const r = simulate(o.from + i, o.cfg, top);
+    recs.push(r);
+    if (o.raw) appendFileSync(o.raw, JSON.stringify(r) + '\n');
+    process.stderr.write(`seed ${r.seed} done in ${(r.ms / 1000).toFixed(1)} s\n`);
+  }
+  if (!o.raw) console.log(aggregate(recs));
+}

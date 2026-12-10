@@ -297,7 +297,9 @@ export class Sim {
         const block = plate.def.resist[ty] * (1 - (o.ap ?? 0));
         const blocked = amt * block;
         through = amt - blocked;
-        plateWear += blocked * (plate.def.wear?.[ty] ?? 1) * (o.shred ?? 1);
+        // a plate rated against this damage type barely wears from it; a mismatched plate is ground away
+        const fit = Math.min(C.PLATE_WEAR_MAX, Math.max(C.PLATE_WEAR_MIN, 2 * (1 - block)));
+        plateWear += blocked * (C.PLATE_FIT_WEAR ? fit : 1) * (plate.def.wear?.[ty] ?? 1) * (o.shred ?? 1);
       }
       leak += through;
       if (ty === 'thermal') leakThermal += through;
@@ -736,7 +738,8 @@ export class Sim {
       this.updateAir(b, dt);
       b.stats.distance += b.speed * dt;
       // count-out
-      if (!b.mobile) b.immobileT += dt; else b.immobileT = 0;
+      // a bot on its back is helpless too: if it cannot right itself it is counted out
+      if (!b.mobile || (C.FLIP_COUNTS_OUT && b.has('flipped'))) b.immobileT += dt; else b.immobileT = 0;
       if (b.immobileT >= this.cfg.rules.countOut) this.eliminate(b, 'countout', this.creditFor(b));
     }
 
@@ -1001,7 +1004,8 @@ export class Sim {
     if (b.pendingFlip && b.alive) {
       b.pendingFlip = false;
       const sm = b.mod('srimech');
-      this.applyStatus(b, 'flipped', sm ? sm.def.p.time : C.FLIP_TIME, 1, b.lastPushBy);
+      // without a self-righting arm a bot rocks itself back over in its own time (sometimes too late)
+      this.applyStatus(b, 'flipped', sm ? sm.def.p.time : C.FLIP_TIME * this.rng.range(C.FLIP_RAND_MIN, C.FLIP_RAND_MAX), 1, b.lastPushBy);
       this.note(`${b.team} is flipped${b.lastPushBy >= 0 ? ` by ${this.bots[b.lastPushBy].team}` : ''}`);
     }
     b.pendingFlip = false;

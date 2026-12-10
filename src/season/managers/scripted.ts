@@ -7,11 +7,12 @@ import type { Archetype } from '../../lab/archetypes';
 import { Rng, hashStr } from '../../shared/rng';
 import { TEAMS } from '../../shared/teams';
 import { TEAM_IDS } from '../../shared/types';
-import type { BotBuild, DealOffer, Facing, MountFacing, Tactics, TeamId } from '../../shared/types';
+import type { BotBuild, ChassisDef, DealOffer, Facing, MountFacing, Tactics, TeamId } from '../../shared/types';
 import type { UpgradeId } from '../config';
 import type { DiplomacyDecision, FinaleDecision, PitDecision, WorkshopDecision } from '../decisions';
 import { isAuctionPart, shopPrice } from '../market';
 import { planPit } from '../pit';
+import { fallbackBuild } from '../phases';
 import { available, phaseKey, standings } from '../state';
 import type { SeasonState } from '../state';
 
@@ -132,7 +133,10 @@ const byImportance = (a: string, b: string) => CAT_ORDER.indexOf(CATALOG[a].cate
 /** First rung not fully owned (null if the whole ladder is owned). */
 function targetRung(state: SeasonState, p: Personality): Archetype | null {
   const inv = state.teams[p.team].inventory;
-  return ladder(p).find((a) => missing(a.build, inv).length > 0) ?? null;
+  const lad = ladder(p);
+  let best = -1;
+  lad.forEach((a, i) => { if (missing(a.build, inv).length === 0) best = i; });
+  return lad[best + 1] ?? null;
 }
 
 // ───────────── workshop ─────────────
@@ -147,15 +151,32 @@ export function scriptedWorkshop(state: SeasonState, team: TeamId): WorkshopDeci
   const upgrades: UpgradeId[] = [];
   const target = targetRung(state, p);
   const need = target ? missing(target.build, s.inventory).sort(byImportance) : [];
+  // Pre-buy for the rung after the target too (its parts may not be in stock later).
+  const lad0 = ladder(p);
+  const after = target ? lad0[lad0.indexOf(target) + 1] : undefined;
+  if (after) {
+    const inv2 = { ...s.inventory };
+    for (const id of partsOf(target!.build)) inv2[id] = (inv2[id] ?? 0) + 1;
+    for (const id of missing(after.build, inv2).sort(byImportance)) need.push(id);
+  }
   const shopNeed = need.filter((id) => !isAuctionPart(id));
   const shopCost = shopNeed.reduce((a, id) => a + (inStock(state, team, id) ? shopPrice(state, team, id, s.offers.includes(id)) : 0), 0);
 
   // Upgrades: from round 2, when there is money to spare.
   const nextUp = p.upgrades.find((u) => state.config.basecamp[u]?.enabled && (s.basecamp[u] ?? 0) < (p.upgrades.filter((x) => x === u).length));
-  if (state.cursor.round >= 2 && nextUp && rng.chance(p.upgradeChance)) {
+  const rich = funds > 1800;
+  if (state.cursor.round >= 2 && nextUp && (rich || rng.chance(p.upgradeChance))) {
     const lvl = (s.basecamp[nextUp] ?? 0) + 1;
     const cost = state.config.basecamp[nextUp].cost[lvl - 1];
     if (cost !== undefined && funds - cost >= Math.min(shopCost, 400)) { upgrades.push(nextUp); funds -= cost; }
+  }
+  if (funds > 2600) {
+    // Money in the bank does not win battles: buy any other useful upgrade.
+    for (const u of ['pit_crew', 'telemetry', 'scouting', 'machine_shop'] as UpgradeId[]) {
+      const lvl = (s.basecamp[u] ?? 0) + (upgrades.includes(u) ? 1 : 0) + 1;
+      const cost = state.config.basecamp[u]?.enabled ? state.config.basecamp[u].cost[lvl - 1] : undefined;
+      if (cost !== undefined && funds - cost > 1800) { upgrades.push(u); funds -= cost; break; }
+    }
   }
   // Sell parts that no rung at or above the best owned rung uses.
   const lad = ladder(p);
@@ -170,20 +191,31 @@ export function scriptedWorkshop(state: SeasonState, team: TeamId): WorkshopDeci
     }
     for (const [id, n] of Object.entries(s.inventory)) for (let k = keep[id] ?? 0; k < n; k++) sell.push(id);
   }
-  // Shop parts for the target rung, most important first.
-  for (const id of shopNeed) {
-    if (!inStock(state, team, id)) continue;
-    const price = shopPrice(state, team, id, s.offers.includes(id));
-    if (price <= funds) { buy.push({ part: id, qty: 1 }); funds -= price; }
-  }
-  // Auctions: bid on up to two tier-3 parts the target rung needs, or on the showcase if it fits a later rung.
+  // Shop parts for the target rung first, then sealed bids, then pre-buys for the rung after (minus what the bids need).
+  const nTarget = target ? missing(target.build, s.inventory).length : 0;
+  const shopBuy = (ids: string[], budget: number) => {
+    for (const id of ids) {
+      if (!inStock(state, team, id)) continue;
+      const price = shopPrice(state, team, id, s.offers.includes(id));
+      if (price <= budget && price <= funds) { buy.push({ part: id, qty: 1 }); funds -= price; budget -= price; }
+    }
+  };
+  shopBuy(need.slice(0, nTarget).filter((id) => !isAuctionPart(id)), Infinity);
+  // Auctions: tier-3 parts the ladder needs (target rung first, then later rungs; showcase included).
+  // Several bids are fine: the league keeps only the first one won, in list order.
   const wanted = need.filter((id) => isAuctionPart(id) && state.round.lots.some((l) => l.part === id));
-  for (const a of lad) for (const id of partsOf(a.build)) if (isAuctionPart(id) && !wanted.includes(id) && !(s.inventory[id] > 0) && state.round.lots.some((l) => l.part === id && l.showcase)) wanted.push(id);
-  for (const id of wanted.slice(0, 2)) {
+  for (const a of lad) for (const id of partsOf(a.build)) if (isAuctionPart(id) && !wanted.includes(id) && !(s.inventory[id] > 0) && state.round.lots.some((l) => l.part === id)) wanted.push(id);
+  const bids: WorkshopDecision['buy'] = [];
+  for (const id of wanted.slice(0, 3)) {
     const lot = state.round.lots.find((l) => l.part === id)!;
-    const bid = Math.min(funds, Math.round(lot.reserve * (1 + p.bidAggro * rng.range(0.5, 1.5))));
-    if (bid >= lot.reserve) buy.push({ part: id, qty: 1, bid });
+    let bid = Math.round(lot.reserve * (1 + p.bidAggro * rng.range(0.5, 1.5)));
+    if (funds > 1500) bid = Math.max(bid, Math.round(Math.min(funds * 0.45, lot.reserve * 2.2)));
+    bid = Math.min(funds, bid);
+    if (bid >= lot.reserve) bids.push({ part: id, qty: 1, bid });
   }
+  const keepForBids = Math.max(0, ...bids.map((b) => b.bid ?? 0));
+  shopBuy(need.slice(nTarget).filter((id) => !isAuctionPart(id)), Math.max(0, funds - keepForBids));
+  buy.push(...bids);
   const venue = state.round.venuePicker === team ? state.round.venueOptions[rng.int(0, state.round.venueOptions.length - 1)] : undefined;
   const statement = target
     ? `${rng.pick(p.lines.statement)} Next up: ${target.build.name}.`
@@ -203,9 +235,10 @@ export function bestBuild(state: SeasonState, team: TeamId): { build: BotBuild; 
   const inv = state.teams[team].inventory;
   const lad = ladder(p);
   const options: { build: BotBuild; arch: Archetype | null; cost: number }[] = [];
+  const target = targetRung(state, p);
   for (const a of lad) {
     if (missing(a.build, inv).length === 0) options.push({ build: clone(a.build), arch: a, cost: buildStats(a.build).cost });
-    else {
+    else if (a === target) {
       // Only the next rung gets a prototype built from what is already in the garage.
       const h = hybrid(a.build, lad.slice(0, lad.indexOf(a)).map((x) => x.build), inv);
       if (h) {
@@ -213,7 +246,6 @@ export function bestBuild(state: SeasonState, team: TeamId): { build: BotBuild; 
         h.name = proto.length <= 24 ? proto : a.build.name;
         options.push({ build: h, arch: a, cost: buildStats(h).cost });
       }
-      break;
     }
   }
   options.sort((x, y) => y.cost - x.cost);
@@ -265,6 +297,25 @@ function hybrid(target: BotBuild, lower: BotBuild[], inv: Record<string, number>
   ];
   for (let i = 0; i < 12 && validateBuild(b, inv).length; i++) drop[i % drop.length]();
   if (validateBuild(b, inv).length) return null;
+  if (!slotList(b).some((s) => s.def.category === 'weapon')) {
+    // No weapon carried over: put the priciest owned weapon on the first hardpoint that takes it.
+    const ch = CATALOG[b.chassis] as ChassisDef;
+    outer: for (const id of ownedOf('weapon')) {
+      for (const f of Object.keys(ch.mounts) as MountFacing[]) {
+        const pts = ch.mounts[f] ?? [];
+        for (let i = 0; i < pts.length; i++) {
+          if (b.mounts[f]?.[i]) continue;
+          const arr = [...(b.mounts[f] ?? [])];
+          while (arr.length < pts.length) arr.push(null);
+          arr[i] = id;
+          const prev = b.mounts[f];
+          b.mounts[f] = arr;
+          if (validateBuild(b, inv).length === 0) break outer;
+          b.mounts[f] = prev;
+        }
+      }
+    }
+  }
   const weapons = slotList(b).filter((s) => s.def.category === 'weapon').length;
   return weapons > 0 ? b : null;
 }
@@ -280,6 +331,7 @@ export function scriptedPit(state: SeasonState, team: TeamId): PitDecision {
     build = best?.build ?? s.lastBuild ?? clone(ARCH[p.ladder[0]]?.build ?? s.lastBuild!);
     if (planPit(state, team, build).errors.length && s.lastBuild) build = s.lastBuild;
   }
+  if (validateBuild(build, s.inventory).length || planPit(state, team, build).errors.length) build = fallbackBuild(state, team);
   const message = makeMessage(state, team, rng);
   return { build, message, statement: rng.pick(p.lines.statement), notes: s.notes };
 }

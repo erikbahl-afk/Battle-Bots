@@ -105,7 +105,7 @@ export const ARCHETYPES: Archetype[] = [
   },
   {
     id: 'flipper', plan: 'Flipper that turns bots over and leaves them for the pack.',
-    build: { name: 'Pancake', chassis: 'ch_doorstop', drive: 'dr_foam', motor: 'mo_torque', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_ar500' }, mounts: { front: ['wp_flipper'] }, bays: ['md_srimech'] },
+    build: { name: 'Pancake', chassis: 'ch_doorstop', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_lipo', controller: 'ct_club', armor: { front: 'ar_ar500', left: 'ar_steel', right: 'ar_steel' }, mounts: { front: ['wp_flipper'] }, bays: ['md_ammo'] },
     tactics: T('Flip and leave', [
       { if: 'has(helpless) && hazard_dist(helpless) < 7', do: { move: 'shove', target: 'helpless', to: 'hazard' }, label: 'Roll them in' },
       { if: 'ready(wp_flipper) == 0 && dist(nearest) < 3', do: { move: 'kite', target: 'nearest', range: 4 }, label: 'Reload' },

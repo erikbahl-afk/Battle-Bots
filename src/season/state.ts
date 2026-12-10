@@ -84,6 +84,8 @@ export interface TeamState {
   statement: string;
   /** Decision log of fallbacks applied (for status). */
   fallbacks: string[];
+  /** Last sim lab report (shown in the next briefing). */
+  simLab?: import('./simlab').SimLabReport | null;
 }
 
 export interface RoundState {

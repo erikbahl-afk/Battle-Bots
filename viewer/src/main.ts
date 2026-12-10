@@ -181,7 +181,14 @@ class Player {
       return;
     }
     this.hold -= dt * this.speed;
-    this.els.hold.style.transform = `scaleX(${clamp(1 - this.hold / this.holdTotal, 0, 1)})`;
+    const prog = clamp(1 - this.hold / this.holdTotal, 0, 1);
+    this.els.hold.style.transform = `scaleX(${prog})`;
+    // Long scenes scroll themselves while autoplaying, so every card gets screen time.
+    const st = this.els.stage, over = st.scrollHeight - st.clientHeight;
+    if (over > 8) {
+      const target = over * clamp((prog - 0.12) / 0.76, 0, 1);
+      st.scrollTop += (target - st.scrollTop) * Math.min(1, dt * 2.5);
+    }
     if (this.hold <= 0) {
       if (this.i >= this.show.scenes.length - 1) this.setPlaying(false);
       else this.go(this.i + 1);

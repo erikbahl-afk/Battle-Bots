@@ -44,6 +44,11 @@ export const C = {
   CRIT_CHANCE_PLATED: 0.35,
   CRIT_CHANCE_BARE: 0.8,
   BARE_HULL_MULT: 1.0,
+  // Plate wear per point blocked = clamp(2·(1 − resist)): a plate absorbs plate-HP / (2·(1−r)) of its rated damage
+  // type in total, so resistances matter (rubber soaks shocks for a long time, steel barely slows them).
+  PLATE_FIT_WEAR: true,
+  PLATE_WEAR_MIN: 0.3,
+  PLATE_WEAR_MAX: 2,
   LIFTED_BONUS: 1.4, // extra damage taken while propped up on a wedge or held by a lifter
   TOP_FLIPPED_BONUS: 1.25, // extra damage taken while flipped
 
@@ -57,6 +62,11 @@ export const C = {
 
   // ── statuses ──
   FLIP_TIME: 4.5,
+  // unaided self-right takes FLIP_TIME × U(min,max); flipped time counts toward the count-out, so an unprotected
+  // bot that lands on its back is out about a third of the time. Counters: srimech, invertible chassis, gyro.
+  FLIP_RAND_MIN: 0.6,
+  FLIP_RAND_MAX: 2.4,
+  FLIP_COUNTS_OUT: true,
   STUN_ENERGY: 0,
   BURN_DPS: 5,
 
@@ -65,6 +75,7 @@ export const C = {
   REPATH: 0.4,
   ARRIVE_DIST: 0.8,
   IMMOBILE_SPEED: 0.25,
+  PIT_LOOKAHEAD: 0.45, // seconds of travel the pit guard looks ahead
 
   // ── sensing ──
   BASE_SENSE: 0, // detailed sensing radius without a sensor

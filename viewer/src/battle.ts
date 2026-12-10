@@ -49,7 +49,7 @@ export function shapePoints(shape: ChassisShape | string, L: number, W: number):
 }
 export function edgeFacing(p: [number, number], q: [number, number], L: number, W: number): string {
   const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
-  return Math.abs(mx) / (L / 2) >= Math.abs(my) / (W / 2) ? (mx >= 0 ? 'front' : 'rear') : my >= 0 ? 'left' : 'right';
+  return Math.abs(mx) / (L / 2) >= Math.abs(my) / (W / 2) ? (mx >= 0 ? 'front' : 'rear') : my >= 0 ? 'right' : 'left';
 }
 function polyPath(c: C2D, pts: [number, number][], k = 1) {
   c.beginPath();
@@ -84,9 +84,9 @@ function flames(c: C2D, x: number, y: number, hw: number, hh: number, ang: numbe
   for (let i = 0; i < 10; i++) {
     const seed = i * 7.3 + Math.floor(t * 11 + i * 0.37);
     const px = (noise(seed) - 0.5) * 1.7 * hw, py = (noise(seed + 3) - 0.5) * 1.7 * hh;
-    const r = (0.4 + 0.6 * noise(seed + 5)) * m * 0.9 + 0.18;
-    c.fillStyle = 'rgba(255,96,16,.34)'; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(255,214,110,.42)'; c.beginPath(); c.arc(px, py, r * 0.5, 0, TAU); c.fill();
+    const r = (0.35 + 0.65 * noise(seed + 5)) * m * 0.55 + 0.12;
+    c.fillStyle = 'rgba(255,90,16,.28)'; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(255,214,110,.32)'; c.beginPath(); c.arc(px, py, r * 0.45, 0, TAU); c.fill();
   }
   c.restore();
 }
@@ -194,14 +194,14 @@ function drawHazard(c: C2D, h: HazardDef, st: string, t: number, pal: Palette) {
       });
       break;
     case 'oil_patch':
-      shapePath(c, s); c.fillStyle = 'rgba(28,22,14,.55)'; c.fill();
+      shapePath(c, s); c.fillStyle = 'rgba(14,11,8,.62)'; c.fill();
       local(() => {
-        // oily sheen: a few slow iridescent swirls
-        const cols = ['rgba(150,90,220,.16)', 'rgba(60,190,200,.13)', 'rgba(230,170,60,.12)'];
-        for (let i = 0; i < 5; i++) {
-          const a = noise(i * 3.7 + R) * TAU + t * 0.05 * (i % 2 ? 1 : -1), rr = noise(i * 1.9 + R) * R * 0.5;
-          c.beginPath(); c.ellipse(Math.cos(a) * rr, Math.sin(a) * rr, R * 0.45, R * 0.22, a, 0, TAU);
-          c.fillStyle = cols[i % 3]; c.fill();
+        // oily sheen: thin iridescent arcs drifting slowly
+        const cols = ['rgba(170,110,255,.35)', 'rgba(70,210,220,.3)', 'rgba(240,180,70,.28)'];
+        c.lineWidth = 0.05;
+        for (let i = 0; i < 3; i++) {
+          const a = noise(i * 3.7 + R) * TAU + t * 0.04 * (i % 2 ? 1 : -1);
+          c.beginPath(); c.arc(0, 0, R * (0.35 + 0.18 * i), a, a + 1.6); c.strokeStyle = cols[i]; c.stroke();
         }
       });
       shapePath(c, s); c.strokeStyle = 'rgba(120,100,70,.35)'; c.lineWidth = 0.05; c.stroke();
@@ -231,6 +231,16 @@ function drawHazard(c: C2D, h: HazardDef, st: string, t: number, pal: Palette) {
       break;
     default:
       base('rgba(255,255,255,.08)', pal.line);
+  }
+  if (warn && h.kind !== 'pit') {
+    // telegraph: a pulsing striped outline and a warning sign over the hazard
+    shapePath(c, s, 0.22 + 0.12 * blink);
+    c.setLineDash([0.36, 0.24]); c.lineDashOffset = -t * 2;
+    c.lineWidth = 0.13; c.strokeStyle = `rgba(255,${Math.round(200 - 120 * blink)},0,${0.55 + 0.45 * blink})`; c.stroke(); c.setLineDash([]);
+    const k = 0.42, x = s.x, y = s.y - Math.min(hh, R) - 0.55;
+    c.beginPath(); c.moveTo(x, y - k); c.lineTo(x + k * 1.1, y + k * 0.8); c.lineTo(x - k * 1.1, y + k * 0.8); c.closePath();
+    c.fillStyle = blink > 0.5 ? '#ffcc00' : '#ff8a00'; c.fill(); c.lineWidth = 0.05; c.strokeStyle = '#111'; c.stroke();
+    c.fillStyle = '#111'; c.fillRect(x - 0.035, y - k * 0.45, 0.07, k * 0.75); c.fillRect(x - 0.035, y + k * 0.42, 0.07, 0.07);
   }
   c.restore();
 }
@@ -296,7 +306,7 @@ interface St {
   kills: Record<string, number>;
 }
 export interface BattleOpts { palette?: Palette | null; onEnd?: () => void; onPlayRequest?: () => void }
-const SIDE: Record<string, number> = { front: 0, left: Math.PI / 2, right: -Math.PI / 2, rear: Math.PI, top: 0 };
+const SIDE: Record<string, number> = { front: 0, left: -Math.PI / 2, right: Math.PI / 2, rear: Math.PI, top: 0 };
 const STATUS_TXT: Record<string, string> = { stun: 'STUNNED', slow: 'SLOWED', snare: 'SNARED', blind: 'BLINDED', jam: 'JAMMED', burn: 'ON FIRE', lifted: 'LIFTED', flipped: 'FLIPPED', oiled: 'OILED', overheat: 'OVERHEAT' };
 const FONT = '"Barlow Condensed", Bahnschrift, "Arial Narrow", sans-serif';
 
@@ -326,7 +336,7 @@ function buildMeta(bot: ReplayBot): Meta {
     const m = /^mount\.(\w+)\.(\d+)$/.exec(p.slot);
     if (!m) continue;
     const f = m[1], n = counts[f], off = n > 1 ? (+m[2] - (n - 1) / 2) * 0.5 : 0;
-    const [mx, my] = f === 'front' ? [hl, off] : f === 'rear' ? [-hl, off] : f === 'left' ? [off, hw] : f === 'right' ? [off, -hw] : [off * 0.6, 0];
+    const [mx, my] = f === 'front' ? [hl, off] : f === 'rear' ? [-hl, off] : f === 'left' ? [off, -hw] : f === 'right' ? [off, hw] : [off * 0.6, 0];
     weapons.push({ part: p, mx, my, base: SIDE[f] ?? 0, wi: (bot.weaponSlots ?? []).indexOf(p.slot), span: f === 'left' || f === 'right' ? L : W });
   }
   return { bot, team: bot.team, color: bot.color || '#9aa4b1', accent: bot.accent || '#ffffff', r: 0.5 * Math.hypot(L, W) * 0.85, poly, faces, armor, weapons, pips: parts.filter((p) => p.slot !== 'hull') };
@@ -420,7 +430,11 @@ export class BattleView {
   play() { if (this.t >= this.duration - 0.05) this.seek(0); this.playing = true; this.el.big.hidden = true; }
   pause() { this.playing = false; }
   setSpeed(n: number) { this.speed = n; }
-  destroy() { cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.root.remove(); }
+  destroy() {
+    cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.root.remove();
+    const w = window as unknown as { __battle?: BattleView };
+    if (w.__battle === this) w.__battle = undefined;
+  }
 
   seek(t: number) {
     this.st = { ei: 0, parts: {}, zones: new Map(), crates: new Map(), haz: {}, rule: {}, target: {}, ko: {}, dealt: {}, kills: {} };
@@ -523,7 +537,7 @@ export class BattleView {
         const col = this.meta[this.ti[e.team]]?.color ?? '#fff';
         this.burst(e.x, e.y, 26, col, 3, 6, 1.4, 0.16); this.burst(e.x, e.y, 18, '#ffb347', 4, 4, 0.8, 0.22); this.burst(e.x, e.y, 10, '#666', 2, 1.5, 2, 0.5);
         this.ring(e.x, e.y, 2.6, '#ffffff', 0.6); this.shake = 0.7;
-        this.focus = { x: e.x, y: e.y, w0: performance.now(), dur: 2200 };
+        this.focus = { x: e.x, y: e.y, w0: performance.now(), dur: 2200 / Math.max(1, this.speed * 0.6) };
         break;
       }
       case 'part': if (e.state === 'destroyed') { const s = at(e.team); if (s) this.burst(s.x, s.y, 7, '#aab3bd', 3, 4, 0.9, 0.09); } break;
@@ -549,8 +563,14 @@ export class BattleView {
   private sample(t: number) {
     const fr = this.replay.frames ?? [], n = fr.length;
     if (!n) return;
-    const f = clamp((t - this.t0) / (this.replay.dt || 0.05), 0, n - 1), i0 = Math.floor(f), i1 = Math.min(n - 1, i0 + 1), k = f - i0;
+    // Frames are ~dt apart but the first one is offset: locate by timestamp, then interpolate.
+    const dt = this.replay.dt || 0.05;
+    let i0 = clamp(Math.floor((t - (fr[1]?.t ?? this.t0)) / dt) + 1, 0, n - 1);
+    while (i0 < n - 1 && fr[i0 + 1].t <= t) i0++;
+    while (i0 > 0 && fr[i0].t > t) i0--;
+    const i1 = Math.min(n - 1, i0 + 1);
     const A = fr[i0], B = fr[i1];
+    const k = B.t > A.t ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0;
     for (let i = 0; i < this.meta.length; i++) {
       const a = A.b[i], b = B.b[i] ?? a, s = this.cur[i];
       if (!a) continue;

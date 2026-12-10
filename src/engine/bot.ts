@@ -72,7 +72,7 @@ export interface Intent {
   ay: number;
 }
 
-export const SIDE_ANGLE: Record<string, number> = { front: 0, left: Math.PI / 2, right: -Math.PI / 2, rear: Math.PI, top: 0 };
+export const SIDE_ANGLE: Record<string, number> = { front: 0, left: -Math.PI / 2, right: Math.PI / 2, rear: Math.PI, top: 0 };
 
 export function perfOf(p: PartState | undefined): number {
   if (!p) return 1;
@@ -252,7 +252,7 @@ export class Bot {
     const lx = dx * c + dy * s;
     const ly = -dx * s + dy * c;
     if (Math.abs(lx) / this.halfL >= Math.abs(ly) / this.halfW) return lx >= 0 ? 'front' : 'rear';
-    return ly >= 0 ? 'left' : 'right';
+    return ly >= 0 ? 'right' : 'left';
   }
 
   plateOf(f: Facing): { ps: PartState; def: ArmorDef } | null {
@@ -275,8 +275,8 @@ export function mountPos(f: MountFacing, halfL: number, halfW: number, off: numb
   switch (f) {
     case 'front': return { x: halfL, y: off };
     case 'rear': return { x: -halfL, y: off };
-    case 'left': return { x: off, y: halfW };
-    case 'right': return { x: off, y: -halfW };
+    case 'left': return { x: off, y: -halfW };
+    case 'right': return { x: off, y: halfW };
     default: return { x: off * 0.6, y: 0 };
   }
 }

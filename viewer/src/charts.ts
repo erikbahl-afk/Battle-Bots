@@ -4,7 +4,7 @@ import { esc, tcolor } from './util';
 
 /** Cumulative score after each battle, one line per team, labelled at the end. */
 export function standingsChart(rows: StandingRow[], opts: { battlesPerRound?: number; width?: number; height?: number } = {}): string {
-  const W = opts.width ?? 560, H = opts.height ?? 240, padL = 34, padR = 64, padT = 12, padB = 26;
+  const W = opts.width ?? 560, H = opts.height ?? 240, padL = 34, padR = 84, padT = 12, padB = 26;
   const n = Math.max(1, ...rows.map((r) => r.history?.length ?? 0));
   const max = Math.max(1, ...rows.flatMap((r) => r.history ?? [0]));
   const x = (i: number) => padL + ((W - padL - padR) * i) / Math.max(1, n);

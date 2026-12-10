@@ -28,14 +28,15 @@ export function crowdEndTime(result: BattleResult, minBots: number): number {
 
 /**
  * Cumulative damage from `a` to `b` over time, as a step list [{t, cum}], restricted to t <= tEnd.
- * Hit events miss damage-over-time (burn) and some hazard credit, so the series is scaled up so that its full-battle
- * total matches the authoritative result.damage matrix.
+ * Hit events miss damage-over-time (burn) and some hazard credit, so the series is scaled up (at most ×1.5) towards
+ * the authoritative result.damage total for the pair.
  */
 export function pairSeries(result: BattleResult, hits: HitLite[], a: TeamId, b: TeamId, tEnd: number): { t: number; cum: number }[] {
   const pair = hits.filter((h) => h.from === a && h.to === b).sort((x, y) => x.t - y.t);
   const evTotal = pair.reduce((s, h) => s + h.dmg, 0);
   const matrix = result.damage[a]?.[b] ?? 0;
-  const scale = evTotal > 0 && matrix > evTotal ? matrix / evTotal : 1;
+  // Capped: the missing part is burn damage-over-time, which follows the hits closely; never let it dominate.
+  const scale = evTotal > 0 && matrix > evTotal ? Math.min(1.5, matrix / evTotal) : 1;
   const out: { t: number; cum: number }[] = [];
   let cum = 0;
   for (const h of pair) {

@@ -6,11 +6,14 @@ import { TEAM_LIST } from '../shared/teams';
 import type { Replay, Show } from '../shared/types';
 import type { SeasonState } from './state';
 
-export const SEASONS_DIR = process.env.IRON_SUMMIT_SEASONS ?? join(process.cwd(), 'seasons');
+/** Root folder for seasons (env IRON_SUMMIT_SEASONS overrides, read on every call). */
+export function seasonsRoot(): string {
+  return process.env.IRON_SUMMIT_SEASONS ?? join(process.cwd(), 'seasons');
+}
 
 export function seasonDir(id: string): string {
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) throw new Error(`bad season id "${id}" (letters, digits, - and _ only)`);
-  return join(SEASONS_DIR, id);
+  return join(seasonsRoot(), id);
 }
 
 export function ensureDirs(id: string): string {
@@ -54,7 +57,7 @@ export function buildShow(state: SeasonState): Show {
   };
   visit(state.scenes);
   const basecamp: Show['basecamp'] = {};
-  for (const u of Object.values(state.config.basecamp)) if (u.enabled) basecamp[u.id] = { name: u.name, desc: `${u.desc} L1: ${u.levels[0]}; L2: ${u.levels[1]}; L3: ${u.levels[2]}.` };
+  for (const u of Object.values(state.config.basecamp)) basecamp[u.id] = { name: u.name, desc: `${u.desc}${u.enabled ? '' : ' (not available this season)'} L1: ${u.levels[0]}; L2: ${u.levels[1]}; L3: ${u.levels[2]}.` };
   return {
     version: 1, season: state.id, title: state.title,
     meta: { rounds: state.config.rounds, battlesPerRound: state.config.battlesPerRound, economy: state.config.economy.mode, managers: state.managers, seed: state.seed },

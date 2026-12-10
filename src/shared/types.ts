@@ -1,5 +1,6 @@
 // Iron Summit — core contracts shared by engine, season layer, lab and viewer.
-// Units: metres, kilograms, seconds, radians. Local bot frame: +x forward, +y left.
+// Units: metres, kilograms, seconds, radians. World: x right, y down (screen), angle 0 = +x, positive = clockwise on screen.
+// Local bot frame: +x forward, +y to the bot's RIGHT (so 'left' is the driver's true left on screen).
 
 // ───────────────────────── Teams ─────────────────────────
 export type TeamId = 'KOR' | 'JPN' | 'GER' | 'USA' | 'FRA' | 'BRA';
@@ -673,7 +674,7 @@ export interface ReplayBot {
  * One sampled frame. All numbers are integers.
  * b[i] = [x_cm, y_cm, angle_mrad, z_cm, hull, energy, heat, flags, ruleIdx, shield, ...weaponState pairs]
  *   flags bitmask: see BotFlag. weaponState pairs: [primary, aux] per weapon slot
- *   (primary: spin% / firing 0-1 / cooldown%; aux: turret angle mrad or beam length cm).
+ *   (primary: spin% / firing 0-1 / cooldown%; aux: weapon aim relative to the bot, mrad).
  * p = projectiles: [id, kindIdx, x_cm, y_cm, z_cm] flattened.
  */
 export interface ReplayFrame {

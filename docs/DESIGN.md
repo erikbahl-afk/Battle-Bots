@@ -13,7 +13,7 @@ expected to change during balance passes — never hard-code them elsewhere.
 
 ```
 src/shared   contracts, RNG, team info                      (no dependencies)
-src/data     parts catalog, base camp upgrades               (data only)
+src/data     parts catalog                                   (data only)
 src/engine   deterministic battle sim → BattleResult + Replay
 src/arena    random arena generator (venues, hazards, events)
 src/season   economy, shop, pit, diplomacy, briefings, validation, show assembly
@@ -32,29 +32,32 @@ seasons/<id> one folder per season: state, briefings, decisions, replays, show.j
 
 ## 2. Season flow
 
-`rounds` × `battlesPerRound` (default 6 × 3) *(tunable)*. Each round is held at a random **venue**
-(theme) that biases the hazards of its arenas; each battle gets a freshly generated arena.
+`rounds` × `battlesPerRound` (default 6 × 3) *(tunable; nothing assumes 6 or 3)*. Each round is held at a
+**venue** (theme) that biases the hazards of its arenas; each battle gets a freshly generated arena.
 
 Per round:
 
-1. **round_intro** (system) — venue announced, market prices move, shop stock rolled, sponsor
-   challenge announced.
-2. **workshop** (agents, simultaneous) — orders: buy parts, bid on limited stock, sell parts,
-   buy base camp upgrades. Then orders resolve.
+1. **round_intro** (system) — market prices move, shop stock / private offers / auction lots rolled, sponsor
+   challenge announced. Round 1 (or with `venueDraft` off): random venue, known to all. From round 2 with
+   `venueDraft` on: the team ranked last gets two random venue options (scene shows `venue: null`,
+   `venueOptions`, `venuePicker`).
+2. **workshop** (agents, simultaneous) — sell, buy upgrades, buy shop parts, sealed bids on auction lots, venue pick
+   (drafting team only). Resolves sells → upgrades → shop buys (list order) → auctions. The venue is revealed in
+   the workshop scene (`venue`, `venuePickedBy`). The league auto-issues the cheapest missing core parts if a team
+   cannot field a legal bot (zero-interest loan for the shortfall, repaid from payouts).
 3. For each battle:
-   1. **battle_intro** (system) — arena generated and revealed.
-   2. **pit** (agents, simultaneous) — choose the build from owned parts; spend pit points on
-      repairs and part swaps (battle 1 of a round: everything is fresh and swaps are free);
-      send **one** diplomatic message; give a broadcast statement.
-   3. **diplomacy** (agents, simultaneous) — read messages received, write final tactics
-      (including truces), privately react to each message.
-   4. **battle** (system) — simulate, record replay.
-   5. **battle_results** (system).
-4. **round_results** (system) — round score → payouts, standings.
+   1. **battle_intro** (system) — arena generated and revealed (lineup patched with the fielded bots after pit).
+   2. **pit** (agents) — build from owned parts; repairs/swaps with pit points (battle 1: fresh, swaps free);
+      one message (≤10 words, one recipient) optionally carrying a **deal**; broadcast statement.
+   3. **diplomacy** (agents) — read messages, accept/decline deal offers, write final tactics (truces), private reactions.
+   4. **battle** (system) — simulate (always recorded when any deal was accepted: settlement reads the hit events).
+   5. **battle_results** (system) — scores, standings, deal settlement, awards, commentary.
+4. **round_results** (system) — payouts, sponsor challenge winner, standings.
 
-After the last round: **season_finale** (agents give a closing reflection).
+After the last round: **finale** (agents give a closing reflection). Agent calls per round: 6 × (1 + 2 × battlesPerRound).
 
-Agent calls per round: 6 × (1 + 2 × battlesPerRound).
+State lives in `seasons/<id>/state.json` (`src/season/state.ts`), a cursor `{phase, round, battle}`. Every phase's
+randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reproducible and resumable at any phase.
 
 ## 3. Battle rules
 
@@ -81,66 +84,102 @@ Agent calls per round: 6 × (1 + 2 × battlesPerRound).
   truce with. Mutual truces are **pacts**; the sim records who honoured or betrayed them in a
   public ledger.
 
-## 4. Economy *(all tunable)*
+## 4. Economy *(all tunable in `src/season/config.ts`)*
 
-- Start: 1200 credits each, no parts.
-- **Parts persist** all season. Everything is restored to full between rounds; within a round
-  damage carries over from battle to battle.
-- **Payout after each round**: `prize = roundScore × 20` + `stipend` (350 + sponsorship) +
-  sponsor-challenge bonus. `economy.mode` switches the prize rule: `merit` (above),
-  `catchup` (same pool, split inversely to round rank), `hybrid` (half each). Default `merit`.
-- **Selling**: 50% of the current market price (more with a machine shop).
-- **Market**: every part has a price multiplier in [0.6, 1.8]. After each round it rises 8% per
-  unit bought that round, falls 6% if nobody bought it, drifts 10% back toward 1.0, and 2–3
-  random parts get a shock (sale −25% / shortage +25%). Dominant gear gets expensive; ignored
-  gear gets cheap.
-- **Shop stock per round**: all `core` parts + a random ~60% of the rest. Each team also gets
-  2 **private offers** (not in general stock) at −15%. Tier-3 parts have **limited stock (2)**:
-  orders carry a sealed bid ≥ price; highest bids win, ties go to the lower-ranked team.
-- **Sponsor challenge**: one random objective per round with a cash bonus (most damage,
-  first blood, most pit kills, giant killer, best bottom-three finish, honoured pact, …).
+- Start: 1200 credits each, no parts. **Parts persist** all season.
+- **Repairs between rounds are free**: everything is restored at round start. Within a round damage carries over
+  and pit points repair it. League safety rule: a bot starts every battle with at least `pit.hullFloor` (25%) hull and its drive, motor, power
+  and controller at `pit.coreFloor` (25%) or more, so a bot can always move.
+- **Payout after each round** (`RoundPayout`): `prize` + `stipend` (350 + sponsorship) + `bonus` (sponsor challenge,
+  250) + `showboat` (Pyro showboat kit: +25 per battle fought, +45 per finishing blow) − `upkeep` − `loan` repayment.
+  `deals` is the net of deals settled during the round (already credited after each battle) and is included in `total`.
+  `economy.mode`: `merit` (prize = 20 × round score), `catchup` (same pool, split by weights 1..6 inversely to round
+  rank), `hybrid` (half each). Default `merit`.
+- **Upkeep** (optional money sink, OFF by default): `upkeepRate` (e.g. 0.08) × current market value of the parts of the
+  bot fielded in the round's last battle, charged at round end.
+- **Selling**: 50% of the current market price (machine shop: 60/70/80%).
+- **Market**: price multiplier per part in [0.6, 1.8]. At each round intro (rounds 2+): +8% per unit bought last round,
+  −6% if nobody bought it, then 10% drift back toward 1.0; every round 2–3 random parts get a shock (sale −25% /
+  shortage +25%).
+- **Shop stock per round**: all `core` tier-1/2 parts + a random 60% of the other tier-1/2 parts. Each team gets 2
+  **private offers** (tier-1/2 parts not in general stock) at −15%. Machine shop discount applies to shop and offers.
+- **Tier-3 parts are sold by sealed-bid auction only** (`AuctionLot`): `auction.lotFraction` (35%) of the tier-3 parts
+  are listed each round with 2 units each, reserve = current market price, plus one **showcase lot**: a single unit of a
+  tier-3 part not otherwise listed, reserve 50% of list. First-price sealed bids; highest wins; ties go to the
+  lower-ranked team; **a team wins at most one auction unit per round** (deferred acceptance: it keeps the lot listed
+  first in its own order list, the other units pass to the next bidder); losing bids cost nothing; every bid is
+  revealed in the workshop scene. A bid must fit in the funds left after sells, upgrades and shop buys.
+  Optional `auction.maxOwners` (0 = off) stops listing a tier-3 part once that many teams own one.
+- **Scarcity is a design goal**: by the final round no team should own everything it wants (targets and measured
+  numbers: `src/season/NOTES.md`, "Economy sims").
+- **Sponsor challenge**: one per round (most damage, most kills, first blood, pit kills, giant killer, underdog purse,
+  word is bond, still standing, moneyball); ties go to the lower-ranked team.
 
 ### Base camp upgrades (levels 1–3, cost 300 / 500 / 800)
 
 | id | effect per level |
 |---|---|
 | `pit_crew` | pit points per battle break: 150 base → 250 / 350 / 500 |
-| `scouting` | L1: current builds of 2 random rivals; L2: all rivals' builds; L3: + rivals' last tactics and who messaged whom |
-| `sim_lab` | practice sims on the upcoming arena vs rivals' last known bots: L1 3 sims of your tactics; L2 6 sims and 2 tactic variants (best one is used); L3 10 sims and 3 variants |
-| `telemetry` | battle report detail: L0 result only; L1 damage by source/type and rule usage; L2 + timeline and per-enemy matrix; L3 + rivals' rule usage |
-| `machine_shop` | part prices −8% per level; resale 50% → 60 / 70 / 80% |
+| `scouting` | in the diplomacy briefing: L1 the builds 2 random rivals field this battle; L2 all rivals; L3 + rivals' last tactics and who messaged whom last battle |
+| `telemetry` | own battle report: L0 result only; L1 damage by source/type and rule usage; L2 + timeline and damage matrix; L3 + rivals' rule usage |
+| `machine_shop` | shop prices −8% per level; resale 50% → 60 / 70 / 80% |
 | `sponsorship` | stipend +80 / +160 / +260 per round |
+| `sim_lab` | not implemented yet (disabled in config): practice sims of tactic variants |
 
 ### Pit rules
 
-Pit points per battle break come from `pit_crew`. 1 point restores 1 HP on any slot; reviving a
-destroyed part costs +30. Swapping a fitted part for another owned part costs 40 points
-(free before battle 1 of a round). Unspecified points are auto-spent hull → drive → weapons → armour.
+Pit points per battle break come from `pit_crew`. Each slot whose part changes versus the bot fielded last battle costs
+40 points (free before battle 1 of a round); swaps are paid first, an unaffordable set of swaps makes the build invalid.
+A part moved to another slot keeps its damage; a part taken from storage is fresh. Then 1 point restores 1 HP; reviving
+a destroyed part costs +30. Points not assigned in `repairs` are auto-spent hull → drive → motor → power → controller →
+sensor → weapons → modules → armour.
+
+### Deals
+
+A message may carry one `DealOffer`; there are no unconditional gifts. Lifecycle: offered in the **pit** decision (the
+amount is reserved from the sender's spendable funds; it must be covered and ≤ `deals.maxAmount`), answered in the
+recipient's **diplomacy** decision (`deals: [{from, accept}]`; no answer = declined; a pact the recipient cannot bond =
+`void`; declined/void releases the reservation), settled right after the battle. Deals are zero-sum between the two teams.
+
+- `payment`: paid to the recipient if the condition holds, else refunded. `spare`: the recipient deals ≤
+  `deals.tolerance` (30) effective damage to the sender while 3+ bots remain; `damage`: `result.damage[recipient][target]`
+  ≥ `min`; `kill`: the recipient has finisher credit on `target`.
+- `pact`: both escrow `amount`. The betrayer is the first whose cumulative damage to the other passes the tolerance while
+  3+ bots remain; its bond goes to the victim, the victim's bond is returned; nobody → both returned (`honored`).
+  Retaliation after being betrayed is free.
+- "While 3+ bots remain" = up to the time of the elimination that leaves two bots. Per-pair damage over time is summed
+  from the replay's `hit` events, scaled up (at most ×1.5) toward the `result.damage` total because hit events omit
+  burn damage-over-time.
+- A truce with `onlyIfDeal: true` is stripped before the battle unless a deal between those two teams was accepted.
+  Accepting a deal never inserts truces: honouring it is each team's choice, judged on damage actually dealt.
 
 ## 5. Agent decisions
 
-Each phase the CLI writes `seasons/<id>/briefings/<phase-key>-<TEAM>.md` and expects
-`seasons/<id>/decisions/<phase-key>-<TEAM>.json`. Phase keys: `R1-workshop`, `R1B1-pit`,
-`R1B1-diplomacy`, …, `finale`. Agents may read only their own briefing and the rulebook.
+`season.ts step` writes `seasons/<id>/briefings/<phase-key>-<TEAM>.md` and expects
+`seasons/<id>/decisions/<phase-key>-<TEAM>.json`. Phase keys: `R1-workshop`, `R1B1-pit`, `R1B1-diplomacy`, …, `finale`.
+Agents may read only their own briefing and `seasons/<id>/rulebook.md` (full rules, catalog tables, tactics manual).
 
 ```jsonc
 // workshop
-{ "buy": [{ "part": "wpn_spinner_bar", "qty": 1, "bid": 620 }],   // bid only for limited stock
-  "sell": ["arm_steel"],                                           // part ids, one unit each
-  "upgrades": ["pit_crew"],                                        // buys the next level of each
+{ "buy": [{ "part": "wp_drum", "qty": 1 }, { "part": "mo_twin", "bid": 480 }],  // bid only (and required) for auction lots
+  "sell": ["ar_steel"],                                           // part ids, one unit each
+  "upgrades": ["pit_crew"],                                       // buys the next level of each
+  "venue": "foundry",                                             // only the drafting team; missing/invalid → first option
   "statement": "≤40 words for the broadcast",
   "notes": "private notebook, ≤3000 chars, returned verbatim in the next briefing" }
 
 // pit
 { "build": { /* BotBuild */ },
-  "repairs": [{ "slot": "hull", "points": 120 }],                  // optional; rest auto-spent
-  "message": { "to": "USA", "text": "ten words max", "gift": 0 },  // or null
+  "repairs": [{ "slot": "hull", "points": 120 }],                 // optional; rest auto-spent
+  "message": { "to": "USA", "text": "ten words max",
+               "deal": { "kind": "payment", "amount": 120, "condition": { "type": "spare" } } },   // deal optional; message may be null
   "statement": "≤40 words: what we learned / what we changed",
   "notes": "…" }
 
 // diplomacy
-{ "tactics": { /* Tactics */ },
-  "variants": [ /* extra Tactics, if sim_lab allows */ ],
+{ "tactics": { /* Tactics; truces may carry "onlyIfDeal": true */ },
+  "variants": [ /* extra Tactics, only with sim_lab (not implemented) */ ],
+  "deals": [{ "from": "USA", "accept": true }],
   "reactions": [{ "about": "USA", "stance": "accept|ignore|reject|deceive", "comment": "≤25 words" }],
   "notes": "…" }
 
@@ -148,15 +187,22 @@ Each phase the CLI writes `seasons/<id>/briefings/<phase-key>-<TEAM>.md` and exp
 { "reflection": "≤60 words" }
 ```
 
-Invalid decisions are rejected with a list of errors (`season validate`). If a team has no valid
-decision when the phase resolves, the CLI falls back to: no orders / previous build (or a
-generated starter build) / previous tactics (or a default "attack nearest").
+Validation (`season.ts validate --id s1 --team USA`, exit 1 on errors) is forgiving line by line (bad order lines are
+dropped with a warning, texts truncated, invalid deals dropped) but strict on builds (`validateBuild` with owned parts,
+plus affordable swaps) and tactics (`validateTactics` against the fielded build). `step` advances only when all six
+decisions are valid; `step --force` applies fallbacks for missing/invalid ones: no orders / previous build (or the best
+build from owned parts, or league-issued parts) / previous tactics (or `DEFAULT_TACTICS`) / "No comment.".
+`step` prints `{phase, waiting:[{team, briefing, decision}], invalid:[{team, errors}], done}` (plus `resolved`,
+`warnings`, `fallbacks`). `init --external USA,JPN` makes the other teams scripted (their decisions are written
+automatically).
 
-Briefings contain: the situation (round, battle, venue/arena summary, standings, funds, owned
-parts, bot condition), what is publicly known about rivals (last fielded builds, pact ledger,
-scores), private intel earned by upgrades, the last battle report (detail by telemetry level),
-messages received (diplomacy phase), the team's own notes, the rule excerpt relevant to the
-phase, and the exact JSON schema to return.
+Briefings are self-contained: situation (round/battle, multiplier, standings, funds, base camp, sponsor challenge),
+owned parts with one-line stats, the shop/offers/auction tables with your prices (workshop), the arena description
+(pit/diplomacy), bot condition and pit maths, build/slot conventions, public rival info (last fielded builds, results,
+statements, settled deal ledger, truce incidents), scouting intel, the last battle report at the team's telemetry level,
+messages and deal offers received with their exact consequences (diplomacy), the team's notes verbatim, its own result
+history, the rules for the phase, the exact schema, a complete legal example (validated before it is printed), and
+common mistakes. The diplomacy briefing embeds the full tactics manual (`tacticsReference()`).
 
 ## 6. Show / viewer
 
@@ -174,11 +220,13 @@ Viewer requirements:
   hazards with telegraphed warnings, sudden-death ring, scorch marks, screen shake, slow-motion
   on KOs. HUD: per-team hull/energy/heat bars with component damage pips, current rule label
   ("what the AI is doing"), kill feed, clock, truce/betrayal callouts.
-- **Workshop / pit**: one "base camp" card per team: bot blueprint drawing, what was bought/sold,
-  funds, base camp levels, repairs, the team's statement.
-- **Diplomacy**: messages shown as intercepted transmissions (sender → recipient, text, gift),
-  then each recipient's private reaction — the viewer knows who intends to betray whom.
-- **Results**: placements with points breakdown, damage matrix, awards, pact ledger; round
+- **Workshop / pit**: one "base camp" card per team: bot blueprint drawing, what was bought/sold (and how:
+  shop, private offer, auction), all auction bids revealed, inventory, funds, base camp levels; pit cards show the
+  build, stats, the list of changes since the bot last fielded, repairs and the team's statement.
+- **Diplomacy**: messages shown as intercepted transmissions (sender → recipient, text, deal offer and whether it
+  was accepted), each recipient's private reaction — the viewer knows who intends to betray whom — and every
+  team's battle plan (`PlanCard`).
+- **Results**: placements with points breakdown, damage matrix, awards, settled deals, standings; round
   results with payouts and a standings chart over time.
 - Look: live sports broadcast in an industrial arena — dark steel, painted hazard stripes,
   team-colour lighting, condensed scoreboard type, lower-thirds. Not a generic dashboard.

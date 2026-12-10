@@ -107,7 +107,7 @@ export function blueprintSvg(b: BotBuild, o: BlueprintOpts = {}): string {
       const name = lookup(id)?.name ?? id;
       const lx = f === 'left' ? mx - u * 1.2 : f === 'right' ? mx + u * 1.2 : mx;
       const ly = f === 'front' ? my - u * 0.9 : f === 'rear' ? my + u * 1.6 : my;
-      labels.push(`<text x="${lx.toFixed(3)}" y="${ly.toFixed(3)}" class="bp-t bp-plate${fresh.has(key) ? ' bp-tnew' : ''}" font-size="${(u * 0.85).toFixed(3)}" text-anchor="${f === 'left' ? 'end' : f === 'right' ? 'start' : 'middle'}" dominant-baseline="middle">${esc(name)}</text>`);
+      labels.push(`<text x="${lx.toFixed(3)}" y="${ly.toFixed(3)}" class="bp-t bp-plate${fresh.has(key) ? ' bp-tnew' : ''}" font-size="${(u * 1.45).toFixed(3)}" text-anchor="${f === 'left' ? 'end' : f === 'right' ? 'start' : 'middle'}" dominant-baseline="middle">${esc(name)}</text>`);
     }
   }
   if (b.armor?.top) s.push(`<polygon${glow('armor.top')} points="${pts(poly, 0.8)}" fill="none" stroke="${condCol(cond['armor.top'])}" stroke-width="0.03" stroke-dasharray="0.09 0.04"/>`);
@@ -144,9 +144,9 @@ export function blueprintSvg(b: BotBuild, o: BlueprintOpts = {}): string {
       const info = lookup(id);
       s.push(`<g${glow(key)} transform="translate(${x.toFixed(3)} ${y.toFixed(3)}) rotate(${rot})">${weaponGlyph(info?.kind ?? '', info?.category ?? 'weapon', condCol(cond[key]), (hp[i] ?? 1) as number)}<title>${esc(info?.name ?? id)}</title></g>`);
       if (o.labels) {
-        const far = f === 'top' ? [x + u * 2.6, y - u * 1.2] : f === 'front' ? [x + (off ? off * 0 : 0) + u * 2.2, y - u * 2.4] : f === 'rear' ? [x + u * 2.2, y + u * 2.4] : f === 'left' ? [x - u * 1.6, y - u * 1.8] : [x + u * 1.6, y - u * 1.8];
-        const anchor = f === 'left' ? 'end' : 'start';
-        labels.push(`<path d="M ${x.toFixed(3)} ${y.toFixed(3)} L ${far[0].toFixed(3)} ${(far[1] + u * 0.3).toFixed(3)}" class="bp-lead"/><text x="${far[0].toFixed(3)}" y="${far[1].toFixed(3)}" class="bp-t bp-wpn${fresh.has(key) ? ' bp-tnew' : ''}" font-size="${(u * 1.05).toFixed(3)}" text-anchor="${anchor}">${esc(info?.name ?? id)}${f === 'top' ? ' (top)' : ''}</text>`);
+        const far = f === 'top' ? [x, R + pad * 0.5] : f === 'front' ? [x + (off ? off * 0 : 0) + u * 2.2, y - u * 2.4] : f === 'rear' ? [x + u * 2.2, y + u * 2.4] : f === 'left' ? [x - u * 1.6, y - u * 1.8] : [x + u * 1.6, y - u * 1.8];
+        const anchor = f === 'left' ? 'end' : f === 'top' ? 'middle' : 'start';
+        labels.push(`<path d="M ${x.toFixed(3)} ${y.toFixed(3)} L ${far[0].toFixed(3)} ${(far[1] + (f === 'top' ? -u * 1.4 : u * 0.3)).toFixed(3)}" class="bp-lead"/><text x="${far[0].toFixed(3)}" y="${far[1].toFixed(3)}" class="bp-t bp-wpn${fresh.has(key) ? ' bp-tnew' : ''}" font-size="${(u * 1.7).toFixed(3)}" text-anchor="${anchor}">${f === 'top' ? 'top: ' : ''}${esc(info?.name ?? id)}</text>`);
       }
     }
   }

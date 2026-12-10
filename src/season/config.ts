@@ -82,6 +82,8 @@ export interface SeasonConfig {
     swapCost: number;
     /** League safety rule: a bot starts every battle with at least this fraction of hull. */
     hullFloor: number;
+    /** League safety rule: drive, motor, power and controller start every battle with at least this fraction of HP (a bot can always move). */
+    coreFloor: number;
   };
 
   deals: {
@@ -129,7 +131,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   market: { minMult: 0.6, maxMult: 1.8, risePerUnit: 0.08, fallIfUnsold: 0.06, drift: 0.1, shocks: [2, 3], shockSize: 0.25 },
   shop: { stockFraction: 0.6, privateOffers: 2, offerDiscount: 0.15, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.5, maxWinsPerTeam: 1, maxOwners: 0 },
-  pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25 },
+  pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25, coreFloor: 0.25 },
   deals: { tolerance: 30, minBots: 3, maxAmount: 600 },
   upkeepRate: 0,
   venueDraft: true,
@@ -165,8 +167,8 @@ export const DEFAULT_CONFIG: SeasonConfig = {
       levels: ['stipend +80 per round', 'stipend +160 per round', 'stipend +260 per round'], cost: UP_COST, enabled: true,
     },
     sim_lab: {
-      id: 'sim_lab', name: 'Sim lab', desc: 'Practice sims of your tactics on the upcoming arena (not yet available).',
-      levels: ['3 practice sims', '6 sims, 2 tactic variants', '10 sims, 3 tactic variants'], cost: UP_COST, enabled: false,
+      id: 'sim_lab', name: 'Sim lab', desc: 'Practice sims of your tactics on the upcoming arena against rivals\' last known bots; the best plan is used.',
+      levels: ['3 practice sims of your tactics', '6 sims each of your tactics + 1 variant (best is used)', '10 sims each of your tactics + 2 variants (best is used)'], cost: UP_COST, enabled: true,
     },
   },
   pitCrewPoints: [150, 250, 350, 500],

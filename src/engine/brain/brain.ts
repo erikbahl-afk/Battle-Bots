@@ -705,7 +705,7 @@ export function drive(sim: Sim, b: Bot, dt: number) {
     }
     case 'flank': {
       const o = obs!;
-      const sides: [string, number][] = it.side === 'any' ? [['rear', Math.PI], ['left', Math.PI / 2], ['right', -Math.PI / 2]] : [[it.side, SIDE_ANGLE[it.side]]];
+      const sides: [string, number][] = it.side === 'any' ? [['rear', Math.PI], ['left', -Math.PI / 2], ['right', Math.PI / 2]] : [[it.side, SIDE_ANGLE[it.side]]];
       const R = tg!.radius + b.radius + 1.6;
       let best: Pt | null = null;
       let bestAng = 0;
@@ -738,7 +738,7 @@ export function drive(sim: Sim, b: Bot, dt: number) {
       const d = Math.hypot(dx, dy) || 0.01;
       const step = clamp(2.6 / Math.max(R, 1.5), 0.25, 1.0);
       const sideOn = it.face === 'left' || it.face === 'right';
-      if (sideOn && !b.d.dr.strafe) b.orbitDir = it.face === 'left' ? -1 : 1; // keep that flank toward the centre
+      if (sideOn && !b.d.dr.strafe) b.orbitDir = it.face === 'left' ? 1 : -1; // keep that flank toward the centre
       const opts = pathOpts(sim, b);
       let gp: Pt | null = null;
       for (let k = 0; k < 2 && !gp; k++) {
@@ -751,7 +751,10 @@ export function drive(sim: Sim, b: Bot, dt: number) {
       if (!gp) { standoff(sim, b, o.x, o.y, R, it, 1); break; }
       const toward = Math.atan2(-dy, -dx);
       if (Math.abs(d - R) > R * 0.6 + 2) travel(sim, b, gp.x, gp.y, it.speed, it.face, b.d.dr.strafe ? toward : null, { arrive: 0.3, brake: false });
-      else moveDir(b, Math.atan2(gp.y - b.y, gp.x - b.x), it.speed, sideOn ? 'front' : it.face, b.d.dr.strafe ? toward : null);
+      else {
+        const wp = waypoint(sim, b, gp.x, gp.y);
+        moveDir(b, Math.atan2(wp.y - b.y, wp.x - b.x), it.speed, sideOn ? 'front' : it.face, b.d.dr.strafe ? toward : null);
+      }
       break;
     }
     case 'kite':
@@ -826,6 +829,27 @@ export function drive(sim: Sim, b: Bot, dt: number) {
       break;
     }
     default: idleFace(sim, b, it);
+  }
+
+  // pit guard: never drive yourself over a pit edge (being pushed in is another matter)
+  if (!b.d.dr.crossPits && !b.has('lifted')) {
+    const nav = sim.nav;
+    const ca = Math.cos(b.angle);
+    const sa = Math.sin(b.angle);
+    const ix = ca * b.throttle - sa * b.strafe;
+    const iy = sa * b.throttle + ca * b.strafe;
+    const stop = (b.speed * b.speed) / (2 * Math.max(2, b.d.grip * C.G * 0.8));
+    const sp = b.speed || 1;
+    const px = b.x + (b.vx / sp) * stop + ix * 0.6;
+    const py = b.y + (b.vy / sp) * stop + iy * 0.6;
+    const here = nav.pit[nav.idx(b.x, b.y)];
+    const there = nav.pit[nav.idx(px, py)];
+    if (there < b.radius * 0.6 + 0.5 && there < here) {
+      const vf = b.vx * ca + b.vy * sa;
+      const vl = -b.vx * sa + b.vy * ca;
+      b.throttle = b.speed > 1 ? -Math.sign(vf) : 0;
+      if (b.d.dr.strafe) b.strafe = b.speed > 1 ? -Math.sign(vl) : 0;
+    }
   }
 
   // never idle outside the closing ring

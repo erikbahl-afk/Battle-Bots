@@ -72,6 +72,11 @@ export function planPit(state: SeasonState, team: TeamId, build: BotBuild, repai
   // League safety rule: minimum starting hull.
   const hullMax = CATALOG[build.chassis]?.hp ?? 1;
   if ((cond.hull ?? hullMax) < cfg.pit.hullFloor * hullMax) cond.hull = Math.round(cfg.pit.hullFloor * hullMax);
+  // ... and the parts that make it move and think are patched up enough to work.
+  const coreFloor = cfg.pit.coreFloor ?? 0;
+  for (const ns of newSlots) {
+    if (['drive', 'motor', 'power', 'controller'].includes(ns.key) && cond[ns.key] < coreFloor * ns.def.hp) cond[ns.key] = Math.round(coreFloor * ns.def.hp * 10) / 10;
+  }
 
   const before: Record<string, number> = {};
   for (const ns of newSlots) before[ns.key] = frac(cond[ns.key], ns.def.hp);

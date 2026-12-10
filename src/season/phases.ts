@@ -18,6 +18,7 @@ import type { DiplomacyDecision, FinaleDecision, PitDecision, WorkshopDecision }
 import { marketPrice, moveMarket, resolveAuctions, rollStock } from './market';
 import type { Bid } from './market';
 import { buildChanges, planPit } from './pit';
+import { runSimLab } from './simlab';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
   AGENT_PHASES, addInv, available, battleRanks, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
@@ -194,7 +195,7 @@ function roundIntro(state: SeasonState): void {
     venue: state.round.venue ? venueTheme(state.round.venue) : null,
     ...(state.round.venuePicker ? { venueOptions: state.round.venueOptions.map(venueTheme), venuePicker: state.round.venuePicker } : {}),
     multiplier: roundMultiplier(cfg, r), market: state.round.marketNotes, standings: st,
-    news: newsLines(state, prevRound), challenge: state.round.challenge ?? undefined,
+    news: newsLines(state, prevRound), challenge: state.round.challenge ? { title: state.round.challenge.title, desc: state.round.challenge.desc, bonus: state.round.challenge.bonus } : undefined,
   });
   state.cursor = { phase: 'workshop', round: r, battle: 0 };
 }
@@ -285,7 +286,7 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
     for (const id of ensureFieldable(state, t)) cards[t].bought.push({ id, name: `${CATALOG[id].name} (league issue)`, price: marketPrice(state, id), via: 'shop' });
     cards[t].fundsAfter = Math.round(s.funds);
     cards[t].inventory = { ...s.inventory };
-    cards[t].basecamp = { ...s.basecamp };
+    cards[t].basecamp = Object.fromEntries(Object.entries(s.basecamp).filter(([k]) => cfg.basecamp[k as keyof typeof cfg.basecamp]?.enabled));
   }
   state.scenes.push({
     type: 'workshop', round: r, cards: TEAM_IDS.map((t) => cards[t]), auctions: state.round.lots,
@@ -381,7 +382,15 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
   for (const t of TEAM_IDS) {
     const s = state.teams[t];
     const d = decisions[t];
-    const tactics: Tactics = JSON.parse(JSON.stringify(d.tactics));
+    let chosenTactics = d.tactics;
+    const lab = s.basecamp.sim_lab ?? 0;
+    if (lab > 0 && state.config.basecamp.sim_lab.enabled && (state.config.simLab.sims[lab] ?? 0) > 0) {
+      const cands = [d.tactics, ...(d.variants ?? [])].map((x) => stripTruces(x, t, dealBetween));
+      const { best, report } = runSimLab(state, t, cands);
+      chosenTactics = [d.tactics, ...(d.variants ?? [])][best];
+      s.simLab = report;
+    }
+    const tactics: Tactics = JSON.parse(JSON.stringify(chosenTactics));
     if (tactics.truces) {
       tactics.truces = tactics.truces.filter((tr) => !tr.onlyIfDeal || dealBetween(t, tr.with));
       for (const tr of tactics.truces) delete tr.onlyIfDeal;
@@ -405,6 +414,12 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
     deals: state.battle.deals.map((d) => ({ ...d })), reactions, plans,
   });
   state.cursor = { ...c, phase: 'battle' };
+}
+
+function stripTruces(x: Tactics, team: TeamId, dealBetween: (a: TeamId, b: TeamId) => boolean): Tactics {
+  const t: Tactics = JSON.parse(JSON.stringify(x));
+  if (t.truces) t.truces = t.truces.filter((tr) => !tr.onlyIfDeal || dealBetween(team, tr.with)).map(({ onlyIfDeal: _o, ...rest }) => rest);
+  return t;
 }
 
 export function describeMove(d: Tactics['rules'][number]['do']): string {
@@ -551,7 +566,7 @@ function roundResults(state: SeasonState): void {
       ...(showboat ? { showboat } : {}), ...(loan ? { loan } : {}),
     };
   }
-  state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ?? undefined });
+  state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined });
   if (r >= cfg.rounds) state.cursor = { phase: 'finale', round: r, battle: 0 };
   else state.cursor = { phase: 'round_intro', round: r + 1, battle: 0 };
 }
@@ -583,7 +598,7 @@ export function runSeason(state: SeasonState, decide: (state: SeasonState, team:
     const decisions: DecisionMap = {};
     for (const t of TEAM_IDS) decisions[t] = decide(state, t);
     const rep = resolveAgent(state, decisions, hooks);
-    for (const x of rep) if (x.fallback && hooks.log) hooks.log(`  ${phaseKey(state.log.length ? { phase: 'pit', round: 0, battle: 0 } : state.cursor) && state.log[state.log.length - 1]} ${x.team} fallback: ${x.errors.join('; ')}`);
+    for (const x of rep) if (x.fallback && hooks.log) hooks.log(`  ${state.log[state.log.length - 1]} ${x.team} fallback: ${x.errors.join('; ')}`);
   }
 }
 
