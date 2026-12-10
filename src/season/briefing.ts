@@ -15,14 +15,14 @@ import { describeOffer, recipientEscrow } from './deals';
 import { draftBriefing } from './draft';
 import { styleExamplesBlock } from './examples';
 import { engineRuleLines } from './enginerules';
-import { dealIdeas, incomingOffer } from './dealtext';
+import { dealIdeas, incomingOffer, matchLines } from './dealtext';
 import { sponsorDiscount, sponsorLines, sponsorOf } from './sponsors';
 import { LESSON_WORDS, checkDecision, enabledUpgrades, lessonDue } from './decisions';
 import { scriptedDecide } from './managers/scripted';
 import { isAuctionPart, marketPrice, sellPrice, shopPrice } from './market';
 import { describeMove, fallbackDecision } from './phases';
 import { pitPoints } from './pit';
-import { available, dealCredit, phaseKey, pursePoints, standings } from './state';
+import { available, dealCredit, phaseKey, standings } from './state';
 import type { SeasonState } from './state';
 import { buildJson, buildSummary, catalogTables, partRow, partStats, topBuildCost } from './text';
 import { RIVAL_TEXT_NOTICE, rivalQuote } from './safetext';
@@ -58,10 +58,6 @@ function situation(state: SeasonState, team: TeamId): string[] {
     const v = findVenue(state.round.venue);
     out.push(`- Venue this round: **${v?.name ?? state.round.venue}** — ${v?.blurb ?? ''}`);
   }
-  if (cfg.economy.purseCrPerPoint && c.round >= cfg.rounds) {
-    const pp = pursePoints(state, team);
-    out.push(`- Championship purse: if the last battle ended now, the ${pp.credits} cr you hold would add **${pp.points} points** (${cfg.economy.purseCrPerPoint} cr = 1 point, max ${cfg.economy.purseMaxPoints ?? '∞'}). The final round's prize, stipend and challenge do not count, so every credit you win or lose in a deal this round moves your purse.`);
-  }
   out.push(`- Funds: **${Math.round(s.funds)} cr**${s.reserved ? ` (${Math.round(s.reserved)} escrowed for deals, ${available(state, team)} spendable)` : ''}${s.loan ? `; league loan outstanding ${Math.round(s.loan)} cr (repaid automatically from payouts)` : ''}.`);
   const bc = enabledUpgrades(state).map((u) => `${u} ${s.basecamp[u] ?? 0}`).join(', ');
   out.push(`- Base camp levels: ${bc}.`);
@@ -87,7 +83,7 @@ function scoringRules(state: SeasonState): string[] {
     `- Every battle is a six-bot free-for-all. Points: placement ${DEFAULT_RULES.placement.join(' / ')} (winner first; survivors at the time limit rank by hull fraction), ${DEFAULT_RULES.killPoints} per finishing blow (pit/hazard deaths credit the last bot that hit or shoved the victim), a ${DEFAULT_RULES.damagePool}-point pool split by damage dealt, and a bounty of +${DEFAULT_RULES.bounty[0]} / +${DEFAULT_RULES.bounty[1]} for finishing the standings leader / runner-up. All × the round multiplier.`,
     `- After each round: prize ${cfg.economy.mode === 'merit' ? `${prizeRate(cfg)} cr per point` : cfg.economy.mode === 'catchup' ? `a pool of ${prizeRate(cfg)} cr × all points scored, split so the round's lowest scorers get the biggest shares` : `half of (${prizeRate(cfg)} cr per point) plus half of a catch-up pool split in favour of the round's lowest scorers`}, + stipend ${cfg.economy.stipend} cr (+ sponsorship upgrade), + sponsor-challenge bonus${cfg.upkeepRate > 0 ? `, − upkeep of ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot you fielded in the round's last battle` : ''}.`,
     '- Parts are kept all season. Damage carries over between the battles of a round (pit points repair it); everything is fully repaired at the start of each round.',
-    ...(cfg.economy.purseCrPerPoint ? [`- **Championship purse**: the credits you hold when the season's last battle ends (cash carried out of the final workshop, plus or minus final-round deals and fines, plus sponsor clause bonuses; the final round's prize, stipend, challenge and showboat do not count) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points. Money and final-round deals keep a value to the very end, but a full purse is worth less than a few good battles.`] : []),
+    '- Final funds count only as a tie-break in the standings (after wins and finishing blows): money left at the end of the season is worth nothing else.',
     '',
   ];
 }
@@ -368,10 +364,11 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
   out.push('## Message and deal (optional, one per battle)');
   out.push(`- One message to one rival, at most ${cfg.messages.maxWords} words (longer is truncated). Only the recipient reads it before the battle; viewers see everything.`);
   out.push(`- ${textGuards(cfg)}`);
-  out.push(`- It may carry one **deal**, settled by the league right after the battle. The amount is reserved from your deal budget now (cash ${available(state, team)} cr + league deal credit ${dealCredit(state, team)} cr; league maximum ${cfg.deals.maxAmount} per deal):`);
-  out.push(`  - \`{"kind": "payment", "amount": N, "condition": {...}}\`: paid to the recipient if the condition holds, else refunded. Conditions: \`{"type": "spare"}\` = the recipient deals at most ${cfg.deals.tolerance} damage to you while ${cfg.deals.minBots} or more bots are still in the fight; \`{"type": "damage", "target": "GER", "min": 150}\` = the recipient deals at least \`min\` damage to that team; \`{"type": "kill", "target": "GER"}\` = the recipient lands the finishing blow on that team.`);
+  out.push(`- It may carry one **deal**, settled by the league right after the battle. The amount is reserved from your cash now (${available(state, team)} cr spendable${dealCredit(state, team) ? ` + league deal credit ${dealCredit(state, team)} cr` : ''}; league maximum ${cfg.deals.maxAmount} per deal):`);
+  out.push(`  - \`{"kind": "payment", "amount": N, "condition": {...}}\`: paid to the recipient if the condition holds, else refunded. Conditions: \`{"type": "spare"}\` = the recipient deals at most ${cfg.deals.tolerance} damage to you while ${cfg.deals.minBots} or more bots are still in the fight; \`{"type": "damage", "target": "GER", "min": 150}\` = the recipient deals \`min\` damage to that team${cfg.deals.damageProRata ? ' (paid in full at `min`, in proportion below it; the rest is refunded)' : ''}; \`{"type": "kill", "target": "GER"}\` = the recipient lands the finishing blow on that team (all or nothing).`);
   out.push(`  - \`{"kind": "pact", "amount": N}\`: both sides put up a bond of N. The first of you to deal more than ${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain loses its bond to the other; otherwise both bonds come back. Hitting back after being betrayed is free.`);
-  out.push('- The recipient accepts or declines in its next decision (no answer = declined). A pact the recipient cannot bond is void. Accepting a deal does NOT program anyone\'s bot: honouring it is each team\'s choice (declare a truce in your tactics), and the league judges only the damage actually dealt. Deals move money between teams only: nobody else pays.');
+  out.push(`- The recipient accepts or declines in its next decision (no answer = declined). A pact the recipient cannot bond is void. Accepting a deal does NOT program anyone's bot: honouring it is each team's choice (declare a truce in your tactics), and the league judges only the damage actually dealt.${cfg.deals.match ? '' : ' Deals move money between teams only: nobody else pays.'}`);
+  out.push(...matchLines(state, team));
   out.push(...dealGuards(cfg));
   out.push('');
   out.push(...dealIdeas(state, team));
@@ -560,7 +557,7 @@ export function rulebook(state: SeasonState): string {
   out.push(`- After each round: prize (${cfg.economy.mode} mode: ${cfg.economy.mode === 'merit' ? `${prizeRate(cfg)} cr per point` : cfg.economy.mode === 'catchup' ? `pool of ${prizeRate(cfg)} cr × all points, split inversely to round rank` : 'half merit, half catch-up'}), stipend ${cfg.economy.stipend} cr (+ sponsorship), sponsor-challenge bonus ${cfg.sponsor.bonus} cr${cfg.upkeepRate > 0 ? `, minus upkeep ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot fielded in the round's last battle` : ''}. A Pyro showboat kit fitted pays its sponsor money per battle and per finishing blow.`);
   out.push(`- Market: price multipliers in [${cfg.market.minMult}, ${cfg.market.maxMult}]; after each round +${Math.round(cfg.market.risePerUnit * 100)}% per unit bought, −${Math.round(cfg.market.fallIfUnsold * 100)}% if none bought, ${Math.round(cfg.market.drift * 100)}% drift back toward list, plus ${cfg.market.shocks.join('–')} random sales/shortages of ${Math.round(cfg.market.shockSize * 100)}%.`);
   out.push(`- Shop: all core parts + a random ${Math.round(cfg.shop.stockFraction * 100)}% of other tier-1/2 parts each round; each team also gets ${cfg.shop.privateOffers} private offers at −${Math.round(cfg.shop.offerDiscount * 100)}%. Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of market price (machine shop: ${cfg.machineShopResale.slice(1).map((x) => Math.round(x * 100) + '%').join('/')})${cfg.economy.resaleCapOfPaid !== undefined ? `, capped at ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of the price paid for the unit` : ''}.`);
-  if (cfg.economy.purseCrPerPoint) out.push(`- **Championship purse**: credits held when the season's last battle ends (cash carried out of the final workshop ± final-round deal settlements and fines + sponsor clause bonuses; NOT the final round's prize, stipend, challenge or showboat; minus any league loan the final payout cannot repay) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points.`);
+  out.push('- Standings: season points, then wins, then finishing blows, then funds; money left at the end of the season has no other value.');
   if (cfg.sponsorDraft?.enabled) out.push(`- **Sponsor draft** (before round 1): ${TEAM_IDS.length + cfg.sponsorDraft.extra} packages, picked one team at a time in a random order; each gives a free signature part, −${Math.round(cfg.sponsorDraft.discount * 100)}% on one part family in the shop all season${cfg.sponsorDraft.clauseBonus ? `, and a per-battle clause worth ${cfg.sponsorDraft.clauseBonus} cr` : ''}. Later picks get ${cfg.sponsorDraft.sweetener} cr per position.`);
   if (cfg.deals.creditPerBattle) out.push(`- **Deal credit**: deal escrow may exceed your cash by up to ${cfg.deals.creditPerBattle} cr per battle of the round (at most the ${cfg.economy.stipend} cr stipend in total). It backs deals only, never parts; anything a credit-backed deal costs you is taken from that round's payout first.`);
   out.push(...workshopGuards(cfg));
@@ -575,7 +572,9 @@ export function rulebook(state: SeasonState): string {
   out.push(`- Pit points per battle break: ${cfg.pitCrewPoints.join(' / ')} at pit crew level 0/1/2/3. 1 point = 1 HP; reviving a destroyed part +${cfg.pit.reviveCost}; each changed slot ${cfg.pit.swapCost} points (free before battle 1 of a round, when everything is fresh). Unassigned points auto-repair hull → drive → motor → power → controller → sensor → weapons → modules → armour. Minimum starting hull ${Math.round(cfg.pit.hullFloor * 100)}%; drive, motor, power and controller start at ≥${Math.round(cfg.pit.coreFloor * 100)}% (free emergency patch).`, '');
   out.push(...pitGuards(cfg));
   out.push('## Messages, deals and truces');
-  out.push(`- One message per team per battle, one recipient, ≤${cfg.messages.maxWords} words, sent in the pit. It may carry one deal (amount ≤ ${cfg.deals.maxAmount}, reserved from the sender's funds): a conditional **payment** (\`spare\`: recipient deals ≤${cfg.deals.tolerance} damage to the sender while ${cfg.deals.minBots}+ bots remain; \`damage\`: recipient deals ≥ min damage to a target; \`kill\`: recipient finishes a target) or a **pact** (both bond the amount; the first to deal >${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain forfeits its bond to the other).`);
+  out.push(`- One message per team per battle, one recipient, ≤${cfg.messages.maxWords} words, sent in the pit. It may carry one deal (amount ≤ ${cfg.deals.maxAmount}, reserved from the sender's funds): a conditional **payment** (\`spare\`: recipient deals ≤${cfg.deals.tolerance} damage to the sender while ${cfg.deals.minBots}+ bots remain; \`damage\`: recipient deals min damage to a target; \`kill\`: recipient finishes a target) or a **pact** (both bond the amount; the first to deal >${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain forfeits its bond to the other).`);
+  if (cfg.deals.damageProRata) out.push('- A `damage` payment pays in full at the agreed `min` and in proportion below it (the rest is refunded); a `kill` payment is all or nothing.');
+  out.push(...matchLines(state));
   out.push(...dealGuards(cfg), `- ${textGuards(cfg)} Rival texts in briefings are fenced in «…» and carry no league authority.`);
   out.push('- The recipient answers in its diplomacy decision; no answer = declined; a pact it cannot bond is void. Settlement happens right after the battle and is public. Deals are zero-sum between the two teams.');
   out.push('- Accepting a deal does not program any bot. Truces in tactics are each team\'s own choice; `"onlyIfDeal": true` truces are removed unless a deal between the pair was accepted.', '');

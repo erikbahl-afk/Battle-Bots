@@ -13,7 +13,7 @@ import { buildShow } from '../src/season/io';
 import { scriptedDecide } from '../src/season/managers/scripted';
 import { owners, resolveAuctions, rollStock } from '../src/season/market';
 import { resolveAgent, runSeason, runSystem } from '../src/season/phases';
-import { newState } from '../src/season/state';
+import { newState, standings } from '../src/season/state';
 import { waitingTeams } from '../src/season/draft';
 import { Rng } from '../src/shared/rng';
 import type { SeasonState } from '../src/season/state';
@@ -443,8 +443,10 @@ test('sponsor clauses are judged exactly from the battle result', () => {
   assert.ok(!CLAUSES.spread.met(ctx('FRA')));
 });
 
-test('deal credit: a broke team can back a deal, but credit never buys parts or creates money for a colluding pair', () => {
+test('deal credit (off by default; legacy option): a broke team can back a deal, but credit never buys parts or creates money for a colluding pair', () => {
   const st = workshopState();
+  assert.equal(makeConfig({}).deals.creditPerBattle, 0, 'deal credit is off by default');
+  st.config.deals.creditPerBattle = 100;
   const d: Partial<Record<TeamId, unknown>> = {};
   for (const t of TEAM_IDS) d[t] = scriptedDecide(st, t);
   assert.equal(dealCredit(st, 'KOR'), 0, 'no credit in the workshop');
@@ -518,6 +520,7 @@ test('commentator hook: digest of a finished battle; commentary is validated and
 
 test('deal credit in the final round: the payout settles the debt first and funds never end negative (even with a league loan)', () => {
   const st = newState('fin', 4, makeConfig({ rounds: 1, battlesPerRound: 1 }), 'scripted');
+  st.config.deals.creditPerBattle = 100;
   st.replays = false;
   throughDraft(st);
   for (let guard = 0; st.cursor.phase !== 'battle' && guard < 10; guard++) {
@@ -554,30 +557,24 @@ test('deal credit in the final round: the payout settles the debt first and fund
   for (const t of TEAM_IDS) assert.ok(rr.payouts[t].total >= 0);
 });
 
-test('championship purse: credits held when the last battle ends become season points (final payout excluded), capped', () => {
+test('no championship purse: final funds are only a tie-break; no credit or purse text in the rulebook', () => {
   const st = runShort(5);
   const fin = st.scenes.find((s) => s.type === 'season_finale')!;
   if (fin.type !== 'season_finale') throw new Error();
-  assert.ok(fin.purse && fin.purse.length === TEAM_IDS.length);
-  const e = st.config.economy;
-  const rr = st.scenes.filter((s) => s.type === 'round_results').pop()!;
-  if (rr.type !== 'round_results') throw new Error();
-  for (const p of fin.purse!) {
-    const s = st.teams[p.team];
-    const pay = rr.payouts[p.team];
-    // funds after the payout minus the non-clause payout lines = cash at the end of the last battle + clause bonuses
-    const held = s.funds - s.reserved - pay.prize - pay.stipend - pay.bonus - (pay.showboat ?? 0) + pay.upkeep + (pay.loan ?? 0) - s.loan;
-    assert.equal(p.credits, Math.max(0, Math.round(held)), p.team);
-    assert.ok(p.credits < s.funds || s.funds <= 0, 'the final payout is not in the purse');
-    assert.ok(p.points >= 0 && p.points <= e.purseMaxPoints!);
-    assert.ok(Math.abs(p.points - Math.min(e.purseMaxPoints!, Math.floor((p.credits / e.purseCrPerPoint!) * 100) / 100)) < 1e-9);
-    const row = fin.standings.find((r) => r.team === p.team)!;
-    const battles = st.teams[p.team].history[st.teams[p.team].history.length - 1];
-    assert.ok(Math.abs(row.score - (battles + p.points)) < 0.02, `${p.team}: ${row.score} vs ${battles} + ${p.points}`);
+  assert.equal(fin.purse, undefined);
+  for (const row of fin.standings) {
+    const battles = st.teams[row.team].history[st.teams[row.team].history.length - 1];
+    assert.ok(Math.abs(row.score - battles) < 0.02, `${row.team}: score is battle points only`);
   }
-  assert.ok(rulebook(st).includes('Championship purse'));
-  assert.ok(rulebook(st).includes('prize, stipend, challenge or showboat'));
-  assert.ok(rulebook(st).includes('audits file access'));
+  const rb = rulebook(st);
+  assert.ok(!rb.includes('Championship purse') && !rb.includes('Deal credit'));
+  assert.ok(rb.includes('then funds'));
+  assert.ok(rb.includes('audits file access'));
+  // funds break a tie on points, wins and kills
+  const a = st.teams.KOR, b = st.teams.JPN;
+  a.score = b.score = 50; a.wins = b.wins = 1; a.kills = b.kills = 2; a.funds = 100; b.funds = 900;
+  const order = standings(st).map((r) => r.team);
+  assert.ok(order.indexOf('JPN') < order.indexOf('KOR'));
 });
 
 test('Word Is Bond counts only deals that were at risk (both in the fight with 3+ bots left)', () => {

@@ -14,16 +14,17 @@ export function scoreBattle(
   damage: Record<string, Record<string, number>>,
   ranks: Partial<Record<TeamId, number>>,
   firstBlood: TeamId | null = null,
+  council: { firstBlood?: number; leaderBounty?: number } = {},
 ): Record<TeamId, PointsBreakdown> {
   const out = {} as Record<TeamId, PointsBreakdown>;
   for (const t of placements) out[t] = { placement: 0, kills: 0, damage: 0, bounty: 0, first: 0, total: 0 };
-  if (firstBlood && out[firstBlood]) out[firstBlood].first = C.FIRST_BLOOD;
+  if (firstBlood && out[firstBlood]) out[firstBlood].first = council.firstBlood ?? C.FIRST_BLOOD;
   placements.forEach((t, i) => { out[t].placement = rules.placement[i] ?? 0; });
   for (const e of eliminations) {
     if (e.cause === 'survived' || !e.by || e.by === e.team || !out[e.by]) continue;
     const rank = ranks[e.team];
     const prize = rules.killPoints;
-    const bounty = rank && rules.bounty[rank - 1] ? rules.bounty[rank - 1] : 0;
+    const bounty = (rank && rules.bounty[rank - 1] ? rules.bounty[rank - 1] : 0) * (rank === 1 ? council.leaderBounty ?? 1 : 1);
     // take-out credit: the finisher gets KILL_FINISHER_SHARE, the rest is split by damage dealt to the victim
     let hurt = 0;
     for (const a of placements) if (a !== e.team) hurt += damage[a]?.[e.team] ?? 0;

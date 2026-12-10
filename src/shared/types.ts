@@ -583,6 +583,24 @@ export interface BattleConfig {
   rules: BattleRules;
   /** Record a replay (off for bulk lab sims). */
   record?: boolean;
+  /** League-council overrides of a few engine constants for this battle only (see src/engine/CONTRACT.md). */
+  council?: CouncilRules;
+}
+
+/** Per-battle engine overrides; each optional, clamped to its safe range by the engine. */
+export interface CouncilRules {
+  /** Multiplier on arena hazard damage (default 1, range 0–2). */
+  hazardScale?: number;
+  /** Sudden-death start time in s (default: the arena's, range 40–100); the ring keeps its closing duration. */
+  suddenDeathStart?: number;
+  /** First-knockout bonus points before the round multiplier (default 2, range 0–5). */
+  firstBlood?: number;
+  /** Multiplier on the bounty for finishing the standings leader (default 1, range 0–3). */
+  leaderBounty?: number;
+  /** Multiplier on how fast plates wear (default 1, range 0.5–2). */
+  plateWear?: number;
+  /** Seconds before the passivity / camping clock starts (default 15, range 8–30). */
+  passiveGrace?: number;
 }
 
 export type EliminationCause = 'ko' | 'pit' | 'countout' | 'sudden_death' | 'survived';
@@ -753,6 +771,8 @@ export interface Replay {
   frames: ReplayFrame[];
   events: ReplayEvent[];
   result: BattleResult;
+  /** Council overrides in force for this battle, after clamping (absent when none). */
+  council?: CouncilRules;
 }
 
 // ───────────────────────── Season / show ─────────────────────────
@@ -806,6 +826,10 @@ export interface DealRecord {
   note?: string;
   /** Broken pacts (seasons with `deals.pactVictimShare` < 1): part of the forfeited bond taken by the league as a fine, paid by `brokenBy`. */
   fine?: number;
+  /** League match (seasons with `deals.match`): total credits the league added on top of this deal. */
+  match?: number;
+  /** League match per receiving team (a kept pact can pay both sides). */
+  matchTo?: Partial<Record<TeamId, number>>;
 }
 
 export interface DiploMessage {

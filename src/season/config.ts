@@ -46,10 +46,6 @@ export interface SeasonConfig {
      * so a round's prize pool does not shrink when a round has fewer battles. Undefined = rate used as is.
      */
     prizeRefBattles?: number;
-    /** Championship purse: credits held when the last battle ends (+ clause bonuses, excluding the final prize/stipend/challenge/showboat, − unpaid loan) convert to season points at this rate. Undefined = off. */
-    purseCrPerPoint?: number;
-    /** Most season points the purse can add. */
-    purseMaxPoints?: number;
   };
 
   market: {
@@ -130,6 +126,14 @@ export interface SeasonConfig {
      * minBots remain) the recipient was still in the fight. Undefined = off (paid in full).
      */
     spareProRata?: boolean;
+    /** "Hit them" payments pay pro rata below the agreed damage (rest refunded). Undefined = all-or-nothing (older seasons). */
+    damageProRata?: boolean;
+    /**
+     * League match (new seasons): an earned payment brings the recipient +`payment` × amount from the league; a pact kept
+     * by both returns each bond +`pact` × bond. Only when neither side leads the standings at the time of the offer
+     * (a leader exists once somebody has scored). At most `capPerBattle` cr of match per team per battle.
+     */
+    match?: { payment: number; pact: number; capPerBattle: number };
   };
 
   /** Fraction of the market value of the parts fielded in a round's last battle charged at round end (0 = off). */
@@ -187,12 +191,12 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   rounds: 6,
   battlesPerRound: 3,
   roundMultiplierStep: 0.15,
-  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, purseCrPerPoint: 100, purseMaxPoints: 10, prizeRefBattles: 3 },
+  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, prizeRefBattles: 3 },
   market: { minMult: 0.6, maxMult: 1.8, risePerUnit: 0.08, fallIfUnsold: 0.06, drift: 0.1, shocks: [2, 3], shockSize: 0.25 },
   shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.5, maxWinsPerTeam: 1, maxOwners: 2 },
   pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25, coreFloor: 0.25, benchKeepsDamage: true },
-  deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 100, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true },
+  deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 0, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true, damageProRata: true, match: { payment: 0.5, pact: 0.25, capPerBattle: 50 } },
   upkeepRate: 0,
   venueDraft: true,
   sponsorDraft: { enabled: true, extra: 2, discount: 0.2, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50 },

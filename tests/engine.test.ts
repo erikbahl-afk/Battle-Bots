@@ -175,3 +175,17 @@ test('first blood and driven distance', async () => {
   }
   assert.ok(seen > 0);
 });
+
+test('council overrides apply to one battle only, are clamped and recorded', () => {
+  const ids = pick6(41);
+  const plain = runBattle(config(41, ids)).result;
+  const cfg = config(41, ids, true, 'foundry');
+  cfg.council = { hazardScale: 9, suddenDeathStart: 45, firstBlood: 4, passiveGrace: 10 };
+  const out = runBattle(cfg);
+  assert.deepEqual(out.replay!.council, { hazardScale: 2, suddenDeathStart: 45, firstBlood: 4, passiveGrace: 10 });
+  const fb = out.result.firstBlood;
+  if (fb) assert.equal(out.result.points[fb].first, 4 * DEFAULT_RULES.multiplier);
+  assert.notDeepEqual(out.result, runBattle(config(41, ids, false, 'foundry')).result);
+  assert.deepEqual(runBattle(config(41, ids)).result, plain, 'no leak into the next battle');
+  assert.equal(runBattle(config(41, ids, true)).replay!.council, undefined);
+});

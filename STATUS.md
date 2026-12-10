@@ -153,3 +153,31 @@ Owner decisions since the first session:
 - "What we learned": keep, but it must say how the team will change or keep its strategy, not restate what happened.
 - Viewer: less information per screen. Results: no damage grid; a bar chart ordered by how long each bot lasted, bar = damage,
   knockout count, knife for first knockout. Use recognisable symbols instead of words where possible.
+
+## Owner decisions, 2026-12-09 23:25 PST (later than the block above; these win where they differ)
+
+- **Deal credit line: CUT.** Deals must cost real money. To make deals worth doing, the league adds a
+  **match**: an earned payment gets +50% from the league (sender pays 40, recipient gets 60); a pact kept
+  by both sides returns each bond plus a 25% dividend. The match applies only between two teams that are
+  NOT leading the standings (catch-up tool; the leader's lead is untouched). Cap on match received per
+  team per battle, about 50 cr. Numbers are mine, the owner may change them.
+- **"Hit them" payments pay pro rata** to damage dealt to the named target (full amount at the agreed
+  damage, remainder refunded). "Knock them out" stays all-or-nothing.
+- **Part trading** (permanent, parts and/or cash either side, any price) **and part lending** (one battle,
+  for a fee). Purpose in the owner's words: when one team is running away with it, the others can help one
+  of them catch up without nullifying the leader's earned lead. Guards: no match on trades, cost basis
+  follows the price paid, a team must still field a legal bot, about 2 parts out per team per round.
+- **League council** (owner picked it with lending): two motions per round for next round's rules; every
+  team votes in its workshop decision; majority wins, ties go to the last-placed team; votes can be bought.
+- **Season 1 diplomacy set:** payments (spare / hit pro rata / knock out), pacts, council vote, lending,
+  trading. Bounties and grudge matches wait for Season 2.
+- Sponsor free signature part STAYS (it broke the sameness); the -20% family discount is replaced by a
+  unique perk per sponsor (speed, armour, etc.). Championship purse cut. First-knockout bonus points and a
+  "most distance" style goal that only counts for bots that dealt at least 10% of the battle's damage.
+
+## Usage lesson (2026-12-09 23:17 PST)
+
+An agent was launched at about 91% of the five-hour window without a fresh usage poll and ran the window
+to 93-94%; the owner flagged it. Rule since then: poll `rate_limit_event` immediately before launching
+anything, count the orchestrator's own long replies (a long reply plus a long tool input cost about 5% of
+a window), stop at 88%, never pass the owner's hard limit of 95%.

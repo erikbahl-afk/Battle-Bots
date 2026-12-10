@@ -173,7 +173,7 @@ export interface SeasonState {
   replays: boolean;
   /** Phase keys already resolved, in order. */
   log: string[];
-  /** Championship purse paid at the end of the last round (seasons with `economy.purseCrPerPoint`). */
+  /** Championship purse (removed in round 3; kept so older saved states still load). */
   purse?: { team: TeamId; credits: number; points: number }[];
   /** Sponsor draft (seasons created with `sponsorDraft.enabled`; absent in older seasons). */
   draft?: DraftState;
@@ -252,7 +252,7 @@ export function standings(state: SeasonState): StandingRow[] {
     const s = state.teams[t];
     return { team: t, rank: 0, score: r2(s.score), funds: Math.round(s.funds), wins: s.wins, kills: s.kills, history: [...s.history] };
   });
-  rows.sort((a, b) => b.score - a.score || b.wins - a.wins || b.kills - a.kills || tb.indexOf(a.team) - tb.indexOf(b.team));
+  rows.sort((a, b) => b.score - a.score || b.wins - a.wins || b.kills - a.kills || b.funds - a.funds || tb.indexOf(a.team) - tb.indexOf(b.team));
   rows.forEach((r, i) => { r.rank = i + 1; });
   return rows;
 }
@@ -293,27 +293,6 @@ export function dealCredit(state: SeasonState, team: TeamId): number {
 /** What a team can put into deal escrow right now: spendable cash + open deal credit. */
 export function dealBudget(state: SeasonState, team: TeamId): number {
   return available(state, team) + dealCredit(state, team);
-}
-
-/** Purse points for a credit amount (0 when the purse is off). */
-export function purseFor(state: SeasonState, credits: number): { credits: number; points: number } {
-  const e = state.config.economy;
-  const c = Math.max(0, Math.round(credits));
-  if (!e.purseCrPerPoint || e.purseCrPerPoint <= 0) return { credits: c, points: 0 };
-  return { credits: c, points: Math.min(e.purseMaxPoints ?? Infinity, Math.floor((c / e.purseCrPerPoint) * 100) / 100) };
-}
-
-/**
- * Championship purse estimate right now: the credits a team holds at the end of the last battle count, i.e. cash
- * (after deal settlements and fines, debt from deal credit included) plus sponsor clause bonuses earned this round.
- * The final round's prize, stipend, challenge and showboat payouts do not count. The final payout repays any league
- * loan first; only the part of the loan it cannot cover (estimated with the stipend alone) reduces the purse.
- */
-export function pursePoints(state: SeasonState, team: TeamId): { credits: number; points: number } {
-  const s = state.teams[team];
-  const clauses = state.round.clauses?.[team] ?? 0;
-  const loanLeft = Math.max(0, s.loan - state.config.economy.stipend);
-  return purseFor(state, s.funds - s.reserved + clauses - loanLeft);
 }
 
 export function r2(n: number): number {

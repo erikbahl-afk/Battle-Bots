@@ -39,7 +39,7 @@ export function runBattleImpl(cfg: BattleConfig): { result: BattleResult; replay
   const ranks: Partial<Record<TeamId, number>> = {};
   for (const b of sim.bots) if (b.rank > 0) ranks[b.team] = b.rank;
   const firstBlood = sim.firstBlood >= 0 ? sim.bots[sim.firstBlood].team : null;
-  const points = scoreBattle(cfg.rules, placements, eliminations, damage, ranks, firstBlood);
+  const points = scoreBattle(cfg.rules, placements, eliminations, damage, ranks, firstBlood, sim.council);
   const distance = {} as Record<TeamId, number>;
   for (const b of sim.bots) distance[b.team] = r1(b.driven);
 
@@ -71,6 +71,7 @@ export function runBattleImpl(cfg: BattleConfig): { result: BattleResult; replay
   const replay: Replay = {
     version: 1, id: cfg.id, arena: cfg.arena, bots: sim.bots.map(replayBot), projKinds: sim.projKinds, dt: C.FRAME_DT,
     frames: sim.frames, events: sim.events, result,
+    ...(Object.keys(sim.council).length ? { council: sim.council } : {}),
   };
   return { result, replay };
 }

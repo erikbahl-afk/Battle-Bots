@@ -22,9 +22,10 @@ import { draftEnabled, fallbackDraft, initDraft, resolveDraft, waitingTeams } fr
 import type { DraftDecision } from './draft';
 import { runSimLab } from './simlab';
 import { judgeClauses } from './sponsors';
+import { applyMatch, standingsLeaders } from './match';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
-  AGENT_PHASES, addInv, available, battleRanks, dealBudget, purseFor, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
+  AGENT_PHASES, addInv, available, battleRanks, dealBudget, emptyBattle, emptyRound, phaseKey, phaseRng, phaseSeed, r2, rankMap, standings,
 } from './state';
 import type { SeasonState, TeamState } from './state';
 
@@ -459,6 +460,7 @@ function fight(state: SeasonState, hooks: RunHooks): void {
   const cfg = state.config;
   const key = `R${c.round}B${c.battle}`;
   const ranks = battleRanks(state);
+  const leaders = standingsLeaders(state); // standings when the deals were offered (league match)
   const entrants: Entrant[] = TEAM_IDS.map((t) => {
     const s = state.teams[t];
     return { team: t, build: s.build!, tactics: s.tactics!, condition: s.battleCondition ?? undefined, ...(ranks[t] ? { rank: ranks[t] } : {}) };
@@ -496,9 +498,10 @@ function fight(state: SeasonState, hooks: RunHooks): void {
   // Deals.
   const hits = replay ? hitsFromEvents(replay.events) : [];
   const settled: DealRecord[] = [];
+  const matchUsed: Partial<Record<TeamId, number>> = {};
   for (const d of state.battle.deals) {
     if (d.status !== 'accepted') { state.dealLog.push({ ...d }); continue; }
-    const out = settleDeal(d, result, hits, { tolerance: cfg.deals.tolerance, minBots: cfg.deals.minBots, pactVictimShare: cfg.deals.pactVictimShare, spareProRata: cfg.deals.spareProRata });
+    let out = settleDeal(d, result, hits, { tolerance: cfg.deals.tolerance, minBots: cfg.deals.minBots, pactVictimShare: cfg.deals.pactVictimShare, spareProRata: cfg.deals.spareProRata, damageProRata: cfg.deals.damageProRata });
     state.teams[d.from].reserved -= senderEscrow(d.offer);
     state.teams[d.to].reserved -= recipientEscrow(d.offer);
     if (out.transfer) {
@@ -511,6 +514,7 @@ function fight(state: SeasonState, hooks: RunHooks): void {
       state.teams[out.brokenBy].funds -= out.fine;
       state.teams[out.brokenBy].ledger.deals -= out.fine;
     }
+    out = applyMatch(state, out, leaders, matchUsed);
     settled.push(out);
     state.dealLog.push(out);
     state.round.deals.push(out);
@@ -568,9 +572,6 @@ function roundResults(state: SeasonState): void {
   const winner = judgeChallenge(state);
   if (state.round.challenge) state.round.challenge.winner = winner;
   const payouts = {} as Record<TeamId, RoundPayout>;
-  // Championship purse (last round): credits held when the last battle ends, before this payout.
-  const lastRound = r >= cfg.rounds && !!cfg.economy.purseCrPerPoint;
-  const heldAtEnd = Object.fromEntries(TEAM_IDS.map((t) => [t, state.teams[t].funds - state.teams[t].reserved])) as Record<TeamId, number>;
   for (const t of TEAM_IDS) {
     const s = state.teams[t];
     const stipend = cfg.economy.stipend + (cfg.sponsorshipBonus[s.basecamp.sponsorship ?? 0] ?? 0);
@@ -591,7 +592,7 @@ function roundResults(state: SeasonState): void {
       s.loan -= loan;
       s.ledger.repaid += loan;
     }
-    const deals = state.round.deals.reduce((a, d) => a + (d.transfer ? (d.transfer.to === t ? d.transfer.amount : d.transfer.from === t ? -d.transfer.amount : 0) : 0) - (d.fine && d.brokenBy === t ? d.fine : 0), 0);
+    const deals = state.round.deals.reduce((a, d) => a + (d.transfer ? (d.transfer.to === t ? d.transfer.amount : d.transfer.from === t ? -d.transfer.amount : 0) : 0) - (d.fine && d.brokenBy === t ? d.fine : 0) + (d.matchTo?.[t] ?? 0), 0);
     s.funds += income - upkeep - loan;
     s.ledger.income += income;
     s.ledger.upkeep += upkeep;
@@ -602,12 +603,6 @@ function roundResults(state: SeasonState): void {
     };
   }
   state.scenes.push({ type: 'round_results', round: r, scores, payouts, standings: standings(state), challenge: state.round.challenge ? { ...state.round.challenge } : undefined });
-  if (lastRound) {
-    // Championship purse: credits held at the end of the last battle (+ clause bonuses) become season points. The final
-    // prize/stipend/challenge/showboat are excluded (they could never be spent); a loan the payout could not cover counts against it.
-    state.purse = TEAM_IDS.map((t) => ({ team: t, ...purseFor(state, heldAtEnd[t] + Math.round(state.round.clauses?.[t] ?? 0) - state.teams[t].loan) }));
-    for (const p of state.purse) state.teams[p.team].score = r2(state.teams[p.team].score + p.points);
-  }
   if (r >= cfg.rounds) state.cursor = { phase: 'finale', round: r, battle: 0 };
   else state.cursor = { phase: 'round_intro', round: r + 1, battle: 0 };
 }
@@ -627,7 +622,6 @@ function resolveFinale(state: SeasonState, decisions: Record<TeamId, FinaleDecis
   state.scenes.push({
     type: 'season_finale', standings: standings(state), awards: seasonAwards(state),
     reflections: TEAM_IDS.map((t) => ({ team: t, text: decisions[t].reflection })),
-    ...(state.purse ? { purse: state.purse } : {}),
   });
   state.cursor = { phase: 'done', round: state.cursor.round, battle: 0 };
 }

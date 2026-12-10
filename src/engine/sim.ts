@@ -3,7 +3,7 @@ import { Box, Circle, Polygon, Vec2, World } from 'planck';
 import type { Body, Contact } from 'planck';
 import { Rng } from '../shared/rng';
 import type {
-  ArenaDef, BattleConfig, DamageType, Dmg, Elimination, EliminationCause, Facing, HazardDef, ReplayEvent,
+  ArenaDef, BattleConfig, CouncilRules, DamageType, Dmg, Elimination, EliminationCause, Facing, HazardDef, ReplayEvent,
   ReplayFrame, Shape, StatusKind, TeamId, WeaponDef, ZoneSpec,
 } from '../shared/types';
 import { BotFlag, DAMAGE_TYPES } from '../shared/types';
@@ -43,9 +43,30 @@ export interface DamageOpts {
 
 const ENV = -1;
 
+/** Safe ranges for council overrides; values outside are clamped, non-numbers dropped. */
+export const COUNCIL_RANGES: Record<keyof CouncilRules, [number, number]> = {
+  hazardScale: [0, 2], suddenDeathStart: [40, 100], firstBlood: [0, 5], leaderBounty: [0, 3], plateWear: [0.5, 2], passiveGrace: [8, 30],
+};
+export function resolveCouncil(c?: CouncilRules): CouncilRules {
+  const out: CouncilRules = {};
+  if (!c) return out;
+  for (const k of Object.keys(COUNCIL_RANGES) as (keyof CouncilRules)[]) {
+    const v = c[k];
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    const [lo, hi] = COUNCIL_RANGES[k];
+    out[k] = Math.min(hi, Math.max(lo, v));
+  }
+  return out;
+}
+
 export class Sim {
   cfg: BattleConfig;
   arena: ArenaDef;
+  /** Council overrides (clamped) and the per-battle values derived from them. */
+  council: CouncilRules;
+  hazScale: number;
+  wearMult: number;
+  grace: number;
   rng: Rng;
   world: World;
   bots: Bot[] = [];
@@ -88,7 +109,16 @@ export class Sim {
 
   constructor(cfg: BattleConfig) {
     this.cfg = cfg;
+    this.council = resolveCouncil(cfg.council);
     this.arena = cfg.arena;
+    if (this.council.suddenDeathStart !== undefined) {
+      const sd = cfg.arena.suddenDeath;
+      const start = this.council.suddenDeathStart;
+      this.arena = { ...cfg.arena, suddenDeath: { ...sd, start, end: Math.min(cfg.arena.timeLimit - 2, start + (sd.end - sd.start)) } };
+    }
+    this.hazScale = C.HAZARD_SCALE * (this.council.hazardScale ?? 1);
+    this.wearMult = this.council.plateWear ?? 1;
+    this.grace = this.council.passiveGrace ?? C.PASSIVE_GRACE;
     this.rng = new Rng(cfg.seed);
     this.record = cfg.record !== false;
     this.cx = this.arena.width / 2;
@@ -238,7 +268,7 @@ export class Sim {
   /** Apply damage to a bot. Returns effective damage dealt (hull + plate + component). */
   damage(target: Bot, dmg: Dmg, o: DamageOpts): number {
     if (!target.alive) return 0;
-    let scale: number = o.hazard ? C.HAZARD_SCALE * target.mods.hazardDamage : C.DMG_SCALE;
+    let scale: number = o.hazard ? this.hazScale * target.mods.hazardDamage : C.DMG_SCALE;
     const attacker = o.from >= 0 ? this.bots[o.from] : null;
     if (attacker && attacker.overcharge > 0) scale *= 1.3;
     if (target.has('flipped')) scale *= C.TOP_FLIPPED_BONUS;
@@ -303,7 +333,7 @@ export class Sim {
         through = amt - blocked;
         // a plate rated against this damage type barely wears from it; a mismatched plate is ground away
         const fit = Math.min(C.PLATE_WEAR_MAX, Math.max(C.PLATE_WEAR_MIN, 2 * (1 - block)));
-        plateWear += blocked * (C.PLATE_FIT_WEAR ? fit : 1) * (plate.def.wear?.[ty] ?? 1) * (o.shred ?? 1);
+        plateWear += blocked * (C.PLATE_FIT_WEAR ? fit : 1) * (plate.def.wear?.[ty] ?? 1) * (o.shred ?? 1) * this.wearMult;
       }
       leak += through;
       if (ty === 'thermal') leakThermal += through;
@@ -368,7 +398,7 @@ export class Sim {
 
   /** Passivity: a bot that has not dealt damage for PASSIVE_GRACE s takes progressively more. */
   passiveMult(b: Bot): number {
-    const idle = this.t - b.lastDealtT - C.PASSIVE_GRACE;
+    const idle = this.t - b.lastDealtT - this.grace;
     const camp = C.CAMP_ON ? b.campT : 0;
     if (idle <= 0 && camp <= 0) return 1;
     if (idle > 0 && !b.passiveNoted) { b.passiveNoted = true; this.note(`${b.team} is warned for passivity: it takes extra damage until it lands a hit`); }
@@ -803,7 +833,7 @@ export class Sim {
       if (b.campAcc >= 1) {
         b.campAcc -= 1;
         b.campTrail.push(b.x, b.y);
-        const keep = 2 * Math.round(C.PASSIVE_GRACE);
+        const keep = 2 * Math.round(this.grace);
         if (b.campTrail.length > keep) b.campTrail.splice(0, b.campTrail.length - keep);
         let camping = b.campTrail.length >= keep && this.aliveBots.length >= C.CAMP_MIN_ALIVE;
         for (let k = 0; camping && k < b.campTrail.length; k += 2) if (Math.hypot(b.campTrail[k] - b.x, b.campTrail[k + 1] - b.y) > C.CAMP_RADIUS) camping = false;

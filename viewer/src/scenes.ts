@@ -8,6 +8,7 @@ import { BattleView, hazardKey, renderArenaPreview } from './battle';
 import { blueprintSvg, buildSlots, fitBlueprintLabels, freshSlots, partGlyphSvg, type PartLookup } from './blueprint';
 import { standingsChart } from './charts';
 import { flagSvg } from './flags';
+import { icon, iconLegend } from './icons';
 import { chip, clamp, cr, el, esc, fmtClock, ordinal, pct, team, tcolor, venueByKey } from './util';
 
 export interface SceneCtx {
@@ -743,62 +744,109 @@ function battleScene(s: Extract<Scene, { type: 'battle' }>, ctx: SceneCtx, idx: 
 // ───────── battle results ─────────
 const FATE: Record<string, string> = { ko: 'Knocked out', pit: 'Fell in a pit', countout: 'Counted out', sudden_death: 'Caught by the ring', survived: 'Survived' };
 
-function settlement(d: DealRecord, i: number, base: number): string {
+/** Icon per deal kind (payment, pact, and the newer trade / loan kinds, read by name). */
+export function dealIcon(kind: string, broken = false): string {
+  if (kind === 'pact') return icon(broken ? 'broken' : 'handshake');
+  if (kind === 'trade') return icon('swap');
+  if (kind === 'loan') return icon('hourglass');
+  return icon('coin');
+}
+/** Short words for a deal (any kind): who, what, for what. */
+export function dealShort(show: Show | null, d: { from: TeamId; to: TeamId; offer: DealOffer | null | undefined }): string {
+  const o = d.offer as (DealOffer & Record<string, unknown>) | null | undefined;
+  if (!o) return '';
+  const pn = (id: unknown) => (typeof id === 'string' ? (show ? partName(show, id) : id) : '');
+  const amt = typeof o.amount === 'number' && o.amount ? cr(o.amount) : '';
+  if (o.kind === 'pact') return `${d.from} ⇄ ${d.to} pact · ${amt} bond each`;
+  if ((o.kind as string) === 'trade') {
+    const give = pn(o.give ?? o.part ?? o.offerPart), get = pn(o.get ?? o.want ?? o.forPart);
+    return `${d.from} ${give ? `gives ${give}` : 'trades'}${get ? ` for ${get}` : ''}${amt ? ` + ${amt}` : ''} · ${d.to}`;
+  }
+  if ((o.kind as string) === 'loan') {
+    const part = pn(o.part ?? o.give), n = typeof o.battles === 'number' ? o.battles : typeof o.duration === 'number' ? o.duration : 0;
+    return `${d.from} lends ${part || 'a part'} to ${d.to}${n ? ` for ${n} battle${n > 1 ? 's' : ''}` : ''}${amt ? ` · ${amt}` : ''}`;
+  }
+  const c = o.condition;
+  const what = !c ? '' : c.type === 'spare' ? `to spare ${d.from}` : c.type === 'damage' ? `for ${c.min}+ dmg on ${c.target}` : `to finish ${c.target}`;
+  return `${d.from} pays ${d.to} ${amt} ${what}`.trim();
+}
+/** League match on a deal (`match`, read by name): number of credits or {amount}. */
+function matchOf(d: DealRecord): number {
+  const m = (d as unknown as { match?: number | { amount?: number } }).match;
+  return typeof m === 'number' ? m : m?.amount ?? 0;
+}
+
+function settlement(show: Show, d: DealRecord, i: number, base: number): string {
   const oc = d.outcome ?? d.status;
-  const lbl: Record<string, string> = { paid: 'PAID', refunded: 'REFUNDED', honored: 'HONOURED', broken: 'BROKEN', declined: 'DECLINED', void: 'VOID', accepted: 'PENDING' };
-  const money = d.transfer ? `<span class="xfer">${chip(d.transfer.from)}<i>${cr(d.transfer.amount)} ▶</i>${chip(d.transfer.to)}</span>` : '<span class="xfer none">no money moved</span>';
-  const fineHtml = d.fine ? `<span class="fine">LEAGUE FINE: ${d.brokenBy ? `${esc(d.brokenBy)} pays ` : ''}${cr(d.fine)} of its bond to the league</span>` : '';
-  return `<li class="deal oc-${oc} ${rv(i, 0.3, base)}"><b class="stamp">${lbl[oc] ?? oc.toUpperCase()}</b><div><span class="dw">${esc(dealWords(d.from, d.to, d.offer))}</span>${d.note ? `<em>${esc(d.note)}</em>` : ''}${fineHtml}</div>${d.status === 'accepted' ? money : ''}</li>`;
+  const ok = oc === 'paid' || oc === 'honored', bad = oc === 'broken';
+  const lbl: Record<string, string> = { paid: 'PAID', refunded: 'NO PAY', honored: 'KEPT', broken: 'BROKEN', declined: 'DECLINED', void: 'VOID', accepted: 'PENDING' };
+  const money = d.transfer ? `<span class="xfer">${chip(d.transfer.from)}<i>${cr(d.transfer.amount)}▸</i>${chip(d.transfer.to)}</span>` : '';
+  const m = matchOf(d);
+  const tags = `${m ? `<span class="lg-tag" title="League match: the league adds this to the payment">${icon('league')}+${cr(m)} league</span>` : ''}${d.fine ? `<span class="fine" title="League fine on a broken pact">−${cr(d.fine)} fine</span>` : ''}`;
+  return `<li class="deal oc-${oc} ${ok ? 'good ' : bad ? 'bad ' : ''}${rv(i, 0.2, base)}" title="${esc(d.note ?? '')}">${dealIcon(d.offer.kind, bad)}<span class="dw">${esc(dealShort(show, d))}</span><b class="stamp">${lbl[oc] ?? oc.toUpperCase()}</b>${money}${tags}</li>`;
+}
+
+/** First knockout: `result.firstBlood` when the season records it, else the earliest credited knockout. */
+function firstBloodOf(r: BattleResult): TeamId | null {
+  if (r.firstBlood !== undefined) return r.firstBlood ?? null;
+  const ko = [...r.eliminations].filter((e) => e.by && e.cause !== 'survived').sort((a, b) => a.t - b.t)[0];
+  return ko?.by ?? null;
 }
 
 function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show, idx: number): SceneView {
   const root = el('section', 'scene sc-bres');
   const r: BattleResult = s.result;
   const elim = new Map(r.eliminations.map((e) => [e.team, e]));
-  const teams = r.placements;
+  const teams = r.placements; // winner first = lasted longest first
+  const first = firstBloodOf(r);
+  const dealt = (t: TeamId) => r.stats?.[t]?.damageDealt ?? Object.values(r.damage?.[t] ?? {}).reduce((a, b) => a + (b as number), 0);
+  const maxD = Math.max(1, ...teams.map(dealt));
+  const kos = (t: TeamId) => r.eliminations.filter((e) => e.by === t && e.cause !== 'survived').length;
+  const mult = multiplierFor(show, s.round);
+  const multTxt = mult !== 1 ? `×${mult.toFixed(2).replace(/0$/, '')}` : '';
   const rows = teams.map((t, i) => {
     const e = elim.get(t), p = r.points[t];
-    const fate = e ? `${FATE[e.cause] ?? e.cause}${e.by && e.cause !== 'survived' ? ` by ${esc(e.by)}` : ''}${e.cause !== 'survived' ? ` · ${fmtClock(e.t)}` : ''}` : '';
-    return `<tr class="${i === 0 ? 'win ' : ''}rv" style="--tc:${esc(tcolor(t))};--d:${(0.2 + (teams.length - 1 - i) * 0.25).toFixed(2)}s"><td class="rk">${ordinal(i + 1)}</td><td>${chip(t)}</td><td class="bot">${esc(botName(show, s.round, s.battle, t))}</td><td class="fate">${fate}</td><td class="r">${fmtPts(p?.placement ?? 0)}</td><td class="r">${fmtPts(p?.kills ?? 0)}</td><td class="r">${fmtPts(p?.damage ?? 0)}</td><td class="r">${fmtPts(p?.bounty ?? 0)}</td><td class="r b">${fmtPts(p?.total ?? 0)}</td></tr>`;
+    const out = e && e.cause !== 'survived';
+    const fate = !out ? icon('trophy', i === 0 ? 'Winner' : 'Survived to the end') : e!.cause === 'pit' ? icon('pit', `Fell in a pit at ${fmtClock(e!.t)}`) : icon('out', `Knocked out${e!.by ? ` by ${e!.by}` : ''} at ${fmtClock(e!.t)}`);
+    const k = kos(t);
+    const brk = p ? [['trophy', p.placement, 'Placement'], ['skull', p.kills, 'Knockouts'], ['dmg', p.damage, 'Damage share'], ['target', p.bounty, 'Bounty'], ['knife', p.first ?? 0, 'First knockout']].filter(([, v]) => (v as number) > 0.04).map(([ic, v, w]) => `<span title="${w}">${icon(ic as string, w as string)}${fmtPts(v as number)}</span>`).join('') : '';
+    return `<li class="rr${i === 0 ? ' win' : ''} rv" style="--tc:${esc(tcolor(t))};--d:${(0.2 + (teams.length - 1 - i) * 0.2).toFixed(2)}s" tabindex="0">
+      <span class="rr-rk">${i + 1}</span><span class="rr-tm">${flagSvg(t)}<b>${esc(t)}</b></span>
+      <span class="rr-fate">${fate}<small>${out ? fmtClock(e!.t) : fmtClock(r.duration)}</small></span>
+      <span class="rr-bar" title="Damage dealt: ${Math.round(dealt(t))}"><i style="width:${pct(dealt(t) / maxD)}"></i><em>${Math.round(dealt(t))}</em></span>
+      <span class="rr-ko">${k ? `${icon('skull')}<b>${k}</b>` : ''}${first === t ? icon('knife', 'First knockout of the battle', 'knife') : ''}</span>
+      <b class="rr-pts">${fmtPts(p?.total ?? 0)}</b>
+      <span class="rr-brk">${brk}</span>
+    </li>`;
   }).join('');
-  const order = [...teams];
-  const maxDmg = Math.max(1, ...order.flatMap((a) => order.map((b) => r.damage?.[a]?.[b] ?? 0)));
-  const matrix = `<table class="tbl matrix"><thead><tr><th class="corner">dealt ▶<br>▼ by</th>${order.map((t) => `<th style="--tc:${esc(tcolor(t))}">${esc(t)}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${order.map((a) => `<tr><th style="--tc:${esc(tcolor(a))}">${esc(a)}</th>${order.map((b) => { const v = a === b ? 0 : r.damage?.[a]?.[b] ?? 0; return `<td class="${a === b ? 'self' : ''}" style="--k:${(v / maxDmg).toFixed(3)}">${v >= 0.5 ? Math.round(v) : ''}</td>`; }).join('')}<td class="r b">${Math.round(r.stats?.[a]?.damageDealt ?? 0)}</td></tr>`).join('')}</tbody></table>`;
-  const awards = s.awards?.length ? `<div class="awards">${s.awards.map((a, i) => `<div class="award rv" style="--tc:${esc(tcolor(a.team))};--d:${(2 + i * 0.25).toFixed(2)}s"><span>${esc(a.title)}</span>${chip(a.team)}<em>${esc(a.text)}</em></div>`).join('')}</div>` : '';
-  const deals = s.deals?.length ? section('Payments & pacts (league escrow)', `<ul class="deals">${s.deals.map((d, i) => settlement(d, i, 2.5)).join('')}</ul>`) : '';
-  const pactLbl: Record<string, string> = { honored: 'KEPT', betrayed: 'BROKEN', expired: 'ENDED', exploited: 'EXPLOITED' };
-  const truceWords = (p: NonNullable<BattleResult['pacts']>[number]) => {
-    const at = p.t !== undefined ? ` at ${fmtClock(p.t)}` : '';
-    if (p.outcome === 'betrayed') return `${esc(p.by ?? p.a)} hit ${esc(p.by === p.b ? p.a : p.b)}${at}: truce broken`;
-    if (p.outcome === 'exploited') return `${esc(p.b)} hit ${esc(p.a)}, who had promised not to attack${at}`;
-    if (p.outcome === 'expired') return `a plan's own condition ended it${at}`;
-    return 'neither side attacked while it lasted';
-  };
-  const pacts = r.pacts?.length ? section('Truces (battle plans)', `<p class="vocab">TRUCE = a bot's plan refuses to attack another; nothing but the plan enforces it.</p><ul class="pacts">${r.pacts.map((p) => `<li class="pc-${p.outcome}">${chip(p.a)}<i>${p.kind === 'mutual' ? '⇄' : '→'}</i>${chip(p.b)}<b class="stamp">${pactLbl[p.outcome] ?? p.outcome}</b><span>${p.kind === 'mutual' ? 'mutual truce' : 'one-way truce'} · ${truceWords(p)}</span></li>`).join('')}</ul>`) : '';
-  const prev = [...show.scenes.slice(0, idx)].reverse().find((x): x is Extract<Scene, { type: 'battle_results' | 'round_intro' | 'round_results' }> => x.type === 'battle_results' || x.type === 'round_intro' || x.type === 'round_results');
-  // Commentary (an external commentator writes 2–4 lines) gets a booth strip right under the headline; long text clamps.
-  const commLines = (s.commentary ?? []).map((c) => c.trim()).filter(Boolean);
-  const commLong = commLines.join(' ').length > 330 || commLines.length > 4;
-  const booth = commLines.length ? `<div class="booth rv${commLong ? ' clamp' : ''}" style="--d:.5s"><span class="booth-lbl">FROM THE BOOTH</span><div class="booth-txt">${commLines.map((c) => `<p>${esc(c)}</p>`).join('')}</div>${commLong ? '<button type="button" class="booth-more">read all</button>' : ''}</div>` : '';
-  const mult = multiplierFor(show, s.round);
-  const legend = `<p class="pts-legend"><b>Place</b> finishing position · <b>KOs</b> finishing blows · <b>Damage</b> share of a pool by damage dealt · <b>Bounty</b> for finishing the season leader or runner-up${mult !== 1 ? ` · <b class="mult">×${mult.toFixed(2).replace(/0$/, '')}</b> every point in Round ${s.round} counts ${mult.toFixed(2).replace(/0$/, '')}×, already included` : ''}</p>`;
+  const chart = `<div class="rchart"><div class="rr-head"><span></span><span></span><span title="Out at / time survived">${icon('clock')}</span><span title="Damage dealt">${icon('dmg')} damage</span><span title="Knockouts">${icon('skull')}</span><span class="r">pts${multTxt ? ` <i class="mult" title="Every point this round counts ${multTxt}">${multTxt}</i>` : ''}</span></div><ol class="rrows">${rows}</ol><p class="rr-tip">Tap a row for the points breakdown</p></div>`;
   const why = battleWhy(r);
-  const clauses = ((s as unknown as { clauses?: { team: TeamId; sponsor?: string; desc: string; bonus: number }[] }).clauses ?? []).filter((c) => c && c.team);
-  const clauseHtml = clauses.length ? `<ul class="clauses">${clauses.map((c) => `<li>${chip(c.team)}<span><b>sponsor bonus earned</b>${c.sponsor ? ` (${esc(c.sponsor)})` : ''} — managed to ${esc(c.desc)}</span><b class="pos">+${cr(c.bonus)}</b></li>`).join('')}</ul>` : '';
-  root.innerHTML = `${head(`R${s.round} · BATTLE ${s.battle} · RESULTS`, `${team(teams[0]).country} wins`, `${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)} of fighting${mult !== 1 ? ` · round points ×${mult.toFixed(2).replace(/0$/, '')}` : ''}`)}
+  const commLines = (s.commentary ?? []).map((c) => c.trim()).filter(Boolean);
+  const booth = commLines.length ? `<div class="booth clamp rv" style="--d:.5s">${icon('mic', 'From the booth')}<div class="booth-txt">${commLines.map((c) => `<p>${esc(c)}</p>`).join('')}</div><button type="button" class="booth-more">more</button></div>` : '';
+  const clauses = (s.clauses ?? []).filter((c) => c && c.team);
+  const clauseHtml = clauses.length ? `<ul class="clauses">${clauses.map((c) => `<li title="${esc(c.desc)}">${icon('tag', 'Sponsor bonus')}${chip(c.team)}<span>${esc(c.desc)}</span><b class="pos">+${cr(c.bonus)}</b></li>`).join('')}</ul>` : '';
+  const deals = s.deals?.filter((d) => d.status === 'accepted').length ? `<ul class="deals compact">${s.deals.filter((d) => d.status === 'accepted').map((d, i) => settlement(show, d, i, 1.6)).join('')}</ul>` : '';
+  const pacts = r.pacts?.length ? `<ul class="pacts compact">${r.pacts.map((p) => {
+    const bad = p.outcome === 'betrayed' || p.outcome === 'exploited';
+    const words = p.outcome === 'betrayed' ? `${esc(p.by ?? p.a)} hit ${esc(p.by === p.b ? p.a : p.b)}` : p.outcome === 'exploited' ? `${esc(p.b)} hit ${esc(p.a)}` : p.outcome === 'expired' ? 'a plan ended it' : 'kept';
+    return `<li class="pc-${p.outcome}">${icon(bad ? 'broken' : 'peace', bad ? 'Truce broken' : 'Truce')}${chip(p.a)}<i>${p.kind === 'mutual' ? '⇄' : '→'}</i>${chip(p.b)}<span>${words}${p.t !== undefined ? ` · ${fmtClock(p.t)}` : ''}</span></li>`;
+  }).join('')}</ul>` : '';
+  const prev = [...show.scenes.slice(0, idx)].reverse().find((x): x is Extract<Scene, { type: 'battle_results' | 'round_intro' | 'round_results' }> => x.type === 'battle_results' || x.type === 'round_intro' || x.type === 'round_results');
+  const awards = s.awards?.length ? `<div class="awards">${s.awards.map((a) => `<div class="award" style="--tc:${esc(tcolor(a.team))}"><span>${esc(a.title)}</span>${chip(a.team)}<em>${esc(a.text)}</em></div>`).join('')}</div>` : '';
+  const more = `<details class="more-blk"><summary>Awards &amp; season standings</summary>${awards}${s.standings?.length ? standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined }) : ''}</details>`;
+  root.innerHTML = `${head(`R${s.round} · B${s.battle}`, `${team(teams[0]).country} wins`, `${esc(botName(show, s.round, s.battle, teams[0]))} · ${fmtClock(r.duration)}`)}
     ${why ? `<p class="why rv" style="--d:.3s">${esc(why)}</p>` : ''}
-    ${booth}${clauseHtml}
-    <div class="res-grid">
-      <div>${section('Placings', `<table class="tbl placings"><thead><tr><th>#</th><th>Team</th><th class="c-bot">Bot</th><th class="c-fate">Fate</th><th class="r"><span class="l">Place</span><span class="s">PL</span></th><th class="r">KOs</th><th class="r"><span class="l">Damage</span><span class="s">DMG</span></th><th class="r"><span class="l">Bounty</span><span class="s">BTY</span></th><th class="r"><span class="l">Total</span><span class="s">PTS</span></th></tr></thead><tbody>${rows}</tbody></table>${legend}`)}
-        ${awards}${deals}${pacts}</div>
-      <div>${section('Damage matrix', matrix)}${s.standings?.length ? section('Season standings', standingsTable(s.standings, { compact: true, prev: prev && 'standings' in prev ? prev.standings : undefined })) : ''}</div>
+    <div class="res2">
+      <div>${chart}</div>
+      <div class="res2-side">${booth}${clauseHtml}${deals}${pacts}${more}</div>
     </div>`;
+  root.querySelectorAll('.rr').forEach((li) => li.addEventListener('click', () => li.classList.toggle('open')));
   root.querySelector('.booth-more')?.addEventListener('click', (e) => {
     const b = root.querySelector('.booth')!;
     const open = b.classList.toggle('clamp') === false;
-    (e.target as HTMLElement).textContent = open ? 'show less' : 'read all';
+    (e.target as HTMLElement).textContent = open ? 'less' : 'more';
   });
-  return { el: root, extraHold: 3 + commLines.length * 2.5 };
+  return { el: root, extraHold: 2 + commLines.length * 2 };
 }
 
 // ───────── round results ─────────

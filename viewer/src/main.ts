@@ -2,6 +2,7 @@
 import type { Replay, Scene, Show } from '../../src/shared/types';
 import { renderScene, sceneLabel, sceneKicker, type SceneView } from './scenes';
 import { clamp, el, esc, setShowTeams, storage, words } from './util';
+import { iconLegend } from './icons';
 
 const SEASON = './season/';
 const SPEEDS = [0.5, 1, 2, 4];
@@ -43,7 +44,8 @@ class Player {
         <dt>Space</dt><dd>Autoplay on / off</dd><dt>→</dt><dd>Next (or next draft pick)</dd><dt>←</dt><dd>Previous scene</dd>
         <dt>Home</dt><dd>First scene</dd><dt>End</dt><dd>Season finale</dd><dt>1 – 4</dt><dd>Speed 0.5× · 1× · 2× · 4×</dd>
         <dt>L</dt><dd>Running order</dd><dt>?</dt><dd>This list</dd><dt>Esc</dt><dd>Close</dd></dl>
-        <p>In a battle: drag the timeline to scrub; click the arena to drop a zoom.</p><button class="btn btn-help-close" type="button">CLOSE</button></div></aside>
+        <b>SYMBOLS</b><ul class="ic-legend">${iconLegend()}</ul>
+        <p>In a battle: drag the timeline to scrub; tap the arena to drop a zoom. Tap any symbol for its meaning.</p><button class="btn btn-help-close" type="button">CLOSE</button></div></aside>
       <aside class="drawer" hidden><div class="drawer-head"><b>RUNNING ORDER</b><button class="btn btn-close" type="button" aria-label="Close">✕</button></div><ol class="drawer-list"></ol></aside>`;
     const q = (s: string) => root.querySelector(s) as HTMLElement;
     this.els = {

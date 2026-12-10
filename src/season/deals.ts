@@ -61,6 +61,8 @@ export interface SettleOpts {
   pactVictimShare?: number;
   /** Pro-rate spare payments by the share of the sparing window the recipient was in the fight (default off). */
   spareProRata?: boolean;
+  /** "Hit them" payments pay in proportion to damage dealt below the agreed `min` (rest refunded); default off. */
+  damageProRata?: boolean;
 }
 
 /**
@@ -100,6 +102,14 @@ export function settleDeal(rec: DealRecord, result: BattleResult, hits: HitLite[
       const dealt = result.damage[to]?.[c.target] ?? 0;
       ok = dealt >= c.min;
       why = `${to} dealt ${Math.round(dealt)} damage to ${c.target} (needed ${c.min})`;
+      if (!ok && opts.damageProRata && dealt > 0) {
+        // Paid in proportion to the damage dealt; the rest of the escrow goes back to the sender.
+        const part = Math.floor((amt * dealt) / c.min);
+        out.outcome = part > 0 ? 'paid' : 'refunded';
+        out.transfer = part > 0 ? { from, to, amount: part } : null;
+        out.note = `${from} pays ${to} ${part} of ${amt} cr: ${why}, paid pro rata; ${amt - part} cr back to ${from}.`;
+        return out;
+      }
     } else if (c.type === 'kill') {
       const el = result.eliminations.find((e) => e.team === c.target);
       ok = !!el && el.cause !== 'survived' && el.by === to;
