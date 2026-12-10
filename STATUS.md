@@ -137,7 +137,7 @@ Owner decisions since the first session:
   `src/lab/NOTES.md`), mirror/lidar/EMP counters untested, floor saws negligible.
 - Open viewer items: pit overflow with lessons, declutter of a second distant fight, winner card at 4× speed, purse line.
 
-## Owner decisions, 2026-12-09 21:55 PST
+## Owner decisions, 2026-12-09 23:10 PST (the wake-up note calls these the "21:55" decisions)
 
 - Viewer must be first-class on phone and desktop.
 - Season 1: 6 rounds × 2 battles, all six teams on the strongest model tier. Work stays on branch `claude/iron-summit` (no PR).
