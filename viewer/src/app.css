@@ -194,6 +194,11 @@ blockquote { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--tc
 .hero-stripe { position: absolute; right: -40px; top: 0; bottom: 0; width: 220px; background: var(--stripes); opacity: .18; transform: skewX(-20deg); }
 .hero-title { margin: 6px 0 4px; font-family: var(--cond); font-weight: 800; font-style: italic; font-size: 52px; line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
 .hero-blurb { margin: 0; max-width: 820px; color: var(--ink-2); font-size: 16px; }
+.format { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.fmt { background: var(--plate); border: 1px solid #262d36; border-top: 3px solid var(--hazard); padding: 10px 12px 12px; min-width: 0; }
+.fmt-ic { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; margin-bottom: 6px; background: var(--hazard); color: #111; font-family: var(--cond); font-style: normal; font-weight: 900; font-size: 18px; }
+.fmt b { display: block; font-family: var(--cond); font-size: 20px; text-transform: uppercase; letter-spacing: .03em; line-height: 1.05; margin-bottom: 4px; }
+.fmt p { margin: 0; font-size: 14px; line-height: 1.35; color: var(--ink-2); }
 .teams6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
 .team-card { background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 22%, #12161b), #101317 70%); border: 1px solid #262d36; border-bottom: 4px solid var(--tc); padding: 12px; display: grid; justify-items: center; gap: 4px; text-align: center; font-family: var(--cond); }
 .team-flag svg.flag { width: 72px; height: 48px; }
@@ -439,6 +444,7 @@ svg.chart { width: 100%; height: auto; display: block; }
 @media (max-width: 1100px) {
   .camps, .pits, .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .teams6 { grid-template-columns: repeat(3, 1fr); }
+  .format { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ws-top { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
@@ -494,3 +500,15 @@ svg.chart { width: 100%; height: auto; display: block; }
 .tp-deal.ok { border-left-color: #35d07f; background: rgba(53,208,127,.1); } .tp-deal.ok em { color: #35d07f; }
 .tp-deal.bad { border-left-color: #ff3b30; background: rgba(255,59,48,.12); } .tp-deal.bad em { color: #ff6b61; }
 @media (max-height: 500px) { .tp-deal { font-size: 10px; padding: 1px 4px; } .tp-deal .dl-t { display: none; } }
+
+/* autoplay countdown on the Next button */
+.btn-next { position: relative; }
+.next-cd { margin-left: 4px; min-width: 30px; padding: 1px 6px; background: var(--hazard); color: #111; font-family: var(--cond); font-weight: 800; font-size: 14px; letter-spacing: .02em; border-radius: 2px; text-align: center; }
+.next-cd[hidden] { display: none; }
+@media (max-height: 500px) { .next-cd { font-size: 11px; min-width: 22px; padding: 0 3px; } }
+
+/* pre-battle count-in */
+.bt-countin { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: var(--cond); font-weight: 900; font-style: italic; font-size: clamp(64px, 14vh, 150px); line-height: 1; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.8), 0 0 2px #000; pointer-events: none; animation: countin .65s ease-out; }
+.bt-countin.go { color: var(--hazard); letter-spacing: .04em; }
+.bt-countin[hidden] { display: none; }
+@keyframes countin { from { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1); } }

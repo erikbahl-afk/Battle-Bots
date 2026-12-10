@@ -378,6 +378,7 @@ export class BattleView {
   private shake = 0;
   private focus: { x: number; y: number; w0: number; dur: number; amp: number } | null = null;
   private lastBigHit = -99;
+  private countIn = 0;
   /** Last frame's world→screen transform (test hook). */
   lastView = { S: 1, ox: 0, oy: 0, W: 0, H: 0, fz: 0 };
   private feed: { t: number; html: string }[] = [];
@@ -416,6 +417,7 @@ export class BattleView {
       `<div class="bt-stage"><canvas></canvas>
         <div class="bt-clock"><b>0:00.0</b><span></span></div>
         <div class="bt-feed"></div>
+        <div class="bt-countin" hidden></div>
         <div class="bt-callout" hidden><span class="co-kick"></span><span class="co-text"></span></div>
         <button class="bt-bigplay" type="button" aria-label="Play battle"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span>PLAY BATTLE</span></button>
       </div>
@@ -424,7 +426,7 @@ export class BattleView {
     const q = (s: string) => this.root.querySelector(s) as HTMLElement;
     this.canvas = q('canvas') as HTMLCanvasElement;
     this.c = this.canvas.getContext('2d')!;
-    this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), time: q('.bt-time'), scrub: q('.bt-scrub input') };
+    this.el = { clock: q('.bt-clock b'), sub: q('.bt-clock span'), feed: q('.bt-feed'), callout: q('.bt-callout'), coKick: q('.co-kick'), coText: q('.co-text'), big: q('.bt-bigplay'), countIn: q('.bt-countin'), time: q('.bt-time'), scrub: q('.bt-scrub input') };
     this.root.querySelectorAll<HTMLElement>('.tp').forEach((p) => {
       const g = (s: string) => p.querySelector(s) as HTMLElement;
       this.panels.push({ root: p, hull: g('.hull i'), hullTxt: g('.hull span'), en: g('.en i'), heat: g('.heat i'), rule: g('.tp-rule'), deals: g('.tp-deals'), pts: g('.tp-pts'), ko: g('.tp-ko'), pips: [...p.querySelectorAll<HTMLElement>('.pip')] });
@@ -440,7 +442,11 @@ export class BattleView {
     (window as unknown as { __battle?: BattleView }).__battle = this;
   }
 
-  play() { if (this.t >= this.duration - 0.05) this.seek(0); this.playing = true; this.el.big.hidden = true; }
+  play() {
+    if (this.t >= this.duration - 0.05) this.seek(0);
+    if (this.t < 0.05) this.countIn = performance.now(); // short "3 · 2 · 1 · FIGHT" card before the clock starts
+    this.playing = true; this.el.big.hidden = true;
+  }
   pause() { this.playing = false; }
   setSpeed(n: number) { this.speed = n; }
   destroy() {
@@ -456,6 +462,7 @@ export class BattleView {
     this.ptc.length = 0; this.beams.length = 0; this.nums.clear(); this.pops.length = 0; this.fired.clear(); this.focus = null; this.shake = 0;
     this.hudAt = 0;
     this.camSnap = true;
+    if (this.t > 0.05 && this.countIn) { this.countIn = 0; this.el.countIn.hidden = true; }
   }
 
   // ── precomputed, time-indexed overlays (so scrubbing needs no bookkeeping) ──
@@ -625,7 +632,16 @@ export class BattleView {
       const k = (now - this.focus.w0) / this.focus.dur;
       if (k >= 1) this.focus = null; else { fz = Math.sin(Math.PI * k) * this.focus.amp; slow = lerp(1, 0.22, fz); }
     }
-    if (this.playing) {
+    let holding = false;
+    if (this.countIn) {
+      const ms = (now - this.countIn) * Math.max(1, this.speed * 0.5);
+      const step = Math.floor(ms / 650);
+      const txt = step < 3 ? String(3 - step) : step === 3 ? 'FIGHT!' : '';
+      holding = this.playing && step < 3;
+      if (!this.playing || step > 3) { this.countIn = 0; this.el.countIn.hidden = true; }
+      else if (this.el.countIn.textContent !== txt) { this.el.countIn.textContent = txt; this.el.countIn.hidden = false; this.el.countIn.classList.toggle('go', step === 3); this.el.countIn.style.animation = 'none'; void this.el.countIn.offsetWidth; this.el.countIn.style.animation = ''; }
+    }
+    if (this.playing && !holding) {
       const nt = Math.min(this.duration, this.t + dt * this.speed * slow);
       this.advance(nt, true);
       this.t = nt;

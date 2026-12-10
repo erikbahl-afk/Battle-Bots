@@ -62,6 +62,8 @@ export class Sim {
   ringR = Infinity;
   /** Overtime damage multiplier (1 until sudden death starts). */
   otMult = 1;
+  /** Armour fatigue: share of plate resistance still working (1 until sudden death starts). */
+  fatigue = 1;
   cx: number;
   cy: number;
 
@@ -294,7 +296,7 @@ export class Sim {
       if (amt <= 0) continue;
       let through = amt;
       if (plate) {
-        const block = plate.def.resist[ty] * (1 - (o.ap ?? 0));
+        const block = plate.def.resist[ty] * (1 - (o.ap ?? 0)) * this.fatigue;
         const blocked = amt * block;
         through = amt - blocked;
         // a plate rated against this damage type barely wears from it; a mismatched plate is ground away
@@ -721,11 +723,15 @@ export class Sim {
     const ring = this.ringRadiusAt(t);
     if (ring !== Infinity && !this.sdActive) {
       this.sdActive = true;
-      this.ev({ t: this.rt, e: 'arena', kind: 'sudden_death', text: 'SUDDEN DEATH — the ring is closing, every hit lands harder and nothing heals' });
+      this.ev({ t: this.rt, e: 'arena', kind: 'sudden_death', text: 'SUDDEN DEATH — the ring is closing, every hit lands harder, armour fatigues and nothing heals' });
       this.note('Sudden death begins: overtime damage climbs');
     }
     this.ringR = ring;
-    if (this.sdActive) this.otMult = Math.min(C.OT_MAX, 1 + C.OT_RAMP * (t - this.arena.suddenDeath.start));
+    if (this.sdActive) {
+      const sdT = t - this.arena.suddenDeath.start;
+      this.otMult = Math.min(C.OT_MAX, 1 + C.OT_RAMP * sdT);
+      this.fatigue = Math.max(C.FATIGUE_FLOOR, 1 - C.FATIGUE_RAMP * sdT);
+    }
 
     for (const b of this.bots) {
       if (!b.alive) continue;

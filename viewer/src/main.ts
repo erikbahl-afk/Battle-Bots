@@ -33,7 +33,7 @@ class Player {
         <button class="btn btn-list" type="button" title="Scene list" aria-label="Scene list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <button class="btn btn-prev" type="button" title="Previous (←)" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>PREV</span></button>
         <button class="btn btn-play" type="button" title="Autoplay (space)" aria-label="Autoplay"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" class="fill"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z" class="fill"/></svg><span class="lbl">AUTOPLAY</span></button>
-        <button class="btn btn-next" type="button" title="Next (→)" aria-label="Next scene"><span>NEXT</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="btn btn-next" type="button" title="Next (→)" aria-label="Next scene"><span>NEXT</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><b class="next-cd" hidden></b></button>
         <div class="speed" role="group" aria-label="Speed">${SPEEDS.map((s) => `<button type="button" data-s="${s}">${s}×</button>`).join('')}</div>
         <div class="progress"><div class="progress-scenes"></div><div class="progress-hold"><i></i></div></div>
         <div class="counter"></div>
@@ -42,7 +42,7 @@ class Player {
     const q = (s: string) => root.querySelector(s) as HTMLElement;
     this.els = {
       stage: q('.stage'), kick: q('.crumb-kick'), title: q('.crumb-title'), play: q('.btn-play'), prev: q('.btn-prev'), next: q('.btn-next'),
-      list: q('.btn-list'), drawer: q('.drawer'), dlist: q('.drawer-list'), hold: q('.progress-hold i'), dots: q('.progress-scenes'), counter: q('.counter'), speed: q('.speed'),
+      list: q('.btn-list'), drawer: q('.drawer'), dlist: q('.drawer-list'), hold: q('.progress-hold i'), dots: q('.progress-scenes'), counter: q('.counter'), speed: q('.speed'), cd: q('.next-cd'),
     };
     this.els.prev.addEventListener('click', () => this.go(this.i - 1));
     this.els.next.addEventListener('click', () => this.go(this.i + 1));
@@ -167,10 +167,22 @@ class Player {
     else if (e.key === 'Escape') this.drawer(false);
   }
 
+  /** Autoplay countdown to the next scene, on the Next button (wall-clock seconds). */
+  private countdown(secs: number | null) {
+    const cd = this.els.cd;
+    const txt = secs === null ? '' : `${Math.max(0, Math.ceil(secs))}s`;
+    if (cd.textContent !== txt) cd.textContent = txt;
+    cd.hidden = secs === null;
+  }
+
   private tick = (now: number) => {
     requestAnimationFrame(this.tick);
     const dt = Math.min(0.25, (now - this.last) / 1000 || 0);
     this.last = now;
+    const lastScene = this.i >= this.show.scenes.length - 1;
+    if (!this.playing || !this.view || lastScene) this.countdown(null);
+    else if (this.view.media) this.countdown(this.endWait >= 0 ? this.endWait / Math.min(this.speed, 2) : null);
+    else this.countdown(this.hold / this.speed);
     if (!this.playing || !this.view) { this.els.hold.style.transform = `scaleX(${this.view?.media ? 0 : 1 - this.hold / this.holdTotal})`; return; }
     if (this.view.media) {
       if (this.endWait >= 0) {

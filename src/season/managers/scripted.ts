@@ -21,6 +21,8 @@ export interface Personality {
   style: string;
   /** Archetype ids, cheap → expensive. Missing ids (catalog/lab changes) are skipped. */
   ladder: string[];
+  /** Team-specific bot names for rungs another team also uses (archetype id → name). */
+  names?: Record<string, string>;
   upgrades: UpgradeId[];
   /** Chance per round to buy the next upgrade when it can afford it. */
   upgradeChance: number;
@@ -38,7 +40,7 @@ export interface Personality {
 
 export const PERSONALITIES: Record<TeamId, Personality> = {
   KOR: {
-    team: 'KOR', style: 'spinner purist', ladder: ['flail', 'drum', 'shell', 'bar'], upgrades: ['pit_crew', 'telemetry', 'pit_crew'],
+    team: 'KOR', style: 'spinner purist', ladder: ['flail', 'drum', 'shell', 'bar'], names: { bar: 'Tiger Sweep' }, upgrades: ['pit_crew', 'telemetry', 'pit_crew'],
     upgradeChance: 0.5, bidAggro: 0.25, deal: 'pacter', dealChance: 0.5, acceptPayment: 0.6, acceptPact: 0.7, betray: 0.1,
     lines: {
       taunt: ['Our blades are spinning. Yours?', 'Stay close. It will be quick.'],
@@ -109,8 +111,19 @@ function rngFor(state: SeasonState, team: TeamId, salt = ''): Rng {
   return new Rng(hashStr(`${state.seed}:${phaseKey(state.cursor)}:${team}:mgr${salt}`));
 }
 
+const LADDERS = new Map<TeamId, Archetype[]>();
+/** The team's archetype rungs (memoised, so rung identity is stable), renamed where the personality says so. */
 function ladder(p: Personality): Archetype[] {
-  return p.ladder.map((id) => ARCH[id]).filter((a): a is Archetype => !!a);
+  let lad = LADDERS.get(p.team);
+  if (!lad) {
+    lad = p.ladder.map((id) => {
+      const a = ARCH[id];
+      const name = p.names?.[id];
+      return a && name ? { ...a, build: { ...a.build, name } } : a;
+    }).filter((a): a is Archetype => !!a);
+    LADDERS.set(p.team, lad);
+  }
+  return lad;
 }
 
 function partsOf(b: BotBuild): string[] {

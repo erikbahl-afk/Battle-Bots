@@ -121,14 +121,26 @@ function venueCard(v: VenueTheme, extra = ''): string {
 function seasonIntro(s: Extract<Scene, { type: 'season_intro' }>, show: Show): SceneView {
   const m = show.meta;
   const root = el('section', 'scene sc-intro');
+  const rules = s.rules ?? [];
+  const pick = (re: RegExp, fallback: string) => { const r = rules.find((x) => re.test(x)); return r ? esc(r) : fallback; };
+  // The format in five lines: fixed headings, details from the show's own rules where it has them.
+  const format: [string, string, string][] = [
+    ['6', 'AI team principals', 'Six national teams, each run by an AI principal. Nobody pilots live: bots fight on the program their principal wrote.'],
+    ['⚙\uFE0E', 'What they decide', 'What to buy and bid for, how to build the bot, its battle program, pit repairs, and who to talk to.'],
+    ['★', 'Scoring', pick(/placement|points/i, 'Points for placing, finishing blows and damage dealt.')],
+    ['cr', 'Money', pick(/\bcr\b|stipend|credits/i, 'Points earn credits; credits buy parts.')],
+    ['⇄', 'Deals', pick(/message|deal|pact/i, 'Before each battle one short message, optionally with a deal: a conditional payment or a bonded pact.')],
+  ];
+  const extra = rules.filter((r) => !format.some(([, , txt]) => txt === esc(r)));
   root.innerHTML = `
     <div class="hero"><div class="hero-stripe"></div><span class="sc-kick">${m ? `${m.rounds} ROUNDS · ${m.rounds * m.battlesPerRound} BATTLES` : 'SEASON'}</span><h1 class="hero-title">${esc(s.title)}</h1><p class="hero-blurb">${esc(s.blurb)}</p></div>
-    <div class="teams6">${s.teams.map((t, i) => `<div class="team-card rv" style="--tc:${esc(t.color)};--ta:${esc(t.accent)};--d:${(0.4 + i * 0.15).toFixed(2)}s"><div class="team-flag">${flagSvg(t.id)}</div><b>${esc(t.id)}</b><span>${esc(t.teamName)}</span></div>`).join('')}</div>
+    <div class="format">${format.map(([ic, h, txt], i) => `<div class="fmt ${rv(i, 0.35, 0.5)}"><i class="fmt-ic">${ic}</i><b>${h}</b><p>${txt}</p></div>`).join('')}</div>
+    <div class="teams6">${s.teams.map((t, i) => `<div class="team-card rv" style="--tc:${esc(t.color)};--ta:${esc(t.accent)};--d:${(2.4 + i * 0.12).toFixed(2)}s"><div class="team-flag">${flagSvg(t.id)}</div><b>${esc(t.id)}</b><span>${esc(t.teamName)}</span></div>`).join('')}</div>
     <div class="cols2">
-      ${section('How it works', `<ol class="rules">${s.rules.map((r, i) => `<li class="${rv(i, 0.12, 1.4)}">${esc(r)}</li>`).join('')}</ol>`)}
+      ${extra.length ? section('Fine print', `<ul class="rules">${extra.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`) : ''}
       ${m ? section('This season', `<dl class="facts"><dt>Rounds</dt><dd>${m.rounds}</dd><dt>Battles per round</dt><dd>${m.battlesPerRound}</dd><dt>Economy</dt><dd>${esc(m.economy)}</dd><dt>Team principals</dt><dd>${esc(m.managers)}</dd><dt>Seed</dt><dd>${m.seed}</dd></dl>`) : ''}
     </div>`;
-  return { el: root, extraHold: 2 };
+  return { el: root, extraHold: 4 };
 }
 
 // ───────── round intro ─────────

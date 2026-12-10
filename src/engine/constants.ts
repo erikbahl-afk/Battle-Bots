@@ -103,5 +103,9 @@ export const C = {
   PASSIVE_GRACE: 25,
   PASSIVE_RAMP: 0.05,
   PASSIVE_MAX: 3,
-  SD_NO_RECHARGE: true, // during sudden death repair modules, repair pads and shield regeneration stop
+  SD_NO_RECHARGE: true,
+  // Armour fatigue: during sudden death plate resistances fall by FATIGUE_RAMP per second (to FATIGUE_FLOOR), so a
+  // bot built purely to outlast cannot hide behind its plates once the ring closes.
+  FATIGUE_RAMP: 0.04,
+  FATIGUE_FLOOR: 0, // during sudden death repair modules, repair pads and shield regeneration stop
 } as const;

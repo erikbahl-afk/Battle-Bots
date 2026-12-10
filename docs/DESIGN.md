@@ -90,10 +90,10 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
 - **Repairs between rounds are free**: everything is restored at round start. Within a round damage carries over
   and pit points repair it. League safety rule: a bot starts every battle with at least `pit.hullFloor` (25%) hull and its drive, motor, power
   and controller at `pit.coreFloor` (25%) or more, so a bot can always move.
-- **Payout after each round** (`RoundPayout`): `prize` + `stipend` (350 + sponsorship) + `bonus` (sponsor challenge,
+- **Payout after each round** (`RoundPayout`): `prize` + `stipend` (550 + sponsorship) + `bonus` (sponsor challenge,
   250) + `showboat` (Pyro showboat kit: +25 per battle fought, +45 per finishing blow) − `upkeep` − `loan` repayment.
   `deals` is the net of deals settled during the round (already credited after each battle) and is included in `total`.
-  `economy.mode`: `merit` (prize = 20 × round score), `catchup` (same pool, split by weights 1..6 inversely to round
+  `economy.mode`: `merit` (prize = 12 × round score), `catchup` (same pool, split by weights 1..6 inversely to round
   rank), `hybrid` (half each). Default `merit`.
 - **Upkeep** (optional money sink, OFF by default): `upkeepRate` (e.g. 0.08) × current market value of the parts of the
   bot fielded in the round's last battle, charged at round end.
@@ -109,7 +109,8 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
   lower-ranked team; **a team wins at most one auction unit per round** (deferred acceptance: it keeps the lot listed
   first in its own order list, the other units pass to the next bidder); losing bids cost nothing; every bid is
   revealed in the workshop scene. A bid must fit in the funds left after sells, upgrades and shop buys.
-  Optional `auction.maxOwners` (0 = off) stops listing a tier-3 part once that many teams own one.
+  **Limited production**: `auction.maxOwners` (default 2; 0 = off) stops listing a tier-3 part once that many teams own
+  one, and a lot never offers more units than owner places left.
 - **Scarcity is a design goal**: by the final round no team should own everything it wants (targets and measured
   numbers: `src/season/NOTES.md`, "Economy sims").
 - **Sponsor challenge**: one per round (most damage, most kills, first blood, pit kills, giant killer, underdog purse,
