@@ -214,3 +214,15 @@ a window), stop at 88%, never pass the owner's hard limit of 95%.
    collapse declined part offers; round intro and workshop also scroll. Critic pass on Season 1.
 5. Season 2 with the same six teams carrying their Season 1 notes, plus bounties and grudge matches (deferred by
    the owner to Season 2), then README and final publish before 14:00 PST.
+
+### Added by the Season 1 analysis (docs/SEASON1-ANALYSIS.md, about 2,300 words; numbers are the analyst's, not re-checked)
+- Chassis sameness: four teams ran the Doorstop chassis every round (48 of 72 bot-fights). Weapons differed, the
+  platform did not. Needs a balance look before Season 2 (why is the low invertible wedge the default?).
+- The meta was "wait, then finish the wounded": FRA took the first knockout in 7 of 12 battles and 14 of 50
+  finishing blows.
+- Economy too loose after round 2: flat stipend 3,300 cr per team over the season against prizes of 2,057 to
+  2,913; 9,087 cr left unspent at the end. Cash stopped constraining choices.
+- Pacts: 7 of 9 broken, median 15 s. Part deals: 2 of 27 completed; 10 of 25 refusals were "no free mount";
+  all 8 harpoon loans refused. Damage contracts: 32 accepted, 2,797 cr paid, 24 of 38 offers aimed at FRA;
+  36% of accepted contract credits were refunded.
+- Possible bug: the Dealmaker award says USA netted +858 cr from deals; payouts sum to +783. Not reconciled.
