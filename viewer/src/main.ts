@@ -96,6 +96,8 @@ class Player {
       if (b?.dataset.season) switchSeason(b.dataset.season);
       const q = (e.target as HTMLElement).closest('.ws-q');
       if (q) q.classList.toggle('open');
+      const mo = (e.target as HTMLElement).closest('.sc-workshop .motion');
+      if (mo) mo.classList.toggle('open');
     });
     document.addEventListener('keydown', (e) => this.key(e));
     window.addEventListener('hashchange', () => {

@@ -13,10 +13,11 @@ import { leagueIssueNeed } from './pit';
 import { checkVote, checkVoteCondition, councilOn } from './council';
 import { checkPartOffer, isPartDeal, ownInventory, tradesOn } from './trades';
 import { checkWagerOn } from './wager';
+import { checkBoost } from './boosts';
 import { cleanLine, limitText } from './safetext';
 import { planPit } from './pit';
 import type { PitPlan } from './pit';
-import { available, dealBudget, dealCredit } from './state';
+import { available, dealBudget, dealCredit, venueFull } from './state';
 import type { SeasonState } from './state';
 
 // ───────────── schemas ─────────────
@@ -40,6 +41,8 @@ export interface PitDecision {
   message?: { to: TeamId; text: string; deal?: DealOffer | null } | null;
   /** Second offer slot (trades and loans only), to the same or another rival. */
   partDeal?: { to: TeamId; deal: DealOffer; note?: string } | null;
+  /** One-battle pit boost id (seasons with `boosts.enabled`). */
+  boost?: string | null;
   statement: string;
   /** Public lesson from the last battle (from the team's second battle on), ≤25 words. */
   lesson?: string;
@@ -224,7 +227,8 @@ export function planWorkshop(state: SeasonState, team: TeamId, d: WorkshopDecisi
     if (typeof d.venue === 'string' && state.round.venueOptions.includes(d.venue)) venue = d.venue;
     else {
       venue = state.round.venueOptions[0] ?? null;
-      warnings.push(`venue: ${d.venue === undefined ? 'missing' : `"${d.venue}" is not one of your options`}; the first option (${venue}) is used`);
+      const full = typeof d.venue === 'string' && venueFull(state, d.venue);
+      warnings.push(`venue: ${d.venue === undefined ? 'missing' : full ? `"${d.venue}" already hosted ${state.config.venueMaxRounds} rounds this season (the limit), so it is not on offer` : `"${d.venue}" is not one of your options`}; the first option (${venue}) is used`);
     }
   } else if (d.venue !== undefined) warnings.push('venue: you are not picking the venue this round; ignored');
   return { sells, upgrades, buys, bids, venue, fundsLeft: funds, warnings };
@@ -314,8 +318,10 @@ export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checke
       }
     }
   }
+  const escrowed = (message?.deal ? senderEscrow(message.deal) : 0) + (partDeal ? senderEscrow(partDeal.deal) : 0);
+  const boost = checkBoost(state, raw.boost, Math.max(0, available(state, team) - escrowed), warnings);
   const d: PitDecision = {
-    build: b, repairs: Array.isArray(raw.repairs) ? raw.repairs : undefined, message, ...(partDeal ? { partDeal } : {}),
+    build: b, repairs: Array.isArray(raw.repairs) ? raw.repairs : undefined, message, ...(partDeal ? { partDeal } : {}), ...(boost ? { boost } : {}),
     statement: clipWords(raw.statement, cfg.messages.statementWords, 'statement', warnings),
     ...lessonOf(state, team, raw.lesson, warnings),
     notes: clipChars(raw.notes, cfg.messages.notesChars, 'notes', warnings),

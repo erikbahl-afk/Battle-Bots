@@ -190,6 +190,12 @@ export interface SeasonConfig {
     /** Accepted contracts on the same target per battle (largest stand, the rest are void). */
     maxPerTarget: number;
   };
+  /** Pit boosts (optional: absent in older seasons = off). Items default to BOOSTS in boosts.ts. */
+  boosts?: {
+    enabled: boolean;
+    perBattle: number;
+    items?: import('./boosts').BoostDef[];
+  };
   /** Pact cap (optional: absent in older seasons = no cap). */
   pacts?: {
     /** Different rivals a team may hold accepted pacts with in one battle (largest bonds stand, the rest are void). */
@@ -246,6 +252,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   trades: { enabled: true, maxPartsOut: 2 },
   pacts: { maxRivals: 2 },
   contracts: { maxAmount: 150, maxPerTarget: 2 },
+  boosts: { enabled: true, perBattle: 1 },
   sponsor: { bonus: 150 },
   messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {

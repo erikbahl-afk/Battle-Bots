@@ -190,3 +190,14 @@ Left: phone portrait still shows the band in the first 1.5 s. Two reh2 pits are 
   - **Pact wording:** live chips say "aimed n of 30 allowed at X" when a record note mentions "aimed". On results, a broken pact shows its note.
 - **check-show** also checks: wager (`on`, stake, a paid wager has a loser→winner transfer, a refunded one moves no money), `previous`, that `points.opening` is a number (it is added to the sum check), and `councilEffect`.
 - **Fixture:** `node viewer/fixtures/make-round6.mjs [seasons/s1]` writes `seasons/_fixture/round6`. It is hand-built.
+
+## Round 7 (s2 is the test season)
+- **Workshop diet.** s2 workshop heights at 1280×720 (scrollHeight against a 625 px stage), before → after: 17: 1110 → 865, 30: 1193 → 890, 43: 1148 → 916, 56: 1117 → 870, 69: 1089 → 822. That is +197 to +291 over the stage, against +464 to +568 before.
+  - Where a part came from is a symbol (handshake = private offer, ballot = auction, none = shop), and a star means only this team bought it.
+  - Lesson (2 lines) and public line (1 line) are clamped; tap to expand.
+  - Base-camp levels moved onto the funds line. Upgrades are one line with a total, and per-item prices are in the tooltip.
+  - Council motions show title, votes and count only; tap a motion for its text.
+  - The venue is a slim card (blurb in the tooltip).
+  - Auction lots show the winning bid as a bar and the outbid teams in one line; the lot description is in the tooltip.
+- **Void deals:** a void money deal that lands in the compact one-line rows shows `note` as its reason (`.tx-void`). Results list void deals too, taken from the diplomacy scene when the results do not record them, with "Void: …" under the row.
+- **Season switcher:** on phone the buttons stay on one line and scroll sideways if needed. Checked with three seasons (s1, s2, reh4).

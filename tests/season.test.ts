@@ -655,8 +655,13 @@ test('red team: buy-to-resell never returns more than 90% of the price paid (mac
   const sell: string[] = [];
   for (const [id, n] of Object.entries(s.inventory)) for (let k = 0; k < n; k++) sell.push(id);
   const plan = planWorkshop(st, 'USA', { ...noOrders(), sell });
-  const back = plan.sells.reduce((a, x) => a + x.price, 0);
-  assert.ok(back <= Math.floor(spent * 0.9) + sell.length, `resold ${back} for ${spent} paid`);
+  // Season 3 chassis trade-in: a chassis returns exactly what was paid (never more); everything else ≤ 90% of paid.
+  const isCh = (id: string) => !!st.config.economy.chassisTradeIn && CATALOG[id]?.category === 'chassis';
+  const chPaid = Object.entries(s.paid ?? {}).filter(([id]) => isCh(id)).reduce((a, [, v]) => a + v.reduce((x, y) => x + y, 0), 0);
+  const chBack = plan.sells.filter((x) => isCh(x.id)).reduce((a, x) => a + x.price, 0);
+  assert.ok(chBack <= chPaid, `chassis resold ${chBack} for ${chPaid} paid`);
+  const back = plan.sells.reduce((a, x) => a + x.price, 0) - chBack;
+  assert.ok(back <= Math.floor((spent - chPaid) * 0.9) + sell.length, `resold ${back} for ${spent - chPaid} paid`);
   // Without the cap (seasons created before the fix) the same sale was a large profit.
   delete (st.config.economy as { resaleCapOfPaid?: number }).resaleCapOfPaid;
   const old = planWorkshop(st, 'USA', { ...noOrders(), sell }).sells.reduce((a, x) => a + x.price, 0);
@@ -975,7 +980,7 @@ function ctStep(st: SeasonState, patch: Partial<Record<TeamId, Record<string, un
   const phase = st.cursor.phase;
   for (const t of TEAM_IDS) {
     const d = { ...(scriptedDecide(st, t) as Record<string, unknown>) };
-    if (phase === 'pit') { d.message = null; delete d.partDeal; }
+    if (phase === 'pit') { d.message = null; delete d.partDeal; delete d.boost; }
     if (phase === 'diplomacy') d.deals = st.battle.deals.filter((x) => x.to === t).map((x) => ({ from: x.from, accept: false }));
     decs[t] = { ...d, ...(patch[t] ?? {}) };
   }
@@ -1577,4 +1582,110 @@ test('contracts: at most two accepted damage/kill contracts per target (largest 
   assert.equal(contractCap(st, ds).size, 0);
   const old = checkPit(st, 'GER', { ...(scriptedDecide(st, 'GER') as object), message: { to: 'JPN', text: 'Hit them.', deal: { kind: 'payment', amount: 400, condition: { type: 'damage', target: 'USA', min: 150 } } } });
   assert.equal(old.decision.message!.deal!.amount, 400);
+});
+
+import { chassisResults, chassisTable } from '../src/season/chassisstats';
+import { venueFull, venueRounds } from '../src/season/state';
+
+test('season 3: chassis trade-in returns the price paid; other parts resell at the normal rate; free chassis return nothing', () => {
+  const st = workshopState();
+  const ch = st.round.stock.find((id) => CATALOG[id].category === 'chassis')!;
+  const other = st.round.stock.find((id) => CATALOG[id].category === 'weapon')!;
+  const before = st.teams.USA.funds;
+  const plan = planWorkshop(st, 'USA', { buy: [{ part: ch }, { part: other }], sell: [], upgrades: [], statement: '', notes: '' });
+  assert.equal(plan.buys.length, 2);
+  for (const b of plan.buys) { st.teams.USA.inventory[b.id] = (st.teams.USA.inventory[b.id] ?? 0) + 1; (st.teams.USA.paid ??= {})[b.id] = [...(st.teams.USA.paid![b.id] ?? []), b.price]; st.teams.USA.funds -= b.price; }
+  const paidCh = plan.buys.find((b) => b.id === ch)!.price;
+  const paidOther = plan.buys.find((b) => b.id === other)!.price;
+  assert.equal(sellPrice(st, 'USA', ch), paidCh, 'chassis sells back at the price paid');
+  assert.ok(sellPrice(st, 'USA', other) < paidOther, 'other parts: normal resale');
+  const sell = planWorkshop(st, 'USA', { buy: [], sell: [ch], upgrades: [], statement: '', notes: '' });
+  assert.equal(sell.sells.find((x) => x.id === ch)?.price, paidCh, 'the workshop pays the purchase price back');
+  assert.equal(st.teams.USA.funds + paidCh + paidOther, before, 'after the trade-in, funds are back to the start minus the other part');
+  // a free chassis (no recorded price) sells for nothing
+  st.teams.USA.inventory[ch] += 1;
+  st.teams.USA.paid![ch] = [];
+  assert.equal(sellPrice(st, 'USA', ch), 0);
+  // older seasons: normal resale
+  delete st.config.economy.chassisTradeIn;
+  st.teams.USA.paid![ch] = [paidCh];
+  assert.ok(sellPrice(st, 'USA', ch) < paidCh);
+  assert.ok(briefingFor(workshopState(), 'USA').includes('Chassis trade-in'));
+});
+
+test('season 3: a venue hosts at most two rounds; full venues are not offered', () => {
+  const st = runShort(5);
+  const cfg = makeConfig({ rounds: 6, battlesPerRound: 1 });
+  assert.equal(cfg.venueMaxRounds, 2);
+  const s6 = newState('ven', 3, cfg, 'scripted');
+  s6.replays = false;
+  runSeason(s6, scriptedDecide);
+  const vr = venueRounds(s6);
+  assert.ok(Object.values(vr).every((n) => n <= 2), JSON.stringify(vr));
+  for (const [k, n] of Object.entries(vr)) assert.equal(venueFull(s6, k), n >= 2);
+  // older seasons: no limit
+  delete s6.config.venueMaxRounds;
+  assert.ok(Object.keys(vr).every((k) => !venueFull(s6, k)));
+  void st;
+});
+
+test('season 3: chassis results table (this season from round 2, last season from the carry record)', () => {
+  const prev = runShort(3);
+  const rows = chassisResults(prev.scenes);
+  assert.ok(rows.length >= 1);
+  assert.equal(rows.reduce((a, r) => a + r.entries, 0), TEAM_IDS.length * 4);
+  const st = workshopState();
+  assert.deepEqual(chassisTable(st), [], 'round 1, nothing carried: no table');
+  st.previous = summarizeSeason(prev);
+  const t = chassisTable(st);
+  assert.ok(t.length <= 10 && t[0].includes('Chassis results') && t[1].includes('last season'));
+  assert.ok(!t[1].includes('this season'), 'no current-season column in round 1');
+  delete st.previous.chassis;
+  assert.deepEqual(chassisTable(st), [], 'old carry record without chassis data: column left out');
+});
+
+// ───────────── pit boosts ─────────────
+import { BOOSTS, withBoost } from '../src/season/boosts';
+
+test('boosts: bought in the pit, paid from funds, on the pit card, in the entrant mods for that battle only, stacked with a perk and clamped', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  const f0 = st.teams.USA.funds;
+  const nitro = BOOSTS.find((b) => b.id === 'nitro')!;
+  ctStep(st, { USA: { boost: 'nitro' } });
+  assert.equal(st.teams.USA.funds, f0 - nitro.price);
+  const card = (st.scenes.filter((s) => s.type === 'pit').pop() as { cards: { team: TeamId; boost?: { id: string; price: number } }[] }).cards.find((c) => c.team === 'USA')!;
+  assert.deepEqual([card.boost!.id, card.boost!.price], ['nitro', nitro.price]);
+  assert.deepEqual(withBoost(st, 'USA', undefined), nitro.mods, 'this battle');
+  assert.deepEqual(withBoost(st, 'USA', { speed: 1.2, energy: 1.5 }), { speed: 1.2 * 1.08, accel: 1.08, energy: 1.5 }, 'stacks with the perk');
+  st.teams.USA.boost = { key: st.teams.USA.boost!.key, id: 'cells' };
+  assert.equal(withBoost(st, 'USA', { energy: 1.5 })!.energy, 1.5, 'clamped to the engine range');
+  st.teams.USA.boost = { key: st.teams.USA.boost!.key, id: 'nitro' };
+  ctStep(st); // diplomacy + fight
+  assert.equal(st.cursor.battle, 2);
+  assert.equal(withBoost(st, 'USA', undefined), undefined, 'gone the next battle');
+  // The round payout reports it, so funds = workshop deltas + payouts still holds.
+  while (st.cursor.phase !== 'workshop') ctStep(st);
+  const rr = st.scenes.filter((s) => s.type === 'round_results').pop() as { payouts: Record<TeamId, { boosts?: number }> };
+  assert.ok((rr.payouts.USA.boosts ?? 0) >= nitro.price, 'reported in the round payout (scripted battles may add more)');
+});
+
+test('boosts: unknown id or unaffordable is dropped with a warning; an old season without the key ignores the field and charges nothing', () => {
+  const st = ctPit();
+  const base = scriptedDecide(st, 'USA') as object;
+  const a = checkPit(st, 'USA', { ...base, boost: 'rocket' });
+  assert.equal(a.decision.boost, undefined);
+  assert.ok(a.warnings.some((w) => w.startsWith('boost must be one of')), a.warnings.join('\n'));
+  st.teams.USA.funds = 50; st.teams.USA.reserved = 0;
+  const b = checkPit(st, 'USA', { ...base, message: null, boost: 'loaders' });
+  assert.equal(b.decision.boost, undefined);
+  assert.ok(b.warnings.some((w) => w.includes('costs 180 cr')), b.warnings.join('\n'));
+  const old = ctPit();
+  delete (old.config as { boosts?: unknown }).boosts;
+  const f0 = old.teams.USA.funds;
+  const c = checkPit(old, 'USA', { ...(scriptedDecide(old, 'USA') as object), boost: 'nitro' });
+  assert.ok(c.warnings.some((w) => w.includes('not part of this season')));
+  ctStep(old, { USA: { boost: 'nitro', message: null } });
+  assert.equal(old.teams.USA.funds, f0);
+  assert.equal(withBoost(old, 'USA', undefined), undefined);
 });

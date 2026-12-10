@@ -21,6 +21,7 @@ import { newState, standings } from '../season/state';
 import type { SeasonState } from '../season/state';
 import { cmdInit, cmdStatus, cmdStep, cmdValidate } from '../season/external';
 import { cmdSim } from '../season/sim';
+import { summarizeSeason } from '../season/carry';
 import { cmdCommentary, cmdReport } from '../season/report';
 
 function arg(name: string, dflt?: string): string | undefined {
@@ -63,6 +64,8 @@ function cmdRun(): void {
   const seed = parseInt(arg('seed', '7')!, 10);
   const cfg = configFromArgs();
   const state = newState(id, seed, cfg, 'scripted');
+  const carry = arg('carry');
+  if (carry) state.previous = summarizeSeason(loadState(carry));
   state.title = `Iron Summit — dry run ${id}`;
   const t0 = Date.now();
   let lastRound = 0;

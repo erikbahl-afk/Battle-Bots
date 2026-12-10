@@ -56,6 +56,9 @@ export function battleDigest(state: SeasonState, key: string): string {
     const victim = Object.entries(r.damage[t] ?? {}).sort((a, b) => b[1] - a[1])[0];
     out.push(`- ${t}: ${Math.round(r.stats[t]?.damageDealt ?? 0)} dealt${top ? `, mostly with ${top[0]} (${Math.round(top[1])})` : ''}${victim && victim[1] > 0 ? `, mostly to ${victim[0]} (${Math.round(victim[1])})` : ''}; took ${Math.round(r.stats[t]?.damageTaken ?? 0)}`);
   }
+  const pitSc = state.scenes.find((x) => x.type === 'pit' && x.round === sc.round && x.battle === sc.battle);
+  const boosted = pitSc && pitSc.type === 'pit' ? pitSc.cards.filter((c) => c.boost) : [];
+  if (boosted.length) out.push('', '## Pit boosts (one battle, bot only)', ...boosted.map((c) => `- ${c.team}: ${c.boost!.name} (${c.boost!.price} cr) — ${c.boost!.text}`));
   out.push('', '## Deals settled');
   out.push(sc.deals.length ? sc.deals.map((d) => `- ${d.from} → ${d.to}: ${d.outcome ?? d.status}${d.note ? ` — ${d.note}` : ''}`).join('\n') : 'None.');
   out.push('', '## Truces (declared in tactics)');

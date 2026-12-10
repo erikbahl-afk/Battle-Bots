@@ -4,6 +4,7 @@ import { TEAMS } from '../shared/teams';
 import { TEAM_IDS } from '../shared/types';
 import type { TeamId } from '../shared/types';
 import { standings } from './state';
+import { chassisResults } from './chassisstats';
 import type { PreviousSeason, SeasonState } from './state';
 
 export const CARRY_NOTES_CHARS = 1200;
@@ -21,7 +22,7 @@ export function summarizeSeason(prev: SeasonState): PreviousSeason {
   if (fin && fin.type === 'season_finale') for (const r of fin.reflections) reflections[r.team] = r.text;
   const notes: Partial<Record<TeamId, string>> = {};
   for (const t of TEAM_IDS) notes[t] = trim(prev.teams[t]?.notes ?? '', CARRY_NOTES_CHARS);
-  return { id: prev.id, champion: table[0].team, table, reflections, notes, finished: prev.cursor.phase === 'done' };
+  return { id: prev.id, champion: table[0].team, table, reflections, notes, finished: prev.cursor.phase === 'done', chassis: chassisResults(prev.scenes) };
 }
 
 /** Sponsor-draft order for a carried season: reverse of last season's standings (last place picks first). */

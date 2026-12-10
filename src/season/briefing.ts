@@ -1,6 +1,7 @@
 // Briefings: the self-contained text an LLM team principal reads before each decision, and the rulebook.
 // An agent that has never seen this codebase must be able to produce a legal, smart decision from its briefing alone.
 import { lastSeasonBlock } from './carry';
+import { chassisTable } from './chassisstats';
 import { expectedLines } from './councileffect';
 import { describeArena } from '../arena/generator';
 import { findVenue } from '../arena/venues';
@@ -32,6 +33,7 @@ import { RIVAL_TEXT_NOTICE, rivalQuote } from './safetext';
 import { ballot, councilBriefing, councilRulebook } from './council';
 import { explainPartOffer, isPartDeal, tradeBriefing, tradeRulebook } from './trades';
 import { explainWager, isWager, wagerBriefing } from './wager';
+import { boostBriefing } from './boosts';
 import { FILE_RULE, dealGuards, pitGuards, textGuards, workshopGuards } from './guards';
 
 const NAME = (t: TeamId) => `${TEAMS[t].country} (${t})`;
@@ -235,7 +237,7 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
   out.push(...situation(state, team));
   if (state.round.venuePicker) {
     const opts = state.round.venueOptions.map((k) => findVenue(k)).map((v) => `**${v?.name}** (\`${v?.key}\`): ${v?.blurb} Typical hazards: ${Object.keys(v?.hazards ?? {}).join(', ')}.`);
-    if (state.round.venuePicker === team) out.push('## Venue draft: YOU pick this round\'s venue', 'You are last in the standings, so you choose where this round is fought. Put the key in `"venue"`. Options:', ...opts.map((o) => `- ${o}`), 'Nobody else knows the options or your choice until the workshop closes. Missing/invalid → the first option.', '');
+    if (state.round.venuePicker === team) out.push('## Venue draft: YOU pick this round\'s venue', 'You are last in the standings, so you choose where this round is fought. Put the key in `"venue"`. Options:', ...opts.map((o) => `- ${o}`), 'Nobody else knows the options or your choice until the workshop closes. Missing/invalid → the first option.', ...(cfg.venueMaxRounds ? [`A venue hosts at most ${cfg.venueMaxRounds} rounds per season; venues that reached the limit are not offered.`] : []), '');
     else out.push('## Venue: not yet known', `${NAME(state.round.venuePicker)} (last place) picks this round's venue from two secret options after you shop. You will learn it before the first battle.`, '');
   }
   if (state.round.marketNotes.length) {
@@ -293,6 +295,7 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
   const cheapest = cheapestBot(state, team);
   out.push(...councilBriefing(state, team, 'workshop'));
   out.push(...expectedLines(state));
+  out.push(...chassisTable(state));
   out.push('## Rules for the workshop');
   out.push(`- Orders resolve in this order: **sells → upgrades → shop buys (in your list order) → auctions**. A shop line you cannot afford at that point is dropped (partial quantities are bought while money lasts).`);
   out.push(`- Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of the current market price (more with a machine shop)${cfg.economy.resaleCapOfPaid !== undefined ? `, but never more than ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of what you paid for that unit (free parts sell for nothing)` : ''}.${cfg.economy.chassisTradeIn ? ' **Chassis trade-in:** a chassis you sell returns exactly what you paid for that unit (a free chassis returns nothing), so switching chassis costs you nothing but the new one.' : ''} List one id per unit sold.`);
@@ -373,6 +376,7 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
   out.push(...simLabReport(state, team));
   out.push(...rivalsPublic(state, team));
   out.push(...notes(state, team));
+  out.push(...boostBriefing(state, available(state, team)));
   out.push('## Message and deal (optional, one per battle)');
   out.push(`- **Wager:** \`{"kind": "wager", "amount": 100, "on": "outlast"}\` (or \`"on": "damage"\`) bets that you outlast one rival (or deal it more damage than it deals you); both stake the amount and the winner takes both. It pays when you expect to beat that rival head to head.`);
   out.push(`- One message to one rival, at most ${cfg.messages.maxWords} words (longer is truncated). Only the recipient reads it before the battle; viewers see everything.`);
@@ -395,6 +399,7 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
     '  "repairs": [{ "slot": "hull", "points": 100 }],          // optional; slot keys as in the condition table',
     '  "message": { "to": "USA", "text": "ten words at most", "deal": null },   // or null for no message',
     '  //   deal alternatives: { "kind": "payment", "amount": 80, "condition": { "type": "spare" } } | { "kind": "wager", "amount": 100, "on": "outlast" }',
+    ...(state.config.boosts?.enabled ? ['  "boost": null,   // optional one-battle boost id from the Boosts list, e.g. "nitro"; paid from funds now, bot only'] : []),
     ...(state.config.trades?.enabled ? ['  "partDeal": null,   // optional second offer: a trade or loan (see Parts market), e.g. {"to": "GER", "kind": "loan", "part": "ar_titanium", "amount": 60, "borrow": true}', '  "partNote": "",     // optional, ≤10 words, shown instead of the plain description of your part offer'] : []),
     `  "statement": "≤${cfg.messages.statementWords} words for the broadcast: what you changed and why",`,
     ...(lessonDue(state, team) ? [`  "lesson": "≤${LESSON_WORDS} words, public: what you will change or keep for this battle, and why",`] : []),

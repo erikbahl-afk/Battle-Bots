@@ -947,6 +947,8 @@ export interface PitCard {
   statement: string;
   /** Public "what we learned last battle" line (≤25 words; from the team's second battle). */
   lesson?: string;
+  /** One-battle pit boost bought for this battle (changes the bot only). */
+  boost?: { id: string; name: string; text: string; price: number };
 }
 
 /** Battle plan (decided after reading the messages). */
@@ -983,6 +985,8 @@ export interface RoundPayout {
   clause?: number;
   /** League council solidarity-fund bonus (included in total). */
   council?: number;
+  /** Credits spent on pit boosts during the round (already paid in the pit; subtracted in total). */
+  boosts?: number;
   /** Deal credit used this round and covered by this payout (informational: it was already deducted when the deal settled). */
   dealCredit?: number;
 }

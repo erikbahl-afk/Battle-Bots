@@ -24,10 +24,12 @@ import type { DraftDecision } from './draft';
 import { activeInfo, councilEngine, councilRules, councilStipend, countVotes, deferVoteDeal, isVoteDeal, lobbying, openBallot, tableMotions } from './council';
 import { acceptProblem, isPartDeal, partOfferLine, returnLoans, settlePartDeal } from './trades';
 import { isWager, settleWager } from './wager';
+import { boostSpent, buyBoost, withBoost } from './boosts';
 import { runSimLab } from './simlab';
 import { judgeClauses, sponsorMods, sponsorOf } from './sponsors';
 import { GOALS } from './goals';
 import { measureCouncil } from './councileffect';
+import { venueFull } from './state';
 import { applyMatch, standingsLeaders } from './match';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
@@ -176,25 +178,6 @@ export function ensureFieldable(state: SeasonState, team: TeamId): string[] {
 }
 
 // ───────────── round intro ─────────────
-
-/** Rounds each venue has hosted so far this season (from the battles already fought). */
-export function venueRounds(state: SeasonState): Record<string, number> {
-  const seen = new Set<string>();
-  const out: Record<string, number> = {};
-  for (const b of state.publicBattles) {
-    const k = `${b.round}|${b.venue}`;
-    if (!b.venue || seen.has(k)) continue;
-    seen.add(k);
-    out[b.venue] = (out[b.venue] ?? 0) + 1;
-  }
-  return out;
-}
-
-/** True if the venue already hosted the season's limit of rounds. */
-export function venueFull(state: SeasonState, key: string): boolean {
-  const max = state.config.venueMaxRounds;
-  return max !== undefined && max > 0 && (venueRounds(state)[key] ?? 0) >= max;
-}
 
 function roundIntro(state: SeasonState): void {
   const cfg = state.config;
@@ -405,6 +388,8 @@ function resolvePit(state: SeasonState, decisions: Record<TeamId, PitDecision>):
         state.battle.deals.push({ id: `R${c.round}B${c.battle}-${t}-${d.partDeal.to}-part`, from: t, to: d.partDeal.to, offer: d.partDeal.deal, status: 'declined' });
       }
     }
+    const boost = buyBoost(state, t, d.boost); // after deal escrows: paid from what is left
+    if (boost) cards[cards.length - 1].boost = boost;
   }
   // Patch the battle_intro lineup with the bots actually fielded.
   const intro = [...state.scenes].reverse().find((sc) => sc.type === 'battle_intro');
@@ -515,7 +500,7 @@ function fight(state: SeasonState, hooks: RunHooks): void {
   const leaders = standingsLeaders(state); // standings when the deals were offered (league match)
   const entrants: Entrant[] = TEAM_IDS.map((t) => {
     const s = state.teams[t];
-    const mods = sponsorMods(state, t);
+    const mods = withBoost(state, t, sponsorMods(state, t));
     return { team: t, build: s.build!, tactics: s.tactics!, condition: s.battleCondition ?? undefined, ...(ranks[t] ? { rank: ranks[t] } : {}), ...(mods ? { mods } : {}) };
   });
   const accepted = state.battle.deals.filter((d) => d.status === 'accepted');
@@ -657,8 +642,9 @@ function roundResults(state: SeasonState): void {
     s.ledger.income += income;
     s.ledger.upkeep += upkeep;
     s.roundScores.push(scores[t]);
+    const boosts = boostSpent(state, t);
     payouts[t] = {
-      prize: prize[t], stipend, bonus, upkeep, deals, total: income - upkeep - loan + deals,
+      prize: prize[t], stipend, bonus, upkeep, deals, total: income - upkeep - loan + deals - boosts, ...(boosts ? { boosts } : {}),
       ...(showboat ? { showboat } : {}), ...(loan ? { loan } : {}), ...(clause ? { clause } : {}), ...(councilBonus ? { council: councilBonus } : {}), ...(debt ? { dealCredit: debt } : {}),
     };
   }

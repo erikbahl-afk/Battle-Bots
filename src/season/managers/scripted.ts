@@ -1,7 +1,8 @@
 // Scripted team principals: simple, distinct personalities built on the archetype ladders.
 // They exist for dry runs, economy sims and as a fallback. Plausible beats clever.
 import { lobbying, scriptedPreference, scriptedVote } from '../council';
-import { acceptProblem, fitOn, partRecipientEscrow, scriptedPartOffer } from '../trades';
+import { acceptProblem, fitOn, partRecipientEscrow, partSenderEscrow, scriptedPartOffer } from '../trades';
+import { boostItems, boostsOn } from '../boosts';
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_TACTICS, buildStats, slotList, validateBuild, validateTactics } from '../../engine/index';
 import { ARCH } from '../../lab/archetypes';
@@ -357,8 +358,11 @@ export function scriptedPit(state: SeasonState, team: TeamId): PitDecision {
   const left = available(state, team) - (message?.deal?.kind === 'pact' || message?.deal?.kind === 'payment' ? message.deal.amount : 0);
   const po = rng.chance(0.35) ? scriptedPartOffer(state, team, (xs) => rng.pick(xs), (x) => rng.chance(x), Math.max(0, left)) : null;
   const partDeal = po ? { to: po.to, ...po.deal } : null;
+  // A one-battle boost now and then when there is spare cash.
+  const spare = left - (po ? partSenderEscrow(po.deal) : 0);
+  const boost = boostsOn(state) && spare >= 300 && rng.chance(0.35) ? rng.pick(boostItems(state).filter((b) => b.price <= spare - 150)) ?? null : null;
   const lesson = s.results.length ? scriptedLesson(state, team) : undefined;
-  return { build, message, ...(partDeal ? { partDeal: partDeal as never } : {}) /* raw decision shape: {to, kind, ...} */, statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
+  return { build, message, ...(partDeal ? { partDeal: partDeal as never } : {}), ...(boost ? { boost: boost.id } : {}) /* raw decision shape: {to, kind, ...} */, statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
 }
 
 function makeMessage(state: SeasonState, team: TeamId, rng: Rng): PitDecision['message'] {

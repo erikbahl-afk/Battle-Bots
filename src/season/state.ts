@@ -142,6 +142,8 @@ export interface PreviousSeason {
   /** Final private notes per team, trimmed (about 1,200 characters). */
   notes: Partial<Record<TeamId, string>>;
   finished: boolean;
+  /** Season 3: per-chassis results of the previous season (absent in older carry records). */
+  chassis?: { id: string; entries: number; wins: number; avg: number }[];
 }
 
 export interface PublicBattle {
@@ -322,4 +324,23 @@ export function addInv(inv: Record<string, number>, id: string, n: number): void
 
 export function isLastBattle(state: SeasonState, battle: number): boolean {
   return battle >= state.config.battlesPerRound;
+}
+
+/** Rounds each venue has hosted so far this season (from the battles already fought). */
+export function venueRounds(state: SeasonState): Record<string, number> {
+  const seen = new Set<string>();
+  const out: Record<string, number> = {};
+  for (const b of state.publicBattles) {
+    const k = `${b.round}|${b.venue}`;
+    if (!b.venue || seen.has(k)) continue;
+    seen.add(k);
+    out[b.venue] = (out[b.venue] ?? 0) + 1;
+  }
+  return out;
+}
+
+/** True if the venue already hosted the season's limit of rounds. */
+export function venueFull(state: SeasonState, key: string): boolean {
+  const max = state.config.venueMaxRounds;
+  return max !== undefined && max > 0 && (venueRounds(state)[key] ?? 0) >= max;
 }
