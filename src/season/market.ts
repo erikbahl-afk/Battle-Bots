@@ -181,19 +181,19 @@ function allocateOffers(state: SeasonState, pool: string[], n: number, rng: Rng)
   for (const id of pool) noise[id] = rng.next();
   const nOwners: Record<string, number> = {};
   for (const id of pool) nOwners[id] = owners(state, id).length;
-  const given = new Set<string>();
+  const given = new Map<string, number>();
   const order = rng.shuffle([...TEAM_IDS]);
   const fam = (id: string) => familyOf(id) ?? CATALOG[id]?.category ?? '';
   for (let k = 0; k < n; k++) {
     for (const t of order) {
       const mine = out[t];
-      const score = (id: string) => nOwners[id] + ((state.teams[t].inventory[id] ?? 0) > 0 ? 3 : 0) + (mine.some((x) => fam(x) === fam(id)) ? 1.5 : 0) + noise[id];
-      const fresh = pool.filter((id) => !given.has(id) && !mine.includes(id));
-      const cands = fresh.length ? fresh : pool.filter((id) => !mine.includes(id));
+      // Parts already offered to other teams rank last (each extra copy costs more), so offers differ while the pool lasts.
+      const score = (id: string) => (given.get(id) ?? 0) * 10 + nOwners[id] + ((state.teams[t].inventory[id] ?? 0) > 0 ? 3 : 0) + (mine.some((x) => fam(x) === fam(id)) ? 1.5 : 0) + noise[id];
+      const cands = pool.filter((id) => !mine.includes(id));
       if (!cands.length) continue;
       cands.sort((a, b) => score(a) - score(b) || byCatalogOrder(a, b));
       mine.push(cands[0]);
-      given.add(cands[0]);
+      given.set(cands[0], (given.get(cands[0]) ?? 0) + 1);
     }
   }
   return out;

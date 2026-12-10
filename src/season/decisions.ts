@@ -139,7 +139,7 @@ export function planWorkshop(state: SeasonState, team: TeamId, d: WorkshopDecisi
   (d.buy ?? []).forEach((line, i) => {
     if (!isObj(line) || typeof line.part !== 'string') { warnings.push(`buy[${i}]: each line needs a "part" id; ignored`); return; }
     const id = line.part;
-    if (!isPart(id)) { warnings.push(`buy[${i}]: unknown part "${id.slice(0, 40)}"; ignored`); return; }
+    if (!isPart(id)) { warnings.push(`buy[${i}]: unknown part "${String(id).slice(0, 40)}"; ignored`); return; }
     if (isAuctionPart(id)) { bidLines.push({ line, pref: i }); return; }
     const offer = s.offers.includes(id);
     if (!offer && !state.round.stock.includes(id)) { warnings.push(`buy[${i}]: "${id}" is not in stock this round and is not one of your private offers; ignored`); return; }

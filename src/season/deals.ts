@@ -57,6 +57,10 @@ function crossTime(series: { t: number; cum: number }[], tol: number): number {
 export interface SettleOpts {
   tolerance: number;
   minBots: number;
+  /** Share of a forfeited pact bond paid to the victim; the rest is a league fine (default 1). */
+  pactVictimShare?: number;
+  /** Pro-rate spare payments by the share of the sparing window the recipient was in the fight (default off). */
+  spareProRata?: boolean;
 }
 
 /**
@@ -78,6 +82,20 @@ export function settleDeal(rec: DealRecord, result: BattleResult, hits: HitLite[
       const dealt = s.length ? s[s.length - 1].cum : 0;
       ok = dealt <= opts.tolerance;
       why = `${to} dealt ${Math.round(dealt)} damage to ${from} while ${opts.minBots}+ bots remained (limit ${opts.tolerance})`;
+      if (ok && opts.spareProRata) {
+        // A recipient that is knocked out early has spared nobody for long: pay only for the share of the window
+        // (until the sender is out or fewer than minBots remain) it was still in the fight.
+        const outAt = (t: TeamId) => { const e = result.eliminations.find((x) => x.team === t); return !e || e.cause === 'survived' ? result.duration : e.t; };
+        const win = Math.min(tEnd, outAt(from), result.duration);
+        const share = win > 0 ? Math.min(1, outAt(to) / win) : 1;
+        if (share < 1) {
+          const part = Math.round(amt * share);
+          out.outcome = part > 0 ? 'paid' : 'refunded';
+          out.transfer = part > 0 ? { from, to, amount: part } : null;
+          out.note = `${from} pays ${to} ${part} of ${amt} cr: ${why}, but ${to} was in the fight for only ${Math.round(share * 100)}% of that time.`;
+          return out;
+        }
+      }
     } else if (c.type === 'damage') {
       const dealt = result.damage[to]?.[c.target] ?? 0;
       ok = dealt >= c.min;
@@ -106,8 +124,14 @@ export function settleDeal(rec: DealRecord, result: BattleResult, hits: HitLite[
   const t = Math.min(ab, ba);
   out.outcome = 'broken';
   out.brokenBy = betrayer;
-  out.transfer = { from: betrayer, to: victim, amount: amt };
-  out.note = `${betrayer} broke the pact with ${victim} at ${Math.round(t)} s and forfeits its ${amt} cr bond.`;
+  // The betrayer always forfeits the whole bond; the victim gets `pactVictimShare` of it and the league fines the rest
+  // (red team: otherwise a deliberate "betrayal" is a free gift between colluding teams).
+  const share = Math.max(0, Math.min(1, opts.pactVictimShare ?? 1));
+  const toVictim = Math.round(amt * share);
+  const fine = amt - toVictim;
+  out.transfer = toVictim > 0 ? { from: betrayer, to: victim, amount: toVictim } : null;
+  if (fine > 0) out.fine = fine;
+  out.note = `${betrayer} broke the pact with ${victim} at ${Math.round(t)} s and forfeits its ${amt} cr bond${fine > 0 ? ` (${toVictim} cr to ${victim}, ${fine} cr league fine)` : ''}.`;
   return out;
 }
 

@@ -253,3 +253,15 @@ function weaponGlyph(kind: string, category: string, stroke: string, size: numbe
     default: return `<rect x="-0.12" y="-0.12" width="0.24" height="0.24" fill="#59616c" ${sw}/>`;
   }
 }
+
+/** A standalone icon for one part (weapon glyph pointing up, or a module/armour/drive tile). */
+export function partGlyphSvg(id: string, parts?: PartLookup): string {
+  const info: PartInfo | undefined = parts?.(id) ?? (CATALOG[id] as unknown as PartInfo | undefined);
+  const cat = info?.category ?? 'module';
+  let body: string;
+  if (cat === 'weapon') body = weaponGlyph(info?.kind ?? '', 'weapon', '#dfe7ef', 1);
+  else if (cat === 'armor') body = '<path d="M -0.42 -0.05 L 0.42 -0.05" stroke="#dfe7ef" stroke-width="0.12" stroke-linecap="round"/><path d="M -0.3 0.12 L 0.3 0.12" stroke="#8094a8" stroke-width="0.05"/>';
+  else if (cat === 'drive') body = '<rect x="-0.4" y="-0.3" width="0.18" height="0.6" rx="0.04" fill="#1c2128" stroke="#dfe7ef" stroke-width="0.03"/><rect x="0.22" y="-0.3" width="0.18" height="0.6" rx="0.04" fill="#1c2128" stroke="#dfe7ef" stroke-width="0.03"/>';
+  else body = `<rect x="-0.26" y="-0.18" width="0.52" height="0.36" rx="0.04" class="bp-box k-${esc(cat)}" stroke="#dfe7ef" stroke-width="0.03"/>`;
+  return `<svg class="part-glyph" viewBox="-0.6 -0.95 1.2 1.3" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+}

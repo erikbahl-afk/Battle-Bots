@@ -13,6 +13,9 @@ import { roundMultiplier } from './config';
 import type { UpgradeId } from './config';
 import { describeOffer, recipientEscrow } from './deals';
 import { draftBriefing } from './draft';
+import { styleExamplesBlock } from './examples';
+import { dealIdeas, incomingOffer } from './dealtext';
+import { sponsorDiscount, sponsorLines, sponsorOf } from './sponsors';
 import { checkDecision, enabledUpgrades } from './decisions';
 import { scriptedDecide } from './managers/scripted';
 import { isAuctionPart, marketPrice, sellPrice, shopPrice } from './market';
@@ -54,6 +57,10 @@ function situation(state: SeasonState, team: TeamId): string[] {
   out.push(`- Funds: **${Math.round(s.funds)} cr**${s.reserved ? ` (${Math.round(s.reserved)} escrowed for deals, ${available(state, team)} spendable)` : ''}${s.loan ? `; league loan outstanding ${Math.round(s.loan)} cr (repaid automatically from payouts)` : ''}.`);
   const bc = enabledUpgrades(state).map((u) => `${u} ${s.basecamp[u] ?? 0}`).join(', ');
   out.push(`- Base camp levels: ${bc}.`);
+  const mySp = sponsorOf(state, team);
+  if (mySp) out.push(`- Your sponsor: **${mySp.name}** — −${Math.round(mySp.discount * 100)}% on ${mySp.familyLabel} in the shop all season (marked in the price column).`);
+  const spl = sponsorLines(state, NAME);
+  if (spl.length) out.push('- Season sponsors (public):', ...spl.map((l) => `  ${l}`));
   if (state.round.challenge) out.push(`- Sponsor challenge this round: **${state.round.challenge.title}** — ${state.round.challenge.desc} Bonus ${state.round.challenge.bonus} cr.`);
   out.push('');
   out.push(state.publicBattles.length ? '### Standings' : '### Standings (no battles yet: the order is arbitrary)');
@@ -223,6 +230,16 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
     for (const m of state.round.marketNotes) out.push(`- ${m.name} (\`${m.id}\`): ${m.oldPrice} → ${m.newPrice} cr (${m.reason})`);
     out.push('');
   }
+  if (state.round.lastBought) {
+    const rows = Object.entries(state.round.lastBought).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || order(a[0]) - order(b[0]));
+    out.push('### What the field bought last round (all teams, units; this is also why those prices rose)');
+    if (!rows.length) out.push('Nothing.');
+    else {
+      out.push('| id | name | units bought | price now |', '|---|---|---|---|');
+      for (const [id, n] of rows) out.push(`| \`${id}\` | ${CATALOG[id]?.name ?? id} | ${n} | ${marketPrice(state, id)} cr |`);
+    }
+    out.push('Identical bots split the same points: when the field converges on one design, being the counter to the crowd pays.', '');
+  }
   out.push(...ownedParts(state, team, true));
   if (s.lastBuild) out.push('### Your current bot', `Last fielded: ${buildSummary(s.lastBuild)}`, '```json', buildJson(s.lastBuild), '```', '');
   out.push(...history(state, team));
@@ -236,13 +253,14 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
   out.push('| id | name | your price | list | tier | stats |');
   out.push('|---|---|---|---|---|---|');
   const stock = [...state.round.stock].sort((a, b) => order(a) - order(b));
-  for (const id of stock) out.push(partRow(id, [`${shopPrice(state, team, id)} cr`, String(CATALOG[id].cost)]));
+  const spMark = (id: string) => (sponsorDiscount(state, team, id) > 0 ? ` (sponsor −${Math.round(sponsorDiscount(state, team, id) * 100)}%)` : '');
+  for (const id of stock) out.push(partRow(id, [`${shopPrice(state, team, id)} cr${spMark(id)}`, String(CATALOG[id].cost)]));
   out.push('');
   if (s.offers.length) {
     out.push(`### Your private offers (−${Math.round(cfg.shop.offerDiscount * 100)}%, only you can buy these, not in general stock)`);
     out.push('| id | name | your price | list | tier | stats |');
     out.push('|---|---|---|---|---|---|');
-    for (const id of s.offers) out.push(partRow(id, [`${shopPrice(state, team, id, true)} cr`, String(CATALOG[id].cost)]));
+    for (const id of s.offers) out.push(partRow(id, [`${shopPrice(state, team, id, true)} cr${spMark(id) && sponsorDiscount(state, team, id) > cfg.shop.offerDiscount ? spMark(id) : ''}`, String(CATALOG[id].cost)]));
     out.push('');
   }
   out.push('### Sealed-bid auctions (tier-3 parts are sold ONLY here)');
@@ -342,6 +360,7 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
   out.push(`  - \`{"kind": "pact", "amount": N}\`: both sides put up a bond of N. The first of you to deal more than ${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain loses its bond to the other; otherwise both bonds come back. Hitting back after being betrayed is free.`);
   out.push('- The recipient accepts or declines in its next decision (no answer = declined). A pact the recipient cannot bond is void. Accepting a deal does NOT program anyone\'s bot: honouring it is each team\'s choice (declare a truce in your tactics), and the league judges only the damage actually dealt. Deals move money between teams only: nobody else pays.');
   out.push('');
+  out.push(...dealIdeas(state, team));
   out.push(...scoringRules(state));
   out.push('## Decision schema');
   out.push('```jsonc', '{', '  "build": { "name": "Bot Name", "chassis": "...", "drive": "...", "motor": "...", "power": "...", "controller": "...", "sensor": null,',
@@ -389,7 +408,7 @@ export function diplomacyBriefing(state: SeasonState, team: TeamId): string {
   if (!inbox.length) out.push('Nobody messaged you this battle.');
   for (const m of inbox) {
     const deal = state.battle.deals.find((d) => d.from === m.from && d.to === team);
-    out.push(`- From **${NAME(m.from)}**: "${m.text}"${deal ? ` — DEAL OFFER: ${dealExplain(deal.offer, m.from, team, cfg.deals.tolerance, cfg.deals.minBots)}${recipientEscrow(deal.offer) > available(state, team) ? ` (you only have ${available(state, team)} cr available: accepting will be void)` : ''}` : ''}`);
+    out.push(`- From **${NAME(m.from)}**: "${m.text}"${deal ? `\n  - DEAL OFFER — ${incomingOffer(state, deal.offer, m.from, team)} Answer with \`{"from": "${m.from}", "accept": true|false}\` in \`deals\`.` : ''}`);
   }
   if (sent) {
     const deal = state.battle.deals.find((d) => d.from === team);
@@ -421,8 +440,7 @@ export function diplomacyBriefing(state: SeasonState, team: TeamId): string {
     '  "reactions": [{ "about": "USA", "stance": "accept", "comment": "≤25 words" }],',
     '  "notes": "private notebook, returned verbatim"', '}', '```', '');
   out.push(...exampleBlock(state, team));
-  const v = validateTactics(exampleTactics(build), build);
-  if (!v.errors.length) out.push('Another valid tactics block for your exact bot:', '```json', compactJson(exampleTactics(build)), '```', '');
+  out.push(...styleExamplesBlock(build, team, `${state.seed}:${phaseKey(state.cursor)}`, (x) => compactJson(x)));
   out.push('## Common mistakes');
   out.push(`- More rules than your controller allows (${ct.maxRules}).`);
   out.push('- Referring to a part you have not fitted in `ready()`/`spin()`/`ammo()` or `modules`; a misspelt selector, location or variable.');

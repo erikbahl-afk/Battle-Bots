@@ -16,6 +16,15 @@ Published preview (private page): https://claude.ai/artifact/Fu9mzqd4WDqXu1ahc9f
 `78a8068b-956f-4706-b988-3cb982dd6c91`. Built with `node viewer/build.mjs --season seasons/<id>` and published from a copy of
 `viewer/dist` (index.html, app.js, app.css, season/show.json, season/replays/*.json). To update: `get_artifact` for the live
 version, then `publish_files` with `slug` + `base_version` (mode replace when the replay set changes).
+Currently live: rehearsal season `reh1` (seed 5, 2 rounds × 2 battles, played by six AI team principals; old economy
+defaults, no sponsor draft), viewer second pass. Published 2026-12-09 20:43 PST.
+
+Rehearsal `reh1` findings (2026-12-09): the briefing → decision → validate loop ran 11 phases with every decision valid
+first time (about 8 minutes). Problems it showed: all six teams bought nearly the same kit and wrote nearly the same
+tactics; one battle ended in 20 s; no deals in round 1 because every team spent down to 16–190 cr; all six chased the
+same round challenge. Responses in progress: pre-season sponsor draft (free signature part, family discount, per-battle
+sponsor clause), four private shop offers, a deal credit line, contrasting example tactics in briefings.
+Digest of any season: `python3 tools/digest.py seasons/<id> [first_round] [last_round]`.
 
 Owner decisions since the first session:
 

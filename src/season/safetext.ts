@@ -4,7 +4,7 @@
 /** One line of plain text: control/format/invisible characters removed, whitespace collapsed, markup neutralised. */
 export function cleanLine(s: string): string {
   return s
-    .replace(/[\r\n\t\f\v  ]+/g, ' ')
+    .replace(/[\r\n\t\f\v\u2028\u2029]+/g, ' ')
     .replace(/\p{C}/gu, '')
     .replace(/[`]/g, "'")
     .replace(/[«»]/g, '"')

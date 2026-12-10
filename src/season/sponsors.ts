@@ -73,21 +73,27 @@ export function generateSponsors(state: SeasonState, n: number): SponsorInfo[] {
   const fams = rng.shuffle(FAMILIES.map((f) => f.id));
   const names = rng.shuffle(PREFIX.flatMap((p) => SUFFIX.map((s) => `${p} ${s}`)));
   const usedNames = new Set<string>();
+  const chosen = fams.slice(0, n);
+  // Signature parts: families that have candidates get one of their own; the others (armour, drives) get a part
+  // from a family no package discounts, so every package points a different way.
+  const sigOf: Record<number, PartDef> = {};
   const usedParts = new Set<string>();
-  const usedSigFamilies = new Set<string>();
-  const out: SponsorInfo[] = [];
-  for (let i = 0; i < n; i++) {
-    const fam = fams[i % fams.length];
+  chosen.forEach((fam, i) => {
+    const own = rng.shuffle(cands.filter((p) => familyOf(p.id) === fam && !usedParts.has(p.id)))[0];
+    if (own) { sigOf[i] = own; usedParts.add(own.id); }
+  });
+  chosen.forEach((_fam, i) => {
+    if (sigOf[i]) return;
+    const usedFams = new Set(Object.values(sigOf).map((p) => familyOf(p.id)));
     const free = rng.shuffle(cands.filter((p) => !usedParts.has(p.id)));
-    // Signature part: from the discount family if possible, else from a family no other package's part uses yet.
-    const sig = free.find((p) => familyOf(p.id) === fam && !usedSigFamilies.has(fam))
-      ?? free.find((p) => !usedSigFamilies.has(familyOf(p.id) ?? ''))
-      ?? free[0];
-    if (!sig) break;
-    usedParts.add(sig.id);
-    usedSigFamilies.add(familyOf(sig.id) ?? '');
-    const name = names.find((x) => !usedNames.has(x) && !usedNames.has(x.split(' ')[0])) ?? `Sponsor ${i + 1}`;
-    usedNames.add(name);
+    const pick = free.find((p) => !chosen.includes(familyOf(p.id) ?? '') && !usedFams.has(familyOf(p.id))) ?? free.find((p) => !usedFams.has(familyOf(p.id))) ?? free[0];
+    if (pick) { sigOf[i] = pick; usedParts.add(pick.id); }
+  });
+  const out: SponsorInfo[] = [];
+  chosen.forEach((fam, i) => {
+    const sig = sigOf[i];
+    if (!sig) return;
+    const name = names.find((x) => !usedNames.has(x.split(' ')[0])) ?? `Sponsor ${i + 1}`;
     usedNames.add(name.split(' ')[0]);
     const f = FAMILIES.find((x) => x.id === fam)!;
     const sameFam = familyOf(sig.id) === fam;
@@ -100,7 +106,7 @@ export function generateSponsors(state: SeasonState, n: number): SponsorInfo[] {
       familyLabel: f.label,
       discount: cfg.discount,
     });
-  }
+  });
   return out;
 }
 

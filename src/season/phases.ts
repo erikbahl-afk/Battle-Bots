@@ -497,7 +497,7 @@ function fight(state: SeasonState, hooks: RunHooks): void {
   const settled: DealRecord[] = [];
   for (const d of state.battle.deals) {
     if (d.status !== 'accepted') { state.dealLog.push({ ...d }); continue; }
-    const out = settleDeal(d, result, hits, { tolerance: cfg.deals.tolerance, minBots: cfg.deals.minBots });
+    const out = settleDeal(d, result, hits, { tolerance: cfg.deals.tolerance, minBots: cfg.deals.minBots, pactVictimShare: cfg.deals.pactVictimShare, spareProRata: cfg.deals.spareProRata });
     state.teams[d.from].reserved -= senderEscrow(d.offer);
     state.teams[d.to].reserved -= recipientEscrow(d.offer);
     if (out.transfer) {
@@ -505,6 +505,10 @@ function fight(state: SeasonState, hooks: RunHooks): void {
       state.teams[out.transfer.from].ledger.deals -= out.transfer.amount;
       state.teams[out.transfer.to].funds += out.transfer.amount;
       state.teams[out.transfer.to].ledger.deals += out.transfer.amount;
+    }
+    if (out.fine && out.brokenBy) {
+      state.teams[out.brokenBy].funds -= out.fine;
+      state.teams[out.brokenBy].ledger.deals -= out.fine;
     }
     settled.push(out);
     state.dealLog.push(out);
@@ -575,7 +579,7 @@ function roundResults(state: SeasonState): void {
       s.loan -= loan;
       s.ledger.repaid += loan;
     }
-    const deals = state.round.deals.reduce((a, d) => a + (d.transfer ? (d.transfer.to === t ? d.transfer.amount : d.transfer.from === t ? -d.transfer.amount : 0) : 0), 0);
+    const deals = state.round.deals.reduce((a, d) => a + (d.transfer ? (d.transfer.to === t ? d.transfer.amount : d.transfer.from === t ? -d.transfer.amount : 0) : 0) - (d.fine && d.brokenBy === t ? d.fine : 0), 0);
     s.funds += income - upkeep - loan;
     s.ledger.income += income;
     s.ledger.upkeep += upkeep;

@@ -72,7 +72,8 @@ test('money is conserved: funds = start + workshop deltas + payouts; deals net t
       assert.equal(st.teams[t].reserved, 0, 'escrow released at season end');
       dealSum += L.deals;
     }
-    assert.equal(dealSum, 0, 'deals create or destroy credits');
+    const fines = st.dealLog.reduce((a, d) => a + (d.fine ?? 0), 0);
+    assert.equal(dealSum + fines, 0, 'deals create or destroy credits (pact fines are the only sink)');
     for (const d of st.dealLog) if (d.transfer) assert.notEqual(d.transfer.from, d.transfer.to);
   }
 });
@@ -173,7 +174,7 @@ function workshopState(): SeasonState {
 
 test('validation: unaffordable orders are dropped with a warning; tier-3 parts need a bid', () => {
   const st = workshopState();
-  const chk = checkWorkshop(st, 'USA', { buy: [{ part: 'ch_brawler', qty: 4 }, { part: 'ch_brawler', qty: 4 }, { part: 'not_a_part' }], sell: [], upgrades: [] });
+  const chk = checkWorkshop(st, 'USA', { buy: [{ part: 'ch_brawler', qty: 4 }, { part: 'ch_bastion', qty: 4 }, { part: 'not_a_part' }], sell: [], upgrades: [] });
   assert.ok(chk.ok);
   assert.ok(chk.warnings.some((w) => w.includes('cannot afford')), chk.warnings.join('\n'));
   assert.ok(chk.warnings.some((w) => w.includes('unknown part')));
