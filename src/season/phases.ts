@@ -11,7 +11,7 @@ import type {
   BattleResult, BotBuild, ChassisDef, DealRecord, DiploReaction, Entrant, PitCard, PlanCard, Replay, RoundPayout, Scene,
   Tactics, TeamId, VenueTheme, WorkshopCard,
 } from '../shared/types';
-import { roundMultiplier } from './config';
+import { prizeRate, roundMultiplier } from './config';
 import { hitsFromEvents, recipientEscrow, senderEscrow, settleDeal } from './deals';
 import { checkDecision, checkDiplomacy, checkPit, checkWorkshop, planWorkshop } from './decisions';
 import type { DiplomacyDecision, FinaleDecision, PitDecision, WorkshopDecision } from './decisions';
@@ -224,7 +224,7 @@ function seasonIntroScene(state: SeasonState): Scene {
     rules: [
       `Placement ${DEFAULT_RULES.placement.join('/')} points, ${DEFAULT_RULES.killPoints} per finishing blow, a ${DEFAULT_RULES.damagePool}-point damage pool, bounty +${DEFAULT_RULES.bounty.join('/+')} for finishing the leader/runner-up.`,
       `Points are multiplied by 1 + ${cfg.roundMultiplierStep} × (round − 1): late rounds matter more.`,
-      `Start: ${cfg.economy.startFunds} cr and no parts. Each round pays ${cfg.economy.prizePerPoint} cr per point (${cfg.economy.mode} mode) plus a ${cfg.economy.stipend} cr stipend.`,
+      `Start: ${cfg.economy.startFunds} cr and no parts. Each round pays ${prizeRate(cfg)} cr per point (${cfg.economy.mode} mode) plus a ${cfg.economy.stipend} cr stipend.`,
       'Tier-3 parts are sold only by sealed-bid auction, at most one unit per team per round.',
       ...(cfg.sponsorDraft?.enabled ? [`Before round 1 every team drafts a season sponsor: a free signature part and ${Math.round(cfg.sponsorDraft.discount * 100)}% off one family of parts all season.`] : []),
       'Damage carries over between the battles of a round; everything is repaired between rounds.',
@@ -247,7 +247,7 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
     plans[t] = plan;
     const card: WorkshopCard = {
       team: t, fundsBefore: Math.round(s.funds), fundsAfter: 0, bought: [], sold: [], upgrades: [], inventory: {}, basecamp: {},
-      ...(s.lastBuild ? { build: s.lastBuild } : {}), statement: d.statement ?? '',
+      ...(s.lastBuild ? { build: s.lastBuild } : {}), statement: d.statement ?? '', ...(d.lesson ? { lesson: d.lesson } : {}),
     };
     for (const x of plan.sells) {
       addInv(s.inventory, x.id, -1);
@@ -348,7 +348,7 @@ function resolvePit(state: SeasonState, decisions: Record<TeamId, PitDecision>):
     cards.push({
       team: t, build: d.build, stats: buildStats(d.build), changes: buildChanges(s.lastBuild, d.build),
       before: plan.before, after: plan.after, repairs: plan.repairs, swaps: plan.swaps,
-      pitPoints: { available: plan.points, spent: plan.spent }, statement: d.statement ?? '',
+      pitPoints: { available: plan.points, spent: plan.spent }, statement: d.statement ?? '', ...(d.lesson ? { lesson: d.lesson } : {}),
     });
     if (d.message) {
       state.battle.messages.push({ from: t, to: d.message.to, text: d.message.text, deal: d.message.deal ?? null });
@@ -544,8 +544,8 @@ function fight(state: SeasonState, hooks: RunHooks): void {
 
 export function prizes(state: SeasonState, scores: Record<TeamId, number>): Record<TeamId, number> {
   const cfg = state.config;
-  const pool = TEAM_IDS.reduce((a, t) => a + scores[t], 0) * cfg.economy.prizePerPoint;
-  const merit = Object.fromEntries(TEAM_IDS.map((t) => [t, scores[t] * cfg.economy.prizePerPoint])) as Record<TeamId, number>;
+  const pool = TEAM_IDS.reduce((a, t) => a + scores[t], 0) * prizeRate(cfg);
+  const merit = Object.fromEntries(TEAM_IDS.map((t) => [t, scores[t] * prizeRate(cfg)])) as Record<TeamId, number>;
   // catch-up: same pool, split inversely to round rank (round winner gets the smallest share).
   const order = [...TEAM_IDS].sort((a, b) => scores[b] - scores[a] || state.tiebreak.indexOf(a) - state.tiebreak.indexOf(b));
   const w = Object.fromEntries(order.map((t, i) => [t, i + 1])) as Record<TeamId, number>;

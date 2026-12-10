@@ -32,7 +32,7 @@ seasons/<id> one folder per season: state, briefings, decisions, replays, show.j
 
 ## 2. Season flow
 
-`rounds` × `battlesPerRound` (default 6 × 3) *(tunable; nothing assumes 6 or 3)*. Each round is held at a
+`rounds` × `battlesPerRound` (default 6 × 3; season 1 runs 6 × 2) *(tunable; nothing assumes 6 or 3)*. Each round is held at a
 **venue** (theme) that biases the hazards of its arenas; each battle gets a freshly generated arena.
 
 Per round:
@@ -41,6 +41,9 @@ Per round:
    challenge announced. Round 1 (or with `venueDraft` off): random venue, known to all. From round 2 with
    `venueDraft` on: the team ranked last gets two random venue options (scene shows `venue: null`,
    `venueOptions`, `venuePicker`).
+   **Sponsor draft** (round 1 only, `sponsorDraft.enabled`): after the round-1 intro, phases `draft-1` … `draft-6`, one
+   team per phase in a seeded random order, each picking one of N+2 sponsor packages (see §4). The `draft` scene
+   (`picks`, `unpicked`) is pushed after the last pick. Seasons created without the config skip it.
 2. **workshop** (agents, simultaneous) — sell, buy upgrades, buy shop parts, sealed bids on auction lots, venue pick
    (drafting team only). Resolves sells → upgrades → shop buys (list order) → auctions. The venue is revealed in
    the workshop scene (`venue`, `venuePickedBy`). The league auto-issues the cheapest missing core parts if a team
@@ -52,9 +55,10 @@ Per round:
    3. **diplomacy** (agents) — read messages, accept/decline deal offers, write final tactics (truces), private reactions.
    4. **battle** (system) — simulate (always recorded when any deal was accepted: settlement reads the hit events).
    5. **battle_results** (system) — scores, standings, deal settlement, awards, commentary.
-4. **round_results** (system) — payouts, sponsor challenge winner, standings.
+4. **round_results** (system) — payouts (incl. sponsor clauses), sponsor challenge winner, standings. After the last
+   round's payout the **championship purse** converts banked credits to season points.
 
-After the last round: **finale** (agents give a closing reflection). Agent calls per round: 6 × (1 + 2 × battlesPerRound).
+After the last round: **finale** (agents give a closing reflection; the scene carries `purse`). Agent calls per round: 6 × (1 + 2 × battlesPerRound).
 
 State lives in `seasons/<id>/state.json` (`src/season/state.ts`), a cursor `{phase, round, battle}`. Every phase's
 randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reproducible and resumable at any phase.
@@ -91,10 +95,14 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
   and pit points repair it. League safety rule: a bot starts every battle with at least `pit.hullFloor` (25%) hull and its drive, motor, power
   and controller at `pit.coreFloor` (25%) or more, so a bot can always move.
 - **Payout after each round** (`RoundPayout`): `prize` + `stipend` (550 + sponsorship) + `bonus` (sponsor challenge,
-  250) + `showboat` (Pyro showboat kit: +25 per battle fought, +45 per finishing blow) − `upkeep` − `loan` repayment.
-  `deals` is the net of deals settled during the round (already credited after each battle) and is included in `total`.
-  `economy.mode`: `merit` (prize = 12 × round score), `catchup` (same pool, split by weights 1..6 inversely to round
-  rank), `hybrid` (half each). Default `merit`.
+  150) + `showboat` (Pyro showboat kit: +25 per battle fought, +45 per finishing blow) + `clause` (sponsor clauses earned
+  in the round's battles) − `upkeep` − `loan` repayment. `deals` is the net of deals settled during the round (already
+  credited after each battle) and is included in `total`; `dealCredit` reports deal credit covered by this payout.
+  `economy.mode`: `merit` (prize = rate × round score), `catchup` (same pool, split by weights 1..6 inversely to round
+  rank), `hybrid` (half each). Default `merit`. Rate = `prizePerPoint` (12) × `prizeRefBattles` (3) / `battlesPerRound`,
+  so a round's prize pool does not shrink with fewer battles (18 cr per point at 6 × 2).
+- **Championship purse** (`economy.purseCrPerPoint` 100, `purseMaxPoints` 10): after the last payout, credits banked
+  (funds − loan) become season points, 100 cr = 1 point, at most 10, so money keeps a value in the final round.
 - **Upkeep** (optional money sink, OFF by default): `upkeepRate` (e.g. 0.08) × current market value of the parts of the
   bot fielded in the round's last battle, charged at round end.
 - **Selling**: 50% of the current market price (machine shop: 60/70/80%), but never more than
@@ -107,8 +115,18 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
 - **Market**: price multiplier per part in [0.6, 1.8]. At each round intro (rounds 2+): +8% per unit bought last round,
   −6% if nobody bought it, then 10% drift back toward 1.0; every round 2–3 random parts get a shock (sale −25% /
   shortage +25%).
-- **Shop stock per round**: all `core` tier-1/2 parts + a random 60% of the other tier-1/2 parts. Each team gets 2
-  **private offers** (tier-1/2 parts not in general stock) at −15%. Machine shop discount applies to shop and offers.
+- **Shop stock per round**: all `core` tier-1/2 parts + a random 60% of the other tier-1/2 parts. Each team gets 4
+  **private offers** (tier-1/2 parts not in general stock) at −20%, dealt round-robin so no part is offered to two teams
+  while the pool lasts, leaning away from parts many teams own, parts the team owns and families already in its offers.
+  Machine shop discount applies to shop and offers.
+- **Sponsor draft** (round 1): N+2 packages generated per season from the catalog by seed (invented names). Each:
+  a free **signature part** (tier-1/2 weapon or module, list 180–290 cr), **−20% on one part family** in the shop all
+  season (families from catalog fields: spinners, saws/hammers/crushers, rams/wedges/flippers, guns, thermal, electric,
+  deployers, armour, drives+motors, modules; it does not stack with the offer discount, the larger applies; auctions
+  excluded), and a **per-battle clause** (50 cr, paid with the round payout, judged exactly from `BattleResult`):
+  weapon families → ≥250 damage with that family; rams/wedges/flippers → a pit or count-out finish credited to you;
+  deployers → ≥25 damage to each of 4+ rivals; armour → survive with ≥35% hull; drives → first finishing blow;
+  modules → top two. Later picks get +40 cr per position. Sponsors are public (`Show.sponsors`).
 - **Tier-3 parts are sold by sealed-bid auction only** (`AuctionLot`): `auction.lotFraction` (35%) of the tier-3 parts
   are listed each round with 2 units each, reserve = current market price, plus one **showcase lot**: a single unit of a
   tier-3 part not otherwise listed, reserve 50% of list. First-price sealed bids; highest wins; ties go to the
@@ -120,7 +138,8 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
 - **Scarcity is a design goal**: by the final round no team should own everything it wants (targets and measured
   numbers: `src/season/NOTES.md`, "Economy sims").
 - **Sponsor challenge**: one per round (most damage, most kills, first blood, pit kills, giant killer, underdog purse,
-  word is bond, still standing, moneyball); ties go to the lower-ranked team.
+  word is bond, still standing, moneyball), bonus 150; ties go to the lower-ranked team. *Word is bond* counts distinct
+  partners whose deal the team honoured, only for deals at risk (both bots in the fight with 3+ left for ≥15 s).
 
 ### Base camp upgrades (levels 1–3, cost 300 / 500 / 800)
 
@@ -129,7 +148,7 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
 | `pit_crew` | pit points per battle break: 150 base → 250 / 350 / 500 |
 | `scouting` | in the diplomacy briefing: L1 the builds 2 random rivals field this battle; L2 all rivals; L3 + rivals' last tactics and who messaged whom last battle |
 | `telemetry` | own battle report: L0 result only; L1 damage by source/type and rule usage; L2 + timeline and damage matrix; L3 + rivals' rule usage |
-| `machine_shop` | shop prices −8% per level; resale 50% → 60 / 70 / 80% |
+| `machine_shop` | shop prices −8% per level; resale up to 60 / 70 / 80% of market (base 50%), always capped at 90% of the price paid |
 | `sponsorship` | stipend +80 / +160 / +260 per round |
 | `sim_lab` | practice sims before each battle on the battle's arena against rivals' last fielded builds/tactics: L1 3 sims of the main tactics; L2 6 sims and 1 `variant`; L3 10 sims and 2 variants. The candidate with the best average points is fielded; the report appears in the next pit briefing |
 
@@ -148,7 +167,7 @@ to move.
 ### Deals
 
 A message may carry one `DealOffer`; there are no unconditional gifts. Lifecycle: offered in the **pit** decision (the
-amount is reserved from the sender's spendable funds; it must be covered and ≤ `deals.maxAmount`), answered in the
+amount is reserved from the sender's deal budget; it must be covered and ≤ `deals.maxAmount`), answered in the
 recipient's **diplomacy** decision (`deals: [{from, accept}]`; no answer = declined; a pact the recipient cannot bond =
 `void`; declined/void releases the reservation), settled right after the battle. Deals are zero-sum between the two teams,
 except the league fine on a broken pact. Every deal carries ≥ `deals.minAmount` (25); `damage`/`kill` targets must be a
@@ -168,15 +187,21 @@ conditions would be gifts in disguise.
 - "While 3+ bots remain" = up to the time of the elimination that leaves two bots. Per-pair damage over time is summed
   from the replay's `hit` events, scaled up (at most ×1.5) toward the `result.damage` total because hit events omit
   burn damage-over-time.
+- **Deal credit** (`deals.creditPerBattle` 100): deal budget = spendable cash + credit, credit = min(100 × battle number
+  of the round, stipend) − escrow already beyond cash. It backs deal escrow only (0 in the workshop: never parts). A deal
+  lost on credit leaves funds negative until the round payout, which settles it first (`RoundPayout.dealCredit`), so funds
+  never end a payout negative, final round included.
 - A truce with `onlyIfDeal: true` is stripped before the battle unless a deal between those two teams was accepted.
   Accepting a deal never inserts truces: honouring it is each team's choice, judged on damage actually dealt.
 
 ## 5. Agent decisions
 
 `season.ts step` writes `seasons/<id>/briefings/<phase-key>-<TEAM>.md` and expects
-`seasons/<id>/decisions/<phase-key>-<TEAM>.json`. Phase keys: `R1-workshop`, `R1B1-pit`, `R1B1-diplomacy`, …, `finale`.
+`seasons/<id>/decisions/<phase-key>-<TEAM>.json`. Phase keys: `draft-1` … `draft-6` (one waiting team each),
+`R1-workshop`, `R1B1-pit`, `R1B1-diplomacy`, …, `finale`.
 Agents may read only their own briefing and `seasons/<id>/rulebook.md` (full rules, catalog tables, tactics manual).
-Every briefing states this rule, but the CLI cannot enforce it: `state.json`, `show.json` and the `decisions/` folder (scripted
+Every briefing states this rule, and that the league audits file access (opening any other season file forfeits the
+team's points for that battle; the audit itself is done by the harness), but the CLI cannot enforce it: `state.json`, `show.json` and the `decisions/` folder (scripted
 teams' decisions are written as soon as a phase opens) reveal sealed information, so the harness must sandbox each agent.
 
 Public texts (messages, statements, reactions, reflections, bot names, plan names, rule labels) are cleaned to one plain line
@@ -185,12 +210,16 @@ of letters/digits, at most `messages.charsPerWord` (12) characters per allowed w
 text fenced as `«…»` under a notice that it is untrusted and carries no league authority.
 
 ```jsonc
+// draft (one team per phase)
+{ "pick": "sp_kestrel", "comment": "≤25 words for the broadcast", "notes": "…" }   // missing/invalid → first remaining
+
 // workshop
 { "buy": [{ "part": "wp_drum", "qty": 1 }, { "part": "mo_twin", "bid": 480 }],  // bid only (and required) for auction lots
   "sell": ["ar_steel"],                                           // part ids, one unit each
   "upgrades": ["pit_crew"],                                       // buys the next level of each
   "venue": "foundry",                                             // only the drafting team; missing/invalid → first option
   "statement": "≤40 words for the broadcast",
+  "lesson": "≤25 words, public: what we learned last round",       // optional, round 2+ → WorkshopCard.lesson
   "notes": "private notebook, ≤3000 chars, returned verbatim in the next briefing" }
 
 // pit
@@ -198,7 +227,8 @@ text fenced as `«…»` under a notice that it is untrusted and carries no leag
   "repairs": [{ "slot": "hull", "points": 120 }],                 // optional; rest auto-spent
   "message": { "to": "USA", "text": "ten words max",
                "deal": { "kind": "payment", "amount": 120, "condition": { "type": "spare" } } },   // deal optional; message may be null
-  "statement": "≤40 words: what we learned / what we changed",
+  "statement": "≤40 words: what we changed and why",
+  "lesson": "≤25 words, public: what we learned last battle",     // optional, from the team's 2nd battle → PitCard.lesson
   "notes": "…" }
 
 // diplomacy
@@ -227,7 +257,19 @@ owned parts with one-line stats, the shop/offers/auction tables with your prices
 statements, settled deal ledger, truce incidents), scouting intel, the last battle report at the team's telemetry level,
 messages and deal offers received with their exact consequences (diplomacy), the team's notes verbatim, its own result
 history, the rules for the phase, the exact schema, a complete legal example (validated before it is printed), and
-common mistakes. The diplomacy briefing embeds the full tactics manual (`tacticsReference()`).
+common mistakes. The diplomacy briefing embeds the full tactics manual (`tacticsReference()`) and three short,
+contrasting style examples (brawler, kiter, controller; varied per team and battle, validated against the bot) labelled
+as format references only. From round 2 the workshop briefing shows what the whole field bought last round. The pit
+briefing has "what a deal can do for you" (three deals priced against the team's deal budget, escrow-back rule,
+minimums); the diplomacy briefing shows each incoming offer as must / earn / risk. Every briefing lists every team's
+sponsor and the team's own clause. The rulebook has an "Engine rules you must know" section (taken from a "Rulebook"
+section of `src/lab/NOTES.md` when the balance stream writes one; otherwise overtime, passivity clock, wall pin, flipped
+count-outs/srimech, counter-armour wear).
+
+**Commentator hook.** `season.ts report --id X --battle R1B1` prints a factual digest of a finished battle (placements,
+eliminations with times and causes, top damage dealers, deals, truces, clauses, awards, highlights).
+`season.ts commentary --id X --battle R1B1 --file lines.json` (array of ≤6 strings of ≤30 words) replaces that battle's
+`battle_results.commentary`; an invalid file changes nothing (the templated lines stay).
 
 ## 6. Show / viewer
 

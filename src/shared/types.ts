@@ -826,6 +826,8 @@ export interface WorkshopCard {
   /** The bot as last fielded (absent before the team's first battle). */
   build?: BotBuild;
   statement: string;
+  /** Public "what we learned last round" line (≤25 words; from round 2). */
+  lesson?: string;
 }
 
 /** Pit (before every battle): the bot as fielded, repairs, and what changed. */
@@ -842,6 +844,8 @@ export interface PitCard {
   swaps: { slot: string; from: string | null; to: string | null }[];
   pitPoints: { available: number; spent: number };
   statement: string;
+  /** Public "what we learned last battle" line (≤25 words; from the team's second battle). */
+  lesson?: string;
 }
 
 /** Battle plan (decided after reading the messages). */

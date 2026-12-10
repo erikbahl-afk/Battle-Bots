@@ -9,14 +9,15 @@ import { Rng, hashStr } from '../shared/rng';
 import { TEAMS } from '../shared/teams';
 import { TEAM_IDS } from '../shared/types';
 import type { BotBuild, ControllerDef, TeamId } from '../shared/types';
-import { roundMultiplier } from './config';
+import { prizeRate, roundMultiplier } from './config';
 import type { UpgradeId } from './config';
 import { describeOffer, recipientEscrow } from './deals';
 import { draftBriefing } from './draft';
 import { styleExamplesBlock } from './examples';
+import { engineRuleLines } from './enginerules';
 import { dealIdeas, incomingOffer } from './dealtext';
 import { sponsorDiscount, sponsorLines, sponsorOf } from './sponsors';
-import { checkDecision, enabledUpgrades } from './decisions';
+import { LESSON_WORDS, checkDecision, enabledUpgrades, lessonDue } from './decisions';
 import { scriptedDecide } from './managers/scripted';
 import { isAuctionPart, marketPrice, sellPrice, shopPrice } from './market';
 import { describeMove, fallbackDecision } from './phases';
@@ -84,7 +85,7 @@ function scoringRules(state: SeasonState): string[] {
   return [
     '### How points and money work (short)',
     `- Every battle is a six-bot free-for-all. Points: placement ${DEFAULT_RULES.placement.join(' / ')} (winner first; survivors at the time limit rank by hull fraction), ${DEFAULT_RULES.killPoints} per finishing blow (pit/hazard deaths credit the last bot that hit or shoved the victim), a ${DEFAULT_RULES.damagePool}-point pool split by damage dealt, and a bounty of +${DEFAULT_RULES.bounty[0]} / +${DEFAULT_RULES.bounty[1]} for finishing the standings leader / runner-up. All × the round multiplier.`,
-    `- After each round: prize ${cfg.economy.mode === 'merit' ? `${cfg.economy.prizePerPoint} cr per point` : cfg.economy.mode === 'catchup' ? `a pool of ${cfg.economy.prizePerPoint} cr × all points scored, split so the round's lowest scorers get the biggest shares` : `half of (${cfg.economy.prizePerPoint} cr per point) plus half of a catch-up pool split in favour of the round's lowest scorers`}, + stipend ${cfg.economy.stipend} cr (+ sponsorship upgrade), + sponsor-challenge bonus${cfg.upkeepRate > 0 ? `, − upkeep of ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot you fielded in the round's last battle` : ''}.`,
+    `- After each round: prize ${cfg.economy.mode === 'merit' ? `${prizeRate(cfg)} cr per point` : cfg.economy.mode === 'catchup' ? `a pool of ${prizeRate(cfg)} cr × all points scored, split so the round's lowest scorers get the biggest shares` : `half of (${prizeRate(cfg)} cr per point) plus half of a catch-up pool split in favour of the round's lowest scorers`}, + stipend ${cfg.economy.stipend} cr (+ sponsorship upgrade), + sponsor-challenge bonus${cfg.upkeepRate > 0 ? `, − upkeep of ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot you fielded in the round's last battle` : ''}.`,
     '- Parts are kept all season. Damage carries over between the battles of a round (pit points repair it); everything is fully repaired at the start of each round.',
     ...(cfg.economy.purseCrPerPoint ? [`- **Championship purse**: credits you still hold at season end (after the last payout, minus any league loan) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points. Money keeps a value to the very end, but a full purse is worth less than a few good battles.`] : []),
     '',
@@ -301,6 +302,7 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
     `  "upgrades": ["<upgrade id>"],   // ${enabledUpgrades(state).join(' | ')} — buys the next level of each`,
     ...(state.round.venuePicker === team ? [`  "venue": "${state.round.venueOptions[0]}",   // your pick: ${state.round.venueOptions.join(' | ')}`] : []),
     `  "statement": "≤${cfg.messages.statementWords} words for the broadcast",`,
+    ...(lessonDue(state, team) ? [`  "lesson": "≤${LESSON_WORDS} words, public: what your team learned from last round, in your own voice",`] : []),
     `  "notes": "private notebook, ≤${cfg.messages.notesChars} chars, returned verbatim in your next briefing"`, '}', '```', '');
   out.push(...exampleBlock(state, team));
   out.push('## Common mistakes');
@@ -380,6 +382,7 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
     '  "repairs": [{ "slot": "hull", "points": 100 }],          // optional; slot keys as in the condition table',
     '  "message": { "to": "USA", "text": "ten words at most", "deal": null },   // or null for no message',
     `  "statement": "≤${cfg.messages.statementWords} words for the broadcast: what you changed and why",`,
+    ...(lessonDue(state, team) ? [`  "lesson": "≤${LESSON_WORDS} words, public: what your team learned from the last battle, in your own voice",`] : []),
     '  "notes": "private notebook, returned verbatim"', '}', '```', '');
   out.push(...exampleBlock(state, team));
   out.push('## Common mistakes');
@@ -550,9 +553,10 @@ export function rulebook(state: SeasonState): string {
   out.push(`- A bot is out when its hull reaches 0, it falls in a pit, it is immobile for ${DEFAULT_RULES.countOut} s, or sudden death finishes it. Sudden death shrinks a safe ring towards the centre late in the battle; there is a hard time limit. Survivors at the limit rank by hull fraction, then damage dealt.`);
   out.push(`- Points per battle: placement ${DEFAULT_RULES.placement.join('/')}; ${DEFAULT_RULES.killPoints} per finishing blow (pit/hazard deaths credit the last bot that hit or shoved the victim in the previous few seconds); a ${DEFAULT_RULES.damagePool}-point pool split in proportion to damage dealt; bounty +${DEFAULT_RULES.bounty.join('/+')} for finishing the standings leader/runner-up. Everything × round multiplier 1 + ${cfg.roundMultiplierStep} × (round − 1).`);
   out.push('- Damage model: every part has HP. Each of six facings takes one armour plate that blocks a fraction of each damage type (kinetic, pierce, thermal, electric) until it breaks; damage that gets through hits the hull and may hit a component on that side. Damaged components work worse (40–100%); destroyed ones stop. Thermal builds heat (overheat shuts weapons down), electric drains energy and stuns controllers.', '');
+  out.push('## Engine rules you must know', ...engineRuleLines().lines, '');
   out.push('## Economy');
   out.push(`- Start: ${cfg.economy.startFunds} cr, no parts. Parts are kept all season.`);
-  out.push(`- After each round: prize (${cfg.economy.mode} mode: ${cfg.economy.mode === 'merit' ? `${cfg.economy.prizePerPoint} cr per point` : cfg.economy.mode === 'catchup' ? `pool of ${cfg.economy.prizePerPoint} cr × all points, split inversely to round rank` : 'half merit, half catch-up'}), stipend ${cfg.economy.stipend} cr (+ sponsorship), sponsor-challenge bonus ${cfg.sponsor.bonus} cr${cfg.upkeepRate > 0 ? `, minus upkeep ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot fielded in the round's last battle` : ''}. A Pyro showboat kit fitted pays its sponsor money per battle and per finishing blow.`);
+  out.push(`- After each round: prize (${cfg.economy.mode} mode: ${cfg.economy.mode === 'merit' ? `${prizeRate(cfg)} cr per point` : cfg.economy.mode === 'catchup' ? `pool of ${prizeRate(cfg)} cr × all points, split inversely to round rank` : 'half merit, half catch-up'}), stipend ${cfg.economy.stipend} cr (+ sponsorship), sponsor-challenge bonus ${cfg.sponsor.bonus} cr${cfg.upkeepRate > 0 ? `, minus upkeep ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot fielded in the round's last battle` : ''}. A Pyro showboat kit fitted pays its sponsor money per battle and per finishing blow.`);
   out.push(`- Market: price multipliers in [${cfg.market.minMult}, ${cfg.market.maxMult}]; after each round +${Math.round(cfg.market.risePerUnit * 100)}% per unit bought, −${Math.round(cfg.market.fallIfUnsold * 100)}% if none bought, ${Math.round(cfg.market.drift * 100)}% drift back toward list, plus ${cfg.market.shocks.join('–')} random sales/shortages of ${Math.round(cfg.market.shockSize * 100)}%.`);
   out.push(`- Shop: all core parts + a random ${Math.round(cfg.shop.stockFraction * 100)}% of other tier-1/2 parts each round; each team also gets ${cfg.shop.privateOffers} private offers at −${Math.round(cfg.shop.offerDiscount * 100)}%. Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of market price (machine shop: ${cfg.machineShopResale.slice(1).map((x) => Math.round(x * 100) + '%').join('/')})${cfg.economy.resaleCapOfPaid !== undefined ? `, capped at ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of the price paid for the unit` : ''}.`);
   if (cfg.economy.purseCrPerPoint) out.push(`- **Championship purse**: credits banked at season end (after the last round's payout, minus any league loan) become season points: ${cfg.economy.purseCrPerPoint} cr = 1 point, at most ${cfg.economy.purseMaxPoints ?? '∞'} points.`);

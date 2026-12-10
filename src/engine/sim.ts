@@ -365,9 +365,11 @@ export class Sim {
   /** Passivity: a bot that has not dealt damage for PASSIVE_GRACE s takes progressively more. */
   passiveMult(b: Bot): number {
     const idle = this.t - b.lastDealtT - C.PASSIVE_GRACE;
-    if (idle <= 0) return 1;
-    if (!b.passiveNoted) { b.passiveNoted = true; this.note(`${b.team} is warned for passivity: it takes extra damage until it lands a hit`); }
-    return Math.min(C.PASSIVE_MAX, 1 + C.PASSIVE_RAMP * idle);
+    const camp = C.CAMP_ON ? b.campT - C.PASSIVE_GRACE : 0;
+    if (idle <= 0 && camp <= 0) return 1;
+    if (idle > 0 && !b.passiveNoted) { b.passiveNoted = true; this.note(`${b.team} is warned for passivity: it takes extra damage until it lands a hit`); }
+    if (camp > 0 && !b.campNoted) { b.campNoted = true; this.note(`${b.team} is warned for camping: it takes extra damage until it leaves its spot`); }
+    return Math.min(C.PASSIVE_MAX, 1 + C.PASSIVE_RAMP * Math.max(idle, camp));
   }
 
   private credit(from: number, target: Bot, effective: number, o: DamageOpts, type: DamageType) {
@@ -776,6 +778,9 @@ export class Sim {
       // a bot on its back is helpless too: if it cannot right itself it is counted out
       if (!b.mobile || (C.FLIP_COUNTS_OUT && b.has('flipped'))) b.immobileT += dt; else b.immobileT = 0;
       if (b.immobileT >= this.cfg.rules.countOut) this.eliminate(b, 'countout', this.creditFor(b));
+      // camping: staying within CAMP_RADIUS of one spot while CAMP_MIN_ALIVE+ bots are alive
+      if (!(Math.hypot(b.x - b.campX, b.y - b.campY) <= C.CAMP_RADIUS)) { b.campX = b.x; b.campY = b.y; b.campT = 0; b.campNoted = false; }
+      else if (this.aliveBots.length >= C.CAMP_MIN_ALIVE) b.campT += dt;
     }
 
     if (this.step_ % 2 === 0) {

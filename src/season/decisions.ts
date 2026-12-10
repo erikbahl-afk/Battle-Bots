@@ -24,6 +24,8 @@ export interface WorkshopDecision {
   upgrades: UpgradeId[];
   venue?: string;
   statement: string;
+  /** Public lesson from last round (round 2+), ≤25 words. */
+  lesson?: string;
   notes: string;
 }
 
@@ -32,6 +34,8 @@ export interface PitDecision {
   repairs?: { slot: string; points: number }[];
   message?: { to: TeamId; text: string; deal?: DealOffer | null } | null;
   statement: string;
+  /** Public lesson from the last battle (from the team's second battle on), ≤25 words. */
+  lesson?: string;
   notes: string;
 }
 
@@ -72,6 +76,23 @@ function clipWords(s: unknown, max: number, field: string, warnings: string[]): 
   const { text, notes } = limitText(s, max, charsPerWord);
   for (const n of notes) warnings.push(`${field}: ${n}`);
   return text;
+}
+
+export const LESSON_WORDS = 25;
+
+/** True when a lesson is asked for: workshop from round 2, pit from the team's second battle of the season. */
+export function lessonDue(state: SeasonState, team: TeamId): boolean {
+  if (state.cursor.phase === 'workshop') return state.cursor.round >= 2;
+  if (state.cursor.phase === 'pit') return state.teams[team].results.length >= 1;
+  return false;
+}
+
+/** Optional public lesson, cleaned like a statement; ignored (with a warning) before it is due. */
+function lessonOf(state: SeasonState, team: TeamId, raw: unknown, warnings: string[]): { lesson?: string } {
+  if (raw === undefined || raw === null || raw === '') return {};
+  if (!lessonDue(state, team)) { warnings.push('lesson is only used from your second battle (pit) / from round 2 (workshop); ignored'); return {}; }
+  const text = clipWords(raw, LESSON_WORDS, 'lesson', warnings);
+  return text ? { lesson: text } : {};
 }
 
 function clipChars(s: unknown, max: number, field: string, warnings: string[]): string {
@@ -218,6 +239,7 @@ export function checkWorkshop(state: SeasonState, team: TeamId, raw: unknown): C
     upgrades: Array.isArray(raw.upgrades) ? raw.upgrades : [],
     venue: raw.venue,
     statement: clipWords(raw.statement, cfg.messages.statementWords, 'statement', warnings),
+    ...lessonOf(state, team, raw.lesson, warnings),
     notes: clipChars(raw.notes, cfg.messages.notesChars, 'notes', warnings),
   };
   for (const k of ['buy', 'sell', 'upgrades'] as const) if (raw[k] !== undefined && !Array.isArray(raw[k])) warnings.push(`${k} must be an array; ignored`);
@@ -270,6 +292,7 @@ export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checke
   const d: PitDecision = {
     build: b, repairs: Array.isArray(raw.repairs) ? raw.repairs : undefined, message,
     statement: clipWords(raw.statement, cfg.messages.statementWords, 'statement', warnings),
+    ...lessonOf(state, team, raw.lesson, warnings),
     notes: clipChars(raw.notes, cfg.messages.notesChars, 'notes', warnings),
   };
   return { ok: errors.length === 0, errors, warnings, decision: d, plan };

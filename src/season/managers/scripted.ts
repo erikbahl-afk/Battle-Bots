@@ -236,7 +236,8 @@ export function scriptedWorkshop(state: SeasonState, team: TeamId): WorkshopDeci
   const statement = target
     ? `${rng.pick(p.lines.statement)} Next up: ${target.build.name}.`
     : rng.pick(p.lines.statement);
-  return { buy, sell, upgrades, ...(venue ? { venue } : {}), statement, notes: `Ladder target: ${target?.id ?? 'complete'}.` };
+  const lesson = state.cursor.round >= 2 ? scriptedLesson(state, team) : undefined;
+  return { buy, sell, upgrades, ...(venue ? { venue } : {}), statement, ...(lesson ? { lesson } : {}), notes: `Ladder target: ${target?.id ?? 'complete'}.` };
 }
 
 function inStock(state: SeasonState, team: TeamId, id: string): boolean {
@@ -349,7 +350,8 @@ export function scriptedPit(state: SeasonState, team: TeamId): PitDecision {
   }
   if (validateBuild(build, s.inventory).length || planPit(state, team, build).errors.length) build = fallbackBuild(state, team);
   const message = makeMessage(state, team, rng);
-  return { build, message, statement: rng.pick(p.lines.statement), notes: s.notes };
+  const lesson = s.results.length ? scriptedLesson(state, team) : undefined;
+  return { build, message, statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
 }
 
 function makeMessage(state: SeasonState, team: TeamId, rng: Rng): PitDecision['message'] {
@@ -441,6 +443,16 @@ function sameWeapons(a: BotBuild, b: BotBuild): boolean {
 }
 
 // ───────────── finale ─────────────
+
+/** A plain public lesson from the team's last result. */
+function scriptedLesson(state: SeasonState, team: TeamId): string | undefined {
+  const r = state.teams[team].results[state.teams[team].results.length - 1];
+  if (!r) return undefined;
+  if (r.place === 1) return `${r.bot} won it: the plan works, so we change as little as possible.`;
+  if (r.cause !== 'survived' && r.by) return `${r.by} took us out (${r.cause}). We need to see them coming sooner.`;
+  if (r.dealt < r.taken) return `We took ${Math.round(r.taken)} and gave ${Math.round(r.dealt)}. We have to hit harder or hide better.`;
+  return `Place ${r.place} with ${r.points} points. The damage is there; the finishing is not.`;
+}
 
 /** Sponsor draft: the package closest to the team's ladder (signature part it will use, discount on what it buys). */
 export function scriptedDraft(state: SeasonState, team: TeamId): DraftDecision {

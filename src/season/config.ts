@@ -41,6 +41,11 @@ export interface SeasonConfig {
      * shop buys are dropped from the end of the list (no free league loans by spending on extras). Undefined = off.
      */
     leagueIssueFirst?: boolean;
+    /**
+     * Battles per round the prize rate is quoted for: the paid rate is prizePerPoint × prizeRefBattles / battlesPerRound,
+     * so a round's prize pool does not shrink when a round has fewer battles. Undefined = rate used as is.
+     */
+    prizeRefBattles?: number;
     /** Championship purse: credits banked at season end (funds − loan) convert to season points at this rate. Undefined = off. */
     purseCrPerPoint?: number;
     /** Most season points the purse can add. */
@@ -182,7 +187,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   rounds: 6,
   battlesPerRound: 3,
   roundMultiplierStep: 0.15,
-  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, purseCrPerPoint: 100, purseMaxPoints: 10 },
+  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true, purseCrPerPoint: 100, purseMaxPoints: 10, prizeRefBattles: 3 },
   market: { minMult: 0.6, maxMult: 1.8, risePerUnit: 0.08, fallIfUnsold: 0.06, drift: 0.1, shocks: [2, 3], shockSize: 0.25 },
   shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.5, maxWinsPerTeam: 1, maxOwners: 2 },
@@ -233,6 +238,13 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   machineShopResale: [0.5, 0.6, 0.7, 0.8],
   simLab: { sims: [0, 3, 6, 10], variants: [1, 1, 2, 3] },
 };
+
+/** Credits paid per round point (scaled by battles per round when `economy.prizeRefBattles` is set). */
+export function prizeRate(cfg: SeasonConfig): number {
+  const ref = cfg.economy.prizeRefBattles;
+  if (!ref) return cfg.economy.prizePerPoint;
+  return Math.round((cfg.economy.prizePerPoint * ref) / Math.max(1, cfg.battlesPerRound) * 100) / 100;
+}
 
 export function roundMultiplier(cfg: SeasonConfig, round: number): number {
   return Math.round((1 + cfg.roundMultiplierStep * (round - 1)) * 100) / 100;

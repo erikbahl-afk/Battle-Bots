@@ -105,5 +105,9 @@ export const C = {
   PASSIVE_GRACE: 15,
   PASSIVE_RAMP: 0.08,
   PASSIVE_MAX: 3,
+  // Camping: the same clock also runs while a bot stays within CAMP_RADIUS m of one spot with CAMP_MIN_ALIVE+ bots alive.
+  CAMP_ON: true,
+  CAMP_RADIUS: 2,
+  CAMP_MIN_ALIVE: 3,
   SD_NO_RECHARGE: true, // during sudden death repair modules, repair pads and shield regeneration stop
 } as const;
