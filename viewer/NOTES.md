@@ -113,3 +113,37 @@
 - `seasons/_fixture/` is gitignored (regenerate with make-fixture); `viewer/dist/` is gitignored.
 - Next ideas: sound (after a click, behind a mute toggle defaulting off), a per-team spotlight mode for the pit;
   battle-intro notes are briefing-style text (first 3 shown).
+
+## Round 4 (CRITIQUE.md) — status at the wrap-up
+
+Done:
+- **A. Phones.** Portrait block (`max-width:700px and min-height:501px`): the arena spans the full width, six compact panels go in two rows under it, the scrub bar runs full width, the "Play battle" button fits, and the topbar shows the crumb. Speed buttons and the scene counter stay in the controls. Results tables drop Bot/Fate and switch to short headers so PTS stays. Pit, workshop and draft cards stack, and the booth is stacked. The battle-intro map uses a 3:2 aspect. Landscape uses the existing max-height block.
+- **B. Vocabulary.**
+  - PROMISE / TRUCE / PAYMENT / PACT appear in the diplomacy subtitle, on each message ("PROMISE · words only" plus a "PLANS:" line saying what the battle plans actually do), on the plan truce tags (→ one-way, ⇄ mutual), in the results ledger ("Truces (battle plans)", plus "Payments & pacts (league escrow)" with `fine`) and in the arena.
+  - Arena truces come from `result.pacts`, falling back to plan truces: canvas tags under the names, a dashed tether for mutual truces, and a panel line.
+  - Callouts read "TRUCE ENDED / TRUCE BROKEN: X hit Y".
+  - Deal HUD lines use words ("has hit BRA for 12 of 30 allowed").
+- **C. Why.**
+  - `battleWhy()` sentence on battle results and on the winner card; `finaleWhy()` on the finale. reh1 gives the exact target sentence.
+  - Score columns are named in words, with a legend and the round multiplier.
+  - "BOUNTY / LEADER DOWN" banner in the arena (targets are rank 1–2 from the standings before the battle).
+  - `clauses` show as a "sponsor bonus earned" line.
+- **D. HUD.** Panels show points banked so far as "≥x" (adds the worst placement still possible for alive bots); the figure is exact once a bot is out. A one-time legend shows for the first 7 s, and a PAUSED badge appears after a pause or scrub.
+- **E.** "Play battle" plays the battle only (no global autoplay). Winner card at the end (winner, bot, time, last KO, why). Under autoplay it holds 6 s. 3+ KOs within 6 s play at 0.45× with "SLOW-MO · n KOs IN s" on the clock.
+- **H.** Workshop: a "standard kit" row (parts bought by at least half the teams), distinctive buys first ("ONLY THEM"), duplicates grouped, no scene header, auctions below the cards. Six cards fit at 1280×720 on reh1.
+- **I.** Battle intro: numbered hazard markers keyed to a legend, AI notes dropped, a "Reading the battle" box, hold 16 s. Pit dwell is content-based (10–28 s); diplomacy dwell is trimmed (cap 45 s + 3 s per deal).
+- **J.** Home / End / `?` overlay (also 1–4 for speed, L for the running order) and a `?` button in the controls.
+- Smaller: the battle crumb drops its "Round N · Battle M —" prefix; the topbar season title drops the "Iron Summit —" prefix; sponsor `clause` on the draft card.
+
+Partly done:
+- **F. Camera.** The view is clamped inside the arena (punch-ins included, with a smaller focus pan), and damage numbers avoid the clock and kill feed. NOT done: decluttering the minor fight when there are two distant clusters.
+- **G. Evolution.** The pit drawing has no text now; weapons are listed beside it at 13 px (location at 11 px). Plan diffs show NEW/CHANGED tags plus a dropped list on the diplomacy plans, and a summary line on the pit card. `lesson` shows on pit and workshop cards. Thumbnails are bigger (pit 34 px tall, finale 66 px). Still open: pits with lessons (dry6) overflow 1280×720 and scroll, and vw3 scene 19 is 6 px over.
+
+Verified this round: tsc; reh1 build; no console errors on the screenshot runs. Playwright e2e on reh1 checked:
+- Play battle leaves global autoplay off.
+- Under autoplay the winner card is up 6.2 s before the cut.
+- Home/End and `?`/Esc work.
+
+Screenshots looked at: 1280×720, 390×844 and 844×390 for reh1 (all scene types); 1280×720 for vw3 and dry6 pits.
+Not yet re-run: check-show, visitall on vw3/reh1, vw3 phone sizes.
+Open question: one e2e check (winner card visible after a local 4× play, without autoplay) read false after 7 s and has not been looked into yet.

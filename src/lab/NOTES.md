@@ -163,3 +163,55 @@ numbers only, and the arena test pins geometry). Drives/modules/deployers not sp
   same saw on a sturdy chassis is the strongest budget bot (turtle), so the saw part is fine; the archetype is bad.
 - lancer / reaper / forklift (new high archetypes) weak; forklift and others now get flipped and counted out by the
   catapult (no srimech).
+
+# Window 4 (in progress — stopped for the usage limit)
+Lab: `shard.sh` now defaults to 2 shards (`SHARDS=` to change). `run.ts --set K=V,..` overrides engine constants,
+`--cat part.field=V` catalog numbers (lab only, for A/B without edits); `--haz` adds all damage by source incl.
+uncredited environment damage (from replay hit events). `hazmove.ts` tests which shove rules produce hazard damage.
+Budget pool runs use the explicit id list in tmp/lab/budget_ids.txt (same order as `--pool budget`).
+
+## Turtle (budget pool, 150 battles; turtle n=81 → ±5.5% on win%)
+| candidate | turtle win% | turtle pts | notes |
+|---|---|---|---|
+| baseline (window 3 end) | 59 | 11.8 | saw-brawler field: 9% wins / 5.1 pts already (saws are its counter) |
+| d. camping v1 (reset on leaving 2 m) | 51 | 10.9 | reset when it bites back, so it did little |
+| **d. camping v2 — APPLIED** (`CAMP_ON`): last 15 s of positions all within 2 m, 3+ alive → passivity multiplier; drains 1/s once it moves | 48 | 10.9 | highlight "X is warned for camping" |
+| a. placement gate 11% (`PLACE_GATE=0.11`, NOT applied, default 0) | 48 | 9.9 | points only; runner 6.2 → 3.0. 15 of 41 turtle wins came with <12% share |
+| b. kill split 40/60 (`KILL_SPLIT`, NOT applied) | 48 | 10.6 | little effect |
+| a+b | 48 | 9.5 | |
+| c. steel price 70 | 48 | — | price does not change the sim; only matters for season money |
+| c. steel hp 100 / 80 | 43 / 41 | 10.3 | plate HP is not the main driver |
+| steel kinetic/pierce resist 0.3 | 37 | 9.5 | |
+| c. plate stacking: −10% / −20% speed, push, turn per plated face beyond 3 (`PLATE_FACE_PEN`, NOT applied, 0) | 43 / 37 | 10.3 / 9.2 | |
+| turtle without bottom / rear / both plates | 42 / 43 / 33 | | each plate ≈ −5% wins; the base saw brawler is ~28% |
+Turtle vs five copies of one rival (fair share 17%): nailer 19%, hammer 31%, prodder 33%, wedge 43%, flamer 83%.
+Not reached yet: ≤30%. Next: combine camping + plate stacking 0.15–0.2 + placement gate; measure t7a/t7b
+(hazards on) whose results were pending at the stop.
+
+## Hazards — APPLIED
+- `HAZARD_SCALE` 1.0 (was the global 0.6): arena hazards now deal exactly what the arena briefing lists.
+- `CRUSH_WHOLE_STROKE`: a crusher hits a bot that arrives during the down-stroke (once per stroke), not only one
+  already under it when it starts.
+- `NAV_FLOOR_HAZ_COST` 6 → 1.5: wheeled bots cut across floor saws / shock plates instead of always detouring.
+- Shove fix: a bot pressed between bots facing away from its push line pushes with the touching end
+  (`SHOVE_FLIP_ERR`) instead of spinning in place (seen: two wedges stuck 20 s on one hammer bot).
+Share of all damage (incl. environment), budget pool by venue, before → after: foundry vent 3.3 / crusher 1.8 →
+4.1 / 5.2; assembly crusher 2.0 → 5.4 (3.9 at n=60); power station shock 1.8 → 4.9 (with nav change);
+colosseum spike wall 7.5 → 11.0; scrapyard spike wall 6.7 → 8.4–12.1; refinery vent 2.7 → 3.9; floor saws stay
+≤1.7% (thin 0.6 m slots). Wall slams are 15–22% everywhere.
+Which rules produce hazard damage (hazmove.ts, 48 battles, 2 test bots + hammer/prodder/nailer/bruiser):
+wedge: `shove edge → hazard` gives the most hazard damage (crusher+spike+vent+saws+shock ≈ 64/bot) and pit kills
+(0.19/bot vs 0.14 charging); `shove nearest → hazard` mostly turns into wall pins (128/bot); `shove nearest → wall`
+gives the most wall-pin damage (192/bot); plain charging deals the most total damage. Without a wedge (saw brawler)
+shoves produce wall slams, little hazard damage. Briefing advice: use `target: edge` with `to: hazard`.
+
+## Dead counters — UNTESTED this window (mirror vs laser, lidar vs trapper, EMP vs milspec).
+
+## Rulebook (current engine)
+Sudden death: when the ring starts closing, all damage climbs (+20%/s, up to ×8) and nothing heals (repair
+modules, pads and shield regeneration stop). Passivity: a bot that has dealt no damage for 15 s takes rising extra
+damage (+8%/s, up to ×3) until it lands a hit; camping (staying within 2 m of one spot for 15 s while 3+ bots are
+alive) runs the same clock until it moves on. Count-out: a bot that cannot move, or lies flipped, for 8 s is out;
+without a self-righter a flipped non-invertible bot takes 3–11 s to right itself. Wall pin: a bot lifted on a
+wedge and pressed into a wall or block takes 45 damage/s, credited to the lifter. Hazards deal exactly the damage
+listed in the arena briefing; crushers hit anything under them during the down-stroke.
