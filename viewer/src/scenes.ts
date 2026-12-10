@@ -425,6 +425,17 @@ const leadQuote = (text: string | undefined, cls = '') => {
   return `<blockquote class="lead-q${size} ${cls}">“${esc(t)}”</blockquote>`;
 };
 
+/** A one-battle pit boost (`PitCard.boost`): icon, name, price; the effect in the tooltip (tap shows it too). */
+function boostChip(b: { name: string; text: string; price: number }): string {
+  const tip = `${b.name}: ${b.text} (this battle only, ${cr(b.price)})`;
+  return `<button type="button" class="boost-chip" title="${esc(tip)}" aria-label="${esc(tip)}">${icon('boost', tip)}<b>${esc(b.name)}</b><em>${cr(b.price)}</em><span class="bc-txt">${esc(b.text)} · this battle only</span></button>`;
+}
+/** The boost a team bought in the pit before this battle, if any. */
+function boostFor(show: Show, round: number, battle: number, t: TeamId) {
+  const p = show.scenes.find((x): x is Extract<Scene, { type: 'pit' }> => x.type === 'pit' && x.round === round && x.battle === battle);
+  return p?.cards.find((c) => c.team === t)?.boost;
+}
+
 function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): SceneView {
   const root = el('section', 'scene sc-pit');
   const lookup = partsLookup(show);
@@ -480,7 +491,7 @@ function pit(s: Extract<Scene, { type: 'pit' }>, show: Show, idx: number): Scene
     if (debut || chips.length || fresh.size) changed++;
     if (lesson) lessons++;
     return `<article class="pit-card rv${fresh.size ? ' evolved' : ''}${qLong ? ' q-long' : ''}${lesson ? ' has-lesson' : ''}" style="--tc:${esc(t.color)};--d:${(0.2 + i * 0.2).toFixed(2)}s">
-      <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span class="bot${c.build.name.length > 24 ? ' xl' : c.build.name.length > 17 ? ' long' : ''}">${esc(c.build.name)}</span></header>
+      <header>${flagSvg(t.id)}<b>${esc(t.id)}</b><span class="bot${c.build.name.length > 24 ? ' xl' : c.build.name.length > 17 ? ' long' : ''}">${esc(c.build.name)}</span>${c.boost ? boostChip(c.boost) : ''}</header>
       ${lesson ? `<p class="lesson"><b>WHAT WE LEARNED</b>${esc(lesson)}</p>` : ''}
       ${leadQuote(c.statement)}
       <div class="pit-body">
@@ -667,7 +678,7 @@ function battleIntro(s: Extract<Scene, { type: 'battle_intro' }>, show: Show, id
       <dl class="facts">${rule ? `<dt>${icon('ballot')} Council</dt><dd>${esc(rule)}</dd>` : ''}<dt>Floor</dt><dd>${a.width} × ${a.height} m</dd><dt>Time limit</dt><dd>${fmtClock(a.timeLimit)}</dd><dt>Ring closes</dt><dd>${fmtClock(a.suddenDeath.start)} → ${fmtClock(a.suddenDeath.end)}</dd>${a.mods && a.mods.grip !== 1 ? `<dt>Grip</dt><dd>×${a.mods.grip}</dd>` : ''}${a.events?.length ? `<dt>Arena events</dt><dd>${eventSummary(a.events)}</dd>` : ''}</dl>
       ${hz ? `<div class="sub-h">Hazards on the map</div><ul class="hz hz-key">${hz}</ul>` : ''}
       <div class="sub-h">Lineup <small>condition coming in</small></div>
-      <ul class="lineup">${s.lineup.map((l, i) => `<li class="rv" style="--tc:${esc(tcolor(l.team))};--d:${(0.4 + i * 0.15).toFixed(2)}s">${chip(l.team)}<span class="nm">${esc(l.bot)}</span><span class="hb"><i style="width:${pct(l.health)}"></i></span><em>${pct(l.health)}</em></li>`).join('')}</ul>
+      <ul class="lineup">${s.lineup.map((l, i) => `<li class="rv" style="--tc:${esc(tcolor(l.team))};--d:${(0.4 + i * 0.15).toFixed(2)}s">${chip(l.team)}<span class="nm">${esc(l.bot)}${(() => { const b = boostFor(show, s.round, s.battle, l.team); return b ? ` <i class="li-boost" title="${esc(`${b.name}: ${b.text} (this battle only)`)}">${icon('boost', `${b.name}: ${b.text}`)}</i>` : ''; })()}</span><span class="hb"><i style="width:${pct(l.health)}"></i></span><em>${pct(l.health)}</em></li>`).join('')}</ul>
       <div class="sub-h">Reading the battle</div>
       <ul class="bi-read"><li><b>Bars</b> hull (green), energy (blue), heat (orange); squares are parts: dim = damaged, crossed = lost</li><li><b>≥ 4.2</b> points banked so far, counting the worst place still possible</li><li><b>⇄ KOR</b> mutual truce · <b>→ KOR</b> one-way truce: the plan refuses to attack KOR</li></ul>
     </div></div>`;
@@ -988,8 +999,9 @@ function roundResults(s: Extract<Scene, { type: 'round_results' }>, show: Show, 
   const byScore = Object.entries(s.scores ?? {}).sort((a, b) => b[1] - a[1]) as [TeamId, number][];
   const maxS = Math.max(1, ...byScore.map(([, v]) => v));
   const bars = `<ul class="hbars">${byScore.map(([t, v], i) => `<li class="rv" style="--tc:${esc(tcolor(t))};--d:${(0.2 + i * 0.15).toFixed(2)}s">${chip(t)}<span class="bar"><i style="width:${pct(v / maxS)}"></i></span><b>${fmtPts(v)}</b></li>`).join('')}</ul>`;
-  const pay = (p: RoundPayout | undefined) => p ? `<td class="r">${cr(p.prize)}</td><td class="r">${cr(p.stipend)}</td><td class="r">${p.bonus ? `+${cr(p.bonus)}` : '—'}</td><td class="r">${p.upkeep ? `−${cr(p.upkeep)}` : '—'}</td><td class="r ${p.deals > 0 ? 'pos' : p.deals < 0 ? 'neg' : ''}">${p.deals ? `${p.deals > 0 ? '+' : '−'}${cr(Math.abs(p.deals))}` : '—'}</td><td class="r b">${cr(p.total)}</td>` : '<td colspan="6"></td>';
-  const payouts = `<table class="tbl payouts"><thead><tr><th>Team</th><th class="r">Prize</th><th class="r">Stipend</th><th class="r">Bonus</th><th class="r">Upkeep</th><th class="r">Deals</th><th class="r">Total</th></tr></thead><tbody>${teams.map((t) => `<tr style="--tc:${esc(tcolor(t))}"><td>${chip(t)}</td>${pay(s.payouts?.[t])}</tr>`).join('')}</tbody></table>`;
+  const anyBoost = Object.values(s.payouts ?? {}).some((p) => (p as RoundPayout | undefined)?.boosts);
+  const pay = (p: RoundPayout | undefined) => p ? `<td class="r">${cr(p.prize)}</td><td class="r">${cr(p.stipend)}</td><td class="r">${p.bonus ? `+${cr(p.bonus)}` : '—'}</td><td class="r">${p.upkeep ? `−${cr(p.upkeep)}` : '—'}</td>${anyBoost ? `<td class="r">${p.boosts ? `−${cr(p.boosts)}` : '—'}</td>` : ''}<td class="r ${p.deals > 0 ? 'pos' : p.deals < 0 ? 'neg' : ''}">${p.deals ? `${p.deals > 0 ? '+' : '−'}${cr(Math.abs(p.deals))}` : '—'}</td><td class="r b">${cr(p.total)}</td>` : '<td colspan="${anyBoost ? 7 : 6}"></td>';
+  const payouts = `<table class="tbl payouts"><thead><tr><th>Team</th><th class="r">Prize</th><th class="r">Stipend</th><th class="r">Bonus</th><th class="r">Upkeep</th>${anyBoost ? `<th class="r" title="Pit boosts bought this round (one battle each)">${icon('boost', 'Pit boosts')}<span class="bh-w"> Boosts</span></th>` : ''}<th class="r">Deals</th><th class="r">Total</th></tr></thead><tbody>${teams.map((t) => `<tr style="--tc:${esc(tcolor(t))}"><td>${chip(t)}</td>${pay(s.payouts?.[t])}</tr>`).join('')}</tbody></table>`;
   const prev = [...show.scenes.slice(0, idx)].reverse().find((x) => x.type === 'round_intro') as Extract<Scene, { type: 'round_intro' }> | undefined;
   const ch = s.challenge ? section('Sponsor challenge', `<div class="challenge"><b>${esc(s.challenge.title)}</b><p>${esc(s.challenge.desc)}</p>${s.challenge.winner ? `<div class="winner">${chip(s.challenge.winner, { name: true })} <span class="bonus">+${cr(s.challenge.bonus)}</span></div>` : '<p class="note">Nobody claimed it.</p>'}</div>`) : '';
   const ce = (s as unknown as { councilEffect?: { title?: string; text?: string } }).councilEffect;
