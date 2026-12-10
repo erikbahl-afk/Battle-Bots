@@ -293,3 +293,7 @@ negative funds.
   note "void: two contracts already target X this battle". Bounty hunt now doubles the leader bounty (`leaderBounty` 2).
   Parts market lists rivals' spares only, marks parts the reader owns. Wager line and example in the pit briefing;
   spare pro-rata and contract limits stated with the payment rules (match cap was already stated in `matchLines`).
+- Pit boosts (`boosts.ts`; config `boosts: {enabled, perBattle 1}`, absent = off): `"boost": "<id>"` in the pit decision,
+  paid at pit resolution after deal escrows, armed for that battle only via `withBoost` (perk × boost, clamped 0.5–1.5),
+  shown on `PitCard.boost`, in the booth digest and as `RoundPayout.boosts` (counted in `total`; spending also goes to
+  `ledger.upgrades`, the ledger has no boost field). Items: nitro 140, cells 110, wrap 160, boots 120, loaders 180.
