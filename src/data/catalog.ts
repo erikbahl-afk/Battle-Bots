@@ -35,7 +35,7 @@ chassis('ch_wasp', 'Wasp', {
   desc: 'Light skirmisher. Invertible, so flippers only move it.',
 });
 chassis('ch_brawler', 'Brawler', {
-  cost: 240, mass: 45, hp: 340, tier: 1, core: true, shape: 'box', length: 1.4, width: 1.1, payload: 130,
+  cost: 240, mass: 45, hp: 420, tier: 1, core: true, shape: 'box', length: 1.4, width: 1.1, payload: 130,
   mounts: { front: [2], left: [1], right: [1], rear: [1], top: [2] }, bays: 2, armorCap: 22, invertible: false, clearance: 0.5, stability: 1.0,
   desc: 'All-round box with a hardpoint on every side.',
 });
@@ -184,8 +184,8 @@ weapon('wp_axe', 'Overhead axe', {
   desc: 'Slow, armour-piercing strike to TOP armour.',
 });
 weapon('wp_saw', 'Circular saw', {
-  cost: 120, mass: 7, hp: 70, tier: 1, core: true, kind: 'saw', size: 1, arc: 0.9, range: 0.4, dmg: { pierce: 28 }, shred: 2.5, energy: 3,
-  desc: 'Continuous cutting while in contact; strips armour plates fast.',
+  cost: 120, mass: 7, hp: 70, tier: 1, core: true, kind: 'saw', size: 1, arc: 0.9, range: 0.4, dmg: { pierce: 18 }, shred: 4, energy: 3, heat: 6,
+  desc: 'Armour-eater: shreds plates very fast while in contact, but cuts bare hull slowly and heats up. Rubber goes fastest; AR500 holds longest.',
 });
 weapon('wp_drill', 'Auger drill', {
   cost: 210, mass: 11, hp: 80, tier: 2, kind: 'saw', size: 2, arc: 0.6, range: 0.5, dmg: { pierce: 30 }, ap: 0.7, energy: 5,
@@ -193,7 +193,7 @@ weapon('wp_drill', 'Auger drill', {
 });
 weapon('wp_flail', 'Chain flail', {
   cost: 110, mass: 6, hp: 50, tier: 1, core: true, kind: 'spinner', size: 1, arc: 3.2, range: 0.9, dmg: { kinetic: 24 }, knockback: 250, energy: 0,
-  spin: { up: 1.2, retain: 0.6, recoil: 0.1, gyro: 0.05, idle: 1.5 }, exposed: 0.3,
+  spin: { up: 1.2, retain: 0.3, recoil: 0.1, gyro: 0.05, idle: 1.5 }, exposed: 0.3,
   desc: 'Light, wide-arc spinner. Quick to spin back up; cuts nets.',
 });
 weapon('wp_disc', 'Undercutter disc', {
@@ -239,7 +239,7 @@ weapon('wp_emp', 'EMP burst', {
 
 // ───────────────────────── Weapons: ranged ─────────────────────────
 weapon('wp_nailgun', 'Nail gun', {
-  cost: 120, mass: 6, hp: 60, tier: 1, core: true, kind: 'gun', size: 1, arc: 0.4, range: 22, dmg: { pierce: 5 }, cooldown: 0.18, ammo: 160,
+  cost: 120, mass: 6, hp: 60, tier: 1, core: true, kind: 'gun', size: 1, arc: 0.4, range: 22, dmg: { pierce: 4 }, cooldown: 0.18, ammo: 160,
   proj: { speed: 30, life: 0.8, spread: 0.05, look: 'nail' },
   desc: 'Stream of nails: steady chip damage at range. 160 rounds.',
 });

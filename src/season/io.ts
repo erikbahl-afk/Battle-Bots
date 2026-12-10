@@ -56,12 +56,15 @@ export function buildShow(state: SeasonState): Show {
     if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { visit(k); visit(v); }
   };
   visit(state.scenes);
+  const sponsors: NonNullable<Show['sponsors']> = {};
+  for (const p of state.draft?.picks ?? []) sponsors[p.team] = p.sponsor;
+  visit(sponsors);
   const basecamp: Show['basecamp'] = {};
   for (const u of Object.values(state.config.basecamp)) basecamp[u.id] = { name: u.name, desc: `${u.desc}${u.enabled ? '' : ' (not available this season)'} L1: ${u.levels[0]}; L2: ${u.levels[1]}; L3: ${u.levels[2]}.` };
   return {
     version: 1, season: state.id, title: state.title,
     meta: { rounds: state.config.rounds, battlesPerRound: state.config.battlesPerRound, economy: state.config.economy.mode, managers: state.managers, seed: state.seed },
-    teams: TEAM_LIST, parts, basecamp, scenes: state.scenes,
+    teams: TEAM_LIST, parts, basecamp, ...(Object.keys(sponsors).length ? { sponsors } : {}), scenes: state.scenes,
   };
 }
 

@@ -12,6 +12,7 @@ import type { BotBuild, ControllerDef, TeamId } from '../shared/types';
 import { roundMultiplier } from './config';
 import type { UpgradeId } from './config';
 import { describeOffer, recipientEscrow } from './deals';
+import { draftBriefing } from './draft';
 import { checkDecision, enabledUpgrades } from './decisions';
 import { scriptedDecide } from './managers/scripted';
 import { isAuctionPart, marketPrice, sellPrice, shopPrice } from './market';
@@ -495,6 +496,7 @@ export function finaleBriefing(state: SeasonState, team: TeamId): string {
 
 export function briefingFor(state: SeasonState, team: TeamId): string {
   switch (state.cursor.phase) {
+    case 'draft': return draftBriefing(state, team);
     case 'workshop': return workshopBriefing(state, team);
     case 'pit': return pitBriefing(state, team);
     case 'diplomacy': return diplomacyBriefing(state, team);

@@ -9,14 +9,15 @@ import type {
 import type { SeasonConfig, UpgradeId } from './config';
 
 export type PhaseKind =
-  | 'round_intro' | 'workshop' | 'battle_intro' | 'pit' | 'diplomacy' | 'battle' | 'round_results' | 'finale' | 'done';
+  | 'round_intro' | 'draft' | 'workshop' | 'battle_intro' | 'pit' | 'diplomacy' | 'battle' | 'round_results' | 'finale' | 'done';
 
-export const AGENT_PHASES: PhaseKind[] = ['workshop', 'pit', 'diplomacy', 'finale'];
+/** Agent phases. `draft` (sponsor draft) has one waiting team per pick; the others wait for every team. */
+export const AGENT_PHASES: PhaseKind[] = ['draft', 'workshop', 'pit', 'diplomacy', 'finale'];
 
 export interface Cursor {
   phase: PhaseKind;
   round: number;
-  /** 0 outside battles. */
+  /** 0 outside battles; the pick number (1..N) in the sponsor draft. */
   battle: number;
 }
 
@@ -86,6 +87,12 @@ export interface TeamState {
   fallbacks: string[];
   /** Last sim lab report (shown in the next briefing). */
   simLab?: import('./simlab').SimLabReport | null;
+  /** Sponsor package id picked in the sponsor draft (seasons with a draft only). */
+  sponsor?: string;
+  /** Red team: price paid per owned unit, per part id (resale cap; seasons with `economy.resaleCapOfPaid`). */
+  paid?: Record<string, number[]>;
+  /** Red team: HP of damaged parts benched mid-round, per part id (cleared at round start; `pit.benchKeepsDamage`). */
+  benched?: Record<string, number[]>;
 }
 
 export interface RoundState {
@@ -110,6 +117,8 @@ export interface RoundState {
   showboat: Record<string, number>;
   /** League auto-buys / loans this round, per team (shown on the workshop card). */
   autoBuys: Record<string, string[]>;
+  /** Units bought per part in the previous round (the "what the field bought" table; rounds 2+). */
+  lastBought?: Record<string, number>;
 }
 
 export interface BattleState {
@@ -162,6 +171,15 @@ export interface SeasonState {
   replays: boolean;
   /** Phase keys already resolved, in order. */
   log: string[];
+  /** Sponsor draft (seasons created with `sponsorDraft.enabled`; absent in older seasons). */
+  draft?: DraftState;
+}
+
+export interface DraftState {
+  sponsors: import('../shared/types').SponsorInfo[];
+  /** Pick order (first = picks first). */
+  order: TeamId[];
+  picks: import('../shared/types').DraftPick[];
 }
 
 export const TEAMS_ORDER: TeamId[] = TEAM_IDS;
@@ -170,6 +188,7 @@ export function phaseKey(c: Cursor): string {
   if (c.phase === 'finale') return 'finale';
   if (c.phase === 'done') return 'done';
   if (c.phase === 'round_intro') return `R${c.round}-intro`;
+  if (c.phase === 'draft') return `draft-${c.battle}`;
   if (c.phase === 'workshop') return `R${c.round}-workshop`;
   if (c.phase === 'round_results') return `R${c.round}-results`;
   return `R${c.round}B${c.battle}-${c.phase === 'battle_intro' ? 'intro' : c.phase}`;

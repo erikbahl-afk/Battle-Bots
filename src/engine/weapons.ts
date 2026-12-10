@@ -187,6 +187,7 @@ export function updateWeapons(sim: Sim, b: Bot, dt: number) {
         const tg = pick(sim, b, w, true, def.arc, false);
         if (!tg || !spend(b, (def.energy ?? 0) * dt)) break;
         w.firing = true;
+        b.heat += (def.heat ?? 0) * dt;
         sim.damage(tg, scaleDmg(def.dmg ?? {}, dt * perf), { from: b.idx, facing: tg.facingOf(b.x, b.y), src: def.name, melee: true, ap: def.ap, shred: def.shred, x: (b.x + tg.x) / 2, y: (b.y + tg.y) / 2 });
         break;
       }

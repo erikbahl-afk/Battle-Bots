@@ -779,6 +779,8 @@ export interface DealRecord {
   transfer?: { from: TeamId; to: TeamId; amount: number } | null;
   /** One broadcast line explaining the outcome. */
   note?: string;
+  /** Broken pacts (seasons with `deals.pactVictimShare` < 1): part of the forfeited bond taken by the league as a fine, paid by `brokenBy`. */
+  fine?: number;
 }
 
 export interface DiploMessage {
@@ -882,8 +884,35 @@ export interface SponsorChallenge {
   winner?: TeamId | null;
 }
 
+/** A season sponsor package, picked once per team in the pre-season sponsor draft. */
+export interface SponsorInfo {
+  id: string;
+  name: string;
+  blurb: string;
+  /** Signature part id, given free to the team that picks the package. */
+  part: string;
+  /** Part family the discount applies to (e.g. "spinners"). */
+  family: string;
+  /** Human label of the family (e.g. "spinner weapons"). */
+  familyLabel: string;
+  /** Season-long shop discount on that family (0.2 = −20%). */
+  discount: number;
+}
+
+export interface DraftPick {
+  team: TeamId;
+  /** 1 = first pick. */
+  order: number;
+  sponsor: SponsorInfo;
+  comment: string;
+  /** Cash sweetener for picking later (cr). */
+  bonus: number;
+}
+
 export type Scene =
   | { type: 'season_intro'; title: string; blurb: string; teams: TeamInfo[]; rules: string[] }
+  /** Pre-season sponsor draft (after the round-1 intro, before the round-1 workshop). Always round 1, battle 0. */
+  | { type: 'draft'; round: number; battle: number; picks: DraftPick[]; unpicked: SponsorInfo[] }
   /** `venue` is null while the venue draft is pending: then `venueOptions` and `venuePicker` are set. */
   | { type: 'round_intro'; round: number; rounds: number; venue: VenueTheme | null; venueOptions?: VenueTheme[]; venuePicker?: TeamId; multiplier: number; market: MarketNote[]; standings: StandingRow[]; news: string[]; challenge?: SponsorChallenge }
   | { type: 'workshop'; round: number; cards: WorkshopCard[]; auctions: AuctionLot[]; venue: VenueTheme; venuePickedBy?: TeamId | null }
@@ -905,5 +934,7 @@ export interface Show {
   /** Display info for every part referenced anywhere in the show. */
   parts: Record<string, { name: string; category: PartCategory; kind?: string; desc: string; cost: number; tier: number }>;
   basecamp: Record<string, { name: string; desc: string }>;
+  /** Each team's season sponsor (seasons with a sponsor draft only). */
+  sponsors?: Partial<Record<TeamId, SponsorInfo>>;
   scenes: Scene[];
 }

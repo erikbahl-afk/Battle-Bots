@@ -1,7 +1,8 @@
 // Pit: carried-over condition, part swaps and repairs between the battles of a round.
 import { CATALOG } from '../data/catalog';
-import { slotList } from '../engine/index';
-import type { BotBuild, BotCondition, PartCategory, TeamId } from '../shared/types';
+import { slotList, starterBuild } from '../engine/index';
+import type { BotBuild, BotCondition, ChassisDef, PartCategory, TeamId } from '../shared/types';
+import { marketPrice } from './market';
 import type { SeasonState } from './state';
 
 export interface PitPlan {
@@ -18,6 +19,8 @@ export interface PitPlan {
   warnings: string[];
   /** True for the first battle of a round: everything fresh, swaps free. */
   fresh: boolean;
+  /** Damaged units on the bench after this pit stop (HP per part id), with `pit.benchKeepsDamage`. */
+  benched?: Record<string, number[]>;
 }
 
 const AUTO_ORDER: (string | PartCategory)[] = ['hull', 'drive', 'motor', 'power', 'controller', 'sensor', 'weapon', 'module', 'armor'];
@@ -42,7 +45,7 @@ export function planPit(state: SeasonState, team: TeamId, build: BotBuild, repai
     const frac: Record<string, number> = {};
     for (const ns of newSlots) frac[ns.key] = 1;
     if (repairs?.length) warnings.push('repairs ignored: your bot is fully repaired before the first battle of a round');
-    return { points, swapCost: 0, swaps, repairs: [], spent: 0, condition: cond, before: frac, after: { ...frac }, errors, warnings, fresh };
+    return { points, swapCost: 0, swaps, repairs: [], spent: 0, condition: cond, before: frac, after: { ...frac }, errors, warnings, fresh, benched: {} };
   }
   const prev = s.lastBuild!;
   const prevCond = s.condition!;
@@ -54,11 +57,27 @@ export function planPit(state: SeasonState, team: TeamId, build: BotBuild, repai
     if (o && o.id === ns.partId) { cond[ns.key] = o.hp; o.used = true; }
     else pending.push(ns);
   }
+  // Bench (red team): a damaged unit taken out mid-round stays damaged; refitting it later in the round is not a free
+  // repair. Units come from storage healthiest first: fresh units, then the best benched one.
+  const keepBench = !!cfg.pit.benchKeepsDamage;
+  const bench: Record<string, number[]> = keepBench ? Object.fromEntries(Object.entries(s.benched ?? {}).map(([k, v]) => [k, [...v]])) : {};
+  const prevCount: Record<string, number> = {};
+  for (const o of oldSlots) prevCount[o.id] = (prevCount[o.id] ?? 0) + 1;
+  const takenFresh: Record<string, number> = {};
   for (const ns of pending) {
     const moved = oldSlots.find((o) => !o.used && o.id === ns.partId);
-    if (moved) { moved.used = true; cond[ns.key] = moved.hp; }
-    else cond[ns.key] = ns.def.hp;
+    if (moved) { moved.used = true; cond[ns.key] = moved.hp; continue; }
+    const id = ns.partId;
+    const freshLeft = (s.inventory[id] ?? 0) - (prevCount[id] ?? 0) - (bench[id]?.length ?? 0) - (takenFresh[id] ?? 0);
+    if (!keepBench || freshLeft > 0 || !bench[id]?.length) { takenFresh[id] = (takenFresh[id] ?? 0) + 1; cond[ns.key] = ns.def.hp; continue; }
+    const list = bench[id];
+    let bi = 0;
+    list.forEach((hp, k) => { if (hp > list[bi]) bi = k; });
+    cond[ns.key] = Math.min(ns.def.hp, list[bi]);
+    list.splice(bi, 1);
+    if (!list.length) delete bench[id];
   }
+  if (keepBench) for (const o of oldSlots) if (!o.used && o.hp < (CATALOG[o.id]?.hp ?? 0)) (bench[o.id] ??= []).push(o.hp);
   const newAt = new Map(newSlots.map((n) => [n.key, n.partId]));
   const keys = new Set([...oldAt.keys(), ...newAt.keys()]);
   for (const k of keys) {
@@ -121,7 +140,35 @@ export function planPit(state: SeasonState, team: TeamId, build: BotBuild, repai
   for (const ns of newSlots) after[ns.key] = frac(cond[ns.key], ns.def.hp);
   const rep = [...done.entries()].map(([slot, pts]) => ({ slot, name: CATALOG[newAt.get(slot)!]?.name ?? slot, points: Math.round(pts) }));
   const spent = Math.min(points, swapCost + rep.reduce((a, r) => a + r.points, 0));
-  return { points, swapCost, swaps, repairs: rep, spent, condition: cond, before, after, errors, warnings, fresh };
+  return { points, swapCost, swaps, repairs: rep, spent, condition: cond, before, after, errors, warnings, fresh, ...(keepBench ? { benched: bench } : {}) };
+}
+
+/**
+ * Parts the league must issue so that `inv` can field a legal bot (cheapest missing core parts; if the owned parts are
+ * too heavy, the biggest chassis and the lightest core set). Pure: `inv` is not modified. Empty if already fieldable.
+ */
+export function leagueIssueParts(state: SeasonState, inv: Record<string, number>): string[] {
+  const have: Record<string, number> = {};
+  for (const [k, v] of Object.entries(inv)) if (v > 0) have[k] = v;
+  if (starterBuild(have)) return [];
+  const out: string[] = [];
+  const add = (id: string) => { have[id] = (have[id] ?? 0) + 1; out.push(id); };
+  const cheapest = (cat: string) =>
+    Object.values(CATALOG).filter((p) => p.category === cat && p.tier < 3).sort((a, b) => marketPrice(state, a.id) - marketPrice(state, b.id) || a.mass - b.mass)[0];
+  for (const cat of ['chassis', 'drive', 'motor', 'power', 'controller']) {
+    if (!Object.keys(have).some((id) => CATALOG[id]?.category === cat)) add(cheapest(cat).id);
+  }
+  if (!starterBuild(have)) {
+    const light = (cat: string) => Object.values(CATALOG).filter((p) => p.category === cat && p.tier < 3).sort((a, b) => a.mass - b.mass || a.cost - b.cost)[0].id;
+    const big = Object.values(CATALOG).filter((p) => p.category === 'chassis' && p.tier < 3).sort((a, b) => (b as ChassisDef).payload - (a as ChassisDef).payload)[0].id;
+    for (const id of [big, light('drive'), light('motor'), light('power'), light('controller')]) if (!starterBuild(have)) add(id);
+  }
+  return out;
+}
+
+/** Market cost of the league issue for `inv` (0 if it can already field a legal bot). */
+export function leagueIssueNeed(state: SeasonState, inv: Record<string, number>): number {
+  return leagueIssueParts(state, inv).reduce((a, id) => a + marketPrice(state, id), 0);
 }
 
 function frac(hp: number, max: number): number {

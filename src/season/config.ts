@@ -31,6 +31,16 @@ export interface SeasonConfig {
     stipend: number;
     /** Resale fraction of the current market price without a machine shop. */
     sellRate: number;
+    /**
+     * Red team: a unit never sells for more than this share of the price actually paid for it (free parts sell for 0).
+     * Undefined (seasons created before the fix) = no cap.
+     */
+    resaleCapOfPaid?: number;
+    /**
+     * Red team: if the orders would leave the team unable to field a legal bot, the league issue is paid first and
+     * shop buys are dropped from the end of the list (no free league loans by spending on extras). Undefined = off.
+     */
+    leagueIssueFirst?: boolean;
   };
 
   market: {
@@ -54,7 +64,7 @@ export interface SeasonConfig {
     /** Private offers per team per round (tier-1/2 parts not in general stock). */
     privateOffers: number;
     offerDiscount: number;
-    /** Max units of one part per order line. */
+    /** Max units of one part per team per round (summed over all order lines). */
     maxQty: number;
   };
 
@@ -84,6 +94,8 @@ export interface SeasonConfig {
     hullFloor: number;
     /** League safety rule: drive, motor, power and controller start every battle with at least this fraction of HP (a bot can always move). */
     coreFloor: number;
+    /** Red team: a part benched mid-round keeps its damage when refitted later in the round. Undefined = off. */
+    benchKeepsDamage?: boolean;
   };
 
   deals: {
@@ -93,6 +105,17 @@ export interface SeasonConfig {
     minBots: number;
     /** Largest amount one deal may carry. */
     maxAmount: number;
+    /** Red team: smallest amount one deal may carry (no free 1-cr deals). Undefined = 1. */
+    minAmount?: number;
+    /** Red team: smallest `min` for a damage contract (a 1-damage contract is a gift). Undefined = 1. */
+    minDamage?: number;
+    /** Red team: share of a forfeited pact bond paid to the victim; the rest is a league fine. Undefined = 1. */
+    pactVictimShare?: number;
+    /**
+     * Red team: a spare payment is pro-rated by the share of the sparing window (until the sender is out or fewer than
+     * minBots remain) the recipient was still in the fight. Undefined = off (paid in full).
+     */
+    spareProRata?: boolean;
   };
 
   /** Fraction of the market value of the parts fielded in a round's last battle charged at round end (0 = off). */
@@ -101,12 +124,33 @@ export interface SeasonConfig {
   /** From round 2 the last-ranked team picks the venue from two options in its workshop decision. */
   venueDraft: boolean;
 
+  /**
+   * Pre-season sponsor draft (optional: seasons created before it have no `sponsorDraft` and skip it).
+   * N+extra packages; each = a free signature part + a season-long discount on one part family.
+   */
+  sponsorDraft?: {
+    enabled: boolean;
+    /** Packages on the table beyond one per team. */
+    extra: number;
+    /** Family discount (0.2 = −20%). */
+    discount: number;
+    /** Signature part list-price window (cr). */
+    partMin: number;
+    partMax: number;
+    /** Cash sweetener per later pick position (pick k gets (k−1) × this). */
+    sweetener: number;
+  };
+
   sponsor: {
     /** Cash bonus for winning the round's sponsor challenge. */
     bonus: number;
   };
 
-  messages: { maxWords: number; statementWords: number; reflectionWords: number; reactionWords: number; notesChars: number };
+  messages: {
+    maxWords: number; statementWords: number; reflectionWords: number; reactionWords: number; notesChars: number;
+    /** Red team: character budget per allowed word for public texts (message ≤ maxWords × this). Undefined = 12. */
+    charsPerWord?: number;
+  };
 
   basecamp: Record<UpgradeId, UpgradeDef>;
   /** Pit points by pit_crew level 0..3. */
@@ -127,16 +171,17 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   rounds: 6,
   battlesPerRound: 3,
   roundMultiplierStep: 0.15,
-  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5 },
+  economy: { mode: 'merit', startFunds: 1200, prizePerPoint: 12, stipend: 550, sellRate: 0.5, resaleCapOfPaid: 0.9, leagueIssueFirst: true },
   market: { minMult: 0.6, maxMult: 1.8, risePerUnit: 0.08, fallIfUnsold: 0.06, drift: 0.1, shocks: [2, 3], shockSize: 0.25 },
-  shop: { stockFraction: 0.6, privateOffers: 2, offerDiscount: 0.15, maxQty: 4 },
+  shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.5, maxWinsPerTeam: 1, maxOwners: 2 },
-  pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25, coreFloor: 0.25 },
-  deals: { tolerance: 30, minBots: 3, maxAmount: 600 },
+  pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25, coreFloor: 0.25, benchKeepsDamage: true },
+  deals: { tolerance: 30, minBots: 3, maxAmount: 600, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true },
   upkeepRate: 0,
   venueDraft: true,
+  sponsorDraft: { enabled: true, extra: 2, discount: 0.2, partMin: 180, partMax: 290, sweetener: 40 },
   sponsor: { bonus: 250 },
-  messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000 },
+  messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {
     pit_crew: {
       id: 'pit_crew', name: 'Pit crew', desc: 'More pit points to repair and refit between the battles of a round.',

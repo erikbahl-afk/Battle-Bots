@@ -13,6 +13,9 @@ import type { DiplomacyDecision, FinaleDecision, PitDecision, WorkshopDecision }
 import { isAuctionPart, shopPrice } from '../market';
 import { planPit } from '../pit';
 import { fallbackBuild } from '../phases';
+import { remainingSponsors } from '../draft';
+import type { DraftDecision } from '../draft';
+import { familyOf } from '../sponsors';
 import { available, phaseKey, standings } from '../state';
 import type { SeasonState } from '../state';
 
@@ -439,6 +442,32 @@ function sameWeapons(a: BotBuild, b: BotBuild): boolean {
 
 // ───────────── finale ─────────────
 
+/** Sponsor draft: the package closest to the team's ladder (signature part it will use, discount on what it buys). */
+export function scriptedDraft(state: SeasonState, team: TeamId): DraftDecision {
+  const p = PERSONALITIES[team];
+  const lad = ladder(p);
+  const rem = remainingSponsors(state);
+  const ids = lad.flatMap((a, i) => slotIds(a.build).map((id) => ({ id, w: 1 / (1 + i) })));
+  let best = rem[0];
+  let bestScore = -Infinity;
+  for (const sp of rem) {
+    const sig = ids.filter((x) => x.id === sp.part).reduce((a, x) => a + x.w * 400, 0);
+    const disc = ids.filter((x) => familyOf(x.id) === sp.family && !isAuctionPart(x.id)).reduce((a, x) => a + x.w * (CATALOG[x.id]?.cost ?? 0) * sp.discount, 0);
+    const score = sig + disc;
+    if (score > bestScore) { bestScore = score; best = sp; }
+  }
+  return { pick: best?.id ?? '', comment: `${best?.name ?? 'Our sponsor'} fits the ${p.style} plan.`, notes: state.teams[team].notes };
+}
+
+function slotIds(b: BotBuild): string[] {
+  const out = [b.chassis, b.drive, b.motor, b.power, b.controller];
+  if (b.sensor) out.push(b.sensor);
+  for (const v of Object.values(b.armor ?? {})) if (v) out.push(v);
+  for (const arr of Object.values(b.mounts ?? {})) for (const v of arr ?? []) if (v) out.push(v);
+  out.push(...(b.bays ?? []));
+  return out;
+}
+
 export function scriptedFinale(state: SeasonState, team: TeamId): FinaleDecision {
   const st = standings(state);
   const row = st.find((r) => r.team === team)!;
@@ -453,6 +482,7 @@ export function scriptedFinale(state: SeasonState, team: TeamId): FinaleDecision
 
 export function scriptedDecide(state: SeasonState, team: TeamId): unknown {
   switch (state.cursor.phase) {
+    case 'draft': return scriptedDraft(state, team);
     case 'workshop': return scriptedWorkshop(state, team);
     case 'pit': return scriptedPit(state, team);
     case 'diplomacy': return scriptedDiplomacy(state, team);

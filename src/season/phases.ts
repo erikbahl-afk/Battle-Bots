@@ -15,9 +15,11 @@ import { roundMultiplier } from './config';
 import { hitsFromEvents, recipientEscrow, senderEscrow, settleDeal } from './deals';
 import { checkDecision, checkDiplomacy, checkPit, checkWorkshop, planWorkshop } from './decisions';
 import type { DiplomacyDecision, FinaleDecision, PitDecision, WorkshopDecision } from './decisions';
-import { marketPrice, moveMarket, resolveAuctions, rollStock } from './market';
+import { dropPaid, marketPrice, moveMarket, recordPaid, resolveAuctions, rollStock } from './market';
 import type { Bid } from './market';
 import { buildChanges, planPit } from './pit';
+import { draftEnabled, fallbackDraft, initDraft, resolveDraft, waitingTeams } from './draft';
+import type { DraftDecision } from './draft';
 import { runSimLab } from './simlab';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
@@ -70,7 +72,8 @@ export function resolveAgent(state: SeasonState, decisions: DecisionMap, hooks: 
   const key = phaseKey(state.cursor);
   const reports: ResolveReport[] = [];
   const chosen: Partial<Record<TeamId, any>> = {};
-  for (const t of TEAM_IDS) {
+  const waiting = waitingTeams(state);
+  for (const t of waiting) {
     const raw = decisions[t];
     const chk = raw === undefined ? { ok: false, errors: ['no decision'], warnings: [] as string[], decision: null } : checkDecision(state, t, raw);
     if (chk.ok) chosen[t] = chk.decision;
@@ -80,7 +83,8 @@ export function resolveAgent(state: SeasonState, decisions: DecisionMap, hooks: 
     }
     reports.push({ team: t, fallback: !chk.ok, errors: chk.errors, warnings: chk.warnings });
   }
-  if (phase === 'workshop') resolveWorkshop(state, chosen as Record<TeamId, WorkshopDecision>);
+  if (phase === 'draft') resolveDraft(state, waiting[0], chosen[waiting[0]] as DraftDecision);
+  else if (phase === 'workshop') resolveWorkshop(state, chosen as Record<TeamId, WorkshopDecision>);
   else if (phase === 'pit') resolvePit(state, chosen as Record<TeamId, PitDecision>);
   else if (phase === 'diplomacy') resolveDiplomacy(state, chosen as Record<TeamId, DiplomacyDecision>);
   else if (phase === 'finale') resolveFinale(state, chosen as Record<TeamId, FinaleDecision>);
@@ -91,9 +95,11 @@ export function resolveAgent(state: SeasonState, decisions: DecisionMap, hooks: 
 
 // ───────────── fallbacks ─────────────
 
-export function fallbackDecision(state: SeasonState, team: TeamId): WorkshopDecision | PitDecision | DiplomacyDecision | FinaleDecision {
+export function fallbackDecision(state: SeasonState, team: TeamId): WorkshopDecision | PitDecision | DiplomacyDecision | FinaleDecision | DraftDecision {
   const s = state.teams[team];
   switch (state.cursor.phase) {
+    case 'draft':
+      return fallbackDraft(state, team);
     case 'workshop':
       return { buy: [], sell: [], upgrades: [], statement: '', notes: s.notes };
     case 'pit': {
@@ -144,6 +150,7 @@ export function ensureFieldable(state: SeasonState, team: TeamId): string[] {
     s.funds -= price;
     s.ledger.parts += price;
     addInv(s.inventory, id, 1);
+    recordPaid(state, team, id, price);
     bought.push(id);
   };
   for (const cat of ['chassis', 'drive', 'motor', 'power', 'controller']) {
@@ -171,6 +178,7 @@ function roundIntro(state: SeasonState): void {
   const prevBought = r > 1 ? state.round.bought : null;
   const prevRound = state.round;
   state.round = emptyRound();
+  if (prevBought) state.round.lastBought = { ...prevBought };
   state.round.marketNotes = moveMarket(state, rng.fork(1), prevBought);
   rollStock(state, rng.fork(2));
   const vr = rng.fork(3);
@@ -189,6 +197,7 @@ function roundIntro(state: SeasonState): void {
     const s = state.teams[t];
     s.condition = null; // repairs between rounds are free
     s.battleCondition = null;
+    if (s.benched) s.benched = {};
   }
   state.scenes.push({
     type: 'round_intro', round: r, rounds: cfg.rounds,
@@ -197,6 +206,11 @@ function roundIntro(state: SeasonState): void {
     multiplier: roundMultiplier(cfg, r), market: state.round.marketNotes, standings: st,
     news: newsLines(state, prevRound), challenge: state.round.challenge ? { title: state.round.challenge.title, desc: state.round.challenge.desc, bonus: state.round.challenge.bonus } : undefined,
   });
+  if (r === 1 && draftEnabled(state) && !state.draft) {
+    initDraft(state);
+    state.cursor = { phase: 'draft', round: r, battle: 1 };
+    return;
+  }
   state.cursor = { phase: 'workshop', round: r, battle: 0 };
 }
 
@@ -211,6 +225,7 @@ function seasonIntroScene(state: SeasonState): Scene {
       `Points are multiplied by 1 + ${cfg.roundMultiplierStep} × (round − 1): late rounds matter more.`,
       `Start: ${cfg.economy.startFunds} cr and no parts. Each round pays ${cfg.economy.prizePerPoint} cr per point (${cfg.economy.mode} mode) plus a ${cfg.economy.stipend} cr stipend.`,
       'Tier-3 parts are sold only by sealed-bid auction, at most one unit per team per round.',
+      ...(cfg.sponsorDraft?.enabled ? [`Before round 1 every team drafts a season sponsor: a free signature part and ${Math.round(cfg.sponsorDraft.discount * 100)}% off one family of parts all season.`] : []),
       'Damage carries over between the battles of a round; everything is repaired between rounds.',
       'One 10-word message per battle, optionally carrying a deal: a conditional payment or a pact with bonds, settled by the league.',
     ],
@@ -235,6 +250,7 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
     };
     for (const x of plan.sells) {
       addInv(s.inventory, x.id, -1);
+      if (s.paid) dropPaid(s.paid, x.id);
       s.funds += x.price;
       s.ledger.sales += x.price;
       card.sold.push({ id: x.id, name: CATALOG[x.id].name, price: x.price });
@@ -247,6 +263,7 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
     }
     for (const b of plan.buys) {
       addInv(s.inventory, b.id, 1);
+      recordPaid(state, t, b.id, b.price);
       s.funds -= b.price;
       s.ledger.parts += b.price;
       state.round.bought[b.id] = (state.round.bought[b.id] ?? 0) + 1;
@@ -272,6 +289,7 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
     s.funds -= w.bid;
     s.ledger.parts += w.bid;
     addInv(s.inventory, id, 1);
+    recordPaid(state, w.team, id, w.bid);
     state.round.bought[id] = (state.round.bought[id] ?? 0) + 1;
     cards[w.team].bought.push({ id, name: CATALOG[id].name, price: w.bid, via: 'auction' });
   }
@@ -323,6 +341,7 @@ function resolvePit(state: SeasonState, decisions: Record<TeamId, PitDecision>):
     const plan = planPit(state, t, d.build, d.repairs);
     s.build = d.build;
     s.battleCondition = plan.condition;
+    if (plan.benched) s.benched = plan.benched;
     s.notes = d.notes ?? s.notes;
     s.statement = d.statement ?? '';
     cards.push({
@@ -596,7 +615,7 @@ export function runSeason(state: SeasonState, decide: (state: SeasonState, team:
     runSystem(state, hooks);
     if (state.cursor.phase === 'done') return;
     const decisions: DecisionMap = {};
-    for (const t of TEAM_IDS) decisions[t] = decide(state, t);
+    for (const t of waitingTeams(state)) decisions[t] = decide(state, t);
     const rep = resolveAgent(state, decisions, hooks);
     for (const x of rep) if (x.fallback && hooks.log) hooks.log(`  ${state.log[state.log.length - 1]} ${x.team} fallback: ${x.errors.join('; ')}`);
   }

@@ -14,3 +14,11 @@
 
 ## Status
 See the bottom section; updated as runs complete.
+
+## Results (end of window)
+- Soak: 1,800 six-bot battles clean (seeds 1-400, 1001-1400, 2001-2500, 3001-3500) + 120 with record+determinism on every
+  battle (5001-5120) + 80 accepted-garbage battles (`fuzzvalid --battles 80`). 0 crashes, 0 non-finite, 0 invariant breaks,
+  0 slow (>10 s) battles; mean ~0.65-0.9 s, max 3.4 s (CPU shared with other work).
+- Validator fuzz (20,000 mutations/probes + hand cases + season decision checks): 31 problems in 13 classes found before the
+  fixes, 0 after. Fixed in `src/engine/build.ts`, `src/engine/brain/lang.ts`, `src/engine/brain/validate.ts`,
+  `src/engine/brain/brain.ts` (see final report).

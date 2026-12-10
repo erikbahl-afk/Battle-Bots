@@ -10,6 +10,7 @@ import { checkDecision } from './decisions';
 import { loadState, saveShow, saveState, seasonDir, writeReplay, writeText } from './io';
 import { scriptedDecide } from './managers/scripted';
 import { isAgentPhase, resolveAgent, runSystem } from './phases';
+import { waitingTeams } from './draft';
 import type { DecisionMap } from './phases';
 import { newState, phaseKey, standings } from './state';
 import type { SeasonState } from './state';
@@ -58,7 +59,7 @@ function advanceSystem(state: SeasonState): void {
   runSystem(state, { onReplay: (key, r) => writeReplay(state.id, key, r) });
   if (state.cursor.phase === 'done') return;
   const ext = externals(state);
-  for (const t of TEAM_IDS) {
+  for (const t of waitingTeams(state)) {
     writeText(state.id, join('briefings', `${phaseKey(state.cursor)}-${t}.md`), briefingFor(state, t));
     if (!ext.includes(t)) writeText(state.id, join('decisions', `${phaseKey(state.cursor)}-${t}.json`), JSON.stringify(scriptedDecide(state, t), null, 1));
   }
@@ -73,7 +74,8 @@ export function stepSeason(state: SeasonState, force: boolean): StepOutput {
   if (isDone(state)) return { ...out, phase: 'done', done: true };
   const decisions: DecisionMap = {};
   const warnings: StepOutput['warnings'] = [];
-  for (const t of TEAM_IDS) {
+  const need = waitingTeams(state);
+  for (const t of need) {
     const { raw, parseError } = readDecision(state, t);
     if (parseError) { out.invalid.push({ team: t, errors: [parseError] }); continue; }
     if (raw === undefined) continue;
@@ -82,9 +84,9 @@ export function stepSeason(state: SeasonState, force: boolean): StepOutput {
     decisions[t] = raw;
     if (chk.warnings.length) warnings.push({ team: t, warnings: chk.warnings });
   }
-  const ready = TEAM_IDS.every((t) => decisions[t] !== undefined);
+  const ready = need.every((t) => decisions[t] !== undefined);
   if (!ready && !force) {
-    out.waiting = TEAM_IDS.filter((t) => decisions[t] === undefined).map((t) => ({ team: t, briefing: rel(state, 'briefings', t), decision: rel(state, 'decisions', t) }));
+    out.waiting = need.filter((t) => decisions[t] === undefined).map((t) => ({ team: t, briefing: rel(state, 'briefings', t), decision: rel(state, 'decisions', t) }));
     if (warnings.length) out.warnings = warnings;
     return out;
   }
@@ -92,12 +94,17 @@ export function stepSeason(state: SeasonState, force: boolean): StepOutput {
   const reports = resolveAgent(state, decisions, { onReplay: (key, r) => writeReplay(state.id, key, r) });
   advanceSystem(state);
   const fallbacks = reports.filter((r) => r.fallback).map((r) => r.team);
+  // Sponsor draft: picks by scripted teams need no outside input, so run straight on to the next external pick.
+  if (state.cursor.phase === 'draft' && !waitingTeams(state).some((t) => externals(state).includes(t))) {
+    const more = stepSeason(state, false);
+    return { ...more, resolved: `${resolved}${more.resolved ? `, ${more.resolved}` : ''}`, ...(fallbacks.length || more.fallbacks?.length ? { fallbacks: [...fallbacks, ...(more.fallbacks ?? [])] } : {}) };
+  }
   const next = phaseKey(state.cursor);
   void next;
   const done = isDone(state);
   return {
     phase: done ? 'done' : next, resolved,
-    waiting: done ? [] : TEAM_IDS.filter((t) => readDecision(state, t).raw === undefined && !existsSync(decisionPath(state, t))).map((t) => ({ team: t, briefing: rel(state, 'briefings', t), decision: rel(state, 'decisions', t) })),
+    waiting: done ? [] : waitingTeams(state).filter((t) => readDecision(state, t).raw === undefined && !existsSync(decisionPath(state, t))).map((t) => ({ team: t, briefing: rel(state, 'briefings', t), decision: rel(state, 'decisions', t) })),
     invalid: [], ...(warnings.length ? { warnings } : {}), ...(fallbacks.length ? { fallbacks } : {}), done,
   };
 }
@@ -131,7 +138,7 @@ export function cmdStatus(id: string): void {
   console.log(`season ${state.id} (seed ${state.seed}, managers ${state.managers}, ${state.config.rounds}×${state.config.battlesPerRound}, ${state.config.economy.mode})`);
   console.log(`phase: ${key}${isAgentPhase(state) ? ' (waiting for decisions)' : ''}`);
   if (isAgentPhase(state)) {
-    for (const t of TEAM_IDS) {
+    for (const t of waitingTeams(state)) {
       const { raw, parseError } = readDecision(state, t);
       const st = parseError ? `INVALID JSON` : raw === undefined ? 'missing' : checkDecision(state, t, raw).ok ? 'valid' : 'INVALID';
       console.log(`  ${t}: ${st}  ${rel(state, 'decisions', t)}`);

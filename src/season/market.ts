@@ -4,6 +4,7 @@ import type { Rng } from '../shared/rng';
 import { TEAM_IDS } from '../shared/types';
 import type { AuctionLot, MarketNote, TeamId } from '../shared/types';
 import type { SeasonState } from './state';
+import { familyOf, sponsorDiscount } from './sponsors';
 
 /** Current market price of a part before any team discount. */
 export function marketPrice(state: SeasonState, id: string): number {
@@ -12,20 +13,71 @@ export function marketPrice(state: SeasonState, id: string): number {
   return Math.round(def.cost * (state.market[id] ?? 1));
 }
 
-/** What a team pays in the shop (machine shop discount; private offer discount). */
+/**
+ * What a team pays in the shop (machine shop discount; then the larger of the private-offer discount and the
+ * team's sponsor family discount: they do not stack).
+ */
 export function shopPrice(state: SeasonState, team: TeamId, id: string, offer = false): number {
   const cfg = state.config;
   const lvl = state.teams[team].basecamp.machine_shop ?? 0;
   let p = marketPrice(state, id) * (1 - cfg.machineShopDiscount * lvl);
-  if (offer) p *= 1 - cfg.shop.offerDiscount;
+  p *= 1 - Math.max(offer ? cfg.shop.offerDiscount : 0, sponsorDiscount(state, team, id));
   return Math.max(1, Math.round(p));
 }
 
-export function sellPrice(state: SeasonState, team: TeamId, id: string): number {
+/** Resale price before the cost-basis cap: a share of the current market price. */
+export function marketSellPrice(state: SeasonState, team: TeamId, id: string): number {
   const cfg = state.config;
   const lvl = state.teams[team].basecamp.machine_shop ?? 0;
   const rate = lvl > 0 ? cfg.machineShopResale[lvl] : cfg.economy.sellRate;
   return Math.round(marketPrice(state, id) * rate);
+}
+
+/**
+ * What one unit of `id` sells for. With `economy.resaleCapOfPaid` set (new seasons), a unit never sells for more
+ * than that share of the price actually paid for it (discounts, offers, auctions and free parts included), so buying
+ * to resell can never print money. `inv`/`paid` let a plan simulate several sells in a row.
+ */
+export function sellPrice(state: SeasonState, team: TeamId, id: string, paid?: Record<string, number[]>, inv?: Record<string, number>): number {
+  const base = marketSellPrice(state, team, id);
+  const cap = state.config.economy.resaleCapOfPaid;
+  if (cap === undefined) return base;
+  return Math.min(base, Math.floor(unitBasis(state, team, id, paid, inv) * cap));
+}
+
+/** True if `id` is a real catalog part (own property: "constructor", "__proto__" etc. are not parts). */
+export function isPart(id: unknown): id is string {
+  return typeof id === 'string' && Object.prototype.hasOwnProperty.call(CATALOG, id);
+}
+
+/**
+ * Highest price paid among the owned units of `id`. Units without a recorded price (gifts, sponsor parts, or
+ * inventory from before cost tracking) count as free once the recorded ones are used up.
+ */
+export function unitBasis(state: SeasonState, team: TeamId, id: string, paid?: Record<string, number[]>, inv?: Record<string, number>): number {
+  const s = state.teams[team];
+  const list = (paid ?? s.paid ?? {})[id] ?? [];
+  const have = (inv ?? s.inventory)[id] ?? 0;
+  if (have <= 0) return 0;
+  return list.length ? Math.max(...list) : 0;
+}
+
+/** Record the price paid for one unit (new seasons track cost basis for the resale cap). */
+export function recordPaid(state: SeasonState, team: TeamId, id: string, price: number): void {
+  if (state.config.economy.resaleCapOfPaid === undefined) return;
+  const s = state.teams[team];
+  s.paid ??= {};
+  (s.paid[id] ??= []).push(Math.max(0, Math.round(price)));
+}
+
+/** Remove the basis of one sold unit (the highest, matching sellPrice). Mutates `paid`. */
+export function dropPaid(paid: Record<string, number[]>, id: string): void {
+  const list = paid[id];
+  if (!list?.length) return;
+  let i = 0;
+  list.forEach((x, k) => { if (x > list[i]) i = k; });
+  list.splice(i, 1);
+  if (!list.length) delete paid[id];
 }
 
 export function isAuctionPart(id: string): boolean {
@@ -98,11 +150,8 @@ export function rollStock(state: SeasonState, rng: Rng): void {
   const unstocked = rest.slice(nRest);
   state.round.stock = [...core, ...stocked].sort(byCatalogOrder);
 
-  for (const t of TEAM_IDS) {
-    const pool = [...unstocked];
-    rng.shuffle(pool);
-    state.teams[t].offers = pool.slice(0, cfg.shop.privateOffers).sort(byCatalogOrder);
-  }
+  const offers = allocateOffers(state, unstocked, cfg.shop.privateOffers, rng);
+  for (const t of TEAM_IDS) state.teams[t].offers = offers[t].sort(byCatalogOrder);
 
   let t3 = PARTS.filter((p) => p.tier === 3).map((p) => p.id);
   if (cfg.auction.maxOwners > 0) t3 = t3.filter((id) => owners(state, id).length < cfg.auction.maxOwners);
@@ -120,6 +169,34 @@ export function rollStock(state: SeasonState, rng: Rng): void {
     lots.push({ part: id, name: CATALOG[id].name, units: 1, reserve: Math.round(CATALOG[id].cost * cfg.auction.showcaseReserve), showcase: true, bids: [] });
   }
   state.round.lots = lots;
+}
+
+/**
+ * Private offers: dealt round-robin so the teams' offers differ (no part offered twice while the pool lasts), leaning
+ * away from parts many teams already own, parts the team owns itself, and families already in the team's offers.
+ */
+function allocateOffers(state: SeasonState, pool: string[], n: number, rng: Rng): Record<TeamId, string[]> {
+  const out = Object.fromEntries(TEAM_IDS.map((t) => [t, [] as string[]])) as Record<TeamId, string[]>;
+  const noise: Record<string, number> = {};
+  for (const id of pool) noise[id] = rng.next();
+  const nOwners: Record<string, number> = {};
+  for (const id of pool) nOwners[id] = owners(state, id).length;
+  const given = new Set<string>();
+  const order = rng.shuffle([...TEAM_IDS]);
+  const fam = (id: string) => familyOf(id) ?? CATALOG[id]?.category ?? '';
+  for (let k = 0; k < n; k++) {
+    for (const t of order) {
+      const mine = out[t];
+      const score = (id: string) => nOwners[id] + ((state.teams[t].inventory[id] ?? 0) > 0 ? 3 : 0) + (mine.some((x) => fam(x) === fam(id)) ? 1.5 : 0) + noise[id];
+      const fresh = pool.filter((id) => !given.has(id) && !mine.includes(id));
+      const cands = fresh.length ? fresh : pool.filter((id) => !mine.includes(id));
+      if (!cands.length) continue;
+      cands.sort((a, b) => score(a) - score(b) || byCatalogOrder(a, b));
+      mine.push(cands[0]);
+      given.add(cands[0]);
+    }
+  }
+  return out;
 }
 
 const ORDER: Record<string, number> = Object.fromEntries(PARTS.map((p, i) => [p.id, i]));

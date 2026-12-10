@@ -6,7 +6,11 @@ import { TEAM_IDS } from '../shared/types';
 import type { BotBuild, DealCondition, DealOffer, Tactics, TeamId } from '../shared/types';
 import type { UpgradeId } from './config';
 import { describeOffer, recipientEscrow, senderEscrow } from './deals';
-import { isAuctionPart, sellPrice, shopPrice } from './market';
+import { checkDraft } from './draft';
+import type { DraftDecision } from './draft';
+import { dropPaid, isAuctionPart, isPart, sellPrice, shopPrice } from './market';
+import { leagueIssueNeed } from './pit';
+import { cleanLine, limitText } from './safetext';
 import { planPit } from './pit';
 import type { PitPlan } from './pit';
 import { available } from './state';
@@ -43,7 +47,7 @@ export interface FinaleDecision {
   reflection: string;
 }
 
-export type AnyDecision = WorkshopDecision | PitDecision | DiplomacyDecision | FinaleDecision;
+export type AnyDecision = WorkshopDecision | PitDecision | DiplomacyDecision | FinaleDecision | DraftDecision;
 
 export interface Checked<T> {
   ok: boolean;
@@ -59,12 +63,15 @@ export function words(s: string): string[] {
   return s.trim().split(/\s+/).filter(Boolean);
 }
 
+// Public texts are cleaned to one plain line; words are runs of letters/digits ("a-b-c" = 3 words) and there is a
+// character budget (red team: no paragraphs smuggled through hyphens, punctuation, invisible characters or newlines).
+let charsPerWord = 12;
 function clipWords(s: unknown, max: number, field: string, warnings: string[]): string {
   if (s === undefined || s === null) return '';
   if (typeof s !== 'string') { warnings.push(`${field} must be a string; ignored`); return ''; }
-  const w = words(s);
-  if (w.length > max) { warnings.push(`${field} has ${w.length} words; truncated to ${max}`); return w.slice(0, max).join(' '); }
-  return s.trim();
+  const { text, notes } = limitText(s, max, charsPerWord);
+  for (const n of notes) warnings.push(`${field}: ${n}`);
+  return text;
 }
 
 function clipChars(s: unknown, max: number, field: string, warnings: string[]): string {
@@ -100,20 +107,22 @@ export function planWorkshop(state: SeasonState, team: TeamId, d: WorkshopDecisi
   const s = state.teams[team];
   const warnings: string[] = [];
   let funds = available(state, team);
-  const inv = { ...s.inventory };
+  const inv: Record<string, number> = { ...s.inventory };
+  const paid: Record<string, number[]> = Object.fromEntries(Object.entries(s.paid ?? {}).map(([k, v]) => [k, [...v]]));
   const sells: WorkshopPlan['sells'] = [];
   for (const id of d.sell ?? []) {
-    if (typeof id !== 'string' || !CATALOG[id]) { warnings.push(`sell: unknown part "${id}" ignored`); continue; }
-    if ((inv[id] ?? 0) <= 0) { warnings.push(`sell: you do not own "${id}" (or not that many); ignored`); continue; }
-    const price = sellPrice(state, team, id);
+    if (!isPart(id)) { warnings.push(`sell: unknown part "${String(id).slice(0, 40)}" ignored`); continue; }
+    if (!Object.prototype.hasOwnProperty.call(inv, id) || !(inv[id] > 0)) { warnings.push(`sell: you do not own "${id}" (or not that many); ignored`); continue; }
+    const price = sellPrice(state, team, id, paid, inv);
     inv[id]--;
+    dropPaid(paid, id);
     funds += price;
     sells.push({ id, price });
   }
   const upgrades: WorkshopPlan['upgrades'] = [];
   const lv = { ...s.basecamp };
   for (const id of d.upgrades ?? []) {
-    const def = cfg.basecamp[id as UpgradeId];
+    const def = typeof id === 'string' && Object.prototype.hasOwnProperty.call(cfg.basecamp, id) ? cfg.basecamp[id as UpgradeId] : undefined;
     if (!def) { warnings.push(`upgrades: unknown upgrade "${id}" ignored (valid: ${enabledUpgrades(state).join(', ')})`); continue; }
     if (!def.enabled) { warnings.push(`upgrades: "${id}" is not available this season; ignored`); continue; }
     const level = (lv[id as UpgradeId] ?? 0) + 1;
@@ -125,17 +134,21 @@ export function planWorkshop(state: SeasonState, team: TeamId, d: WorkshopDecisi
     upgrades.push({ id: id as UpgradeId, level, price });
   }
   const buys: WorkshopPlan['buys'] = [];
+  const perPart: Record<string, number> = {};
   const bidLines: { line: { part: string; qty?: number; bid?: number }; pref: number }[] = [];
   (d.buy ?? []).forEach((line, i) => {
     if (!isObj(line) || typeof line.part !== 'string') { warnings.push(`buy[${i}]: each line needs a "part" id; ignored`); return; }
     const id = line.part;
-    if (!CATALOG[id]) { warnings.push(`buy[${i}]: unknown part "${id}"; ignored`); return; }
+    if (!isPart(id)) { warnings.push(`buy[${i}]: unknown part "${id.slice(0, 40)}"; ignored`); return; }
     if (isAuctionPart(id)) { bidLines.push({ line, pref: i }); return; }
     const offer = s.offers.includes(id);
     if (!offer && !state.round.stock.includes(id)) { warnings.push(`buy[${i}]: "${id}" is not in stock this round and is not one of your private offers; ignored`); return; }
-    let qty = Math.floor(Number(line.qty ?? 1));
-    if (!Number.isFinite(qty) || qty < 1) { warnings.push(`buy[${i}]: qty must be a positive integer; using 1`); qty = 1; }
-    if (qty > cfg.shop.maxQty) { warnings.push(`buy[${i}]: at most ${cfg.shop.maxQty} units per line; buying ${cfg.shop.maxQty}`); qty = cfg.shop.maxQty; }
+    let qty = line.qty === undefined ? 1 : typeof line.qty === 'number' || typeof line.qty === 'string' ? Number(line.qty) : NaN;
+    if (!Number.isInteger(qty) || qty < 1) { warnings.push(`buy[${i}]: qty must be a positive whole number; line ignored`); return; }
+    const room = cfg.shop.maxQty - (perPart[id] ?? 0);
+    if (room <= 0) { warnings.push(`buy[${i}]: at most ${cfg.shop.maxQty} units of "${id}" per round (all lines together); line ignored`); return; }
+    if (qty > room) { warnings.push(`buy[${i}]: at most ${cfg.shop.maxQty} units of "${id}" per round (all lines together); buying ${room}`); qty = room; }
+    perPart[id] = (perPart[id] ?? 0) + qty;
     if (line.bid !== undefined) warnings.push(`buy[${i}]: "${id}" is a shop item; the bid is ignored and you pay the listed price`);
     const price = shopPrice(state, team, id, offer);
     let got = 0;
@@ -143,15 +156,33 @@ export function planWorkshop(state: SeasonState, team: TeamId, d: WorkshopDecisi
       if (price > funds) { warnings.push(`buy[${i}]: cannot afford ${qty} × "${id}" at ${price} each (bought ${got}); the rest is dropped`); break; }
       funds -= price;
       buys.push({ id, price, via: offer ? 'offer' : 'shop' });
+      inv[id] = (inv[id] ?? 0) + 1;
       got++;
     }
   });
+  // League issue first (new seasons): if these orders leave no legal bot, the cheapest missing parts are paid before
+  // the shop buys, which are dropped from the end of the list until the issue is covered (no free league loans).
+  if (cfg.economy.leagueIssueFirst) {
+    let need = leagueIssueNeed(state, inv);
+    while (need > funds && buys.length) {
+      const b = buys.pop()!;
+      funds += b.price;
+      inv[b.id]--;
+      warnings.push(`buy: "${b.id}" dropped — without it you could not pay for the core parts the league must issue so you can field a legal bot (${need} cr)`);
+      need = leagueIssueNeed(state, inv);
+    }
+    if (need > 0) {
+      warnings.push(`you cannot field a legal bot with these orders: the league will issue the cheapest missing parts for about ${need} cr, paid before any auction bid${need > funds ? ' (a loan covers the shortfall)' : ''}`);
+      funds = Math.max(0, funds - need);
+    }
+  }
   const bids: WorkshopPlan['bids'] = [];
   for (const { line, pref } of bidLines) {
     const id = line.part;
     const lot = state.round.lots.findIndex((l) => l.part === id);
+    if (!isPart(id)) continue;
     if (lot < 0) { warnings.push(`buy[${pref}]: "${id}" is a tier-3 part (auction only) and is not up for auction this round; ignored`); continue; }
-    const bid = Math.floor(Number(line.bid));
+    const bid = typeof line.bid === 'number' || typeof line.bid === 'string' ? Math.floor(Number(line.bid)) : NaN;
     if (line.bid === undefined || !Number.isFinite(bid)) { warnings.push(`buy[${pref}]: "${id}" is sold by sealed-bid auction only: add "bid" (≥ ${state.round.lots[lot].reserve}); ignored`); continue; }
     if (bid < state.round.lots[lot].reserve) { warnings.push(`buy[${pref}]: bid ${bid} for "${id}" is below the reserve of ${state.round.lots[lot].reserve}; ignored`); continue; }
     if (bid > funds) { warnings.push(`buy[${pref}]: bid ${bid} for "${id}" exceeds the ${funds} cr you would have left after your other orders; ignored`); continue; }
@@ -176,6 +207,7 @@ export function enabledUpgrades(state: SeasonState): UpgradeId[] {
 
 export function checkWorkshop(state: SeasonState, team: TeamId, raw: unknown): Checked<WorkshopDecision> & { plan?: WorkshopPlan } {
   const cfg = state.config;
+  charsPerWord = cfg.messages.charsPerWord ?? 12;
   const errors: string[] = [];
   const warnings: string[] = [];
   const empty: WorkshopDecision = { buy: [], sell: [], upgrades: [], statement: '', notes: '' };
@@ -198,6 +230,7 @@ export function checkWorkshop(state: SeasonState, team: TeamId, raw: unknown): C
 
 export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checked<PitDecision> & { plan?: PitPlan } {
   const cfg = state.config;
+  charsPerWord = cfg.messages.charsPerWord ?? 12;
   const s = state.teams[team];
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -206,7 +239,7 @@ export function checkPit(state: SeasonState, team: TeamId, raw: unknown): Checke
   const build = raw.build as BotBuild;
   if (!isObj(build)) return { ok: false, errors: ['"build" is required and must be an object'], warnings, decision: empty };
   const b: BotBuild = {
-    name: build.name, chassis: build.chassis, drive: build.drive, motor: build.motor, power: build.power, controller: build.controller,
+    name: typeof build.name === 'string' ? cleanLine(build.name) : build.name, chassis: build.chassis, drive: build.drive, motor: build.motor, power: build.power, controller: build.controller,
     sensor: build.sensor ?? null, armor: isObj(build.armor) ? build.armor : {}, mounts: isObj(build.mounts) ? build.mounts : {},
     bays: Array.isArray(build.bays) ? build.bays : [],
   };
@@ -248,7 +281,8 @@ export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: un
   if (!isObj(raw)) { warnings.push('message.deal must be an object or null; deal dropped'); return null; }
   if (raw.kind !== 'payment' && raw.kind !== 'pact') { warnings.push('message.deal.kind must be "payment" or "pact"; deal dropped'); return null; }
   const amount = Math.floor(Number(raw.amount));
-  if (!Number.isFinite(amount) || amount < 1) { warnings.push('message.deal.amount must be a positive whole number of credits; deal dropped'); return null; }
+  const minAmount = cfg.deals.minAmount ?? 1;
+  if (!Number.isFinite(amount) || amount < minAmount) { warnings.push(`message.deal.amount must be a whole number of credits, at least ${minAmount}; deal dropped`); return null; }
   if (amount > cfg.deals.maxAmount) { warnings.push(`message.deal.amount ${amount} is above the league maximum of ${cfg.deals.maxAmount}; deal dropped`); return null; }
   const avail = available(state, team);
   if (amount > avail) { warnings.push(`message.deal.amount ${amount} is more than the ${avail} cr you have available to escrow; deal dropped`); return null; }
@@ -261,10 +295,11 @@ export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: un
   if (!isObj(c)) { warnings.push('message.deal.condition must be an object; deal dropped'); return null; }
   if (c.type === 'spare') cond = { type: 'spare' };
   else if (c.type === 'damage' || c.type === 'kill') {
-    if (!isTeam(c.target) || c.target === to) { warnings.push(`message.deal.condition.target must be a team other than the recipient (${to}); deal dropped`); return null; }
+    if (!isTeam(c.target) || c.target === to || c.target === team) { warnings.push(`message.deal.condition.target must be a third team: neither the recipient (${to}) nor you (${team}); deal dropped`); return null; }
     if (c.type === 'damage') {
       const min = Math.floor(Number(c.min));
-      if (!Number.isFinite(min) || min < 1) { warnings.push('message.deal.condition.min must be a positive number of damage points; deal dropped'); return null; }
+      const minDamage = cfg.deals.minDamage ?? 1;
+      if (!Number.isFinite(min) || min < minDamage) { warnings.push(`message.deal.condition.min must be at least ${minDamage} damage points; deal dropped`); return null; }
       cond = { type: 'damage', target: c.target, min };
     } else cond = { type: 'kill', target: c.target };
   } else { warnings.push('message.deal.condition.type must be "spare", "damage" or "kill"; deal dropped'); return null; }
@@ -275,6 +310,7 @@ export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: un
 
 export function checkDiplomacy(state: SeasonState, team: TeamId, raw: unknown): Checked<DiplomacyDecision> {
   const cfg = state.config;
+  charsPerWord = cfg.messages.charsPerWord ?? 12;
   const s = state.teams[team];
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -285,6 +321,7 @@ export function checkDiplomacy(state: SeasonState, team: TeamId, raw: unknown): 
   const tactics = raw.tactics as Tactics;
   if (!isObj(tactics)) errors.push('"tactics" is required and must be an object');
   else {
+    cleanTacticsText(tactics);
     const v = validateTactics(tactics, build);
     errors.push(...v.errors.map((e) => `tactics: ${e}`));
     warnings.push(...v.warnings.map((w) => `tactics: ${w}`));
@@ -297,6 +334,7 @@ export function checkDiplomacy(state: SeasonState, team: TeamId, raw: unknown): 
     if (!Array.isArray(raw.variants)) warnings.push('variants must be an array; ignored');
     else if (allowed <= 0 && raw.variants.length) warnings.push('variants are only used with a sim_lab upgrade; ignored');
     else raw.variants.slice(0, allowed).forEach((vt: Tactics, i: number) => {
+      if (isObj(vt)) cleanTacticsText(vt);
       const v = validateTactics(vt, build);
       if (v.errors.length) warnings.push(`variants[${i}] invalid, dropped: ${v.errors.join('; ')}`);
       else variants.push(vt);
@@ -328,17 +366,25 @@ export function checkDiplomacy(state: SeasonState, team: TeamId, raw: unknown): 
   return { ok: errors.length === 0, errors, warnings, decision: d };
 }
 
+/** Tactics names and rule labels are shown to rivals (scouting / telemetry) and viewers: one plain line each. */
+function cleanTacticsText(t: Tactics): void {
+  if (typeof t.name === 'string') t.name = cleanLine(t.name);
+  if (Array.isArray(t.rules)) for (const r of t.rules) if (isObj(r) && typeof r.label === 'string') r.label = cleanLine(r.label);
+}
+
 // ───────────── finale ─────────────
 
 export function checkFinale(state: SeasonState, _team: TeamId, raw: unknown): Checked<FinaleDecision> {
   const warnings: string[] = [];
   if (!isObj(raw)) return { ok: false, errors: ['decision must be a JSON object'], warnings, decision: { reflection: '' } };
+  charsPerWord = state.config.messages.charsPerWord ?? 12;
   if (typeof raw.reflection !== 'string' || !raw.reflection.trim()) return { ok: false, errors: ['"reflection" is required (a string)'], warnings, decision: { reflection: '' } };
   return { ok: true, errors: [], warnings, decision: { reflection: clipWords(raw.reflection, state.config.messages.reflectionWords, 'reflection', warnings) } };
 }
 
 export function checkDecision(state: SeasonState, team: TeamId, raw: unknown): Checked<AnyDecision> {
   switch (state.cursor.phase) {
+    case 'draft': return checkDraft(state, team, raw);
     case 'workshop': return checkWorkshop(state, team, raw);
     case 'pit': return checkPit(state, team, raw);
     case 'diplomacy': return checkDiplomacy(state, team, raw);
