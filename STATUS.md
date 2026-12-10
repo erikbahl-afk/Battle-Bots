@@ -117,3 +117,22 @@ Owner decisions since the first session:
 - Units m / kg / s / rad. Origin top-left, x right, y down. Angle 0 = +x, positive turns toward +y. Bot-local left = (−sin a, cos a).
 - Tuning knobs live in `src/engine/constants.ts` and `src/data/catalog.ts` only.
 - `tmp/` is git-ignored scratch (replays, lab output).
+
+## State at the end of the second window (2026-12-09 21:47 PST)
+
+- Second rehearsal `reh2` (seed 8, 2 rounds × 2 battles, four teams on one model tier and two on a smaller one, booth commentary on):
+  17 phases, 94 agent runs, no repairs, 16 minutes. Six different sponsors and six different builds; 14 deals in 4 battles
+  (bonded pacts kept, broken and fined); public lessons and commentary present. Published to the preview page.
+  Problems it showed: the end-of-season purse was saturated (fixed: it now counts cash held when the last battle ends), an
+  electric stun build took 5 knockouts in 33 s (stun immunity added; a coil arc split is the next engine change), the pit
+  screen overflows at 1280×720 once cards carry lessons.
+- Season runs use a frozen copy of the project (`/home/user/bb-run`, made with `git archive HEAD | tar -x`) so that engine
+  work in the main tree cannot change rules mid-season. Workflow script: `tools/season-workflow.js` (args: id, root, models,
+  defaultModel, clerkModel, commentatorModel, effort, maxPhases).
+- Sealed information: `python3 tools/audit_access.py <workflow transcript dir> --season <id>` lists any principal that opened a
+  file other than its own briefing/decision/rulebook. `reh1`: clean. `reh2`: clean apart from two harmless flags (a `mkdir` of
+  the decisions folder, listings of a team's own files).
+- Season 1 plan: 6 rounds × 2 battles, mixed league, after the coil fix; then analysis and a second season.
+- Open balance items: armoured corner "turtle" still wins 52% of budget-pool battles (target 30%; candidates measured in
+  `src/lab/NOTES.md`), mirror/lidar/EMP counters untested, floor saws negligible.
+- Open viewer items: pit overflow with lessons, declutter of a second distant fight, winner card at 4× speed, purse line.

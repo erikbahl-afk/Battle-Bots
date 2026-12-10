@@ -101,8 +101,10 @@ randomness comes from `Rng(hash(seed + ":" + phaseKey))`, so a season is reprodu
   `economy.mode`: `merit` (prize = rate × round score), `catchup` (same pool, split by weights 1..6 inversely to round
   rank), `hybrid` (half each). Default `merit`. Rate = `prizePerPoint` (12) × `prizeRefBattles` (3) / `battlesPerRound`,
   so a round's prize pool does not shrink with fewer battles (18 cr per point at 6 × 2).
-- **Championship purse** (`economy.purseCrPerPoint` 100, `purseMaxPoints` 10): after the last payout, credits banked
-  (funds − loan) become season points, 100 cr = 1 point, at most 10, so money keeps a value in the final round.
+- **Championship purse** (`economy.purseCrPerPoint` 100, `purseMaxPoints` 10): the credits a team holds when the last
+  battle ends (cash carried out of the final workshop ± final-round deal settlements and fines + sponsor clause bonuses;
+  NOT the final round's prize, stipend, challenge or showboat; minus a league loan the final payout cannot repay) become
+  season points, 100 cr = 1 point, at most 10, so final-round money and deals keep a value.
 - **Upkeep** (optional money sink, OFF by default): `upkeepRate` (e.g. 0.08) × current market value of the parts of the
   bot fielded in the round's last battle, charged at round end.
 - **Selling**: 50% of the current market price (machine shop: 60/70/80%), but never more than

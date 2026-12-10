@@ -67,6 +67,15 @@ so real agents probably spend more. If they do not, raise `startFunds` 1200 → 
   scripted teams end with ~3000 cr, so nearly everyone hits the 10-point cap (mean 9.9); LLM teams spent down to
   16–190 cr in the rehearsal, so for them the purse stays marginal and linear.
 
+## Purse rework (after reh2: every team hit the 10-point cap)
+- Purse now counts credits held when the last battle ends + clause bonuses, excluding the final round's prize,
+  stipend, challenge and showboat (they could never be spent), minus a loan the final payout cannot repay.
+- 6×2, 30 seeds: purse points per team-season min 0.11, p10 1.5, p25 3.6, median 8.2, p75/p90 10; 42% at the cap
+  (was ~100%). Scripted teams carry 1000+ cr out of the final workshop (they hoard for unlisted tier-3 rungs); LLM
+  teams that spend down will sit well below the cap. Other 6×2 indicators unchanged: spend 54.1%, income
+  leader/last 1.61 median, tier-3 max owners 1.93, score leader/last 2.91.
+- Hoarder (6×3, KOR buys nothing, 20 seeds): KOR 35 points, rank 6.0, purse 10 (capped): hoarding still loses.
+
 ## Season length 6×2 (sims, 30 seeds 100–129, defaults)
 - Prize rate scales with battles per round: `prizeRate = prizePerPoint × prizeRefBattles (3) / battlesPerRound`
   (18 cr/pt at 6×2), so a round's prize pool stays ~the same. Results: prize 2263 cr per team-season (6×3: 2256);
