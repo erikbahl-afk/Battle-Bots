@@ -1,0 +1,129 @@
+// Deals: conditional payments and pacts attached to pre-battle messages, settled after the battle.
+// Pure functions over a BattleResult and the replay's hit events, so they can be tested on synthetic data.
+import type { BattleResult, DealOffer, DealRecord, ReplayEvent, TeamId } from '../shared/types';
+
+export interface HitLite {
+  t: number;
+  from: TeamId | null;
+  to: TeamId;
+  dmg: number;
+}
+
+export function hitsFromEvents(events: ReplayEvent[]): HitLite[] {
+  const out: HitLite[] = [];
+  for (const e of events) if (e.e === 'hit' && e.from && e.from !== e.to) out.push({ t: e.t, from: e.from, to: e.to, dmg: e.dmg });
+  return out;
+}
+
+/**
+ * Time of the elimination that leaves fewer than `minBots` bots (Infinity if that never happens).
+ * Hits up to and including this moment count as "while minBots or more bots remain".
+ */
+export function crowdEndTime(result: BattleResult, minBots: number): number {
+  const n = result.placements.length;
+  const elims = result.eliminations.filter((e) => e.cause !== 'survived').map((e) => e.t).sort((a, b) => a - b);
+  const idx = n - minBots; // 0-based index of the elimination that leaves minBots − 1 bots
+  return idx >= 0 && idx < elims.length ? elims[idx] : Infinity;
+}
+
+/**
+ * Cumulative damage from `a` to `b` over time, as a step list [{t, cum}], restricted to t <= tEnd.
+ * Hit events miss damage-over-time (burn) and some hazard credit, so the series is scaled up so that its full-battle
+ * total matches the authoritative result.damage matrix.
+ */
+export function pairSeries(result: BattleResult, hits: HitLite[], a: TeamId, b: TeamId, tEnd: number): { t: number; cum: number }[] {
+  const pair = hits.filter((h) => h.from === a && h.to === b).sort((x, y) => x.t - y.t);
+  const evTotal = pair.reduce((s, h) => s + h.dmg, 0);
+  const matrix = result.damage[a]?.[b] ?? 0;
+  const scale = evTotal > 0 && matrix > evTotal ? matrix / evTotal : 1;
+  const out: { t: number; cum: number }[] = [];
+  let cum = 0;
+  for (const h of pair) {
+    if (h.t > tEnd) break;
+    cum += h.dmg * scale;
+    out.push({ t: h.t, cum });
+  }
+  if (evTotal === 0 && matrix > 0 && tEnd === Infinity) out.push({ t: result.duration, cum: matrix });
+  return out;
+}
+
+/** First time the series passes `tol` (Infinity if never). */
+function crossTime(series: { t: number; cum: number }[], tol: number): number {
+  for (const p of series) if (p.cum > tol) return p.t;
+  return Infinity;
+}
+
+export interface SettleOpts {
+  tolerance: number;
+  minBots: number;
+}
+
+/**
+ * Settle one accepted deal. Returns the record with outcome/transfer/note filled in.
+ * Money direction: payment → from sender to recipient when paid; pact → betrayer's bond to the victim.
+ */
+export function settleDeal(rec: DealRecord, result: BattleResult, hits: HitLite[], opts: SettleOpts): DealRecord {
+  const out: DealRecord = { ...rec };
+  if (rec.status !== 'accepted') return out;
+  const { from, to, offer } = rec;
+  const tEnd = crowdEndTime(result, opts.minBots);
+  const amt = offer.amount;
+  if (offer.kind === 'payment') {
+    const c = offer.condition ?? { type: 'spare' as const };
+    let ok = false;
+    let why = '';
+    if (c.type === 'spare') {
+      const s = pairSeries(result, hits, to, from, tEnd);
+      const dealt = s.length ? s[s.length - 1].cum : 0;
+      ok = dealt <= opts.tolerance;
+      why = `${to} dealt ${Math.round(dealt)} damage to ${from} while ${opts.minBots}+ bots remained (limit ${opts.tolerance})`;
+    } else if (c.type === 'damage') {
+      const dealt = result.damage[to]?.[c.target] ?? 0;
+      ok = dealt >= c.min;
+      why = `${to} dealt ${Math.round(dealt)} damage to ${c.target} (needed ${c.min})`;
+    } else if (c.type === 'kill') {
+      const el = result.eliminations.find((e) => e.team === c.target);
+      ok = !!el && el.cause !== 'survived' && el.by === to;
+      why = el && el.cause !== 'survived' ? `${c.target} was finished by ${el.by ?? 'nobody'}` : `${c.target} survived`;
+    }
+    out.outcome = ok ? 'paid' : 'refunded';
+    out.transfer = ok ? { from, to, amount: amt } : null;
+    out.note = ok ? `${from} pays ${to} ${amt} cr: ${why}.` : `${from} keeps its ${amt} cr: ${why}.`;
+    return out;
+  }
+  // pact
+  const ab = crossTime(pairSeries(result, hits, from, to, tEnd), opts.tolerance);
+  const ba = crossTime(pairSeries(result, hits, to, from, tEnd), opts.tolerance);
+  if (ab === Infinity && ba === Infinity) {
+    out.outcome = 'honored';
+    out.transfer = null;
+    out.note = `${from} and ${to} kept their pact; both ${amt} cr bonds returned.`;
+    return out;
+  }
+  const betrayer = ab <= ba ? from : to;
+  const victim = betrayer === from ? to : from;
+  const t = Math.min(ab, ba);
+  out.outcome = 'broken';
+  out.brokenBy = betrayer;
+  out.transfer = { from: betrayer, to: victim, amount: amt };
+  out.note = `${betrayer} broke the pact with ${victim} at ${Math.round(t)} s and forfeits its ${amt} cr bond.`;
+  return out;
+}
+
+/** Credits a team must reserve for an offer it sends (payment amount or pact bond). */
+export function senderEscrow(offer: DealOffer): number {
+  return Math.max(0, Math.round(offer.amount));
+}
+
+/** Credits the recipient must cover to accept (pact bond only). */
+export function recipientEscrow(offer: DealOffer): number {
+  return offer.kind === 'pact' ? Math.max(0, Math.round(offer.amount)) : 0;
+}
+
+export function describeOffer(offer: DealOffer): string {
+  if (offer.kind === 'pact') return `pact, ${offer.amount} cr bond each`;
+  const c = offer.condition ?? { type: 'spare' };
+  if (c.type === 'spare') return `${offer.amount} cr if you spare me`;
+  if (c.type === 'damage') return `${offer.amount} cr for ${c.min}+ damage to ${c.target}`;
+  return `${offer.amount} cr for finishing ${c.target}`;
+}

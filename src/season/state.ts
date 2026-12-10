@@ -1,0 +1,265 @@
+// Serializable season state (seasons/<id>/state.json) and small helpers over it.
+import { CATALOG } from '../data/catalog';
+import { Rng, hashStr } from '../shared/rng';
+import { TEAM_IDS } from '../shared/types';
+import type {
+  ArenaDef, AuctionLot, BattleResult, BotBuild, BotCondition, DealRecord, DiploMessage, DiploReaction, MarketNote,
+  PactOutcome, Scene, SponsorChallenge, StandingRow, Tactics, TeamId,
+} from '../shared/types';
+import type { SeasonConfig, UpgradeId } from './config';
+
+export type PhaseKind =
+  | 'round_intro' | 'workshop' | 'battle_intro' | 'pit' | 'diplomacy' | 'battle' | 'round_results' | 'finale' | 'done';
+
+export const AGENT_PHASES: PhaseKind[] = ['workshop', 'pit', 'diplomacy', 'finale'];
+
+export interface Cursor {
+  phase: PhaseKind;
+  round: number;
+  /** 0 outside battles. */
+  battle: number;
+}
+
+/** One line of a team's own results history. */
+export interface ResultLine {
+  key: string;
+  round: number;
+  battle: number;
+  place: number;
+  points: number;
+  kills: number;
+  dealt: number;
+  taken: number;
+  cause: string;
+  by: TeamId | null;
+  bot: string;
+}
+
+export interface Ledger {
+  /** Lifetime credits spent on parts (shop, offers, auctions, league auto-buys). */
+  parts: number;
+  upgrades: number;
+  sales: number;
+  /** Prize + stipend + sponsor bonus + showboat. */
+  income: number;
+  /** Net credits from deals. */
+  deals: number;
+  upkeep: number;
+  /** League loans taken (repaid automatically from payouts). */
+  loans: number;
+  repaid: number;
+}
+
+export interface TeamState {
+  id: TeamId;
+  funds: number;
+  /** Credits escrowed for open deals (part of funds, not spendable). */
+  reserved: number;
+  /** Outstanding zero-interest league loan. */
+  loan: number;
+  inventory: Record<string, number>;
+  basecamp: Record<UpgradeId, number>;
+  score: number;
+  wins: number;
+  kills: number;
+  history: number[];
+  roundScores: number[];
+  /** Bot fielded in the team's most recent battle. */
+  lastBuild: BotBuild | null;
+  lastTactics: Tactics | null;
+  /** Bot chosen for the current battle (set in pit). */
+  build: BotBuild | null;
+  /** End-of-battle condition carried into the next battle of the same round (null = fresh). */
+  condition: BotCondition | null;
+  /** Condition after this battle's repairs (set in pit). */
+  battleCondition: BotCondition | null;
+  /** Tactics chosen for the current battle (set in diplomacy). */
+  tactics: Tactics | null;
+  notes: string;
+  /** Private offers this round (part ids). */
+  offers: string[];
+  ledger: Ledger;
+  results: ResultLine[];
+  /** Last statement given (broadcast). */
+  statement: string;
+  /** Decision log of fallbacks applied (for status). */
+  fallbacks: string[];
+}
+
+export interface RoundState {
+  venue: string | null;
+  venueOptions: string[];
+  venuePicker: TeamId | null;
+  /** General shop stock (tier 1–2 part ids). */
+  stock: string[];
+  lots: AuctionLot[];
+  challenge: SponsorChallenge | null;
+  challengeKey: string | null;
+  marketNotes: MarketNote[];
+  /** Ranks at round start (for challenges). */
+  startRanks: Partial<Record<TeamId, number>>;
+  /** Battle results of this round. */
+  results: BattleResult[];
+  /** Deals settled this round. */
+  deals: DealRecord[];
+  /** Units bought per part this round (drives next round's market). */
+  bought: Record<string, number>;
+  /** Showboat sponsor money earned this round, per team. */
+  showboat: Record<string, number>;
+  /** League auto-buys / loans this round, per team (shown on the workshop card). */
+  autoBuys: Record<string, string[]>;
+}
+
+export interface BattleState {
+  arena: ArenaDef | null;
+  messages: DiploMessage[];
+  /** Offers made in pit; status filled in diplomacy. */
+  deals: DealRecord[];
+  reactions: DiploReaction[];
+}
+
+/** What everybody knows about past battles (compact). */
+export interface PublicBattle {
+  key: string;
+  round: number;
+  battle: number;
+  venue: string;
+  placements: TeamId[];
+  points: Record<string, number>;
+  eliminations: { team: TeamId; t: number; cause: string; by: TeamId | null }[];
+  damage: Record<string, Record<string, number>>;
+  bots: Record<string, string>;
+  pacts: PactOutcome[];
+  /** Who messaged whom (scouting L3 only). */
+  messages: { from: TeamId; to: TeamId }[];
+}
+
+export interface SeasonState {
+  version: 1;
+  id: string;
+  title: string;
+  seed: number;
+  config: SeasonConfig;
+  /** "scripted", "external", or a mix description. */
+  managers: string;
+  cursor: Cursor;
+  teams: Record<TeamId, TeamState>;
+  /** Deterministic tiebreak order for equal standings (earlier = ranked higher). */
+  tiebreak: TeamId[];
+  /** Price multiplier per part id. */
+  market: Record<string, number>;
+  round: RoundState;
+  battle: BattleState;
+  /** Every deal ever made (public ledger once settled). */
+  dealLog: DealRecord[];
+  publicBattles: PublicBattle[];
+  /** Latest full result (telemetry / battle report). */
+  lastResult: BattleResult | null;
+  scenes: Scene[];
+  /** Record replays for every battle (off for economy sims; battles with accepted deals are always recorded internally). */
+  replays: boolean;
+  /** Phase keys already resolved, in order. */
+  log: string[];
+}
+
+export const TEAMS_ORDER: TeamId[] = TEAM_IDS;
+
+export function phaseKey(c: Cursor): string {
+  if (c.phase === 'finale') return 'finale';
+  if (c.phase === 'done') return 'done';
+  if (c.phase === 'round_intro') return `R${c.round}-intro`;
+  if (c.phase === 'workshop') return `R${c.round}-workshop`;
+  if (c.phase === 'round_results') return `R${c.round}-results`;
+  return `R${c.round}B${c.battle}-${c.phase === 'battle_intro' ? 'intro' : c.phase}`;
+}
+
+/** RNG for one phase, derived from the season seed and the phase key: a season is reproducible and resumable. */
+export function phaseRng(state: SeasonState, key: string): Rng {
+  return new Rng(hashStr(`${state.seed}:${key}`));
+}
+
+export function phaseSeed(state: SeasonState, key: string): number {
+  return hashStr(`${state.seed}:${key}`) & 0x7fffffff;
+}
+
+export function emptyLedger(): Ledger {
+  return { parts: 0, upgrades: 0, sales: 0, income: 0, deals: 0, upkeep: 0, loans: 0, repaid: 0 };
+}
+
+export function newState(id: string, seed: number, config: SeasonConfig, managers: string): SeasonState {
+  const rng = new Rng(hashStr(`${seed}:tiebreak`));
+  const teams = {} as Record<TeamId, TeamState>;
+  for (const t of TEAM_IDS) {
+    teams[t] = {
+      id: t, funds: config.economy.startFunds, reserved: 0, loan: 0, inventory: {},
+      basecamp: { pit_crew: 0, scouting: 0, telemetry: 0, machine_shop: 0, sponsorship: 0, sim_lab: 0 },
+      score: 0, wins: 0, kills: 0, history: [], roundScores: [], lastBuild: null, lastTactics: null, build: null,
+      condition: null, battleCondition: null, tactics: null, notes: '', offers: [], ledger: emptyLedger(), results: [],
+      statement: '', fallbacks: [],
+    };
+  }
+  const market: Record<string, number> = {};
+  for (const id of Object.keys(CATALOG)) market[id] = 1;
+  return {
+    version: 1, id, title: `Iron Summit — ${id}`, seed, config, managers,
+    cursor: { phase: 'round_intro', round: 1, battle: 0 },
+    teams, tiebreak: rng.shuffle([...TEAM_IDS]), market,
+    round: emptyRound(), battle: emptyBattle(), dealLog: [], publicBattles: [], lastResult: null, scenes: [], replays: true, log: [],
+  };
+}
+
+export function emptyRound(): RoundState {
+  return {
+    venue: null, venueOptions: [], venuePicker: null, stock: [], lots: [], challenge: null, challengeKey: null,
+    marketNotes: [], startRanks: {}, results: [], deals: [], bought: {}, showboat: {}, autoBuys: {},
+  };
+}
+
+export function emptyBattle(): BattleState {
+  return { arena: null, messages: [], deals: [], reactions: [] };
+}
+
+// ───────────── standings ─────────────
+
+export function standings(state: SeasonState): StandingRow[] {
+  const tb = state.tiebreak;
+  const rows = TEAM_IDS.map((t) => {
+    const s = state.teams[t];
+    return { team: t, rank: 0, score: r2(s.score), funds: Math.round(s.funds), wins: s.wins, kills: s.kills, history: [...s.history] };
+  });
+  rows.sort((a, b) => b.score - a.score || b.wins - a.wins || b.kills - a.kills || tb.indexOf(a.team) - tb.indexOf(b.team));
+  rows.forEach((r, i) => { r.rank = i + 1; });
+  return rows;
+}
+
+export function rankMap(state: SeasonState): Record<TeamId, number> {
+  const out = {} as Record<TeamId, number>;
+  for (const r of standings(state)) out[r.team] = r.rank;
+  return out;
+}
+
+/** Ranks for the engine's bounty scoring: none until somebody has scored. */
+export function battleRanks(state: SeasonState): Partial<Record<TeamId, number>> {
+  if (TEAM_IDS.every((t) => state.teams[t].score === 0)) return {};
+  return rankMap(state);
+}
+
+// ───────────── money helpers ─────────────
+
+export function available(state: SeasonState, team: TeamId): number {
+  const s = state.teams[team];
+  return Math.max(0, s.funds - s.reserved);
+}
+
+export function r2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+export function addInv(inv: Record<string, number>, id: string, n: number): void {
+  inv[id] = (inv[id] ?? 0) + n;
+  if (inv[id] <= 0) delete inv[id];
+}
+
+export function isLastBattle(state: SeasonState, battle: number): boolean {
+  return battle >= state.config.battlesPerRound;
+}

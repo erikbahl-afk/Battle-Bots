@@ -1,6 +1,7 @@
 // Reference builds used by the balance lab, the scripted managers and the tests.
 // They span the price range so every catalog family sees play somewhere.
-import type { BotBuild, Tactics } from '../shared/types';
+import { CATALOG } from '../data/catalog';
+import type { BotBuild, ChassisDef, Tactics } from '../shared/types';
 
 export interface Archetype {
   id: string;
@@ -228,6 +229,85 @@ export const ARCHETYPES: Archetype[] = [
       { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Drill nearest' },
     ]),
   },
+  // ───────── high (added in the balance window 3 pass so the top tier is a real test) ─────────
+  {
+    id: 'catapult', plan: 'Heavy catapult flipper: launch bots into pits or onto their lids, then finish them.',
+    build: { name: 'Trebuchet', chassis: 'ch_bastion', drive: 'dr_4wd', motor: 'mo_twin', power: 'pw_lipo', controller: 'ct_pro', sensor: 'sn_cam', armor: { front: 'ar_ar500', left: 'ar_steel', right: 'ar_steel', top: 'ar_steel' }, mounts: { front: ['wp_catapult'] }, bays: ['md_srimech', 'md_gyro', 'md_ammo'] },
+    tactics: T('Siege engine', [
+      { if: 'has(helpless) && hazard_dist(helpless) < 6', do: { move: 'shove', target: 'helpless', to: 'hazard' }, label: 'Roll them in' },
+      { if: 'has(helpless) && dist(helpless) < 8', do: { move: 'charge', target: 'helpless' }, label: 'Pile on' },
+      { if: 'ready(wp_catapult) == 0 && dist(nearest) < 3', do: { move: 'kite', target: 'nearest', range: 4 }, label: 'Reload' },
+      { if: 'has(edge) && hazard_dist(edge) < 5', do: { move: 'charge', target: 'edge' }, label: 'Launch toward trouble' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Launch nearest' },
+    ]),
+  },
+  {
+    id: 'inferno', plan: 'Inferno projector and napalm: set the floor on fire and cook whatever stands in it.',
+    build: { name: 'Pyre', chassis: 'ch_bastion', drive: 'dr_4wd', motor: 'mo_brushless', power: 'pw_gen', controller: 'ct_club', sensor: 'sn_cam', armor: { front: 'ar_ceramic', left: 'ar_steel', right: 'ar_steel', rear: 'ar_steel' }, mounts: { front: ['wp_inferno'], top: ['wp_napalm'] }, bays: ['md_heatsink', 'md_extinguisher', 'md_coolant', 'md_ammo'] },
+    tactics: T('Scorched earth', [
+      { if: 'ammo < 0.05', do: { move: 'charge', target: 'weakest' }, label: 'Dry: ram' },
+      { if: 'threats >= 3', do: { move: 'kite', target: 'nearest', range: 6 }, label: 'Hold the fire line' },
+      { if: 'true', do: { move: 'kite', target: 'nearest', range: 4 }, label: 'Roast nearest' },
+    ]),
+  },
+  {
+    id: 'lancer', plan: 'Heavy rammer with lance spikes and spiked flanks: run them through, punt them into walls.',
+    build: { name: 'Jousting Pole', chassis: 'ch_bastion', drive: 'dr_4wd', motor: 'mo_twin', power: 'pw_lipo', controller: 'ct_pro', armor: { front: 'ar_ar500', left: 'ar_spiked', right: 'ar_spiked', rear: 'ar_steel' }, mounts: { front: ['wp_spikes'] }, bays: ['md_booster', 'md_downforce', 'md_gyro'] },
+    tactics: T('Tilt', [
+      { if: 'has(helpless) && dist(helpless) < 10', do: { move: 'charge', target: 'helpless' }, label: 'Punish' },
+      { if: 'has(exposed) && dist(exposed) < 12', do: { move: 'charge', target: 'exposed' }, label: 'Lance the back' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Charge nearest' },
+    ]),
+  },
+  {
+    id: 'forklift', plan: 'Fork-wedge with an overhead hammer: scoop them up, then pound the lifted bot.',
+    build: { name: 'Pallet Jack', chassis: 'ch_bastion', drive: 'dr_tracks', motor: 'mo_twin', power: 'pw_gen', controller: 'ct_pro', sensor: 'sn_lidar', armor: { front: 'ar_ar500', left: 'ar_steel', right: 'ar_steel', top: 'ar_steel' }, mounts: { front: ['wp_forks'], top: ['wp_hammer'] }, bays: ['md_downforce', 'md_repair'] },
+    tactics: T('Scoop and pound', [
+      { if: 'has(helpless) && hazard_dist(helpless) < 6', do: { move: 'shove', target: 'helpless', to: 'hazard' }, label: 'Deliver' },
+      { if: 'has(edge) && hazard_dist(edge) < 4', do: { move: 'shove', target: 'edge', to: 'hazard' }, label: 'Push to hazard' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Scoop nearest' },
+    ]),
+  },
+  {
+    id: 'reaper', plan: 'Fast heavy drum on a gyro-stabilised lancer with ECM: hunt the ranged back line.',
+    build: { name: 'Combine', chassis: 'ch_lancer', drive: 'dr_foam', motor: 'mo_twin', power: 'pw_lipo', controller: 'ct_pro', sensor: 'sn_lidar', armor: { front: 'ar_titanium', left: 'ar_titanium', right: 'ar_titanium' }, mounts: { front: ['wp_drum'] }, bays: ['md_gyro', 'md_ecm'] },
+    tactics: T('Back-line hunter', [
+      { if: 'has(helpless) && dist(helpless) < 9', do: { move: 'charge', target: 'helpless' }, label: 'Finish the downed' },
+      { if: 'spin(wp_drum) < 0.5 && dist(nearest) < 3', do: { move: 'kite', target: 'nearest', range: 5 }, label: 'Spin back up' },
+      { if: 'has(isolated) && dist(isolated) < 25', do: { move: 'charge', target: 'isolated' }, label: 'Run down the sniper' },
+      { if: 'true', do: { move: 'charge', target: 'nearest' }, label: 'Drum nearest' },
+    ]),
+  },
 ];
 
-export const ARCH: Record<string, Archetype> = Object.fromEntries(ARCHETYPES.map((a) => [a.id, a]));
+const BASE: Record<string, Archetype> = Object.fromEntries(ARCHETYPES.map((a) => [a.id, a]));
+
+/**
+ * Lab variants: `base@key=value@key=value`. Keys: an armour facing (front/rear/left/right/top/bottom, value `none`
+ * removes the plate), `bay` (adds a bay module, replacing the last one if the bays are full), `bayN` (replace bay N),
+ * `chassis|drive|motor|power|controller|sensor`, `mount.<facing>.<i>`. Example: `flail@top=ar_steel@bay=md_srimech`.
+ * Variants are test instruments for counter experiments; they are not part of ARCHETYPES (or the cost pools).
+ */
+export function variant(id: string): Archetype {
+  const [baseId, ...mods] = id.split('@');
+  const base = BASE[baseId];
+  if (!base) throw new Error(`unknown archetype "${baseId}"`);
+  if (!mods.length) return base;
+  const b = structuredClone(base.build);
+  for (const m of mods) {
+    const [k, v] = m.split('=');
+    if (['front', 'rear', 'left', 'right', 'top', 'bottom'].includes(k)) { if (v === 'none') delete b.armor[k as 'front']; else b.armor[k as 'front'] = v; }
+    else if (k === 'bay') { if (b.bays.length >= ((CATALOG[b.chassis] as ChassisDef | undefined)?.bays ?? 2)) b.bays[b.bays.length - 1] = v; else b.bays.push(v); }
+    else if (/^bay\d$/.test(k)) b.bays[parseInt(k.slice(3), 10)] = v;
+    else if (k.startsWith('mount.')) { const [, f, i] = k.split('.'); (b.mounts[f as 'front'] ??= [])[parseInt(i, 10)] = v === 'none' ? null : v; }
+    else if (['chassis', 'drive', 'motor', 'power', 'controller', 'sensor'].includes(k)) (b as any)[k] = v;
+    else throw new Error(`bad variant key "${k}" in ${id}`);
+  }
+  return { ...base, id, build: b };
+}
+
+
+/** Archetypes by id; unknown ids containing `@` resolve to lab variants on first use. */
+export const ARCH: Record<string, Archetype> = new Proxy(BASE, {
+  get(t, k: string) { if (typeof k === 'string' && !(k in t) && k.includes('@')) t[k] = variant(k); return t[k]; },
+});

@@ -79,4 +79,9 @@ export const C = {
 
   // ── sudden death ──
   SD_RAMP: 0.08, // extra dps fraction per second spent outside the ring
+  // Overtime: once sudden death starts, every point of damage (weapons, collisions, hazards) is multiplied by
+  // 1 + OT_RAMP × seconds since the ring started closing, up to OT_MAX. Viewers see it as "damage climbing".
+  OT_RAMP: 0.2,
+  OT_MAX: 8,
+  SD_NO_RECHARGE: true, // during sudden death repair modules, repair pads and shield regeneration stop
 } as const;

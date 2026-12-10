@@ -60,6 +60,8 @@ export class Sim {
   glob = { blackout: 0, storm: 0, slick: 0, slickPower: 0, overdrive: 0, surge: 0 };
   sdActive = false;
   ringR = Infinity;
+  /** Overtime damage multiplier (1 until sudden death starts). */
+  otMult = 1;
   cx: number;
   cy: number;
 
@@ -237,6 +239,7 @@ export class Sim {
     if (attacker && attacker.overcharge > 0) scale *= 1.3;
     if (target.has('flipped')) scale *= C.TOP_FLIPPED_BONUS;
     if (target.has('lifted')) scale *= C.LIFTED_BONUS;
+    scale *= this.otMult;
     let raw = 0;
     const d: Record<DamageType, number> = { kinetic: 0, pierce: 0, thermal: 0, electric: 0 };
     for (const ty of DAMAGE_TYPES) { d[ty] = (dmg[ty] ?? 0) * scale; raw += d[ty]; }
@@ -702,10 +705,11 @@ export class Sim {
     const ring = this.ringRadiusAt(t);
     if (ring !== Infinity && !this.sdActive) {
       this.sdActive = true;
-      this.ev({ t: this.rt, e: 'arena', kind: 'sudden_death', text: 'SUDDEN DEATH — the ring is closing' });
-      this.note('Sudden death begins');
+      this.ev({ t: this.rt, e: 'arena', kind: 'sudden_death', text: 'SUDDEN DEATH — the ring is closing, every hit lands harder and nothing heals' });
+      this.note('Sudden death begins: overtime damage climbs');
     }
     this.ringR = ring;
+    if (this.sdActive) this.otMult = Math.min(C.OT_MAX, 1 + C.OT_RAMP * (t - this.arena.suddenDeath.start));
 
     for (const b of this.bots) {
       if (!b.alive) continue;
@@ -795,7 +799,7 @@ export class Sim {
           if (m.on) {
             b.energy -= cost;
             if (m.delay > 0) m.delay -= dt;
-            else if (m.pool < p.hp) {
+            else if (m.pool < p.hp && !(this.sdActive && C.SD_NO_RECHARGE)) {
               const before = m.pool;
               m.pool = Math.min(p.hp, m.pool + p.regen * dt);
               if (before <= 0 && m.pool > 0) this.ev({ t: this.rt, e: 'module', team: b.team, slot: m.part.key, kind: 'shield', state: 'on' });
@@ -805,7 +809,7 @@ export class Sim {
         }
         case 'repair': {
           const cost = (def.energy ?? 0) * dt;
-          if (m.pool > 0 && b.hull.hp < b.hull.maxHp && b.energy >= cost) {
+          if (m.pool > 0 && b.hull.hp < b.hull.maxHp && b.energy >= cost && !(this.sdActive && C.SD_NO_RECHARGE)) {
             const amt = Math.min(m.pool, p.rate * dt);
             b.hull.hp = Math.min(b.hull.maxHp, b.hull.hp + amt);
             m.pool -= amt;
@@ -1110,7 +1114,7 @@ export class Sim {
             if (inside && !air) this.applyStatus(b, 'slow', 0.2, Math.min(0.85, (h.power ?? 0.5) * Math.min(1.5, Math.max(0.5, b.mass / 150))), ENV);
             break;
           case 'repair_pad':
-            if (inside && !air && b.speed < 1) b.hull.hp = Math.min(b.hull.maxHp, b.hull.hp + (h.power ?? 6) * dt);
+            if (inside && !air && b.speed < 1 && !(this.sdActive && C.SD_NO_RECHARGE)) b.hull.hp = Math.min(b.hull.maxHp, b.hull.hp + (h.power ?? 6) * dt);
             break;
           case 'spike_wall':
             if (!air && Sim.inShape(h.shape, b.x, b.y, b.radius * 0.8)) {
@@ -1159,7 +1163,7 @@ export class Sim {
             if (d < z.r) this.applyStatus(b, 'blind', 0.3, 1, z.owner);
             break;
           case 'repair':
-            if (d < z.r) b.hull.hp = Math.min(b.hull.maxHp, b.hull.hp + (spec.heal ?? 5) * dt);
+            if (d < z.r && !(this.sdActive && C.SD_NO_RECHARGE)) b.hull.hp = Math.min(b.hull.maxHp, b.hull.hp + (spec.heal ?? 5) * dt);
             break;
         }
         if (z.t <= 0) break;

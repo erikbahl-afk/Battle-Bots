@@ -689,7 +689,7 @@ export function drive(sim: Sim, b: Bot, dt: number) {
         else { faceAngle(b, away + Math.PI, it.face === 'rear' ? 'rear' : 'front'); b.throttle = (it.face === 'rear' ? 1 : -1) * it.speed; }
         break;
       }
-      if (d < contact && b.speed < 1.2 && st.rammer) {
+      if (d < contact && b.speed < 1.2 && (st.rammer || !canHurt(b))) {
         st.leanT = (st.leanT ?? 0) + dt;
         if (st.leanT > 0.3) { st.leanT = 0; st.backoffT = 1.2; }
       } else st.leanT = 0;
@@ -874,6 +874,11 @@ export function drive(sim: Sim, b: Bot, dt: number) {
 function idleFace(sim: Sim, b: Bot, it: Intent) {
   const foe = nearestFoe(sim, b);
   if (foe && it.move !== 'idle') faceAngle(b, Math.atan2(foe.y - b.y, foe.x - b.x), it.face);
+}
+
+/** True while at least one weapon could still deal damage (alive and not out of ammo). */
+function canHurt(b: Bot): boolean {
+  return b.weapons.some((w) => !w.part.dead && w.ammo > 0 && w.def.kind !== 'wedge' && w.def.kind !== 'ram');
 }
 
 /** Bots whose main contact weapon wants a run-up. Called once by the sim after construction. */

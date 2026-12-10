@@ -72,7 +72,7 @@ export function hazStateAt(h: HazardDef, t: number): 'on' | 'warn' | 'off' {
   const period = h.period ?? 0;
   if (!period) return 'on';
   const ct = (((t + (h.phase ?? 0)) % period) + period) % period;
-  if (ct < (h.duty ?? 0.5) * period) return 'on';
+  if (ct < (h.duty ?? 0.3) * period) return 'on';
   return ct > period - (h.warn ?? 0) ? 'warn' : 'off';
 }
 
@@ -194,8 +194,17 @@ function drawHazard(c: C2D, h: HazardDef, st: string, t: number, pal: Palette) {
       });
       break;
     case 'oil_patch':
-      shapePath(c, s); c.fillStyle = 'rgba(6,6,9,.82)'; c.fill();
-      shapePath(c, s, -R * 0.25); c.strokeStyle = 'rgba(150,130,220,.28)'; c.lineWidth = 0.06; c.stroke();
+      shapePath(c, s); c.fillStyle = 'rgba(28,22,14,.55)'; c.fill();
+      local(() => {
+        // oily sheen: a few slow iridescent swirls
+        const cols = ['rgba(150,90,220,.16)', 'rgba(60,190,200,.13)', 'rgba(230,170,60,.12)'];
+        for (let i = 0; i < 5; i++) {
+          const a = noise(i * 3.7 + R) * TAU + t * 0.05 * (i % 2 ? 1 : -1), rr = noise(i * 1.9 + R) * R * 0.5;
+          c.beginPath(); c.ellipse(Math.cos(a) * rr, Math.sin(a) * rr, R * 0.45, R * 0.22, a, 0, TAU);
+          c.fillStyle = cols[i % 3]; c.fill();
+        }
+      });
+      shapePath(c, s); c.strokeStyle = 'rgba(120,100,70,.35)'; c.lineWidth = 0.05; c.stroke();
       break;
     case 'magnet':
       base('rgba(150,30,45,.2)', '#b23a48', 0.06);
@@ -359,6 +368,11 @@ export class BattleView {
   private finalDealt: Record<string, number> = {};
   private finalKills: Record<string, number> = {};
   private hazEvents = new Set<string>();
+  private cam = { x: 0, y: 0, s: 0 };
+  private camSnap = true;
+  /** Test hook (Playwright): pin the camera. */
+  debugCam: { x: number; y: number; zoom: number } | null = null;
+  private wallDt = 0;
   private el: Record<string, HTMLElement> = {};
   private panels: { root: HTMLElement; hull: HTMLElement; hullTxt: HTMLElement; en: HTMLElement; heat: HTMLElement; rule: HTMLElement; pts: HTMLElement; ko: HTMLElement; pips: HTMLElement[] }[] = [];
 
@@ -400,6 +414,7 @@ export class BattleView {
     this.resize();
     this.seek(0);
     this.raf = requestAnimationFrame(this.frame);
+    (window as unknown as { __battle?: BattleView }).__battle = this;
   }
 
   play() { if (this.t >= this.duration - 0.05) this.seek(0); this.playing = true; this.el.big.hidden = true; }
@@ -413,6 +428,7 @@ export class BattleView {
     this.advance(this.t, false);
     this.ptc.length = 0; this.beams.length = 0; this.nums.clear(); this.pops.length = 0; this.fired.clear(); this.focus = null; this.shake = 0;
     this.hudAt = 0;
+    this.camSnap = true;
   }
 
   // ── precomputed, time-indexed overlays (so scrubbing needs no bookkeeping) ──
@@ -566,6 +582,7 @@ export class BattleView {
     this.raf = requestAnimationFrame(this.frame);
     const dt = Math.min(0.1, (now - this.last) / 1000 || 0);
     this.last = now;
+    this.wallDt = dt;
     let slow = 1, fz = 0;
     if (this.focus) {
       const k = (now - this.focus.w0) / this.focus.dur;
@@ -582,14 +599,42 @@ export class BattleView {
     if (now - this.hudAt > 110) { this.hudAt = now; this.hud(); }
   };
 
+  /** Broadcast camera: frames the bots still fighting, eased; never zooms out past the whole arena. */
+  private camera(W: number, H: number, pad: number) {
+    const A = this.replay.arena;
+    const fit = Math.min((W - pad * 2) / (A.width + 1.2), (H - pad * 2) / (A.height + 1.2));
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
+    for (const s of this.cur) {
+      if (!(s.flags & BotFlag.alive)) continue;
+      n++; x0 = Math.min(x0, s.x); y0 = Math.min(y0, s.y); x1 = Math.max(x1, s.x); y1 = Math.max(y1, s.y);
+    }
+    let tx = A.width / 2, ty = A.height / 2, ts = fit;
+    if (n > 0 && this.t > 1.5) {
+      const m = 4.5, bw = Math.max(x1 - x0 + m * 2, 15), bh = Math.max(y1 - y0 + m * 2, 15 * 0.6);
+      ts = clamp(Math.min((W - pad * 2) / bw, (H - pad * 2) / bh), fit, fit * 2.6);
+      const vw = (W - pad * 2) / ts, vh = (H - pad * 2) / ts;
+      tx = clamp((x0 + x1) / 2, Math.min(A.width / 2, vw / 2 - 0.6), Math.max(A.width / 2, A.width - vw / 2 + 0.6));
+      ty = clamp((y0 + y1) / 2, Math.min(A.height / 2, vh / 2 - 0.6), Math.max(A.height / 2, A.height - vh / 2 + 0.6));
+    }
+    const c = this.cam;
+    if (this.debugCam) { const d = this.debugCam; c.x = d.x; c.y = d.y; c.s = fit * d.zoom; return c; }
+    if (!c.s || this.camSnap) { c.x = tx; c.y = ty; c.s = ts; this.camSnap = false; }
+    else {
+      const k = 1 - Math.exp(-this.wallDt * 1.4);
+      c.x = lerp(c.x, tx, k); c.y = lerp(c.y, ty, k); c.s = lerp(c.s, ts, k);
+    }
+    return c;
+  }
+
   // ───────────── drawing ─────────────
   private draw(dt: number, fz: number) {
     const c = this.c, A = this.replay.arena, t = this.t, W = this.cw, H = this.ch, dpr = this.dpr;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = '#07090b'; c.fillRect(0, 0, W, H);
     const pad = W < 600 ? 8 : 22;
-    const S = Math.min((W - pad * 2) / (A.width + 1.2), (H - pad * 2) / (A.height + 1.2)) * (1 + 0.6 * fz);
-    const cx = lerp(A.width / 2, this.focus?.x ?? A.width / 2, fz * 0.8), cy = lerp(A.height / 2, this.focus?.y ?? A.height / 2, fz * 0.8);
+    const cam = this.camera(W, H, pad);
+    const S = Math.min(cam.s * (1 + 0.6 * fz), Math.max(cam.s, Math.min(W, H) / 9));
+    const cx = lerp(cam.x, this.focus?.x ?? cam.x, fz * 0.8), cy = lerp(cam.y, this.focus?.y ?? cam.y, fz * 0.8);
     this.shake *= 0.88;
     const shx = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0), shy = (Math.random() - 0.5) * this.shake * 22 * (dt > 0 ? 1 : 0);
     const ox = W / 2 - cx * S + shx, oy = H / 2 - cy * S + shy;
@@ -686,7 +731,7 @@ export class BattleView {
     const disc = (fill: string, r = z.r) => { c.beginPath(); c.arc(z.x, z.y, r, 0, TAU); c.fillStyle = fill; c.fill(); };
     c.save(); c.globalAlpha = fade;
     switch (z.zone) {
-      case 'oil': disc('rgba(6,6,9,.8)'); c.beginPath(); c.arc(z.x - z.r * 0.2, z.y - z.r * 0.2, z.r * 0.5, 3.6, 5.2); c.strokeStyle = 'rgba(160,140,230,.35)'; c.lineWidth = 0.06; c.stroke(); break;
+      case 'oil': disc('rgba(28,22,14,.6)'); disc('rgba(150,90,220,.14)', z.r * 0.6); disc('rgba(60,190,200,.1)', z.r * 0.3); c.beginPath(); c.arc(z.x - z.r * 0.2, z.y - z.r * 0.2, z.r * 0.5, 3.6, 5.2); c.strokeStyle = 'rgba(160,140,230,.35)'; c.lineWidth = 0.06; c.stroke(); break;
       case 'fire': disc('rgba(255,90,20,.22)'); flames(c, z.x, z.y, z.r * 0.8, z.r * 0.8, 0, t + id); break;
       case 'caltrops': disc('rgba(200,205,215,.07)'); c.strokeStyle = '#cfd6de'; c.lineWidth = 0.04; c.beginPath(); for (let i = 0; i < 16; i++) { const a = noise(id + i) * TAU, r = Math.sqrt(noise(id + i * 3.3)) * z.r * 0.9, x = z.x + Math.cos(a) * r, y = z.y + Math.sin(a) * r; c.moveTo(x - 0.07, y - 0.07); c.lineTo(x + 0.07, y + 0.07); c.moveTo(x + 0.07, y - 0.07); c.lineTo(x - 0.07, y + 0.07); } c.stroke(); break;
       case 'mine': c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.setLineDash([0.14, 0.14]); c.strokeStyle = 'rgba(255,90,70,.35)'; c.lineWidth = 0.04; c.stroke(); c.setLineDash([]); disc('#22262b', 0.24); disc(Math.sin(t * 9 + id) > 0 ? '#ff3b30' : '#5a1512', 0.09); break;
@@ -877,7 +922,7 @@ export class BattleView {
   // ───────────── HUD ─────────────
   private panelHtml(m: Meta, i: number): string {
     const pips = m.pips.map((p) => `<i class="pip k-${esc(p.category)}" title="${esc(p.name)}"></i>`).join('');
-    return `<div class="tp" style="--tc:${esc(m.color)};--ta:${esc(m.accent)};--i:${i}">
+    return `<div class="tp" style="--tc:${esc(m.color)};--ta:${esc(m.accent)};grid-column:${i < 3 ? 1 : 3};grid-row:${(i % 3) + 1}">
       <div class="tp-head">${flagSvg(m.team)}<b>${esc(m.team)}</b><span class="tp-name">${esc(m.bot.name)}</span><span class="tp-pts">0.0</span></div>
       <div class="tp-bar hull"><i></i><span></span></div>
       <div class="tp-bar en"><i></i></div><div class="tp-bar heat"><i></i></div>

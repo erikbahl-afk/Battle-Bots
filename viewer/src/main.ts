@@ -1,0 +1,211 @@
+// Iron Summit viewer: loads ./season/show.json and plays it scene by scene like a broadcast.
+import type { Replay, Scene, Show } from '../../src/shared/types';
+import { renderScene, sceneLabel, sceneKicker, type SceneView } from './scenes';
+import { clamp, el, esc, setShowTeams, storage, words } from './util';
+
+const SEASON = './season/';
+const SPEEDS = [0.5, 1, 2, 4];
+
+class Player {
+  i = -1;
+  playing = false;
+  speed = 1;
+  private view: SceneView | null = null;
+  private hold = 0; // seconds of reading time left on a text scene (scaled at 1×)
+  private holdTotal = 1;
+  private endWait = -1; // seconds left before moving on after a battle ends
+  private last = 0;
+  private replays = new Map<string, Promise<Replay>>();
+  private token = 0;
+  private els: Record<string, HTMLElement> = {};
+
+  constructor(private root: HTMLElement, private show: Show) {
+    const sp = Number(storage.get('is.speed'));
+    if (SPEEDS.includes(sp)) this.speed = sp;
+    root.innerHTML = `
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark"></span><b>IRON SUMMIT</b><span class="brand-season">${esc(show.title ?? '')}</span></div>
+        <div class="crumb"><span class="crumb-kick"></span><span class="crumb-title"></span></div>
+        <div class="live"><i></i>REPLAY</div>
+      </header>
+      <main class="stage" tabindex="-1"></main>
+      <footer class="controls">
+        <button class="btn btn-list" type="button" title="Scene list" aria-label="Scene list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <button class="btn btn-prev" type="button" title="Previous (←)" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>PREV</span></button>
+        <button class="btn btn-play" type="button" title="Autoplay (space)" aria-label="Autoplay"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" class="fill"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z" class="fill"/></svg><span class="lbl">AUTOPLAY</span></button>
+        <button class="btn btn-next" type="button" title="Next (→)" aria-label="Next scene"><span>NEXT</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="speed" role="group" aria-label="Speed">${SPEEDS.map((s) => `<button type="button" data-s="${s}">${s}×</button>`).join('')}</div>
+        <div class="progress"><div class="progress-scenes"></div><div class="progress-hold"><i></i></div></div>
+        <div class="counter"></div>
+      </footer>
+      <aside class="drawer" hidden><div class="drawer-head"><b>RUNNING ORDER</b><button class="btn btn-close" type="button" aria-label="Close">✕</button></div><ol class="drawer-list"></ol></aside>`;
+    const q = (s: string) => root.querySelector(s) as HTMLElement;
+    this.els = {
+      stage: q('.stage'), kick: q('.crumb-kick'), title: q('.crumb-title'), play: q('.btn-play'), prev: q('.btn-prev'), next: q('.btn-next'),
+      list: q('.btn-list'), drawer: q('.drawer'), dlist: q('.drawer-list'), hold: q('.progress-hold i'), dots: q('.progress-scenes'), counter: q('.counter'), speed: q('.speed'),
+    };
+    this.els.prev.addEventListener('click', () => this.go(this.i - 1));
+    this.els.next.addEventListener('click', () => this.go(this.i + 1));
+    this.els.play.addEventListener('click', () => this.toggle());
+    this.els.list.addEventListener('click', () => this.drawer(!!this.els.drawer.hidden));
+    q('.btn-close').addEventListener('click', () => this.drawer(false));
+    this.els.speed.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (b) this.setSpeed(Number(b.dataset.s));
+    });
+    this.els.dlist.innerHTML = show.scenes.map((s, i) => `<li data-i="${i}" class="k-${s.type}"><span class="n">${i + 1}</span><span class="k">${esc(sceneKicker(s))}</span><span class="t">${esc(sceneLabel(s))}</span></li>`).join('');
+    this.els.dlist.addEventListener('click', (e) => {
+      const li = (e.target as HTMLElement).closest('li');
+      if (li) { this.go(Number(li.dataset.i)); this.drawer(false); }
+    });
+    this.els.dots.innerHTML = show.scenes.map((s, i) => `<i class="k-${s.type}" data-i="${i}" title="${esc(sceneLabel(s))}"></i>`).join('');
+    this.els.dots.addEventListener('click', (e) => {
+      const d = (e.target as HTMLElement).closest('i');
+      if (d?.dataset.i) this.go(Number(d.dataset.i));
+    });
+    document.addEventListener('keydown', (e) => this.key(e));
+    window.addEventListener('hashchange', () => {
+      const n = this.hashIndex();
+      if (n !== null && n !== this.i) this.go(n, false);
+    });
+    this.setSpeed(this.speed);
+    this.go(this.hashIndex() ?? 0, false);
+    requestAnimationFrame(this.tick);
+  }
+
+  private hashIndex(): number | null {
+    const m = /^#scene-(\d+)$/.exec(window.location.hash);
+    return m ? clamp(Number(m[1]) - 1, 0, this.show.scenes.length - 1) : null;
+  }
+
+  replay(path: string): Promise<Replay> {
+    let p = this.replays.get(path);
+    if (!p) {
+      p = fetch(SEASON + path).then((r) => {
+        if (!r.ok) throw new Error(`${r.status} ${r.statusText} for ${path}`);
+        return r.json() as Promise<Replay>;
+      });
+      p.catch(() => this.replays.delete(path));
+      this.replays.set(path, p);
+    }
+    return p;
+  }
+
+  go(n: number, pushHash = true) {
+    const scenes = this.show.scenes;
+    if (!scenes.length) return;
+    n = clamp(n, 0, scenes.length - 1);
+    if (n === this.i && this.view) return;
+    this.view?.destroy?.();
+    this.view = null;
+    this.i = n;
+    const tok = ++this.token;
+    const scene = scenes[n];
+    if (pushHash) {
+      try { history.replaceState(null, '', `#scene-${n + 1}`); } catch { window.location.hash = `scene-${n + 1}`; }
+    }
+    const stage = this.els.stage;
+    stage.innerHTML = '';
+    stage.scrollTop = 0;
+    stage.className = `stage s-${scene.type}`;
+    const view = renderScene(scene, n, {
+      show: this.show,
+      replay: (p) => this.replay(p),
+      requestPlay: () => this.setPlaying(true),
+      ended: () => { if (tok === this.token && this.playing) this.endWait = 2.5; },
+    });
+    this.view = view;
+    stage.appendChild(view.el);
+    view.setSpeed?.(this.speed);
+    const text = words(view.el.textContent ?? '');
+    this.holdTotal = view.hold ?? clamp(4 + text / 3.6 + (view.extraHold ?? 0), 6, 45);
+    this.hold = this.holdTotal;
+    this.endWait = -1;
+    view.setPlaying?.(this.playing);
+    this.els.kick.textContent = sceneKicker(scene);
+    this.els.title.textContent = sceneLabel(scene);
+    this.els.counter.textContent = `${n + 1} / ${scenes.length}`;
+    (this.els.prev as HTMLButtonElement).disabled = n === 0;
+    (this.els.next as HTMLButtonElement).disabled = n === scenes.length - 1;
+    this.els.dots.querySelectorAll('i').forEach((d, j) => { d.classList.toggle('on', j === n); d.classList.toggle('past', j < n); });
+    this.els.dlist.querySelectorAll('li').forEach((d, j) => d.classList.toggle('on', j === n));
+    // Warm the next battle's replay so the cut is instant.
+    for (let j = n + 1; j < Math.min(scenes.length, n + 6); j++) {
+      const s = scenes[j];
+      if (s.type === 'battle') { this.replay(s.replay).catch(() => {}); break; }
+    }
+  }
+
+  toggle() { this.setPlaying(!this.playing); }
+
+  setPlaying(on: boolean) {
+    this.playing = on;
+    this.root.classList.toggle('is-playing', on);
+    this.els.play.querySelector('.lbl')!.textContent = on ? 'PAUSE' : 'AUTOPLAY';
+    if (on && this.hold <= 0 && !this.view?.media) this.go(this.i + 1);
+    this.view?.setPlaying?.(on);
+  }
+
+  setSpeed(s: number) {
+    this.speed = s;
+    storage.set('is.speed', String(s));
+    this.els.speed.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.s) === s));
+    this.view?.setSpeed?.(s);
+  }
+
+  private drawer(open: boolean) {
+    this.els.drawer.hidden = !open;
+    if (open) (this.els.dlist.querySelector('li.on') as HTMLElement | null)?.scrollIntoView({ block: 'center' });
+  }
+
+  private key(e: KeyboardEvent) {
+    if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); this.toggle(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.i + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.i - 1); }
+    else if (e.key === 'Escape') this.drawer(false);
+  }
+
+  private tick = (now: number) => {
+    requestAnimationFrame(this.tick);
+    const dt = Math.min(0.25, (now - this.last) / 1000 || 0);
+    this.last = now;
+    if (!this.playing || !this.view) { this.els.hold.style.transform = `scaleX(${this.view?.media ? 0 : 1 - this.hold / this.holdTotal})`; return; }
+    if (this.view.media) {
+      if (this.endWait >= 0) {
+        this.endWait -= dt * Math.min(this.speed, 2);
+        if (this.endWait < 0) this.go(this.i + 1);
+      }
+      this.els.hold.style.transform = `scaleX(${this.view.progress?.() ?? 0})`;
+      return;
+    }
+    this.hold -= dt * this.speed;
+    this.els.hold.style.transform = `scaleX(${clamp(1 - this.hold / this.holdTotal, 0, 1)})`;
+    if (this.hold <= 0) {
+      if (this.i >= this.show.scenes.length - 1) this.setPlaying(false);
+      else this.go(this.i + 1);
+    }
+  };
+}
+
+async function boot() {
+  const app = document.getElementById('app')!;
+  try {
+    const r = await fetch(SEASON + 'show.json');
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText} — no season at ${SEASON}show.json`);
+    const show = (await r.json()) as Show;
+    if (!Array.isArray(show.scenes)) throw new Error('show.json has no scenes');
+    setShowTeams(show);
+    document.title = `${show.title ?? 'Iron Summit'} — Iron Summit`;
+    app.className = 'app';
+    new Player(app, show);
+  } catch (err) {
+    app.innerHTML = '';
+    app.appendChild(el('div', 'boot boot-err', `<b>IRON SUMMIT</b><p>Could not load the season.</p><code>${esc((err as Error).message)}</code>`));
+    console.error(err);
+  }
+}
+
+export type { Scene };
+boot();

@@ -867,6 +867,10 @@ export interface RoundPayout {
   /** Net credits from deals settled during the round (can be negative). */
   deals: number;
   total: number;
+  /** Pyro showboat sponsor money (md_showboat fitted), when any. */
+  showboat?: number;
+  /** League loan repaid out of this payout (subtracted), when any. */
+  loan?: number;
 }
 
 export interface SponsorChallenge {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Bundles the viewer into viewer/dist and puts a season's data next to it.
-//   node viewer/build.mjs                         app only; keeps dist/data (falls back to seasons/_fixture)
-//   node viewer/build.mjs --season seasons/<id>   copy show.json + replays/ into dist/data
+//   node viewer/build.mjs                         app only; keeps dist/season (falls back to seasons/_fixture)
+//   node viewer/build.mjs --season seasons/<id>   copy show.json + replays/ into dist/season
 //   node viewer/build.mjs --replay tmp/r.json     wrap raw engine replays (repeatable) in a minimal show
 //   --dev                                         unminified bundle with an inline source map
 import { build } from 'esbuild';
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const dist = path.join(here, 'dist');
-const dataDir = path.join(dist, 'data');
+const dataDir = path.join(dist, 'season');
 const argv = process.argv.slice(2);
 const values = (flag) => argv.flatMap((a, i) => (a === flag && argv[i + 1] ? [argv[i + 1]] : []));
 const locate = (p) => {
@@ -62,15 +62,15 @@ function wrapReplays(files) {
     const where = { round: 1, battle: i + 1 };
     scenes.push({ type: 'battle_intro', ...where, arena: replay.arena, lineup: replay.bots.map((b) => ({ team: b.team, bot: b.name, health: 1 })) });
     scenes.push({ type: 'battle', ...where, title: `Battle ${i + 1} — ${replay.arena.name}`, replay: `replays/${name}` });
-    scenes.push({ type: 'battle_results', ...where, result: replay.result, awards: [] });
+    scenes.push({ type: 'battle_results', ...where, result: replay.result, awards: [], deals: [], standings: [] });
   });
-  const show = { version: 1, season: 'replays', title: 'Iron Summit — replay check', teams: [], parts: {}, basecamp: {}, scenes };
+  const show = { version: 1, season: 'replays', title: 'Replay check', meta: { rounds: 1, battlesPerRound: files.length, economy: 'n/a', managers: 'archetypes', seed: 0 }, teams: [], parts: {}, basecamp: {}, scenes };
   writeFileSync(path.join(dataDir, 'show.json'), JSON.stringify(show));
 }
 
 const season = values('--season')[0];
 const replays = values('--replay');
-let data = 'kept existing dist/data';
+let data = 'kept existing dist/season';
 if (season) data = `season ${copySeason(locate(season))}`;
 else if (replays.length) { wrapReplays(replays); data = `${replays.length} wrapped replay(s)`; }
 else if (!existsSync(path.join(dataDir, 'show.json'))) {

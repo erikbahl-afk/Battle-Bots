@@ -2,15 +2,16 @@
 //   npm run lab -- --n 200 --pool budget            run and print a report
 //   npm run lab -- --n 200 --from 1000 --raw out.jsonl   write one JSON line per battle
 //   npm run lab -- --agg a.jsonl,b.jsonl             aggregate raw files
+//   npx tsx src/lab/run.ts --from 5145 --pool high --replay tmp/r.json   re-run one lab battle with a replay
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { VENUES, generateArena } from '../arena/generator';
-import { DEFAULT_RULES, buildStats, runBattle } from '../engine/index';
+import { DEFAULT_RULES, buildStats, runBattle, validateBuild, validateTactics } from '../engine/index';
 import { Rng } from '../shared/rng';
 import { TEAM_IDS } from '../shared/types';
 import type { Entrant } from '../shared/types';
 import { ARCH, ARCHETYPES } from './archetypes';
 
-interface Row { id: string; place: number; pts: number; dealt: number; taken: number; cause: string; alive: number; kills: number }
+interface Row { id: string; place: number; pts: number; dealt: number; taken: number; cause: string; alive: number; kills: number; by?: string | null; lost?: string[]; src?: Record<string, number> }
 interface Rec { seed: number; theme: string; dur: number; rows: Row[]; ms: number }
 
 function arg(name: string, dflt?: string): string | undefined {
@@ -18,17 +19,24 @@ function arg(name: string, dflt?: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : dflt;
 }
 
-const COST: Record<string, number> = Object.fromEntries(ARCHETYPES.map((a) => [a.id, buildStats(a.build).cost]));
+const COST: Record<string, number> = new Proxy(Object.fromEntries(ARCHETYPES.map((a) => [a.id, buildStats(a.build).cost])), {
+  get(t, k: string) { if (!(k in t) && typeof k === 'string') t[k] = buildStats(ARCH[k].build).cost; return t[k]; },
+});
 
 export function poolIds(pool: string): string[] {
   if (pool === 'all') return ARCHETYPES.map((a) => a.id);
   if (pool === 'budget') return ARCHETYPES.filter((a) => COST[a.id] <= 1000).map((a) => a.id);
   if (pool === 'mid') return ARCHETYPES.filter((a) => COST[a.id] > 1000 && COST[a.id] <= 2200).map((a) => a.id);
   if (pool === 'high') return ARCHETYPES.filter((a) => COST[a.id] > 2200).map((a) => a.id);
-  return pool.split(',');
+  const ids = pool.split(',');
+  for (const id of ids) {
+    const errs = [...validateBuild(ARCH[id].build), ...validateTactics(ARCH[id].tactics, ARCH[id].build).errors];
+    if (errs.length) throw new Error(`${id}: ${errs.join('; ')}`);
+  }
+  return ids;
 }
 
-export function runOne(seed: number, ids: string[], theme?: string, round = 1): Rec {
+export function runOne(seed: number, ids: string[], theme?: string, round = 1, replayOut?: string): Rec {
   const rng = new Rng(seed * 7919 + 13);
   const picks = rng.shuffle([...ids]).slice(0, 6);
   while (picks.length < 6) picks.push(rng.pick(ids));
@@ -36,13 +44,15 @@ export function runOne(seed: number, ids: string[], theme?: string, round = 1): 
   const entrants: Entrant[] = picks.map((id, i) => ({ team: TEAM_IDS[i], build: ARCH[id].build, tactics: ARCH[id].tactics }));
   const arena = generateArena({ theme: th, seed, entrants: 6, round });
   const t0 = performance.now();
-  const { result } = runBattle({ id: `lab-${seed}`, seed, arena, entrants, rules: DEFAULT_RULES, record: false });
+  const { result, replay } = runBattle({ id: `lab-${seed}`, seed, arena, entrants, rules: DEFAULT_RULES, record: !!replayOut });
+  if (replayOut && replay) { writeFileSync(replayOut, JSON.stringify(replay)); console.log(`replay of seed ${seed} [${th}] ${picks.join(',')} → ${replayOut}`); }
   const rows: Row[] = picks.map((id, i) => {
     const t = TEAM_IDS[i];
     const el = result.eliminations.find((e) => e.team === t)!;
     return {
       id, place: result.placements.indexOf(t) + 1, pts: result.points[t].total, dealt: result.stats[t].damageDealt, taken: result.stats[t].damageTaken,
       cause: el.cause, alive: result.stats[t].timeAlive, kills: result.eliminations.filter((e) => e.by === t).length,
+      by: el.by ? picks[TEAM_IDS.indexOf(el.by)] : null, lost: result.stats[t].partsLost, src: result.stats[t].bySource,
     };
   });
   return { seed, theme: th, dur: result.duration, rows, ms: performance.now() - t0 };
@@ -91,6 +101,8 @@ if (process.argv[1] && process.argv[1].endsWith('run.ts')) {
     const raw = arg('raw');
     const theme = arg('theme');
     const round = parseInt(arg('round', '1')!, 10);
+    const replayOut = arg('replay');
+    if (replayOut) { runOne(from, ids, theme, round, replayOut); process.exit(0); }
     if (raw) writeFileSync(raw, '');
     const recs: Rec[] = [];
     for (let s = from; s < from + n; s++) {

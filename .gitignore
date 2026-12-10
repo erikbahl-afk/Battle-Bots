@@ -4,3 +4,6 @@ viewer/dist/
 .DS_Store
 tmp/
 seasons/_fixture/
+
+# generated seasons (dry runs, fixtures); published seasons are added explicitly
+seasons/*
