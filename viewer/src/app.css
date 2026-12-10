@@ -1052,3 +1052,6 @@ details.unsold>summary::before{content:'▸ '}details.unsold[open]>summary::befo
   .sc-rres .section,.sc-rres .tbl.payouts{max-width:100%}
   .sc-rres .tbl.payouts{display:block;overflow-x:auto}
 }
+@media (max-width:700px){.payouts .stp{display:none}.payouts td{white-space:nowrap}}
+@media (max-width:700px){.sc-rres .tbl.payouts{display:table;width:100%;font-size:11px}.payouts td:first-child,.payouts th:first-child{padding-right:0}}
+@media (max-width:700px){.sc-rres .section:has(.payouts){overflow-x:auto}.payouts th,.payouts td{padding-left:2px;padding-right:2px}}
