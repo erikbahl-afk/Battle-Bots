@@ -949,7 +949,10 @@ function battleResults(s: Extract<Scene, { type: 'battle_results' }>, show: Show
   const clauses = (s.clauses ?? []).filter((c) => c && c.team);
   const clauseHtml = clauses.length ? `<ul class="clauses">${clauses.map((c) => `<li title="${esc(c.desc)}">${icon('tag', 'Sponsor bonus')}${chip(c.team)}<span>${esc(c.desc)}</span><b class="pos">+${cr(c.bonus)}</b></li>`).join('')}</ul>` : '';
   const deals = s.deals?.filter((d) => d.status === 'accepted').length ? `<ul class="deals compact">${s.deals.filter((d) => d.status === 'accepted').map((d, i) => settlement(show, d, i, 1.6)).join('')}</ul>` : '';
-  const pacts = r.pacts?.length ? `<ul class="pacts compact">${r.pacts.map((p) => {
+  // a pair with a bonded pact is told by its settlement row above; the plan-level truce row would repeat it with the older any-hit rule
+  const bonded = new Set((s.deals ?? []).filter((d) => d.status === 'accepted' && d.offer.kind === 'pact').flatMap((d) => [`${d.from}|${d.to}`, `${d.to}|${d.from}`]));
+  const truceRows = (r.pacts ?? []).filter((p) => !bonded.has(`${p.a}|${p.b}`));
+  const pacts = truceRows.length ? `<ul class="pacts compact">${truceRows.map((p) => {
     const bad = p.outcome === 'betrayed' || p.outcome === 'exploited';
     const words = p.outcome === 'betrayed' ? `${esc(p.by ?? p.a)} hit ${esc(p.by === p.b ? p.a : p.b)}` : p.outcome === 'exploited' ? `${esc(p.b)} hit ${esc(p.a)}` : p.outcome === 'expired' ? 'a plan ended it' : 'kept';
     return `<li class="pc-${p.outcome}">${icon(bad ? 'broken' : 'peace', bad ? 'Truce broken' : 'Truce')}${chip(p.a)}<i>${p.kind === 'mutual' ? '⇄' : '→'}</i>${chip(p.b)}<span>${words}${p.t !== undefined ? ` · ${fmtClock(p.t)}` : ''}</span></li>`;
@@ -985,7 +988,7 @@ function roundResults(s: Extract<Scene, { type: 'round_results' }>, show: Show, 
   const ch = s.challenge ? section('Sponsor challenge', `<div class="challenge"><b>${esc(s.challenge.title)}</b><p>${esc(s.challenge.desc)}</p>${s.challenge.winner ? `<div class="winner">${chip(s.challenge.winner, { name: true })} <span class="bonus">+${cr(s.challenge.bonus)}</span></div>` : '<p class="note">Nobody claimed it.</p>'}</div>`) : '';
   const ce = (s as unknown as { councilEffect?: { title?: string; text?: string } }).councilEffect;
   root.innerHTML = `${head(`ROUND ${s.round} · RESULTS`, `Round ${s.round} in the books`, '')}
-    ${ce && (ce.title || ce.text) ? `<p class="council-effect rv" style="--d:.3s">${icon('ballot', 'Council rule this round')}${ce.title ? `<b>${esc(ce.title)}</b>` : ''}<span>${esc(ce.text ?? '')}</span></p>` : ''}
+    ${ce && (ce.title || ce.text) ? `<p class="council-effect rv" style="--d:.3s">${icon('ballot', 'Council rule this round')}${ce.title ? `<b>${esc(ce.title)}</b>` : ''}<span>${esc(ce.title && (ce.text ?? '').toLowerCase().startsWith(`${ce.title.toLowerCase()}:`) ? (ce.text ?? '').slice(ce.title.length + 1).trim().replace(/^./, (c) => c.toUpperCase()) : ce.text ?? '')}</span></p>` : ''}
     <div class="res-grid">
       <div>${section('Round points', bars)}${section('Payouts', payouts)}${ch}</div>
       <div>${section('Standings over time', standingsChart(s.standings, { battlesPerRound: show.meta?.battlesPerRound }))}${section('Season standings', standingsTable(s.standings, { funds: true, prev: prev?.standings }))}</div>

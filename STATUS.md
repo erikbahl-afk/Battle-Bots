@@ -243,3 +243,13 @@ Built on top of the Season 1 analysis (docs/SEASON1-ANALYSIS.md) by the four bui
 Six payments that both sides had agreed were recorded as declined (R2B2 JPN→KOR and USA→KOR, R4B1 JPN→USA, R4B2 GER→USA, R5B1 JPN→GER, R6B1 BRA→USA). When one team sent a rival both a payment and a part offer, an answer with an explicit `"part": false` was normalised away and matched neither offer. Fixed in 00ada22 with a regression test that fails on the old code. Season 1 results stand as played; the viewer shows those six as DECLINED next to an ACCEPTS reaction. The analysis figure "36% of damage contracts refunded" and the deal counts in docs/SEASON1-ANALYSIS.md do not account for this.
 
 The analysis also claims 10 of 60 eliminations paid nobody. That is wrong: all 4 pit falls and 5 of 6 count-outs paid; one count-out had no credited attacker.
+
+### Rehearsal reh4 and the last changes before Season 2 (06:00–06:20 PST)
+
+- reh4: Sonnet principals at low effort, 2×2, seed 77, `--carry s1`. 17 phases, 94 agents, 0 errors, 650 s, 6.58M tokens. Show data valid, access audit 0 violations. Draft order reversed from Season 1 and the teams quoted last season's lessons.
+- Battles were short: 42, 20, 34 and 39 s (Season 1 averaged 60 s). The engine is not the cause: the same 150 lab battles have a 78 s median on the Season 1 engine and 79 s on the current one. The teams all rushed from the first second after reading last season's notes.
+- Deals in reh4: 15 pacts, 12 kept, 2 broken on aimed damage, 1 declined. No payments, wagers or part offers, so those forms are still unproven with model-run teams (scripted managers exercise them).
+- France held pacts with four of five rivals in round 2 and was left alone until the last two. New rule in 08fa48e: a team holds pacts with at most two different rivals per battle; the largest bonds stand and the rest are void with a reason.
+- Two builders audited Season 1 for other silently lost decisions: 93 of 93 offers and 30 of 30 council votes arrived as written; the six lost payment acceptances were the only losses; no losses in orders, bids, builds, repairs or plans (137 buy lines, 72 builds, 159 repairs, 72 plans).
+- My viewer sweep script had been opening the default season whatever season it was asked for, so earlier "no console errors" results for seasons other than Season 1 were not real. Fixed; reh4 and Season 1 now sweep clean (29 and 81 scenes).
+- Season 2 (`s2`, seed 2027, 6×2, six Opus principals at medium effort, Haiku clerk, Opus booth, snapshot 08fa48e) started 06:21 PST.
