@@ -184,7 +184,7 @@ a window), stop at 88%, never pass the owner's hard limit of 95%.
 
 ## Season 1 complete (2026-12-10 02:46 PST) and published
 
-- Run: id `s1`, seed 2026, 6 rounds x 2 battles, six Opus principals at medium effort, Haiku clerk, Opus booth,
+- Run: id `s1`, seed 2026, 6 rounds x 2 battles, six principals on the top model tier at medium effort, a small-model clerk, a top-tier booth,
   frozen snapshot at commit 286b85c (`/home/user/bb-run`). Three workflow stages (12 + 15 + 10 phases), 244 agent
   runs, about 18.8M tokens, 0 errors, 0 repaired or forced decisions. Cost: about 44% of a five-hour window
   (about 1.45% per six-team phase, 2.4 minutes per phase).
@@ -200,7 +200,7 @@ a window), stop at 88%, never pass the owner's hard limit of 95%.
   fired often; all five council votes split (three 3-3 ties decided by the last-placed team; KOR bought a USA
   vote); pacts were mostly broken by accident in the opening scrum (area weapons, rams) and fell out of use;
   27 part offers (17 sales, 10 loans) but only 2-3 completed, mostly because sellers asked at or above shop price.
-- Rehearsal reh3 before it (Sonnet, 2x2) found: no part offers and a 6-0 council vote; fixed with a separate
+- Rehearsal reh3 before it (mid-tier models, 2x2) found: no part offers and a 6-0 council vote; fixed with a separate
   part-deal slot, borrow and buy requests, a parts-market block in the pit briefing and opposed council ballots.
 
 ### Candidates for the next window (not started)
@@ -246,10 +246,10 @@ The analysis also claims 10 of 60 eliminations paid nobody. That is wrong: all 4
 
 ### Rehearsal reh4 and the last changes before Season 2 (06:00–06:20 PST)
 
-- reh4: Sonnet principals at low effort, 2×2, seed 77, `--carry s1`. 17 phases, 94 agents, 0 errors, 650 s, 6.58M tokens. Show data valid, access audit 0 violations. Draft order reversed from Season 1 and the teams quoted last season's lessons.
+- reh4: mid-tier principals at low effort, 2×2, seed 77, `--carry s1`. 17 phases, 94 agents, 0 errors, 650 s, 6.58M tokens. Show data valid, access audit 0 violations. Draft order reversed from Season 1 and the teams quoted last season's lessons.
 - Battles were short: 42, 20, 34 and 39 s (Season 1 averaged 60 s). The engine is not the cause: the same 150 lab battles have a 78 s median on the Season 1 engine and 79 s on the current one. The teams all rushed from the first second after reading last season's notes.
 - Deals in reh4: 15 pacts, 12 kept, 2 broken on aimed damage, 1 declined. No payments, wagers or part offers, so those forms are still unproven with model-run teams (scripted managers exercise them).
 - France held pacts with four of five rivals in round 2 and was left alone until the last two. New rule in 08fa48e: a team holds pacts with at most two different rivals per battle; the largest bonds stand and the rest are void with a reason.
 - Two builders audited Season 1 for other silently lost decisions: 93 of 93 offers and 30 of 30 council votes arrived as written; the six lost payment acceptances were the only losses; no losses in orders, bids, builds, repairs or plans (137 buy lines, 72 builds, 159 repairs, 72 plans).
 - My viewer sweep script had been opening the default season whatever season it was asked for, so earlier "no console errors" results for seasons other than Season 1 were not real. Fixed; reh4 and Season 1 now sweep clean (29 and 81 scenes).
-- Season 2 (`s2`, seed 2027, 6×2, six Opus principals at medium effort, Haiku clerk, Opus booth, snapshot 08fa48e) started 06:21 PST.
+- Season 2 (`s2`, seed 2027, 6×2, six principals on the top model tier at medium effort, a small-model clerk, a top-tier booth, snapshot 08fa48e) started 06:21 PST.
