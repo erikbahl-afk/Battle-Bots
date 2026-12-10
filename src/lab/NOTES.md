@@ -185,8 +185,8 @@ Budget pool runs use the explicit id list in tmp/lab/budget_ids.txt (same order 
 | c. plate stacking: −10% / −20% speed, push, turn per plated face beyond 3 (`PLATE_FACE_PEN`, NOT applied, 0) | 43 / 37 | 10.3 / 9.2 | |
 | turtle without bottom / rear / both plates | 42 / 43 / 33 | | each plate ≈ −5% wins; the base saw brawler is ~28% |
 Turtle vs five copies of one rival (fair share 17%): nailer 19%, hammer 31%, prodder 33%, wedge 43%, flamer 83%.
-Not reached yet: ≤30%. Next: combine camping + plate stacking 0.15–0.2 + placement gate; measure t7a/t7b
-(hazards on) whose results were pending at the stop.
+With hazards applied (current defaults): turtle 52% / 10.3 pts (t7a, budget median 76 s); + plate stacking 0.15:
+42% / 9.8 (t7b). Not reached yet: ≤30%. Next: camping + plate stacking 0.2 + placement gate, and combinations.
 
 ## Hazards — APPLIED
 - `HAZARD_SCALE` 1.0 (was the global 0.6): arena hazards now deal exactly what the arena briefing lists.
