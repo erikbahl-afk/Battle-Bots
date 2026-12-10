@@ -226,3 +226,20 @@ a window), stop at 88%, never pass the owner's hard limit of 95%.
   all 8 harpoon loans refused. Damage contracts: 32 accepted, 2,797 cr paid, 24 of 38 offers aimed at FRA;
   36% of accepted contract credits were refunded.
 - Possible bug: the Dealmaker award says USA netted +858 cr from deals; payouts sum to +783. Not reconciled.
+
+## Season 2 pass (2026-12-10, 05:30 window)
+
+Built on top of the Season 1 analysis (docs/SEASON1-ANALYSIS.md) by the four builders, integrated at 00ada22.
+
+- **Rules:** pacts and "spare us" payments now settle on aimed damage (`BattleResult.aimed`: damage dealt while the victim was the attacker's selected target, with three or more bots alive), so a stray hit no longer breaks a pact. New wager deal (`{kind:'wager', amount, on:'outlast'|'damage'}`). New council ballot "Assist split vs Opening bell". Council results show their measured effect on the round (`round_results.councilEffect`).
+- **Economy:** stipend 450, 14 cr per point (21 at 6×2), pit crew 450/700/1000, machine shop and sponsorship off, 2 auction lots plus a showcase at 0.75× reserve. Unproven: the scripted-manager sims missed the idle-cash targets because scripted managers stop buying. Kept anyway; watch Season 2.
+- **Chassis:** doorstop hull 300→260 and its wedge now lifts only tall bots; wasp hull 230→270. Loadout test: doorstop +40% → +6% over the field. Wasp is still about 37% below the field in the same test. Not fixed.
+- **Carry-over:** `init --carry s1` gives each principal a "Last season" block (table, its own reflection, trimmed notes), reverses the draft order and puts last season's table on the season intro. `run --carry` ignores the flag (scripted dry runs only).
+- **Viewer round 6:** several seasons on one page with a switcher (`node viewer/build.mjs --season seasons/s1 --season seasons/s2`, links `#s1/scene-7`), last-season card, shorter diplomacy and round intros, wager and council-effect displays.
+- **Checks on the combined tree:** type checks clean, 97/97 tests, 300-battle soak with 0 failures, scripted 2×2 passes check-show, viewer sweep of all Season 1 scenes at 1280×720 and 390×844 without console errors.
+
+### Bug found in Season 1 after publishing
+
+Six payments that both sides had agreed were recorded as declined (R2B2 JPN→KOR and USA→KOR, R4B1 JPN→USA, R4B2 GER→USA, R5B1 JPN→GER, R6B1 BRA→USA). When one team sent a rival both a payment and a part offer, an answer with an explicit `"part": false` was normalised away and matched neither offer. Fixed in 00ada22 with a regression test that fails on the old code. Season 1 results stand as played; the viewer shows those six as DECLINED next to an ACCEPTS reaction. The analysis figure "36% of damage contracts refunded" and the deal counts in docs/SEASON1-ANALYSIS.md do not account for this.
+
+The analysis also claims 10 of 60 eliminations paid nobody. That is wrong: all 4 pit falls and 5 of 6 count-outs paid; one count-out had no credited attacker.
