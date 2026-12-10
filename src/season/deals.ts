@@ -205,3 +205,22 @@ export function pactCap(state: SeasonState, accepted: DealRecord[]): Map<DealRec
   }
   return out;
 }
+
+/**
+ * Contract cap (config `contracts.maxPerTarget`): among accepted damage/kill payments on the same target, the largest
+ * amounts stand (ties: deal order); the rest are returned with why. Other payments and pacts are not affected.
+ */
+export function contractCap(state: SeasonState, accepted: DealRecord[]): Map<DealRecord, string> {
+  const out = new Map<DealRecord, string>();
+  const max = state.config.contracts?.maxPerTarget;
+  if (max === undefined) return out;
+  const n: Partial<Record<TeamId, number>> = {};
+  const hits = accepted.map((d, i) => ({ d, i })).filter(({ d }) => d.offer.kind === 'payment' && (d.offer.condition?.type === 'damage' || d.offer.condition?.type === 'kill'))
+    .sort((a, b) => b.d.offer.amount - a.d.offer.amount || a.i - b.i);
+  for (const { d } of hits) {
+    const target = (d.offer.condition as { target: TeamId }).target;
+    if ((n[target] ?? 0) >= max) { out.set(d, `${max === 2 ? 'two' : max} contracts already target ${target} this battle`); continue; }
+    n[target] = (n[target] ?? 0) + 1;
+  }
+  return out;
+}

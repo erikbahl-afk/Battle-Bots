@@ -179,6 +179,13 @@ export interface SeasonConfig {
     pool?: string[];
   };
 
+  /** Hit contracts (payments with a damage or kill condition; optional: absent in older seasons = no limit). */
+  contracts?: {
+    /** Largest amount of one contract (offers above are clamped). */
+    maxAmount: number;
+    /** Accepted contracts on the same target per battle (largest stand, the rest are void). */
+    maxPerTarget: number;
+  };
   /** Pact cap (optional: absent in older seasons = no cap). */
   pacts?: {
     /** Different rivals a team may hold accepted pacts with in one battle (largest bonds stand, the rest are void). */
@@ -233,6 +240,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   council: { enabled: true, solidarity: 200 },
   trades: { enabled: true, maxPartsOut: 2 },
   pacts: { maxRivals: 2 },
+  contracts: { maxAmount: 150, maxPerTarget: 2 },
   sponsor: { bonus: 150 },
   messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {

@@ -33,7 +33,7 @@ export const PAIRS: [string, string][] = [
 ];
 
 export const MOTIONS: MotionDef[] = [
-  { id: 'bounty_hunt', title: 'Bounty hunt', scope: 'battle', text: 'The bounty for finishing the standings leader is tripled, which helps the teams chasing the leader.', engine: () => ({ leaderBounty: 3 }) },
+  { id: 'bounty_hunt', title: 'Bounty hunt', scope: 'battle', text: 'The bounty for finishing the standings leader is doubled, which helps the teams chasing the leader.', engine: () => ({ leaderBounty: 2 }) },
   { id: 'hazard_surge', title: 'Hazard surge', scope: 'battle', text: 'Arena hazards (pits aside) deal double damage, which favours heavy, pushing bots over light ones.', engine: () => ({ hazardScale: 2 }) },
   {
     id: 'early_overtime', title: 'Early overtime', scope: 'battle', text: 'Sudden death starts 20 seconds earlier, which favours durable bots with a big hull.',

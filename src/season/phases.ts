@@ -13,7 +13,7 @@ import type {
   Tactics, TeamId, VenueTheme, WorkshopCard,
 } from '../shared/types';
 import { prizeRate, roundMultiplier } from './config';
-import { hitsFromEvents, pactCap, recipientEscrow, senderEscrow, settleDeal } from './deals';
+import { contractCap, hitsFromEvents, pactCap, recipientEscrow, senderEscrow, settleDeal } from './deals';
 import { checkDecision, checkDiplomacy, checkPit, checkWorkshop, planWorkshop } from './decisions';
 import type { DiplomacyDecision, FinaleDecision, PitDecision, WorkshopDecision } from './decisions';
 import { dropPaid, marketPrice, moveMarket, recordPaid, resolveAuctions, rollStock } from './market';
@@ -406,7 +406,8 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
     const mine = state.battle.deals.filter((x) => x.from === deal.from && x.to === deal.to);
     return decisions[deal.to].deals?.find((a) => a.from === deal.from && (a.part === undefined ? mine.length === 1 : !!a.part === isPartDeal(deal)));
   };
-  const capped = pactCap(state, state.battle.deals.filter((d) => !!answerOf(d)?.accept));
+  const acceptedNow = state.battle.deals.filter((d) => !!answerOf(d)?.accept);
+  const capped = new Map([...pactCap(state, acceptedNow), ...contractCap(state, acceptedNow)]);
   for (const deal of state.battle.deals) {
     const ans = answerOf(deal);
     const sender = state.teams[deal.from];

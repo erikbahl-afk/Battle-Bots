@@ -329,10 +329,15 @@ export function checkOffer(state: SeasonState, team: TeamId, to: TeamId, raw: un
   if (!isObj(raw)) { warnings.push('message.deal must be an object or null; deal dropped'); return null; }
   if (raw.kind === 'trade' || raw.kind === 'loan') { warnings.push(`message.deal.kind "${raw.kind}" goes in the separate "partDeal" slot (top level of the pit decision: {"to": "<team>", "kind": "${raw.kind}", …}); message.deal is for payments and pacts; deal dropped`); return null; }
   if (raw.kind !== 'payment' && raw.kind !== 'pact' && raw.kind !== 'wager') { warnings.push('message.deal.kind must be "payment", "pact" or "wager" (trades and loans go in "partDeal"); deal dropped'); return null; }
-  const amount = Math.floor(Number(raw.amount));
+  let amount = Math.floor(Number(raw.amount));
   const minAmount = cfg.deals.minAmount ?? 1;
   if (!Number.isFinite(amount) || amount < minAmount) { warnings.push(`message.deal.amount must be a whole number of credits, at least ${minAmount}; deal dropped`); return null; }
   if (amount > cfg.deals.maxAmount) { warnings.push(`message.deal.amount ${amount} is above the league maximum of ${cfg.deals.maxAmount}; deal dropped`); return null; }
+  const hit = raw.kind === 'payment' && isObj(raw.condition) && (raw.condition.type === 'damage' || raw.condition.type === 'kill');
+  if (hit && cfg.contracts && amount > cfg.contracts.maxAmount) {
+    warnings.push(`message.deal.amount ${amount} is above the ${cfg.contracts.maxAmount} cr limit for a damage or kill contract; clamped to ${cfg.contracts.maxAmount}`);
+    amount = cfg.contracts.maxAmount;
+  }
   const avail = dealBudget(state, team);
   if (amount > avail) { warnings.push(`message.deal.amount ${amount} is more than your deal budget of ${avail} cr (spendable cash ${available(state, team)}${dealCredit(state, team) ? ` + league deal credit ${dealCredit(state, team)}` : ''}); deal dropped`); return null; }
   if (raw.kind === 'wager') {

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { CATALOG } from '../src/data/catalog';
 import { makeConfig } from '../src/season/config';
-import { pactCap, settleDeal } from '../src/season/deals';
+import { contractCap, pactCap, settleDeal } from '../src/season/deals';
 import type { HitLite } from '../src/season/deals';
 import { checkDiplomacy, checkPit, checkWorkshop } from '../src/season/decisions';
 import { buildShow } from '../src/season/io';
@@ -1045,7 +1045,7 @@ test('council: majority wins; a tie goes to the vote of the last-placed team; no
   assert.equal(councilPitMult(st), 0.5);
   fake('bounty_hunt', 'open_garage');
   assert.equal(countVotes(st, {})!.how, 'default');
-  assert.deepEqual(councilEngine(st), { leaderBounty: 3 });
+  assert.deepEqual(councilEngine(st), { leaderBounty: 2 });
   fake('open_garage', 'solidarity');
   countVotes(st, { USA: 'B' });
   assert.equal(councilSwapFree(st), false);
@@ -1439,7 +1439,7 @@ test('trade: fit-aware offers — warnings when the recipient cannot mount it, a
   const i = b.indexOf('Parts market');
   assert.ok(i > 0);
   const block = b.slice(i, b.indexOf('\n\n', i));
-  assert.ok(block.indexOf('Could use') < block.indexOf('Your bench'));
+  assert.ok(block.indexOf('Spares you could use') < block.indexOf('Your bench'));
   assert.ok(block.indexOf('ask to buy') < block.indexOf('sell a bench part') && block.indexOf('ask to borrow') < block.indexOf('  - lend'));
 });
 
@@ -1545,4 +1545,36 @@ test('pacts: two pacts between the same pair count as one rival; non-pact deals 
   // Old seasons (no pacts key): no cap.
   delete (st.config as { pacts?: unknown }).pacts;
   assert.equal(pactCap(st, ds).size, 0);
+});
+
+test('contracts: at most two accepted damage/kill contracts per target (largest stand), amounts clamped to the limit, old states unlimited', () => {
+  const st = ctPit();
+  for (const t of TEAM_IDS) st.teams[t].funds = 3000;
+  // Clamp at validation, with a warning naming the limit.
+  const c = checkPit(st, 'GER', { ...(scriptedDecide(st, 'GER') as object), message: { to: 'JPN', text: 'Hit them.', deal: { kind: 'payment', amount: 400, condition: { type: 'damage', target: 'USA', min: 150 } } } });
+  assert.equal(c.decision.message!.deal!.amount, 150);
+  assert.ok(c.warnings.some((w) => w.includes('150 cr limit')), c.warnings.join('\n'));
+  // Four contracts on USA, accepted: 150 and 120 stand; 100 and 90 are void with a note. A spare payment is untouched.
+  const offers: [TeamId, TeamId, number][] = [['GER', 'JPN', 100], ['KOR', 'FRA', 150], ['JPN', 'BRA', 90], ['FRA', 'KOR', 120]];
+  const patch: Partial<Record<TeamId, Record<string, unknown>>> = {};
+  for (const [from, to, amount] of offers) patch[from] = { message: { to, text: 'Hit USA.', deal: { kind: 'payment', amount, condition: from === 'JPN' ? { type: 'kill', target: 'USA' } : { type: 'damage', target: 'USA', min: 150 } } } };
+  patch.BRA = { message: { to: 'USA', text: 'Spare us.', deal: { kind: 'payment', amount: 200, condition: { type: 'spare' } } } };
+  ctStep(st, patch);
+  assert.equal(st.battle.deals.length, 5);
+  const acc: Partial<Record<TeamId, Record<string, unknown>>> = {};
+  for (const d of st.battle.deals) acc[d.to] = { deals: [{ from: d.from, accept: true }] };
+  ctStep(st, acc);
+  const rec = (from: TeamId) => st.dealLog.find((d) => d.from === from && d.id.startsWith('R1B1-'))!;
+  assert.equal(rec('KOR').status, 'accepted'); assert.equal(rec('FRA').status, 'accepted');
+  for (const t of ['GER', 'JPN'] as TeamId[]) { assert.equal(rec(t).status, 'void'); assert.equal(rec(t).note, 'void: two contracts already target USA this battle'); }
+  assert.equal(rec('BRA').status, 'accepted', 'spare payments are not capped');
+  for (const t of TEAM_IDS) assert.equal(st.teams[t].reserved, 0);
+  // Different targets are independent; old states (no contracts key) have no cap.
+  const mk = (id: string, target: TeamId, amount: number): DealRecord => ({ id, from: 'GER', to: 'JPN', offer: { kind: 'payment', amount, condition: { type: 'damage', target, min: 150 } }, status: 'declined' });
+  const ds = [mk('a', 'USA', 100), mk('b', 'USA', 90), mk('c', 'KOR', 80), mk('d', 'KOR', 70), mk('e', 'USA', 50)];
+  assert.deepEqual([...contractCap(st, ds).keys()].map((d) => d.id), ['e']);
+  delete (st.config as { contracts?: unknown }).contracts;
+  assert.equal(contractCap(st, ds).size, 0);
+  const old = checkPit(st, 'GER', { ...(scriptedDecide(st, 'GER') as object), message: { to: 'JPN', text: 'Hit them.', deal: { kind: 'payment', amount: 400, condition: { type: 'damage', target: 'USA', min: 150 } } } });
+  assert.equal(old.decision.message!.deal!.amount, 400);
 });

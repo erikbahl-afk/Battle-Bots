@@ -288,3 +288,8 @@ negative funds.
   before the answer loop; capped pacts end `void` with a note; budget and part voids now carry a `void: …` note too.
   The cap set is computed from accepted answers before budget checks, so a pact admitted by the cap that then fails its
   escrow does not free its slot for a smaller one (rare; noted, not handled).
+- Season 3 pass: hit contracts (`contracts: {maxAmount 150, maxPerTarget 2}`; absent = no limit): damage/kill payment
+  offers clamped with a warning; `contractCap` (deals.ts) voids accepted contracts beyond two per target, largest stand,
+  note "void: two contracts already target X this battle". Bounty hunt now doubles the leader bounty (`leaderBounty` 2).
+  Parts market lists rivals' spares only, marks parts the reader owns. Wager line and example in the pit briefing;
+  spare pro-rata and contract limits stated with the payment rules (match cap was already stated in `matchLines`).

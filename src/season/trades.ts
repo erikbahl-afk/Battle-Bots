@@ -460,12 +460,14 @@ export function tradeBriefing(state: SeasonState, team: TeamId): string[] {
   const myBench = benchOf(state, team);
   const use = ids.filter((id) => fits[id] && !myBench[id]);
   const rest = ids.filter((id) => !use.includes(id));
-  const line = (id: string) => `${nm(id)} \`${id}\` from ${holders[id].join('/')} (shop ${shopPrice(state, team, id)}, ${availability(state, id)})`;
+  const owned = (id: string) => ((state.teams[team].inventory[id] ?? 0) > 0 ? ' [you own one]' : '');
+  const line = (id: string) => `${nm(id)} \`${id}\`${owned(id)} from ${holders[id].join('/')} (shop ${shopPrice(state, team, id)}, ${availability(state, id)})`;
+  out.push('- Rivals\' **spares** only (owned but not on the bot they last fielded): mounted parts are rarely sold, so ask for a spare or offer one of yours.');
   if (!state.teams[team].lastBuild) out.push('- You have not fielded a bot yet, so fits are not computed this battle.');
   out.push(use.length
-    ? `- **Could use (fits your bot as fielded):** ${use.slice(0, 6).map((id) => `${line(id)} → ${fits[id]}`).join('; ')}.`
-    : '- **Could use:** no rival bench part fits your bot as fielded right now.');
-  if (rest.length) out.push(`- Other rival bench parts (no free fit, or you already have a spare): ${rest.slice(0, 8).map((id) => `${nm(id)} (${holders[id].join('/')})`).join(', ')}.`);
+    ? `- **Spares you could use (fit your bot as fielded):** ${use.slice(0, 6).map((id) => `${line(id)} → ${fits[id]}`).join('; ')}.`
+    : '- **Spares you could use:** no rival spare fits your bot as fielded right now.');
+  if (rest.length) out.push(`- Other rival spares (no free fit, or you already have a spare): ${rest.slice(0, 8).map((id) => `${nm(id)}${owned(id)} (${holders[id].join('/')})`).join(', ')}.`);
   // Seller side.
   const mine = Object.keys(myBench).slice(0, 6);
   const mounters = (id: string) => TEAM_IDS.filter((t) => t !== team && fitOn(state, t, id) && !benchOf(state, t)[id]);
