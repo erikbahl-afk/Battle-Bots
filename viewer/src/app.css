@@ -1113,3 +1113,58 @@ details.unsold>summary::before{content:'▸ '}details.unsold[open]>summary::befo
 @media (max-width:700px){.booth.clamp .booth-txt{max-height:calc(16px * 1.25 * 4 + 6px)}}
 .pit-plan{cursor:pointer}.pit-plan .pp-tip{display:none}
 .pit-plan.open .pp-tip{display:block;flex-basis:100%;font-size:11px;color:#c9d1da;white-space:normal}
+/* auction reveal */
+.al-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+.al-lots{display:grid;gap:8px}
+.al-lot{background:#101317;border:1px solid #2a323c;border-top:3px solid var(--hazard,#f5b301);padding:8px 12px;opacity:.35;transition:opacity .3s}
+.al-lot.in{opacity:1}
+.al-lot.next{opacity:.55}
+.al-lot header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.al-lot header b{font-family:var(--cond);font-size:20px;text-transform:uppercase}
+.al-meta{color:#8a93a3;font-size:12px;margin-left:auto}
+.al-desc{margin:2px 0 6px;font-size:12px;color:#8a93a3}
+.al-bids{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:relative}
+.al-bids li:not(.reserve){display:grid;grid-template-columns:64px 1fr 96px;align-items:center;gap:8px;opacity:0;transform:translateX(-8px);transition:opacity .35s,transform .35s;transition-delay:var(--d)}
+.al-lot.in .al-bids li:not(.reserve){opacity:1;transform:none}
+.al-bids .bar{position:relative;height:18px;background:#1a1f27}
+.al-bids .bar i{display:block;height:100%;background:var(--tc);opacity:.85;width:0;transition:width .5s;transition-delay:var(--d)}
+.al-lot:not(.in) .al-bids .bar i{width:0!important}
+.al-bids .bar em{position:absolute;left:6px;top:0;line-height:18px;font-style:normal;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.al-bids li.won .stamp{color:#35d07f;border-color:#35d07f}
+.al-bids .lostlbl{font-size:11px;color:#8a93a3}
+.al-bids .reserve{position:absolute;top:0;bottom:0;left:calc(72px + (100% - 176px) * var(--x)/100%);border-left:2px dashed #f5b301;opacity:.6;pointer-events:none}
+.al-win,.al-none{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:15px;opacity:0;transition:opacity .4s;transition-delay:var(--d,0s)}
+.al-lot.in .al-win,.al-lot.in .al-none{opacity:1}
+.al-win .ic{width:18px;height:18px;color:#f5b301}.al-none .ic{width:18px;height:18px;color:#8a93a3}
+.al-none{color:#c9d1da}
+.al-said{display:grid;gap:6px}
+.al-said p{margin:0;padding:6px 10px;background:#121720;border-left:3px solid var(--tc);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.al-said q{color:#c9d1da;font-style:italic}
+@media (max-width:700px){.al-grid{grid-template-columns:minmax(0,1fr)}.al-bids li:not(.reserve){grid-template-columns:56px 1fr 80px}}
+/* for-sale board */
+.board{background:#121720;border:1px solid #2a313c;border-left:3px solid #4cc9f0;padding:6px 10px;margin-bottom:8px}
+.bd-h{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.14em;color:#4cc9f0}
+.bd-h .ic{width:15px;height:15px}
+.bd-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.bd-list li{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.bd-list li b{font-variant-numeric:tabular-nums}
+.bd-sale .ic{width:14px;height:14px;color:#35d07f}.bd-sale b{color:#35d07f}
+.bd-ar{font-style:normal;color:#8a93a3}
+.bd-not{display:inline-flex;gap:3px;margin-left:2px}
+.bd-x{position:relative;display:inline-block;width:18px;height:12px;opacity:.75}
+.bd-x svg{width:18px;height:12px;display:block}
+.bd-x::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;border-top:2px solid #ff3b30;transform:rotate(-25deg)}
+.bd-gone{color:#8a93a3}
+.bd-stand{margin-top:2px}
+.sc-workshop .via-ic .ic-sign{color:#4cc9f0}
+.brain{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b9a3ff;border:1px solid rgba(185,163,255,.55);border-radius:3px;padding:0 4px;margin-left:5px;vertical-align:1px;white-space:nowrap}
+.team-card .brain{display:inline-block;margin:3px 0 0}
+.tp-head .brain{font-size:9px;padding:0 3px;margin-left:3px}
+@media (max-width:700px){.tp-head .brain{display:none}}
+.season-sw .sw-lg{font-size:10px;letter-spacing:.12em;color:#8a93a3;text-transform:uppercase;margin:0 2px 0 8px}
+.season-sw .sw-lg:first-of-type{margin-left:0}
+.pit-plans{margin-top:10px}
+.pit-plans .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.pit-plans .plans{grid-template-columns:minmax(0,1fr)}}
+.lh-head .lh-lg{font-size:11px;color:#8a93a3;letter-spacing:.08em}
+.buy-fold>summary .ic-sign{color:#4cc9f0}

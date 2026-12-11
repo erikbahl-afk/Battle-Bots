@@ -12,7 +12,15 @@ export interface SeasonSummary {
   deals?: { paid?: number; pactsKept?: number; pactsBroken?: number; partDeals?: number; wagers?: number };
   leaderFate?: { places: number[]; avg: number }; chassis?: Record<string, number>; boosts?: number; motions?: string[];
 }
-export interface SeasonEntry { id: string; title: string; path: string; summary?: SeasonSummary }
+export interface SeasonEntry { id: string; title: string; path: string; league?: { id: string; name: string }; summary?: SeasonSummary }
+const leagueOf = (e: SeasonEntry | undefined) => e?.league?.id ?? '';
+const leagueName = (e: SeasonEntry) => e.league?.name ?? 'Iron Summit';
+/** Seasons grouped by league, the default league (no league field) first; build order inside a league. */
+function byLeague(): SeasonEntry[][] {
+  const groups = new Map<string, SeasonEntry[]>();
+  for (const e of SEASONS) { const k = leagueOf(e); if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(e); }
+  return [...groups.entries()].sort((a, b) => (a[0] === '' ? -1 : b[0] === '' ? 1 : 0)).map(([, v]) => v);
+}
 let SEASON = './season/';
 let SEASONS: SeasonEntry[] = [];
 let SEASON_ID = '';
@@ -68,7 +76,7 @@ class Player {
         <dt>Space</dt><dd>Autoplay on / off</dd><dt>→</dt><dd>Next (or next draft pick)</dd><dt>←</dt><dd>Previous scene</dd>
         <dt>Home</dt><dd>First scene</dd><dt>End</dt><dd>Season finale</dd><dt>1 – 4</dt><dd>Speed 0.5× · 1× · 2× · 4×</dd>
         <dt>L</dt><dd>Running order</dd><dt>?</dt><dd>This list</dd><dt>Esc</dt><dd>Close</dd></dl>
-        <b>SYMBOLS</b><ul class="ic-legend">${iconLegend()}</ul>
+        <b>SYMBOLS</b><ul class="ic-legend">${iconLegend(legendSkip(show))}</ul>
         <p>In a battle: drag the timeline to scrub; tap the arena to drop a zoom. Tap any symbol for its meaning.</p><button class="btn btn-help-close" type="button">CLOSE</button></div></aside>
       <aside class="drawer" hidden>${seasonPicker('sw-drawer')}<div class="drawer-head"><b>RUNNING ORDER</b><button class="btn btn-close" type="button" aria-label="Close">✕</button></div><ol class="drawer-list"></ol></aside>`;
     const q = (s: string) => root.querySelector(s) as HTMLElement;
@@ -271,7 +279,9 @@ let DEFAULT_ID = '';
 /** Season buttons (menu and season intro); empty when the page has one season. */
 export function seasonPicker(cls = ''): string {
   if (SEASONS.length < 2) return '';
-  const b = SEASONS.map((s) => `<button type="button" class="sw-b${s.id === SEASON_ID ? ' on' : ''}" data-season="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title.replace(/^\s*iron summit\s*[—–:\-|·]*\s*/i, '') || s.id)}${s.id === DEFAULT_ID ? ' <i>latest</i>' : ''}</button>`).join('');
+  const groups = byLeague();
+  const btn = (s: SeasonEntry) => `<button type="button" class="sw-b${s.id === SEASON_ID ? ' on' : ''}" data-season="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title.replace(/^\s*iron summit\s*[—–:\-|·]*\s*/i, '') || s.id)}${s.id === DEFAULT_ID ? ' <i>latest</i>' : ''}</button>`;
+  const b = groups.map((g) => `${groups.length > 1 ? `<span class="sw-lg">${esc(leagueName(g[0]))}</span>` : ''}${g.map(btn).join('')}`).join('');
   return `<div class="season-sw ${cls}"><b>SEASON</b>${b}</div>`;
 }
 
@@ -279,11 +289,14 @@ const CHASSIS_COL = ['#f5b301', '#4cc9f0', '#ff6b6b', '#7bd389', '#b39ddb', '#ff
 const chassisCol = new Map<string, string>();
 /** "LEAGUE HISTORY": one row per season (oldest first), symbols + numbers, tap a row to switch season. */
 export function leagueHistory(): string {
-  if (SEASONS.length < 2) return '';
+  // one league's history only: never mix in another league's seasons
+  const cur = SEASONS.find((e) => e.id === SEASON_ID);
+  const LS = SEASONS.filter((e) => leagueOf(e) === leagueOf(cur));
+  if (LS.length < 2) return '';
   const name = (e: SeasonEntry) => e.title.replace(/^\s*iron summit\s*[—–:\-|·]*\s*/i, '') || e.id;
-  for (const e of SEASONS) for (const k of Object.keys(e.summary?.chassis ?? {})) if (!chassisCol.has(k)) chassisCol.set(k, CHASSIS_COL[chassisCol.size % CHASSIS_COL.length]);
+  for (const e of LS) for (const k of Object.keys(e.summary?.chassis ?? {})) if (!chassisCol.has(k)) chassisCol.set(k, CHASSIS_COL[chassisCol.size % CHASSIS_COL.length]);
   const chipH = (ic: string, n: number | string | undefined, tip: string) => (n === undefined ? '' : `<span class="lh-chip" title="${esc(tip)}">${icon(ic, tip)}<b>${n}</b></span>`);
-  const rows = SEASONS.map((e) => {
+  const rows = LS.map((e) => {
     const m = e.summary ?? {};
     const champ = m.table?.[0];
     const mix = Object.entries(m.chassis ?? {}).sort((a, b) => b[1] - a[1]);
@@ -300,7 +313,22 @@ export function leagueHistory(): string {
     </li>`;
   }).join('');
   const key = [...chassisCol].map(([k, c]) => `<span><i style="background:${c}"></i>${esc(k)}</span>`).join('');
-  return `<div class="league-hist rv" style="--d:1s"><div class="lh-head"><b class="sc-kick">${icon('league')} LEAGUE HISTORY</b><span class="lh-key">${key}</span></div><ol class="lh-rows">${rows}</ol></div>`;
+  return `<div class="league-hist rv" style="--d:1s"><div class="lh-head"><b class="sc-kick">${icon('league')} LEAGUE HISTORY</b>${LS.some((e) => e.league) ? `<span class="lh-lg">${esc(leagueName(LS[0]))}</span>` : ''}<span class="lh-key">${key}</span></div><ol class="lh-rows">${rows}</ol></div>`;
+}
+
+/** Legend entries for features this season does not use. */
+function legendSkip(show: Show): Set<string> {
+  const S = show.scenes;
+  const skip = new Set<string>();
+  const has = (t: string) => S.some((x) => x.type === t);
+  if (!has('diplomacy')) for (const k of ['handshake', 'broken', 'coin', 'swap', 'hourglass', 'wager', 'speech', 'peace', 'league', 'offer']) skip.add(k);
+  if (!S.some((x) => (x.type === 'workshop' && x.council) || (x.type === 'round_intro' && (x as { council?: unknown }).council))) skip.add('ballot');
+  if (!S.some((x) => x.type === 'pit' && x.cards.some((c) => c.boost))) skip.add('boost');
+  if (!show.brains) skip.add('brain');
+  if (!S.some((x) => x.type === 'workshop' && x.board)) skip.add('sign');
+  if (!S.some((x) => x.type === 'auction' || (x.type === 'workshop' && x.auctions?.length))) skip.add('auction');
+  if (!S.some((x) => x.type === 'battle_results' && (x.result.points as Record<string, { opening?: number }>) && Object.values(x.result.points).some((p) => (p as { opening?: number })?.opening))) skip.add('bell');
+  return skip;
 }
 
 async function loadIndex() {

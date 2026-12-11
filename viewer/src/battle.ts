@@ -5,6 +5,7 @@ import type { ArenaDef, ChassisShape, DealRecord, HazardDef, ObstacleDef, Replay
 import { DEFAULT_DEAL_RULES, DealTracker, type DealRules } from './livedeals';
 import { flagImage, flagSvg } from './flags';
 import { icon } from './icons';
+import { brainBadge } from './util';
 
 type C2D = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
@@ -1234,7 +1235,7 @@ export class BattleView {
   private panelHtml(m: Meta, i: number): string {
     const pips = m.pips.map((p) => `<i class="pip k-${esc(p.category)}" title="${esc(p.name)}"></i>`).join('');
     return `<div class="tp" style="--tc:${esc(m.color)};--ta:${esc(m.accent)};grid-column:${i < 3 ? 1 : 3};grid-row:${(i % 3) + 1}">
-      <div class="tp-head">${flagSvg(m.team)}<b>${esc(m.team)}</b><span class="tp-name">${esc(m.bot.name)}</span><span class="tp-fb" hidden>${icon('knife', 'First knockout')}</span><span class="tp-pts">0.0</span></div>
+      <div class="tp-head">${flagSvg(m.team)}<b>${esc(m.team)}</b>${brainBadge(m.team)}<span class="tp-name">${esc(m.bot.name)}</span><span class="tp-fb" hidden>${icon('knife', 'First knockout')}</span><span class="tp-pts">0.0</span></div>
       <div class="tp-bar hull"><i></i><span></span></div>
       <div class="tp-bar en"><i></i></div><div class="tp-bar heat"><i></i></div>
       <div class="tp-pips">${pips}</div>

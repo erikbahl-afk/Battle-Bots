@@ -21,7 +21,14 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, 
 
 /** Team display info: the show's own list wins, then the shared table, then a grey fallback. */
 let showTeams: Partial<Record<string, TeamInfo>> = {};
+let brains: Record<string, string> = {};
+/** Small badge with the model that plays a team (`show.brains`); empty when the season has none. */
+export function brainBadge(id: TeamId | string | null | undefined): string {
+  const b = brains[String(id ?? '')];
+  return b ? `<i class="brain" title="${esc(b)}: the model that plays this team">${esc(b)}</i>` : '';
+}
 export function setShowTeams(show: Show) {
+  brains = { ...((show as { brains?: Record<string, string> }).brains ?? {}) };
   showTeams = {};
   for (const t of show.teams ?? []) showTeams[t.id] = t;
 }

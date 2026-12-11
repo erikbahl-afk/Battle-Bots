@@ -119,9 +119,9 @@ function copySeasons(dirs) {
     copyFileSync(showFile, path.join(out, 'show.json'));
     const replays = path.join(dir, 'replays');
     if (existsSync(replays)) cpSync(replays, path.join(out, 'replays'), { recursive: true });
-    let title = id, summary;
-    try { const show = JSON.parse(readFileSync(showFile, 'utf8')); title = show.title ?? id; summary = summarize(show); } catch { /* keep the id */ }
-    list.push({ id, title, path: `seasons/${id}/`, ...(summary ? { summary } : {}) });
+    let title = id, summary, league;
+    try { const show = JSON.parse(readFileSync(showFile, 'utf8')); title = show.title ?? id; summary = summarize(show); if (show.league?.id) league = { id: show.league.id, name: show.league.name ?? show.league.id }; } catch { /* keep the id */ }
+    list.push({ id, title, path: `seasons/${id}/`, ...(league ? { league } : {}), ...(summary ? { summary } : {}) });
   }
   writeFileSync(path.join(seasonsDir, 'index.json'), JSON.stringify({ default: list[list.length - 1].id, seasons: list }, null, 1));
   return list.map((s) => s.id).join(' + ');

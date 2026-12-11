@@ -222,3 +222,11 @@ Left: phone portrait still shows the band in the first 1.5 s. Two reh2 pits are 
 - **Pit:** the plan counter reads "plan rules +n ~n −n"; tap or hover gives the words. On phone the diplomacy key row is hidden; the "?" legend has the symbols.
 - **Results on phone:** each deal's money sits on its own line. The booth shows 4 lines before "more".
 - Not done: round intro left column (item 8).
+
+## Round 10: base-game seasons (no diplomacy, deals, council or boosts)
+- **Auction scene** (`type:'auction'`): each Next press, or a paced timer under autoplay, reveals one lot. Bids turn over lowest to highest, then the winner and the price, or a plain "No bids. Back in the crate" / "No sale". Statements sit beside the lots (below them on phone). Hold time is the sum of the lot times. The workshop's own auction block is hidden when the round has an auction scene.
+- **For-sale board** (`workshop.board`): sales (seller ▸ buyer, price), NEW listings with crossed-out flags for `notTo`, reprices (old price struck), withdrawals, and older standing listings folded. A sign icon on a card's "parts bought" summary marks parts bought from the board.
+- **Model badge** (`show.brains`): shown on season-intro team cards, standings tables, round-results bars, the finale champion, and the battle panel header (hidden on phone). There is a legend line.
+- **Leagues:** build.mjs copies `league {id,name}` into index.json. The picker groups seasons by league, the default "Iron Summit" first. The history strip shows only the current season's league.
+- **Seasons without the old scenes:** the "?" legend drops deal, council, boost and wager symbols when the season does not use them. The intro drops the Deals card and the "who to talk to" wording. Pit scenes show `plans` with the plan cards from diplomacy (shared `planCard`/`wirePlans` helpers) when the battle has no diplomacy scene.
+- Fixture: `node viewer/fixtures/make-board.mjs [seasons/vt1]` → seasons/_fixture/board (sale, notTo, reprice, withdrawal, card bought via board).
