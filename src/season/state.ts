@@ -9,10 +9,10 @@ import type {
 import type { SeasonConfig, UpgradeId } from './config';
 
 export type PhaseKind =
-  | 'round_intro' | 'draft' | 'workshop' | 'battle_intro' | 'pit' | 'diplomacy' | 'battle' | 'round_results' | 'finale' | 'done';
+  | 'round_intro' | 'draft' | 'auction' | 'workshop' | 'battle_intro' | 'pit' | 'diplomacy' | 'battle' | 'round_results' | 'finale' | 'done';
 
 /** Agent phases. `draft` (sponsor draft) has one waiting team per pick; the others wait for every team. */
-export const AGENT_PHASES: PhaseKind[] = ['draft', 'workshop', 'pit', 'diplomacy', 'finale'];
+export const AGENT_PHASES: PhaseKind[] = ['draft', 'auction', 'workshop', 'pit', 'diplomacy', 'finale'];
 
 export interface Cursor {
   phase: PhaseKind;
@@ -195,6 +195,29 @@ export interface SeasonState {
   previous?: PreviousSeason;
   /** Season 2: measured effect of the council motion in force last round (shown in the next briefings). */
   councilEffect?: { round: number; title: string; text: string } | null;
+  /** For-sale board between teams (seasons with `features.board`). A listed unit is held here, out of the seller's inventory. */
+  board?: { next: number; listings: Listing[] };
+  /** League the season belongs to (`--league`); absent = the default league (Seasons 1 and 2). */
+  league?: { id: string; name: string };
+  /** Model label per team: display only (show.json), never in briefings or the rulebook. */
+  brains?: Partial<Record<TeamId, string>>;
+  /** Last round's auction lots with their revealed bids (auction briefing). */
+  lastLots?: import('../shared/types').AuctionLot[];
+}
+
+export interface Listing {
+  id: string;
+  seller: TeamId;
+  part: string;
+  price: number;
+  notTo: TeamId[];
+  /** Round listed: buyable from the next round's workshop. */
+  round: number;
+  status: 'open' | 'sold' | 'unlisted';
+  buyer?: TeamId;
+  closedRound?: number;
+  /** Price the seller paid for this unit (restored to its records if unlisted). */
+  basis?: number;
 }
 
 export interface DraftState {
@@ -212,6 +235,7 @@ export function phaseKey(c: Cursor): string {
   if (c.phase === 'round_intro') return `R${c.round}-intro`;
   if (c.phase === 'draft') return `draft-${c.battle}`;
   if (c.phase === 'workshop') return `R${c.round}-workshop`;
+  if (c.phase === 'auction') return `R${c.round}-auction`;
   if (c.phase === 'round_results') return `R${c.round}-results`;
   return `R${c.round}B${c.battle}-${c.phase === 'battle_intro' ? 'intro' : c.phase}`;
 }

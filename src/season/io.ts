@@ -64,7 +64,8 @@ export function buildShow(state: SeasonState): Show {
   return {
     version: 1, season: state.id, title: state.title,
     meta: { rounds: state.config.rounds, battlesPerRound: state.config.battlesPerRound, economy: state.config.economy.mode, managers: state.managers, seed: state.seed, deals: { tolerance: state.config.deals.tolerance, minBots: state.config.deals.minBots } },
-    teams: TEAM_LIST, parts, basecamp, ...(Object.keys(sponsors).length ? { sponsors } : {}), scenes: state.scenes,
+    teams: TEAM_LIST, parts, basecamp, ...(Object.keys(sponsors).length ? { sponsors } : {}),
+    ...(state.league ? { league: { ...state.league } } : {}), ...(state.brains ? { brains: { ...state.brains } } : {}), scenes: state.scenes,
   };
 }
 

@@ -2,6 +2,8 @@
 //   run      --id dry1 --seed 7 [--rounds N --battles N --mode merit|catchup|hybrid --upkeep 0.08 --no-draft]
 //            full season with scripted managers → seasons/<id>/{state.json, show.json, replays/}
 //   init     --id s1 --seed N [same options]       start a season for external managers
+//            league/labels: --league <slug> --league-name "Name" --brains "USA=label,KOR=label" (show.json only; --carry stays within a league)
+//            --classic: every feature on (deals, council, part offers, boosts, workshop auctions, league selling)
 //   step     --id s1 [--force]                       advance; prints {phase, waiting, invalid, done}
 //   status   --id s1
 //   validate --id s1 --team USA [--file path]      check a decision file (exit 1 on errors)
@@ -23,6 +25,7 @@ import { cmdInit, cmdStatus, cmdStep, cmdValidate } from '../season/external';
 import { cmdSim } from '../season/sim';
 import { summarizeSeason } from '../season/carry';
 import { cmdCommentary, cmdReport } from '../season/report';
+import { applyLeague, checkCarryLeague, leagueFromArgs } from '../season/base';
 
 function arg(name: string, dflt?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -41,7 +44,7 @@ export function configFromArgs(): SeasonConfig {
   if (arg('max-owners')) over.auction = { ...(over.auction ?? {}), maxOwners: parseInt(arg('max-owners')!, 10) };
   if (arg('prize')) over.economy = { ...(over.economy ?? {}), prizePerPoint: parseFloat(arg('prize')!) };
   if (arg('stipend')) over.economy = { ...(over.economy ?? {}), stipend: parseFloat(arg('stipend')!) };
-  const cfg = makeConfig(over);
+  const cfg = makeConfig(over, flag('classic') ? 'classic' : 'base');
   if (!['merit', 'catchup', 'hybrid'].includes(cfg.economy.mode)) throw new Error(`--mode must be merit, catchup or hybrid`);
   if (!(cfg.rounds >= 1) || !(cfg.battlesPerRound >= 1)) throw new Error('--rounds and --battles must be positive integers');
   return cfg;
@@ -64,9 +67,11 @@ function cmdRun(): void {
   const seed = parseInt(arg('seed', '7')!, 10);
   const cfg = configFromArgs();
   const state = newState(id, seed, cfg, 'scripted');
-  const carry = arg('carry');
-  if (carry) state.previous = summarizeSeason(loadState(carry));
   state.title = `Iron Summit — dry run ${id}`;
+  const lg = leagueFromArgs(process.argv);
+  applyLeague(state, lg.league, lg.brains);
+  const carry = arg('carry');
+  if (carry) { const prev = loadState(carry); checkCarryLeague(prev, state); state.previous = summarizeSeason(prev); }
   const t0 = Date.now();
   let lastRound = 0;
   runSeason(state, scriptedDecide, {

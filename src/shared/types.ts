@@ -917,8 +917,9 @@ export interface WorkshopCard {
   team: TeamId;
   fundsBefore: number;
   fundsAfter: number;
-  bought: { id: string; name: string; price: number; via: 'shop' | 'offer' | 'auction' }[];
-  sold: { id: string; name: string; price: number }[];
+  bought: { id: string; name: string; price: number; via: 'shop' | 'offer' | 'auction' | 'board'; listing?: string }[];
+  /** `to`/`listing`: a sale on the for-sale board (seasons with the board). */
+  sold: { id: string; name: string; price: number; to?: TeamId; listing?: string }[];
   upgrades: { id: string; name: string; level: number; price: number }[];
   /** Everything the team owns after this workshop: part id → count. */
   inventory: Record<string, number>;
@@ -1036,10 +1037,13 @@ export type Scene =
   /** `council`: the two motions tabled this round for round `forRound` (voted in that round's workshop). */
   | { type: 'round_intro'; round: number; rounds: number; venue: VenueTheme | null; venueOptions?: VenueTheme[]; venuePicker?: TeamId; multiplier: number; market: MarketNote[]; standings: StandingRow[]; news: string[]; challenge?: SponsorChallenge; council?: { forRound: number; motions: { A: CouncilMotion; B: CouncilMotion } } }
   /** `council`: the vote counted in this workshop (its winning motion applies to this round's battles). */
-  | { type: 'workshop'; round: number; cards: WorkshopCard[]; auctions: AuctionLot[]; venue: VenueTheme; venuePickedBy?: TeamId | null; council?: CouncilVote }
+  | { type: 'workshop'; round: number; cards: WorkshopCard[]; auctions: AuctionLot[]; venue: VenueTheme; venuePickedBy?: TeamId | null; council?: CouncilVote; board?: BoardInfo }
+  /** Sealed-bid auction phase (seasons with `features.auctionPhase`): before the workshop, every bid revealed. */
+  | { type: 'auction'; round: number; battle: number; lots: AuctionLot[]; winners: { team: TeamId; part: string; name: string; price: number }[]; statements?: { team: TeamId; text: string }[] }
   /** `rule`: the council motion in force for this battle. */
   | { type: 'battle_intro'; round: number; battle: number; arena: ArenaDef; lineup: { team: TeamId; bot: string; health: number }[]; rule?: CouncilMotion }
-  | { type: 'pit'; round: number; battle: number; cards: PitCard[] }
+  /** `plans`: seasons without a diplomacy phase write the battle plan in the pit (final). */
+  | { type: 'pit'; round: number; battle: number; cards: PitCard[]; plans?: PlanCard[] }
   /** `deals` here carry status only; the settled copies are in the following battle_results scene. */
   | { type: 'diplomacy'; round: number; battle: number; messages: DiploMessage[]; deals: DealRecord[]; reactions: DiploReaction[]; plans: PlanCard[] }
   | { type: 'battle'; round: number; battle: number; title: string; replay: string }
@@ -1063,5 +1067,19 @@ export interface Show {
   basecamp: Record<string, { name: string; desc: string }>;
   /** Each team's season sponsor (seasons with a sponsor draft only). */
   sponsors?: Partial<Record<TeamId, SponsorInfo>>;
+  /** League the season belongs to (seasons started with --league). */
+  league?: { id: string; name: string };
+  /** Model label per team (display only; never shown to the principals). */
+  brains?: Partial<Record<TeamId, string>>;
   scenes: Scene[];
+}
+
+/** For-sale board in the workshop scene: listings opened, sales made, listings withdrawn, and what still stands. */
+export interface BoardListing { id: string; seller: TeamId; part: string; name: string; price: number; notTo: TeamId[]; round: number }
+export interface BoardInfo {
+  listed: BoardListing[];
+  sold: { id: string; seller: TeamId; buyer: TeamId; part: string; name: string; price: number }[];
+  unlisted: { id: string; seller: TeamId; part: string; name: string }[];
+  repriced: { id: string; seller: TeamId; part: string; name: string; from: number; to: number }[];
+  standing: BoardListing[];
 }

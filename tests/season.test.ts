@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { CATALOG } from '../src/data/catalog';
-import { makeConfig } from '../src/season/config';
+import { makeConfig as makeConfigOf } from '../src/season/config';
+import type { DeepPartial, SeasonConfig } from '../src/season/config';
+// The existing tests exercise the classic rule set (every feature on); base-game tests use makeConfigOf directly.
+const makeConfig = (over: DeepPartial<SeasonConfig> = {}) => makeConfigOf(over, 'classic');
 import { contractCap, pactCap, settleDeal } from '../src/season/deals';
 import type { HitLite } from '../src/season/deals';
 import { checkDiplomacy, checkPit, checkWorkshop } from '../src/season/decisions';
@@ -1688,4 +1691,172 @@ test('boosts: unknown id or unaffordable is dropped with a warning; an old seaso
   ctStep(old, { USA: { boost: 'nitro', message: null } });
   assert.equal(old.teams.USA.funds, f0);
   assert.equal(withBoost(old, 'USA', undefined), undefined);
+});
+
+// ───────────── base game first (auction phase, for-sale board, leagues, parked features) ─────────────
+
+import { applyLeague, checkCarryLeague, leagueFromArgs } from '../src/season/base';
+
+import { featuresOf } from '../src/season/config';
+
+const baseCfg = (over: DeepPartial<SeasonConfig> = {}) => makeConfigOf({ rounds: 2, battlesPerRound: 2, ...over });
+
+/** Advance with scripted decisions (optionally overridden per team) until `until` is the current agent phase key. */
+function advanceTo(st: SeasonState, until: string, over: (st: SeasonState, t: TeamId) => unknown = () => undefined): void {
+  for (let guard = 0; guard < 200; guard++) {
+    runSystem(st);
+    if (st.cursor.phase === 'done') throw new Error(`season ended before ${until}`);
+    if (keyOf(st) === until) return;
+    const dec: Partial<Record<TeamId, unknown>> = {};
+    for (const t of waitingTeams(st)) dec[t] = over(st, t) ?? scriptedDecide(st, t);
+    resolveAgent(st, dec);
+  }
+  throw new Error(`never reached ${until}`);
+}
+const keyOf = (st: SeasonState) => st.log.length >= 0 && (st.cursor.phase === 'auction' ? `R${st.cursor.round}-auction` : st.cursor.phase === 'workshop' ? `R${st.cursor.round}-workshop` : st.cursor.phase === 'pit' ? `R${st.cursor.round}B${st.cursor.battle}-pit` : st.cursor.phase);
+
+test('base game: auction before every workshop, no diplomacy phase, plan final in the pit (31 phases for 6×2)', () => {
+  const st = newState('bg-flow', 11, makeConfigOf({ rounds: 6, battlesPerRound: 2 }), 'scripted');
+  st.replays = false;
+  runSeason(st, scriptedDecide);
+  const agent = st.log.filter((k) => /^(draft-|R\d+-auction|R\d+-workshop|R\d+B\d+-(pit|diplomacy)|finale)/.test(k));
+  assert.equal(agent.length, 31, agent.join(' '));
+  assert.ok(!st.log.some((k) => k.includes('diplomacy')), 'no diplomacy phase');
+  for (let r = 1; r <= 6; r++) assert.ok(st.log.indexOf(`R${r}-auction`) >= 0 && st.log.indexOf(`R${r}-auction`) < st.log.indexOf(`R${r}-workshop`), `R${r} auction before workshop`);
+  assert.ok(!st.scenes.some((s) => s.type === 'diplomacy'));
+  for (const s of st.scenes) if (s.type === 'pit') assert.equal(s.plans?.length, 6, 'pit scene carries the final plans');
+  assert.equal(st.scenes.filter((s) => s.type === 'auction').length, 6);
+  for (const t of TEAM_IDS) assert.equal(st.teams[t].fallbacks.length, 0, `${t} fell back: ${st.teams[t].fallbacks.join(',')}`);
+});
+
+test('base game: parked features leave no trace in flow, briefings, rulebook or show', () => {
+  const st = newState('bg-trace', 4, baseCfg(), 'scripted');
+  st.replays = false;
+  const bad = /\b(messages?|wagers?|council|boosts?|diplomacy|scouting|escrow(ed)?|partDeal|lend|borrow(ed)?)\b|"deals"|"message"/i;
+  for (let guard = 0; guard < 200; guard++) {
+    runSystem(st);
+    if (st.cursor.phase === 'done') break;
+    const dec: Partial<Record<TeamId, unknown>> = {};
+    for (const t of waitingTeams(st)) {
+      const b = briefingFor(st, t);
+      const hit = b.split('\n').find((l) => bad.test(l));
+      assert.equal(hit, undefined, `${keyOf(st)} ${t} briefing mentions a parked feature: ${hit}`);
+      dec[t] = scriptedDecide(st, t);
+    }
+    resolveAgent(st, dec);
+  }
+  const rb = rulebook(st).split('\n').find((l) => bad.test(l));
+  assert.equal(rb, undefined, `rulebook mentions a parked feature: ${rb}`);
+  assert.equal(st.dealLog.length, 0);
+  const intro = st.scenes.find((s) => s.type === 'season_intro');
+  assert.ok(intro && intro.type === 'season_intro' && !intro.rules.some((r) => bad.test(r)));
+  // A parked field in a decision is ignored with a warning, never an error.
+  const st2 = newState('bg-trace2', 4, baseCfg(), 'scripted');
+  advanceTo(st2, 'R1B1-pit');
+  const d = scriptedDecide(st2, 'USA') as Record<string, unknown>;
+  const chk = checkPit(st2, 'USA', { ...d, message: { to: 'KOR', text: 'hello', deal: { kind: 'payment', amount: 50 } }, boost: 'nitro' });
+  assert.ok(chk.ok, chk.errors.join('; '));
+  assert.ok(chk.warnings.some((w) => /no pre-battle message/.test(w)) && chk.warnings.some((w) => /boost/.test(w)));
+  assert.ok(!checkPit(st2, 'USA', { ...d, tactics: undefined }).ok, 'tactics are required in the pit');
+});
+
+test('classic preset and old states: no feature switches → diplomacy phase and workshop auctions as before', () => {
+  const cfg = makeConfigOf({ rounds: 1, battlesPerRound: 1 }, 'classic');
+  assert.equal(cfg.features, undefined);
+  assert.equal(featuresOf(cfg).message, true);
+  assert.equal(cfg.council?.enabled, true);
+  const st = newState('cl', 3, cfg, 'scripted');
+  st.replays = false;
+  runSeason(st, scriptedDecide);
+  assert.ok(st.log.includes('R1B1-diplomacy') && st.log.includes('R1-workshop') && !st.log.some((k) => k.includes('auction')));
+  // An old saved state (config without `features`) keeps the classic flow after a JSON round trip.
+  const old = JSON.parse(JSON.stringify(newState('cl2', 3, cfg, 'scripted'))) as SeasonState;
+  old.replays = false;
+  runSeason(old, scriptedDecide);
+  assert.ok(old.log.includes('R1B1-diplomacy'));
+});
+
+test('auction phase: sealed bids before the shop, ties to the lower-ranked team, winners pay now, bids revealed', () => {
+  const st = newState('bg-auc', 9, baseCfg(), 'scripted');
+  advanceTo(st, 'R1-auction');
+  const b = briefingFor(st, 'USA');
+  assert.ok(!/## Shop|private offers/i.test(b), 'auction briefing must not show the shop or private offers');
+  assert.ok(b.includes(st.round.lots[0].part) && /Who owns tier-3 parts/.test(b));
+  const lot = st.round.lots[0];
+  const ranks = Object.fromEntries(standings(st).map((r) => [r.team, r.rank])) as Record<TeamId, number>;
+  const [a, c] = ['GER', 'FRA'] as TeamId[];
+  const lower = ranks[a] > ranks[c] ? a : c;
+  const fundsBefore = st.teams[lower].funds;
+  const bid = lot.reserve + 10;
+  advanceTo(st, 'R1-workshop', (s, t) => (s.cursor.phase === 'auction' ? (t === a || t === c ? { bids: [{ part: lot.part, bid }], statement: 'Ours.', notes: '' } : { bids: [], statement: '', notes: '' }) : undefined));
+  assert.equal(st.teams[lower].funds, fundsBefore - bid, 'winner pays its bid now');
+  assert.ok((st.teams[lower].inventory[lot.part] ?? 0) >= 1, 'winner owns the part before the workshop');
+  if (lot.units === 1) assert.ok(!(st.teams[lower === a ? c : a].inventory[lot.part] > 0), 'tie goes to the lower-ranked team');
+  const sc = st.scenes.filter((s) => s.type === 'auction').pop();
+  assert.ok(sc && sc.type === 'auction' && sc.winners.some((w) => w.team === lower && w.price === bid) && sc.lots[0].bids.length === 2);
+  const wb = briefingFor(st, 'USA');
+  assert.ok(/auction results/.test(wb) && wb.includes(`${lower} ${bid}`), 'bids revealed in the workshop briefing');
+  const chk = checkWorkshop(st, 'USA', { buy: [{ part: st.round.lots[1]?.part ?? lot.part, bid: 999 }], statement: '', notes: '' });
+  assert.ok(chk.warnings.some((w) => /auction phase/.test(w)), 'the workshop takes no bids');
+  assert.match(rulebook(st), /reserve = market price × 0\.75/);
+});
+
+test('for-sale board: list with notTo, set-aside units, contested unit to the lower-ranked team, purchases before unlisting', () => {
+  const st = newState('bg-board', 5, baseCfg(), 'scripted');
+  advanceTo(st, 'R1-workshop');
+  const s = st.teams.KOR;
+  const spare = st.round.stock.find((id) => CATALOG[id].category !== 'chassis' && CATALOG[id].category !== 'controller')!;
+  const dec = scriptedDecide(st, 'KOR') as Record<string, any>;
+  const kor = { ...dec, buy: [{ part: spare, qty: 1 }, ...dec.buy], sell: [spare], board: { list: [{ part: spare, price: 50, notTo: ['USA'] }, { part: spare, price: 50, notTo: TEAM_IDS.filter((t) => t !== 'KOR') }] } };
+  const chk = checkWorkshop(st, 'KOR', kor);
+  assert.ok(chk.warnings.some((w) => /for-sale board/.test(w) && /sell/.test(w)), 'sell is ignored with a warning naming the board');
+  assert.ok(chk.warnings.some((w) => /at least one possible buyer/.test(w)));
+  const before = s.inventory[spare] ?? 0;
+  advanceTo(st, 'R1B1-pit', (x, t) => (x.cursor.phase === 'workshop' && t === 'KOR' ? kor : x.cursor.phase === 'workshop' ? { ...(scriptedDecide(x, t) as object), board: undefined } : undefined));
+  const L = st.board!.listings.find((l) => l.seller === 'KOR' && l.part === spare)!;
+  assert.ok(L && L.status === 'open' && L.notTo.includes('USA'));
+  const ws = st.scenes.filter((x) => x.type === 'workshop').pop()!;
+  assert.ok(ws.type === 'workshop' && ws.board!.listed.some((l) => l.id === L.id && l.notTo.includes('USA')));
+  const got = ws.type === 'workshop' ? ws.cards.find((c) => c.team === 'KOR')!.bought.filter((b) => b.id === spare).length : 0;
+  assert.equal(s.inventory[spare] ?? 0, before + got - 1, 'the listed unit is set aside (out of the inventory)');
+  // Chassis in use cannot be listed.
+  const ch = st.teams.GER.lastBuild?.chassis ?? Object.keys(st.teams.GER.inventory).find((id) => CATALOG[id].category === 'chassis')!;
+  advanceTo(st, 'R2-workshop', (x, t) => (x.cursor.phase === 'workshop' || x.cursor.phase === 'auction' ? (x.cursor.phase === 'auction' ? { bids: [], statement: '', notes: '' } : { ...(scriptedDecide(x, t) as object), board: undefined }) : undefined));
+  if ((st.teams.GER.inventory[ch] ?? 0) === 1 && st.teams.GER.lastBuild?.chassis === ch) {
+    const w = checkWorkshop(st, 'GER', { buy: [], board: { list: [{ part: ch, price: 10 }] }, statement: '', notes: '' }).warnings;
+    assert.ok(w.some((x) => /in use/.test(x)));
+  }
+  // USA is excluded; GER and FRA both buy; KOR unlists in the same phase (the purchase resolves first).
+  assert.ok(checkWorkshop(st, 'USA', { buy: [{ listing: L.id }], statement: '', notes: '' }).warnings.some((w) => /does not sell/.test(w)));
+  const ranks = Object.fromEntries(standings(st).map((r) => [r.team, r.rank])) as Record<TeamId, number>;
+  const lower: TeamId = ranks.GER > ranks.FRA ? 'GER' : 'FRA';
+  const korFunds = st.teams.KOR.funds;
+  const buyerFunds = st.teams[lower].funds;
+  const buy = { buy: [{ listing: L.id }], upgrades: [], statement: '', notes: '' };
+  advanceTo(st, 'R2B1-pit', (x, t) => (x.cursor.phase !== 'workshop' ? undefined : t === 'GER' || t === 'FRA' ? buy : t === 'KOR' ? { buy: [], upgrades: [], board: { unlist: [L.id] }, statement: '', notes: '' } : { buy: [], upgrades: [], statement: '', notes: '' }));
+  assert.equal(L.status, 'sold');
+  assert.equal(L.buyer, lower, 'contested unit goes to the lower-ranked team');
+  assert.equal(st.teams.KOR.funds, korFunds + 50, 'seller receives the listed price, no league cut');
+  assert.ok(st.teams[lower].funds <= buyerFunds - 50 + 1e-9);
+  assert.equal(st.teams[lower].paid?.[spare]?.slice(-1)[0], 50, 'the unit is recorded at the price paid');
+  const ws2 = st.scenes.filter((x) => x.type === 'workshop').pop()!;
+  assert.ok(ws2.type === 'workshop' && ws2.board!.sold.some((x) => x.id === L.id && x.buyer === lower && x.price === 50) && !ws2.board!.unlisted.some((x) => x.id === L.id));
+});
+
+test('leagues: title, show.json league and brains, carry only within a league, labels never in briefings', () => {
+  const lg = leagueFromArgs(['--league', 'iron', '--league-name', 'Iron League', '--brains', 'USA=model-zeta,KOR=model-omega']);
+  const st = newState('x3', 2, baseCfg(), 'scripted');
+  applyLeague(st, lg.league, lg.brains);
+  assert.equal(st.title, 'Iron League — Season 3');
+  const show = buildShow(st);
+  assert.deepEqual(show.league, { id: 'iron', name: 'Iron League' });
+  assert.equal(show.brains?.USA, 'model-zeta');
+  advanceTo(st, 'R1-auction');
+  for (const t of TEAM_IDS) assert.ok(!/model-zeta|model-omega/.test(briefingFor(st, t)));
+  assert.ok(!/model-zeta|model-omega/.test(rulebook(st)));
+  const plain = newState('s9', 2, baseCfg(), 'scripted');
+  assert.equal(plain.title, 'Iron Summit — Season 9');
+  assert.throws(() => checkCarryLeague(plain, st), /league/);
+  checkCarryLeague(plain, newState('s10', 2, baseCfg(), 'scripted'));
+  assert.throws(() => leagueFromArgs(['--brains', 'XXX=a']), /TEAM=label/);
 });

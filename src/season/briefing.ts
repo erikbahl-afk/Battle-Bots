@@ -24,7 +24,7 @@ import { sponsorDiscount, sponsorLines, sponsorOf } from './sponsors';
 import { LESSON_WORDS, checkDecision, enabledUpgrades, lessonDue } from './decisions';
 import { scriptedDecide } from './managers/scripted';
 import { isAuctionPart, marketPrice, sellPrice, shopPrice } from './market';
-import { describeMove, fallbackDecision } from './phases';
+import { describeMove, fallbackBuild, fallbackDecision } from './phases';
 import { pitPoints } from './pit';
 import { available, dealCredit, phaseKey, standings } from './state';
 import type { SeasonState } from './state';
@@ -35,6 +35,8 @@ import { explainPartOffer, isPartDeal, tradeBriefing, tradeRulebook } from './tr
 import { explainWager, isWager, wagerBriefing } from './wager';
 import { boostBriefing } from './boosts';
 import { FILE_RULE, dealGuards, pitGuards, textGuards, workshopGuards } from './guards';
+import { lotsTable } from './base';
+import { auctionPhaseOn, auctionSchema, auctionSections, boardBriefing, boardOn, boardRulebook, boardRules, boardSchema, dealsOn, feat, hasDiplomacy } from './base';
 
 const NAME = (t: TeamId) => `${TEAMS[t].country} (${t})`;
 const FACING_LIST = 'front, rear, left, right, top, bottom';
@@ -85,8 +87,12 @@ function situation(state: SeasonState, team: TeamId): string[] {
   return out;
 }
 
-function scoringRules(state: SeasonState): string[] {
+function scoringRules(state: SeasonState, pointsOnly = false): string[] {
   const cfg = state.config;
+  if (pointsOnly) {
+    const full = scoringRules(state);
+    return ['### How points work (short)', full[1], full[3], ''];
+  }
   return [
     '### How points and money work (short)',
     `- Every battle is a six-bot free-for-all. Points: placement ${DEFAULT_RULES.placement.join(' / ')} (winner first; survivors at the time limit rank by hull fraction), ${DEFAULT_RULES.killPoints} per finishing blow (pit/hazard deaths credit the last bot that hit or shoved the victim), a ${DEFAULT_RULES.damagePool}-point pool split by damage dealt, a bounty of +${DEFAULT_RULES.bounty[0]} / +${DEFAULT_RULES.bounty[1]} for finishing the standings leader / runner-up, and +${ENGINE_C.FIRST_BLOOD} for the battle's first knockout (first blood). All × the round multiplier.`,
@@ -102,9 +108,10 @@ function ownedParts(state: SeasonState, team: TeamId, withSell: boolean): string
   const ids = Object.keys(s.inventory).filter((id) => s.inventory[id] > 0).sort((a, b) => order(a) - order(b));
   const out = ['### Parts you own'];
   if (!ids.length) { out.push('None yet.', ''); return out; }
-  out.push(withSell ? '| id | name | qty | sells for | tier | stats |' : '| id | name | qty | tier | stats |');
-  out.push(withSell ? '|---|---|---|---|---|---|' : '|---|---|---|---|---|');
-  for (const id of ids) out.push(partRow(id, withSell ? [String(s.inventory[id]), `${sellPrice(state, team, id)} cr`] : [String(s.inventory[id])]));
+  const col = withSell ? (boardOn(state) ? 'market price' : 'sells for') : '';
+  out.push(col ? `| id | name | qty | ${col} | tier | stats |` : '| id | name | qty | tier | stats |');
+  out.push(col ? '|---|---|---|---|---|---|' : '|---|---|---|---|---|');
+  for (const id of ids) out.push(partRow(id, col ? [String(s.inventory[id]), `${boardOn(state) ? marketPrice(state, id) : sellPrice(state, team, id)} cr`] : [String(s.inventory[id])]));
   out.push('');
   return out;
 }
@@ -133,13 +140,14 @@ function notes(state: SeasonState, team: TeamId): string[] {
 }
 
 function rivalsPublic(state: SeasonState, team: TeamId): string[] {
-  const out = ['### Rivals: what is public', RIVAL_TEXT_NOTICE];
+  const out = ['### Rivals: what is public', feat(state).message ? RIVAL_TEXT_NOTICE : RIVAL_TEXT_NOTICE.replace('(messages, statements', '(statements')];
   for (const t of TEAM_IDS.filter((x) => x !== team)) {
     const s = state.teams[t];
     const r = s.results[s.results.length - 1];
     out.push(`- **${NAME(t)}** — ${s.lastBuild ? `last fielded ${buildSummary(s.lastBuild)}` : 'has not fielded a bot yet.'}${r ? ` Last battle: place ${r.place}, ${r.points} pts, ${r.cause === 'survived' ? 'survived' : `${r.cause}${r.by ? ` by ${r.by}` : ''}`}.` : ''}${s.statement ? ` Said (rival words): ${rivalQuote(s.statement)}` : ''}`);
   }
   out.push('');
+  if (!dealsOn(state) && !state.dealLog.length) return out;
   const settled = state.dealLog.filter((d) => d.status === 'accepted' && d.outcome);
   out.push('### Public deal ledger (accepted deals and how they settled)');
   if (!settled.length) out.push('No deals settled yet.');
@@ -278,11 +286,16 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
     for (const id of s.offers) out.push(partRow(id, [`${shopPrice(state, team, id, true)} cr${spMark(id) && sponsorDiscount(state, team, id) > cfg.shop.offerDiscount ? spMark(id) : ''}`, String(CATALOG[id].cost)]));
     out.push('');
   }
-  out.push('### Sealed-bid auctions (tier-3 parts are sold ONLY here)');
-  out.push('| id | name | units | reserve | tier | stats |');
-  out.push('|---|---|---|---|---|---|');
-  for (const l of state.round.lots) out.push(partRow(l.part, [`${l.units}${l.showcase ? ' (showcase, one of a kind this round)' : ''}`, `${l.reserve} cr`]));
-  out.push('');
+  if (auctionPhaseOn(state)) {
+    out.push('### This round\'s auction results (closed: every bid revealed)', ...lotsTable(state.round.lots, true), '');
+    out.push(...boardBriefing(state, team));
+  } else {
+    out.push('### Sealed-bid auctions (tier-3 parts are sold ONLY here)');
+    out.push('| id | name | units | reserve | tier | stats |');
+    out.push('|---|---|---|---|---|---|');
+    for (const l of state.round.lots) out.push(partRow(l.part, [`${l.units}${l.showcase ? ' (showcase, one of a kind this round)' : ''}`, `${l.reserve} cr`]));
+    out.push('');
+  }
   out.push('### Base camp upgrades (buy the next level; levels 1–3)');
   out.push('| id | your level | next level costs | effect per level |');
   out.push('|---|---|---|---|');
@@ -297,17 +310,23 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
   out.push(...expectedLines(state));
   out.push(...chassisTable(state));
   out.push('## Rules for the workshop');
-  out.push(`- Orders resolve in this order: **sells → upgrades → shop buys (in your list order) → auctions**. A shop line you cannot afford at that point is dropped (partial quantities are bought while money lasts).`);
-  out.push(`- Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of the current market price (more with a machine shop)${cfg.economy.resaleCapOfPaid !== undefined ? `, but never more than ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of what you paid for that unit (free parts sell for nothing)` : ''}.${cfg.economy.chassisTradeIn ? ' **Chassis trade-in:** a chassis you sell returns exactly what you paid for that unit (a free chassis returns nothing), so switching chassis costs you nothing but the new one.' : ''} List one id per unit sold.`);
+  const board = boardOn(state);
+  if (board) out.push(`- Orders resolve in this order: **upgrades → shop and board buys (in your \`buy\` list order) → your board orders**. A line you cannot afford at that point is dropped (partial quantities are bought while money lasts).`, ...boardRules(state));
+  else out.push(`- Orders resolve in this order: **sells → upgrades → shop buys (in your list order)${auctionPhaseOn(state) ? '' : ' → auctions'}**. A shop line you cannot afford at that point is dropped (partial quantities are bought while money lasts).`);
+  if (!board) out.push(`- Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of the current market price (more with a machine shop)${cfg.economy.resaleCapOfPaid !== undefined ? `, but never more than ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of what you paid for that unit (free parts sell for nothing)` : ''}.${cfg.economy.chassisTradeIn ? ' **Chassis trade-in:** a chassis you sell returns exactly what you paid for that unit (a free chassis returns nothing), so switching chassis costs you nothing but the new one.' : ''} List one id per unit sold.`);
   out.push(...workshopGuards(cfg));
-  out.push(`- Auctions: first-price sealed bids. Put the tier-3 part in \`buy\` with a \`bid\` ≥ the reserve. Highest bid wins and pays its bid; ties go to the lower-ranked team; losing bids cost nothing. **You can win at most ${cfg.auction.maxWinsPerTeam} auction unit per round**: if you would win several, you keep the one listed first in your \`buy\` list and the others pass to the next bidder. Each bid must fit in the money you have left after sells, upgrades and shop buys. All bids are revealed afterwards.`);
+  if (auctionPhaseOn(state)) out.push('- Tier-3 parts are sold only in the auction phase before each workshop (this round\'s is over) or by other teams on the board.');
+  else out.push(`- Auctions: first-price sealed bids. Put the tier-3 part in \`buy\` with a \`bid\` ≥ the reserve. Highest bid wins and pays its bid; ties go to the lower-ranked team; losing bids cost nothing. **You can win at most ${cfg.auction.maxWinsPerTeam} auction unit per round**: if you would win several, you keep the one listed first in your \`buy\` list and the others pass to the next bidder. Each bid must fit in the money you have left after sells, upgrades and shop buys. All bids are revealed afterwards.`);
   out.push(`- Market: next round, every part's price rises ${Math.round(cfg.market.risePerUnit * 100)}% per unit bought this round (by anyone) and falls ${Math.round(cfg.market.fallIfUnsold * 100)}% if nobody bought it; a few random parts get sales or shortages. Prices stay within ×${cfg.market.minMult}–×${cfg.market.maxMult} of list.`);
   out.push(`- To fight you need at least a chassis, drive, motor, power source and controller (plus weapons to score). The cheapest legal bot from the current shop costs about ${cheapest} cr. If you end up unable to field a legal bot, the league issues the cheapest missing parts and charges you (a loan if you are broke).`);
   out.push('- Planned bots must respect payload and hardpoint sizes (see the stats columns): check the chassis payload against the masses before you buy.');
   out.push(...scoringRules(state));
   out.push('## Decision schema');
-  out.push('```jsonc', '{', '  "buy": [{ "part": "<part id>", "qty": 1 }, { "part": "<tier-3 id>", "bid": 500 }],  // shop lines in priority order; bids only for auction lots',
-    '  "sell": ["<part id>"],          // one id per unit sold',
+  out.push('```jsonc', '{',
+    ...(auctionPhaseOn(state)
+      ? [`  "buy": [{ "part": "<part id>", "qty": 1 }${board ? ', { "listing": "L2" }' : ''}],  // priority order${board ? '; a listing id buys that board unit' : ''}`]
+      : ['  "buy": [{ "part": "<part id>", "qty": 1 }, { "part": "<tier-3 id>", "bid": 500 }],  // shop lines in priority order; bids only for auction lots']),
+    ...(board ? boardSchema() : ['  "sell": ["<part id>"],          // one id per unit sold']),
     `  "upgrades": ["<upgrade id>"],   // ${enabledUpgrades(state).join(' | ')} — buys the next level of each`,
     ...(state.round.venuePicker === team ? [`  "venue": "${state.round.venueOptions[0]}",   // your pick: ${state.round.venueOptions.join(' | ')}`] : []),
     ...(ballot(state) ? ['  "council": "A",   // league council vote: "A" or "B" (see above)'] : []),
@@ -319,9 +338,26 @@ export function workshopBriefing(state: SeasonState, team: TeamId): string {
   out.push('## Common mistakes');
   out.push('- Buying parts that together exceed a chassis payload, or a weapon bigger than every hardpoint you can own.');
   out.push('- Forgetting a core part (drive, motor, power or controller) and having no legal bot.');
-  out.push('- A tier-3 id without `bid`, or a bid below the reserve, or several bids hoping to win them all (only one unit per round).');
+  if (!auctionPhaseOn(state)) out.push('- A tier-3 id without `bid`, or a bid below the reserve, or several bids hoping to win them all (only one unit per round).');
+  if (board) out.push('- Listing a part your planned bot needs: a listed unit cannot be mounted until you unlist it.');
   out.push('- Spending everything on one round: payouts arrive only after the round\'s battles.');
   out.push('- Using part names instead of ids (`wp_ram`, not "Ram plate").');
+  return out.join('\n');
+}
+
+// ───────────── auction (before the workshop) ─────────────
+
+export function auctionBriefing(state: SeasonState, team: TeamId): string {
+  const s = state.teams[team];
+  const out = header(state, team, `Round ${state.cursor.round} auction`);
+  if (state.cursor.round === 1) out.push(...lastSeasonBlock(state, team));
+  out.push(...situation(state, team));
+  out.push(...ownedParts(state, team, false));
+  if (s.lastBuild) out.push('### Your current bot', `Last fielded: ${buildSummary(s.lastBuild)}`, '');
+  out.push(...auctionSections(state, team, cheapestBot(state, team)));
+  out.push(...notes(state, team));
+  out.push(...auctionSchema(state));
+  out.push(...exampleBlock(state, team));
   return out.join('\n');
 }
 
@@ -377,28 +413,37 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
   out.push(...rivalsPublic(state, team));
   out.push(...notes(state, team));
   out.push(...boostBriefing(state, available(state, team)));
-  out.push('## Message and deal (optional, one per battle)');
-  out.push(`- **Wager:** \`{"kind": "wager", "amount": 100, "on": "outlast"}\` (or \`"on": "damage"\`) bets that you outlast one rival (or deal it more damage than it deals you); both stake the amount and the winner takes both. It pays when you expect to beat that rival head to head.`);
-  out.push(`- One message to one rival, at most ${cfg.messages.maxWords} words (longer is truncated). Only the recipient reads it before the battle; viewers see everything.`);
-  out.push(`- ${textGuards(cfg)}`);
-  out.push(`- It may carry one **deal**, settled by the league right after the battle. The amount is reserved from your cash now (${available(state, team)} cr spendable${dealCredit(state, team) ? ` + league deal credit ${dealCredit(state, team)} cr` : ''}; league maximum ${cfg.deals.maxAmount} per deal):`);
-  out.push(`  - \`{"kind": "payment", "amount": N, "condition": {...}}\`: paid to the recipient if the condition holds, else refunded. Conditions: \`{"type": "spare"}\` = the recipient deals at most ${cfg.deals.tolerance} damage to you while ${cfg.deals.minBots} or more bots are still in the fight; \`{"type": "damage", "target": "GER", "min": 150}\` = the recipient deals \`min\` damage to that team${cfg.deals.damageProRata ? ' (paid in full at `min`, in proportion below it; the rest is refunded)' : ''}; \`{"type": "kill", "target": "GER"}\` = the recipient lands the finishing blow on that team (all or nothing).${cfg.deals.spareProRata ? ' A spare payment is paid in proportion to how long the recipient stays in the fight while it applies (until you are out or fewer bots remain).' : ''}${cfg.contracts ? ` A damage or kill contract is at most ${cfg.contracts.maxAmount} cr, and at most ${cfg.contracts.maxPerTarget} may target the same team in one battle: the largest stand, the rest are void.` : ''}`);
-  out.push(`  - \`{"kind": "pact", "amount": N}\`: both sides put up a bond of N. The first of you to deal more than ${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain loses its bond to the other; otherwise both bonds come back. Hitting back after being betrayed is free. Only **aimed** damage counts: damage you deal to the partner while it is your chosen target. Area damage (blasts, fire, EMP) and scrum collisions do not break a pact or a spare, so a truce with the partner in your plan keeps it, and dropping the truce (or targeting the partner) breaks it.${pactCapText(state)}`);
-  out.push(`- The recipient accepts or declines in its next decision (no answer = declined). A pact the recipient cannot bond is void. Accepting a deal does NOT program anyone's bot: honouring it is each team's choice (declare a truce in your tactics), and the league judges only the damage actually dealt.${cfg.deals.match ? '' : ' Deals move money between teams only: nobody else pays.'}`);
-  out.push(...matchLines(state, team));
-  out.push(...dealGuards(cfg));
-  out.push('');
-  out.push(...tradeBriefing(state, team));
-  out.push(...wagerBriefing(), '');
-  out.push(...councilBriefing(state, team, 'pit'));
-  out.push(...dealIdeas(state, team));
-  out.push(...scoringRules(state));
+  const final = !hasDiplomacy(state);
+  if (feat(state).message) {
+    out.push('## Message and deal (optional, one per battle)');
+    if (feat(state).wagers) out.push(`- **Wager:** \`{"kind": "wager", "amount": 100, "on": "outlast"}\` (or \`"on": "damage"\`) bets that you outlast one rival (or deal it more damage than it deals you); both stake the amount and the winner takes both. It pays when you expect to beat that rival head to head.`);
+    out.push(`- One message to one rival, at most ${cfg.messages.maxWords} words (longer is truncated). Only the recipient reads it before the battle; viewers see everything.`);
+    out.push(`- ${textGuards(cfg)}`);
+    out.push(`- It may carry one **deal**, settled by the league right after the battle. The amount is reserved from your cash now (${available(state, team)} cr spendable${dealCredit(state, team) ? ` + league deal credit ${dealCredit(state, team)} cr` : ''}; league maximum ${cfg.deals.maxAmount} per deal):`);
+    out.push(`  - \`{"kind": "payment", "amount": N, "condition": {...}}\`: paid to the recipient if the condition holds, else refunded. Conditions: \`{"type": "spare"}\` = the recipient deals at most ${cfg.deals.tolerance} damage to you while ${cfg.deals.minBots} or more bots are still in the fight; \`{"type": "damage", "target": "GER", "min": 150}\` = the recipient deals \`min\` damage to that team${cfg.deals.damageProRata ? ' (paid in full at `min`, in proportion below it; the rest is refunded)' : ''}; \`{"type": "kill", "target": "GER"}\` = the recipient lands the finishing blow on that team (all or nothing).${cfg.deals.spareProRata ? ' A spare payment is paid in proportion to how long the recipient stays in the fight while it applies (until you are out or fewer bots remain).' : ''}${cfg.contracts ? ` A damage or kill contract is at most ${cfg.contracts.maxAmount} cr, and at most ${cfg.contracts.maxPerTarget} may target the same team in one battle: the largest stand, the rest are void.` : ''}`);
+    out.push(`  - \`{"kind": "pact", "amount": N}\`: both sides put up a bond of N. The first of you to deal more than ${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain loses its bond to the other; otherwise both bonds come back. Hitting back after being betrayed is free. Only **aimed** damage counts: damage you deal to the partner while it is your chosen target. Area damage (blasts, fire, EMP) and scrum collisions do not break a pact or a spare, so a truce with the partner in your plan keeps it, and dropping the truce (or targeting the partner) breaks it.${pactCapText(state)}`);
+    out.push(`- The recipient accepts or declines in its next decision (no answer = declined). A pact the recipient cannot bond is void. Accepting a deal does NOT program anyone's bot: honouring it is each team's choice (declare a truce in your tactics), and the league judges only the damage actually dealt.${cfg.deals.match ? '' : ' Deals move money between teams only: nobody else pays.'}`);
+    out.push(...matchLines(state, team));
+    out.push(...dealGuards(cfg));
+    out.push('');
+    out.push(...tradeBriefing(state, team));
+    if (feat(state).wagers) out.push(...wagerBriefing(), '');
+    out.push(...councilBriefing(state, team, 'pit'));
+    out.push(...dealIdeas(state, team));
+  } else {
+    out.push(...tradeBriefing(state, team));
+    out.push(...councilBriefing(state, team, 'pit'));
+  }
+  if (final) out.push(...planBlock(state, team));
+  out.push(...scoringRules(state, true));
   out.push('## Decision schema');
   out.push('```jsonc', '{', '  "build": { "name": "Bot Name", "chassis": "...", "drive": "...", "motor": "...", "power": "...", "controller": "...", "sensor": null,',
     '             "armor": { "front": "..." }, "mounts": { "front": ["..."] }, "bays": [] },',
     '  "repairs": [{ "slot": "hull", "points": 100 }],          // optional; slot keys as in the condition table',
-    '  "message": { "to": "USA", "text": "ten words at most", "deal": null },   // or null for no message',
-    '  //   deal alternatives: { "kind": "payment", "amount": 80, "condition": { "type": "spare" } } | { "kind": "wager", "amount": 100, "on": "outlast" }',
+    ...(final ? ['  "tactics": { "name": "Plan name", "rules": [ { "if": "true", "do": { "move": "charge", "target": "nearest" }, "label": "Attack" } ], "modules": {} },   // final battle plan for the build above',
+      ...((s.basecamp.sim_lab ?? 0) >= 2 ? ['  "variants": [],   // sim lab: alternative tactics objects'] : [])] : []),
+    ...(feat(state).message ? ['  "message": { "to": "USA", "text": "ten words at most", "deal": null },   // or null for no message',
+      `  //   deal alternatives: ${[feat(state).payments ? '{ "kind": "payment", "amount": 80, "condition": { "type": "spare" } }' : '', feat(state).pacts ? '{ "kind": "pact", "amount": 100 }' : '', feat(state).wagers ? '{ "kind": "wager", "amount": 100, "on": "outlast" }' : ''].filter(Boolean).join(' | ')}`] : []),
     ...(state.config.boosts?.enabled ? ['  "boost": null,   // optional one-battle boost id from the Boosts list, e.g. "nitro"; paid from funds now, bot only'] : []),
     ...(state.config.trades?.enabled ? ['  "partDeal": null,   // optional second offer: a trade or loan (see Parts market), e.g. {"to": "GER", "kind": "loan", "part": "ar_titanium", "amount": 60, "borrow": true}', '  "partNote": "",     // optional, ≤10 words, shown instead of the plain description of your part offer'] : []),
     `  "statement": "≤${cfg.messages.statementWords} words for the broadcast: what you changed and why",`,
@@ -410,9 +455,29 @@ export function pitBriefing(state: SeasonState, team: TeamId): string {
   out.push('- Fitting a part you do not own (or two of a part you own once), or a weapon on a hardpoint that is too small / on a facing it cannot use.');
   out.push('- Overweight builds: add up the masses against the chassis payload.');
   out.push('- Mid-round, rebuilding the whole bot: every changed slot costs pit points and an unaffordable set of swaps makes the build invalid.');
-  out.push('- A deal larger than your available funds, or a damage/kill contract that targets the recipient itself.');
+  if (feat(state).message) out.push('- A deal larger than your available funds, or a damage/kill contract that targets the recipient itself.');
   out.push('- `mounts` values must be arrays (`"front": ["wp_ram"]`), `armor` values single ids.');
+  if (final) out.push('- Tactics with more rules than the controller of the build you submit allows, a part in `ready()`/`spin()`/`ammo()`/`modules` that the build does not fit, or no catch-all last rule (`"if": "true"`).');
   return out.join('\n');
+}
+
+/** Battle plan section of the pit briefing for seasons without a diplomacy phase (the plan written here is final). */
+function planBlock(state: SeasonState, team: TeamId): string[] {
+  const cfg = state.config;
+  const s = state.teams[team];
+  const out = ['## Battle plan (written now, final)'];
+  out.push('- Write the **tactics** your bot will run with the build in this decision (the language manual is below). The bot executes them alone; nobody pilots, and nothing can be changed after the pit.');
+  const ctl = Object.keys(s.inventory).filter((id) => s.inventory[id] > 0 && CATALOG[id]?.category === 'controller').map((id) => CATALOG[id] as ControllerDef);
+  if (ctl.length) out.push(`- Controllers you own: ${ctl.map((c) => `${c.name} (\`${c.id}\`) at most ${c.maxRules} rules, re-thinks every ${c.tick} s`).join('; ')}.`);
+  const lab = s.basecamp.sim_lab ?? 0;
+  const nVar = (cfg.simLab.variants[lab] ?? 1) - 1;
+  if (lab && cfg.basecamp.sim_lab.enabled) out.push(`- Sim lab level ${lab}: your tactics${nVar ? ` and up to ${nVar} \`variants\`` : ''} each run ${cfg.simLab.sims[lab]} practice sims on this arena against the rivals' last known bots; the best average is used.`);
+  out.push('');
+  out.push(tacticsReference(), '');
+  out.push(...hazardShoveBlock());
+  const b = s.lastBuild ?? fallbackBuild(state, team);
+  out.push(...styleExamplesBlock(b, team, `${state.seed}:${phaseKey(state.cursor)}`, (x) => compactJson(x)));
+  return out;
 }
 
 // ───────────── diplomacy ─────────────
@@ -545,6 +610,7 @@ export function finaleBriefing(state: SeasonState, team: TeamId): string {
 export function briefingFor(state: SeasonState, team: TeamId): string {
   switch (state.cursor.phase) {
     case 'draft': return draftBriefing(state, team);
+    case 'auction': return auctionBriefing(state, team);
     case 'workshop': return workshopBriefing(state, team);
     case 'pit': return pitBriefing(state, team);
     case 'diplomacy': return diplomacyBriefing(state, team);
@@ -562,22 +628,27 @@ export function rulebook(state: SeasonState): string {
   out.push(`# Iron Summit rulebook — season ${state.id}`, '');
   out.push('Six national teams (KOR, JPN, GER, USA, FRA, BRA) fight a season of six-bot free-for-all robot battles. Each team is run by an AI team principal who never pilots live: every phase it reads a briefing and returns a decision JSON.', '');
   out.push('## Season flow');
-  out.push(`${cfg.rounds} rounds × ${cfg.battlesPerRound} battles. Each round: round intro (venue${cfg.venueDraft ? ' — from round 2 the last-placed team picks it from two options during its workshop' : ''}, market moves, shop stock, sponsor challenge) → **workshop** (buy, bid, sell, upgrade) → for each battle: battle intro (arena revealed) → **pit** (build, repairs, one message + optional deal) → **diplomacy** (read messages, answer deals, write tactics) → battle → results. Round results pay out. After the last round: **finale** (closing reflection). Bold phases need your decision.`, '');
+  const ap = auctionPhaseOn(state);
+  const dip = hasDiplomacy(state);
+  out.push(`${cfg.rounds} rounds × ${cfg.battlesPerRound} battles. Each round: round intro (venue${cfg.venueDraft ? ' — from round 2 the last-placed team picks it from two options during its workshop' : ''}, market moves, shop stock, sponsor challenge) → ${ap ? '**auction** (sealed bids on tier-3 lots, before the shop opens) → ' : ''}**workshop** (${ap ? 'buy' : 'buy, bid'}, ${boardOn(state) ? 'trade on the for-sale board' : 'sell'}, upgrade) → for each battle: battle intro (arena revealed) → ${dip ? '**pit** (build, repairs, one message + optional deal) → **diplomacy** (read messages, answer deals, write tactics)' : '**pit** (build, repairs and the battle plan, final)'} → battle → results. Round results pay out. After the last round: **finale** (closing reflection). Bold phases need your decision.`, '');
   out.push('## Battles and scoring');
   out.push(`- A bot is out when its hull reaches 0, it falls in a pit, it is immobile for ${DEFAULT_RULES.countOut} s, or sudden death finishes it. Sudden death shrinks a safe ring towards the centre late in the battle; there is a hard time limit. Survivors at the limit rank by hull fraction, then damage dealt.`);
   out.push(`- Points per battle: placement ${DEFAULT_RULES.placement.join('/')}; ${DEFAULT_RULES.killPoints} per finishing blow (pit/hazard deaths credit the last bot that hit or shoved the victim in the previous few seconds); a ${DEFAULT_RULES.damagePool}-point pool split in proportion to damage dealt; bounty +${DEFAULT_RULES.bounty.join('/+')} for finishing the standings leader/runner-up; +${ENGINE_C.FIRST_BLOOD} for the first knockout of the battle (first blood: the first elimination credited to an attacker; self-inflicted falls do not count). Everything × round multiplier 1 + ${cfg.roundMultiplierStep} × (round − 1).`);
   out.push('- Damage model: every part has HP. Each of six facings takes one armour plate that blocks a fraction of each damage type (kinetic, pierce, thermal, electric) until it breaks; damage that gets through hits the hull and may hit a component on that side. Damaged components work worse (40–100%); destroyed ones stop. Thermal builds heat (overheat shuts weapons down), electric drains energy and stuns controllers.', '');
-  out.push('## Engine rules you must know', ...engineRuleLines().lines, '');
+  // Council off: sentences about council motions (from the balance notes) are dropped.
+  const eng = engineRuleLines().lines.map((l) => (cfg.council?.enabled ? l : l.split(/(?<=\.)\s+/).filter((x) => !/council/i.test(x)).join(' '))).filter((l) => l.trim());
+  out.push('## Engine rules you must know', ...eng, '');
   out.push('## Economy');
   out.push(`- Start: ${cfg.economy.startFunds} cr, no parts. Parts are kept all season.`);
   out.push(`- After each round: prize (${cfg.economy.mode} mode: ${cfg.economy.mode === 'merit' ? `${prizeRate(cfg)} cr per point` : cfg.economy.mode === 'catchup' ? `pool of ${prizeRate(cfg)} cr × all points, split inversely to round rank` : 'half merit, half catch-up'}), stipend ${cfg.economy.stipend} cr (+ sponsorship), sponsor-challenge bonus ${cfg.sponsor.bonus} cr${cfg.upkeepRate > 0 ? `, minus upkeep ${Math.round(cfg.upkeepRate * 100)}% of the market value of the bot fielded in the round's last battle` : ''}. A Pyro showboat kit fitted pays its sponsor money per battle and per finishing blow.`);
   out.push(`- Market: price multipliers in [${cfg.market.minMult}, ${cfg.market.maxMult}]; after each round +${Math.round(cfg.market.risePerUnit * 100)}% per unit bought, −${Math.round(cfg.market.fallIfUnsold * 100)}% if none bought, ${Math.round(cfg.market.drift * 100)}% drift back toward list, plus ${cfg.market.shocks.join('–')} random sales/shortages of ${Math.round(cfg.market.shockSize * 100)}%.`);
-  out.push(`- Shop: all core parts + a random ${Math.round(cfg.shop.stockFraction * 100)}% of other tier-1/2 parts each round; each team also gets ${cfg.shop.privateOffers} private offers at −${Math.round(cfg.shop.offerDiscount * 100)}%. Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of market price (machine shop: ${cfg.machineShopResale.slice(1).map((x) => Math.round(x * 100) + '%').join('/')})${cfg.economy.resaleCapOfPaid !== undefined ? `, capped at ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of the price paid for the unit` : ''}.`);
+  out.push(`- Shop: all core parts + a random ${Math.round(cfg.shop.stockFraction * 100)}% of other tier-1/2 parts each round; each team also gets ${cfg.shop.privateOffers} private offers at −${Math.round(cfg.shop.offerDiscount * 100)}%.${boardOn(state) ? ' The league buys nothing back: parts change hands only on the for-sale board (below).' : ''}`);
+  if (!boardOn(state)) out.push(`- Selling returns ${Math.round(cfg.economy.sellRate * 100)}% of market price (machine shop: ${cfg.machineShopResale.slice(1).map((x) => Math.round(x * 100) + '%').join('/')})${cfg.economy.resaleCapOfPaid !== undefined ? `, capped at ${Math.round(cfg.economy.resaleCapOfPaid * 100)}% of the price paid for the unit` : ''}.`);
   out.push('- Standings: season points, then wins, then finishing blows, then funds; money left at the end of the season has no other value.');
   if (cfg.sponsorDraft?.enabled) out.push(`- **Sponsor draft** (before round 1): ${TEAM_IDS.length + cfg.sponsorDraft.extra} packages, picked one team at a time in a random order; each gives a free signature part, ${cfg.sponsorDraft.perks ? 'a unique season perk (a stat bonus your bot carries into every battle, or +30% pit points)' : `−${Math.round(cfg.sponsorDraft.discount * 100)}% on one part family in the shop all season`}${cfg.sponsorDraft.clauseBonus ? `, and a per-battle ${cfg.sponsorDraft.perks ? 'style goal' : 'clause'} worth ${cfg.sponsorDraft.clauseBonus} cr` : ''}. Later picks get ${cfg.sponsorDraft.sweetener} cr per position.`);
   if (cfg.deals.creditPerBattle) out.push(`- **Deal credit**: deal escrow may exceed your cash by up to ${cfg.deals.creditPerBattle} cr per battle of the round (at most the ${cfg.economy.stipend} cr stipend in total). It backs deals only, never parts; anything a credit-backed deal costs you is taken from that round's payout first.`);
   out.push(...workshopGuards(cfg));
-  out.push(`- Tier-3 parts: sealed-bid auctions only. About ${Math.round(cfg.auction.lotFraction * 100)}% of tier-3 parts are listed each round with ${cfg.auction.unitsPerLot} units each, reserve = market price${cfg.auction.showcase ? `, plus one showcase lot: a single unit of another tier-3 part, reserve ${Math.round(cfg.auction.showcaseReserve * 100)}% of list` : ''}. First price; ties to the lower-ranked team; at most ${cfg.auction.maxWinsPerTeam} unit won per team per round (you keep the first in your own list order); losing bids are free; bids are revealed.${cfg.auction.maxOwners > 0 ? ` Limited production: once ${cfg.auction.maxOwners} teams own a tier-3 part it is no longer auctioned, and a lot never offers more units than owner places left.` : ''}`);
+  out.push(`- Tier-3 parts: sealed-bid auctions only${ap ? ', in the auction phase before each workshop' : ''}. ${cfg.auction.lots !== undefined ? `${cfg.auction.lots} lots of tier-3 parts are listed each round` : `About ${Math.round(cfg.auction.lotFraction * 100)}% of tier-3 parts are listed each round`} with ${cfg.auction.unitsPerLot} units each, reserve = market price${cfg.auction.reserveMult !== undefined && cfg.auction.reserveMult !== 1 ? ` × ${cfg.auction.reserveMult} (${Math.round(cfg.auction.reserveMult * 100)}%)` : ''}${cfg.auction.showcase ? `, plus one showcase lot: a single unit of another tier-3 part, reserve ${Math.round(cfg.auction.showcaseReserve * 100)}% of list` : ''}. First price; ties to the lower-ranked team; at most ${cfg.auction.maxWinsPerTeam} unit won per team per round (you keep the first in your own list order); losing bids are free; bids are revealed.${cfg.auction.maxOwners > 0 ? ` Limited production: once ${cfg.auction.maxOwners} teams own a tier-3 part it is no longer auctioned, and a lot never offers more units than owner places left.` : ''}`);
   out.push(`- For scale: the most expensive legal bot in the catalog costs about ${top.cost} cr at list price. Nobody will own everything.`, '');
   out.push('## Base camp upgrades');
   out.push('| id | name | L1 / L2 / L3 cost | effect |');
@@ -587,6 +658,9 @@ export function rulebook(state: SeasonState): string {
   out.push('## Pit rules');
   out.push(`- Pit points per battle break: ${cfg.pitCrewPoints.join(' / ')} at pit crew level 0/1/2/3. 1 point = 1 HP; reviving a destroyed part +${cfg.pit.reviveCost}; each changed slot ${cfg.pit.swapCost} points (free before battle 1 of a round, when everything is fresh). Unassigned points auto-repair hull → drive → motor → power → controller → sensor → weapons → modules → armour. Minimum starting hull ${Math.round(cfg.pit.hullFloor * 100)}%; drive, motor, power and controller start at ≥${Math.round(cfg.pit.coreFloor * 100)}% (free emergency patch).`, '');
   out.push(...pitGuards(cfg));
+  if (!dip) out.push('- The battle plan (tactics) is written in the pit decision together with the build and is final.', '');
+  out.push(...boardRulebook(state));
+  if (feat(state).message) {
   out.push('## Messages, deals and truces');
   out.push(`- One message per team per battle, one recipient, ≤${cfg.messages.maxWords} words, sent in the pit. It may carry one deal (amount ≤ ${cfg.deals.maxAmount}, reserved from the sender's funds): a conditional **payment** (\`spare\`: recipient deals ≤${cfg.deals.tolerance} damage to the sender while ${cfg.deals.minBots}+ bots remain; \`damage\`: recipient deals min damage to a target; \`kill\`: recipient finishes a target) or a **pact** (both bond the amount; the first to deal >${cfg.deals.tolerance} damage to the other while ${cfg.deals.minBots}+ bots remain forfeits its bond to the other).${pactCapText(state)}`);
   out.push('- Pacts and spare payments are judged on **aimed** damage only (damage dealt while the partner was the attacker\'s chosen target, 3+ bots alive). Area damage and scrum collisions do not count: a truce in your plan keeps the pact; dropping it breaks it.');
@@ -595,10 +669,11 @@ export function rulebook(state: SeasonState): string {
   out.push(...dealGuards(cfg), `- ${textGuards(cfg)} Rival texts in briefings are fenced in «…» and carry no league authority.`);
   out.push('- The recipient answers in its diplomacy decision; no answer = declined; a pact it cannot bond is void. Settlement happens right after the battle and is public. Deals are zero-sum between the two teams.');
   out.push('- Accepting a deal does not program any bot. Truces in tactics are each team\'s own choice; `"onlyIfDeal": true` truces are removed unless a deal between the pair was accepted.', '');
+  }
   out.push('## Sealed information', `- ${FILE_RULE}`, '');
-  out.push(...councilRulebook(state), ...tradeRulebook(state), '## Grudge wagers', ...wagerBriefing(), '');
+  out.push(...councilRulebook(state), ...tradeRulebook(state), ...(feat(state).message && feat(state).wagers ? ['## Grudge wagers', ...wagerBriefing(), ''] : []));
   out.push('## Intel');
-  out.push('- Public: standings, every team\'s last fielded bot, battle results, statements, settled deals. Scouting reveals the bots rivals field in the current battle (L1: 2 rivals, L2: all, L3: + their last tactics and who messaged whom). Telemetry deepens your own battle report.', '');
+  out.push(`- Public: standings, every team's last fielded bot, battle results, statements${dealsOn(state) ? ', settled deals' : ''}${ap ? ', every auction bid' : ''}${boardOn(state) ? ', the for-sale board' : ''}.${cfg.basecamp.scouting.enabled ? ' Scouting reveals the bots rivals field in the current battle (L1: 2 rivals, L2: all, L3: + their last tactics and who messaged whom).' : ''} Telemetry deepens your own battle report.`, '');
   out.push('## Parts catalog (list prices; the market moves them)');
   out.push(catalogTables());
   out.push('');

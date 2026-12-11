@@ -1,5 +1,6 @@
 // External (LLM) manager loop over briefing/decision files.
 //   init → step (writes briefings, waits) → agents write decisions/<phase>-<TEAM>.json → step (validates, advances) …
+import { applyLeague, checkCarryLeague, hasDiplomacy, leagueFromArgs } from './base';
 import { summarizeSeason } from './carry';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -113,10 +114,14 @@ export function stepSeason(state: SeasonState, force: boolean): StepOutput {
 export function cmdInit(id: string, seed: number, cfg: SeasonConfig, managers = process.argv.includes('--external') ? `external:${argOf('--external')}` : 'external'): void {
   if (existsSync(join(seasonDir(id), 'state.json')) && !process.argv.includes('--overwrite')) throw new Error(`season "${id}" already exists (use --overwrite to replace it)`);
   const state = newState(id, seed, cfg, managers);
+  const lg = leagueFromArgs(process.argv);
+  applyLeague(state, lg.league, lg.brains);
   const carry = argOf('--carry');
   if (process.argv.includes('--carry')) {
     if (!carry || !existsSync(join(seasonDir(carry), 'state.json'))) throw new Error(`--carry: no season "${carry}"`);
-    state.previous = summarizeSeason(loadState(carry));
+    const prev = loadState(carry);
+    checkCarryLeague(prev, state);
+    state.previous = summarizeSeason(prev);
   }
   writeText(id, 'rulebook.md', rulebook(state));
   const out = stepSeason(state, false);
@@ -141,7 +146,8 @@ export function cmdStep(id: string, force: boolean): void {
 export function cmdStatus(id: string): void {
   const state = loadState(id);
   const key = phaseKey(state.cursor);
-  console.log(`season ${state.id} (seed ${state.seed}, managers ${state.managers}, ${state.config.rounds}×${state.config.battlesPerRound}, ${state.config.economy.mode})`);
+  console.log(`season ${state.id} (seed ${state.seed}, managers ${state.managers}, ${state.config.rounds}×${state.config.battlesPerRound}, ${state.config.economy.mode})${state.league ? ` — league ${state.league.id} "${state.league.name}"` : ''}`);
+  console.log(`flow per round: ${state.config.features?.auctionPhase ? 'auction → ' : ''}workshop → per battle: pit → ${hasDiplomacy(state) ? 'diplomacy → ' : ''}battle`);
   console.log(`phase: ${key}${isAgentPhase(state) ? ' (waiting for decisions)' : ''}`);
   if (isAgentPhase(state)) {
     for (const t of waitingTeams(state)) {

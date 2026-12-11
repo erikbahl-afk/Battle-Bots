@@ -208,6 +208,13 @@ export interface SeasonConfig {
     maxPartsOut: number;
   };
 
+  /**
+   * Base game switches (owner pass "base game first"). Absent (seasons created before it) = classic: every feature on,
+   * auctions in the workshop, league selling. Council, part offers and pit boosts use their own `enabled` flags and
+   * league matching uses `deals.match`.
+   */
+  features?: Features;
+
   sponsor: {
     /** Cash bonus for winning the round's sponsor challenge. */
     bonus: number;
@@ -232,6 +239,21 @@ export interface SeasonConfig {
   simLab: { sims: number[]; variants: number[] };
 }
 
+export interface Features {
+  /** The 10-word pre-battle message (carries payments, pacts and wagers). */
+  message: boolean;
+  payments: boolean;
+  pacts: boolean;
+  wagers: boolean;
+  /** Sealed-bid auction as its own phase before the workshop (the workshop then takes no bids). */
+  auctionPhase: boolean;
+  /** For-sale board between teams replaces league selling. */
+  board: boolean;
+}
+
+/** Features of seasons created before the switches existed (and of the "classic" preset). */
+export const CLASSIC_FEATURES: Features = { message: true, payments: true, pacts: true, wagers: true, auctionPhase: false, board: false };
+
 const UP_COST = [300, 500, 800];
 
 export const DEFAULT_CONFIG: SeasonConfig = {
@@ -243,16 +265,17 @@ export const DEFAULT_CONFIG: SeasonConfig = {
   shop: { stockFraction: 0.6, privateOffers: 4, offerDiscount: 0.2, maxQty: 4 },
   auction: { lotFraction: 0.35, unitsPerLot: 2, showcase: true, showcaseReserve: 0.4, maxWinsPerTeam: 1, maxOwners: 2, lots: 2, reserveMult: 0.75 },
   pit: { basePoints: 150, reviveCost: 30, swapCost: 40, hullFloor: 0.25, coreFloor: 0.25, benchKeepsDamage: true },
-  deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 0, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true, damageProRata: true, match: { payment: 0.5, pact: 0.25, capPerBattle: 50 } },
+  deals: { tolerance: 30, minBots: 3, maxAmount: 600, creditPerBattle: 0, minAmount: 25, minDamage: 100, pactVictimShare: 0.5, spareProRata: true, damageProRata: true },
   upkeepRate: 0,
   venueDraft: true,
   venueMaxRounds: 2,
   sponsorDraft: { enabled: true, extra: 2, discount: 0, partMin: 180, partMax: 290, sweetener: 40, clauseBonus: 50, perks: true },
-  council: { enabled: true, solidarity: 200 },
-  trades: { enabled: true, maxPartsOut: 2 },
+  council: { enabled: false, solidarity: 200 },
+  trades: { enabled: false, maxPartsOut: 2 },
   pacts: { maxRivals: 2 },
   contracts: { maxAmount: 150, maxPerTarget: 2 },
-  boosts: { enabled: true, perBattle: 1 },
+  boosts: { enabled: false, perBattle: 1 },
+  features: { message: false, payments: false, pacts: false, wagers: false, auctionPhase: true, board: true },
   sponsor: { bonus: 150 },
   messages: { maxWords: 10, statementWords: 40, reflectionWords: 60, reactionWords: 25, notesChars: 3000, charsPerWord: 12 },
   basecamp: {
@@ -266,7 +289,7 @@ export const DEFAULT_CONFIG: SeasonConfig = {
         'see the builds 2 random rivals are fielding in this battle',
         'see the builds every rival is fielding in this battle',
         '+ every rival\'s tactics from their last battle and who messaged whom last battle',
-      ], cost: UP_COST, enabled: true,
+      ], cost: UP_COST, enabled: false, // base game: scouting reads the diplomacy phase, which is parked
     },
     telemetry: {
       id: 'telemetry', name: 'Telemetry', desc: 'Detail of your own battle report.',
@@ -307,10 +330,33 @@ export function roundMultiplier(cfg: SeasonConfig, round: number): number {
   return Math.round((1 + cfg.roundMultiplierStep * (round - 1)) * 100) / 100;
 }
 
-/** Deep-merge overrides into a copy of the default config. */
-export function makeConfig(over: DeepPartial<SeasonConfig> = {}): SeasonConfig {
+/**
+ * "classic" = every feature on, as before the base-game pass (deals, pacts, wagers, league match, message, council,
+ * part offers, pit boosts, scouting; auctions in the workshop; league selling). Applied under the overrides.
+ */
+export const CLASSIC_PRESET: DeepPartial<SeasonConfig> = {
+  deals: { match: { payment: 0.5, pact: 0.25, capPerBattle: 50 } },
+  council: { enabled: true } as never,
+  trades: { enabled: true } as never,
+  boosts: { enabled: true } as never,
+  basecamp: { scouting: { enabled: true } } as DeepPartial<SeasonConfig['basecamp']>,
+};
+
+export type Preset = 'base' | 'classic';
+
+/** Deep-merge overrides into a copy of the default config (`preset` "classic" = everything on, see CLASSIC_PRESET). */
+export function makeConfig(over: DeepPartial<SeasonConfig> = {}, preset: Preset = 'base'): SeasonConfig {
   const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG)) as SeasonConfig;
+  if (preset === 'classic') {
+    merge(base, JSON.parse(JSON.stringify(CLASSIC_PRESET)));
+    delete base.features;
+  }
   return merge(base, over) as SeasonConfig;
+}
+
+/** The season's feature switches (absent = classic). */
+export function featuresOf(cfg: SeasonConfig): Features {
+  return cfg.features ?? CLASSIC_FEATURES;
 }
 
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? (T[K] extends unknown[] ? T[K] : DeepPartial<T[K]>) : T[K] };

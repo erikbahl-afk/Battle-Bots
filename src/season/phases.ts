@@ -30,6 +30,8 @@ import { judgeClauses, sponsorMods, sponsorOf } from './sponsors';
 import { GOALS } from './goals';
 import { measureCouncil } from './councileffect';
 import { venueFull } from './state';
+import { applyBoardOrders, auctionPhaseOn, boardOn, buyListing, checkListingLine, emptyBoardInfo, feat, hasDiplomacy, listingInfo, openListings, resolveAuctionPhase } from './base';
+import type { AuctionDecision } from './base';
 import { applyMatch, standingsLeaders } from './match';
 import { battleAwards, newsLines, pickChallenge, seasonAwards, judgeChallenge, commentaryLines } from './showbits';
 import {
@@ -94,6 +96,7 @@ export function resolveAgent(state: SeasonState, decisions: DecisionMap, hooks: 
     reports.push({ team: t, fallback: !chk.ok, errors: chk.errors, warnings: chk.warnings });
   }
   if (phase === 'draft') resolveDraft(state, waiting[0], chosen[waiting[0]] as DraftDecision);
+  else if (phase === 'auction') resolveAuctionPhase(state, chosen as Record<TeamId, AuctionDecision>);
   else if (phase === 'workshop') resolveWorkshop(state, chosen as Record<TeamId, WorkshopDecision>);
   else if (phase === 'pit') resolvePit(state, chosen as Record<TeamId, PitDecision>);
   else if (phase === 'diplomacy') resolveDiplomacy(state, chosen as Record<TeamId, DiplomacyDecision>);
@@ -110,10 +113,17 @@ export function fallbackDecision(state: SeasonState, team: TeamId): WorkshopDeci
   switch (state.cursor.phase) {
     case 'draft':
       return fallbackDraft(state, team);
+    case 'auction':
+      return { bids: [], statement: '', notes: s.notes } as never;
     case 'workshop':
       return { buy: [], sell: [], upgrades: [], statement: '', notes: s.notes };
     case 'pit': {
       const build = fallbackBuild(state, team);
+      if (!hasDiplomacy(state)) {
+        const prev = s.lastTactics;
+        const tactics = prev && validateTactics(prev, build).errors.length === 0 ? prev : DEFAULT_TACTICS;
+        return { build, tactics, statement: '', notes: s.notes };
+      }
       return { build, message: null, statement: '', notes: s.notes };
     }
     case 'diplomacy': {
@@ -187,6 +197,7 @@ function roundIntro(state: SeasonState): void {
   if (r === 1 && state.scenes.length === 0) state.scenes.push(seasonIntroScene(state));
   const prevBought = r > 1 ? state.round.bought : null;
   const prevRound = state.round;
+  if (r > 1) state.lastLots = prevRound.lots;
   state.round = emptyRound();
   if (prevBought) state.round.lastBought = { ...prevBought };
   state.round.marketNotes = moveMarket(state, rng.fork(1), prevBought);
@@ -228,7 +239,7 @@ function roundIntro(state: SeasonState): void {
     state.cursor = { phase: 'draft', round: r, battle: 1 };
     return;
   }
-  state.cursor = { phase: 'workshop', round: r, battle: 0 };
+  state.cursor = { phase: auctionPhaseOn(state) ? 'auction' : 'workshop', round: r, battle: 0 };
 }
 
 function seasonIntroScene(state: SeasonState): Scene {
@@ -236,16 +247,17 @@ function seasonIntroScene(state: SeasonState): Scene {
   return {
     type: 'season_intro', title: state.title,
     ...(state.previous ? { previous: { id: state.previous.id, champion: state.previous.champion, table: state.previous.table } } : {}),
-    blurb: `Six national teams, ${cfg.rounds} rounds of ${cfg.battlesPerRound} six-bot free-for-alls. Each team is run by an AI principal who buys the parts, designs the bot, writes its battle program and negotiates with rivals. Nobody pilots live.`,
+    blurb: `Six national teams, ${cfg.rounds} rounds of ${cfg.battlesPerRound} six-bot free-for-alls. Each team is run by an AI principal who buys the parts, designs the bot${hasDiplomacy(state) ? ', writes its battle program and negotiates with rivals' : ' and writes its battle program'}. Nobody pilots live.`,
     teams: TEAM_LIST,
     rules: [
       `Placement ${DEFAULT_RULES.placement.join('/')} points, ${DEFAULT_RULES.killPoints} per finishing blow, a ${DEFAULT_RULES.damagePool}-point damage pool, bounty +${DEFAULT_RULES.bounty.join('/+')} for finishing the leader/runner-up, +${ENGINE_C.FIRST_BLOOD} for the first knockout.`,
       `Points are multiplied by 1 + ${cfg.roundMultiplierStep} × (round − 1): late rounds matter more.`,
       `Start: ${cfg.economy.startFunds} cr and no parts. Each round pays ${prizeRate(cfg)} cr per point (${cfg.economy.mode} mode) plus a ${cfg.economy.stipend} cr stipend.`,
-      'Tier-3 parts are sold only by sealed-bid auction, at most one unit per team per round.',
+      `Tier-3 parts are sold only by sealed-bid auction${auctionPhaseOn(state) ? ', held before the shop opens' : ''}, at most one unit per team per round.`,
       ...(cfg.sponsorDraft?.enabled ? [`Before round 1 every team drafts a season sponsor: a free signature part and ${cfg.sponsorDraft.perks ? 'a unique perk and style goal' : `${Math.round(cfg.sponsorDraft.discount * 100)}% off one family of parts all season`}.`] : []),
       'Damage carries over between the battles of a round; everything is repaired between rounds.',
-      `One 10-word message per battle, optionally carrying a deal the league settles: a conditional payment, a pact with bonds or a wager.${cfg.trades?.enabled ? ' Teams can also sell or lend each other parts.' : ''}${cfg.council?.enabled ? ' Each round the league council votes on a rule change, and votes can be bought.' : ''}`,
+      ...(feat(state).message ? [`One 10-word message per battle, optionally carrying a deal the league settles: a conditional payment, a pact with bonds or a wager.${cfg.trades?.enabled ? ' Teams can also sell or lend each other parts.' : ''}${cfg.council?.enabled ? ' Each round the league council votes on a rule change, and votes can be bought.' : ''}`] : []),
+      ...(boardOn(state) ? ['Teams sell parts to each other on a for-sale board (the league buys nothing back); a seller may refuse named rivals.'] : []),
     ],
   };
 }
@@ -257,11 +269,31 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
   const r = state.cursor.round;
   const cards = {} as Record<TeamId, WorkshopCard>;
   const plans = {} as Record<TeamId, ReturnType<typeof planWorkshop>>;
+  const onBoard = boardOn(state);
+  const boardInfo = emptyBoardInfo(state);
+  // Board purchases: a contested unit goes to the lower-ranked requester; if it cannot pay at that point of its own
+  // list, the unit passes to the next requester (plans are recomputed until stable).
+  let boardWinners: Record<string, TeamId> | undefined;
+  if (onBoard) {
+    const ranks0 = rankMap(state);
+    const excluded = new Set<string>();
+    for (let iter = 0; iter < 12; iter++) {
+      boardWinners = {};
+      for (const t of TEAM_IDS) for (const line of decisions[t].buy ?? []) {
+        const lid = line && typeof line === 'object' ? line.listing : undefined;
+        if (typeof lid !== 'string' || excluded.has(`${lid}:${t}`) || !checkListingLine(state, t, lid, 0, [])) continue;
+        if (!boardWinners[lid] || ranks0[t] > ranks0[boardWinners[lid]]) boardWinners[lid] = t;
+      }
+      for (const t of TEAM_IDS) plans[t] = planWorkshop(state, t, decisions[t], boardWinners);
+      let changed = false;
+      for (const [lid, w] of Object.entries(boardWinners)) if (!plans[w].buys.some((b) => b.listing === lid)) { excluded.add(`${lid}:${w}`); changed = true; }
+      if (!changed) break;
+    }
+  } else for (const t of TEAM_IDS) plans[t] = planWorkshop(state, t, decisions[t]);
   for (const t of TEAM_IDS) {
     const s = state.teams[t];
     const d = decisions[t];
-    const plan = planWorkshop(state, t, d);
-    plans[t] = plan;
+    const plan = plans[t];
     const card: WorkshopCard = {
       team: t, fundsBefore: Math.round(s.funds), fundsAfter: 0, bought: [], sold: [], upgrades: [], inventory: {}, basecamp: {},
       ...(s.lastBuild ? { build: s.lastBuild } : {}), statement: d.statement ?? '', ...(d.lesson ? { lesson: d.lesson } : {}),
@@ -280,6 +312,14 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
       card.upgrades.push({ id: u.id, name: cfg.basecamp[u.id].name, level: u.level, price: u.price });
     }
     for (const b of plan.buys) {
+      if (b.via === 'board') {
+        const l = openListings(state).find((x) => x.id === b.listing);
+        if (!l || boardWinners?.[l.id] !== t) continue;
+        buyListing(state, t, l, boardInfo);
+        card.bought.push({ id: b.id, name: CATALOG[b.id].name, price: b.price, via: 'board', listing: l.id });
+        if (cards[l.seller]) cards[l.seller].sold.push({ id: l.part, name: CATALOG[l.part].name, price: l.price, to: t, listing: l.id });
+        continue;
+      }
       addInv(s.inventory, b.id, 1);
       recordPaid(state, t, b.id, b.price);
       s.funds -= b.price;
@@ -291,25 +331,33 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
     s.statement = d.statement ?? '';
     cards[t] = card;
   }
-  // Sealed-bid auctions.
-  const bids: Bid[] = [];
-  for (const t of TEAM_IDS) for (const b of plans[t].bids) if (b.bid <= available(state, t)) bids.push({ team: t, lot: b.lot, bid: b.bid, pref: b.pref });
-  const ranks = rankMap(state);
-  const winners = resolveAuctions(state.round.lots, bids, ranks, cfg.auction.maxWinsPerTeam);
-  state.round.lots.forEach((lot, i) => {
-    lot.bids = bids.filter((b) => b.lot === i)
-      .sort((a, b) => b.bid - a.bid || ranks[b.team] - ranks[a.team])
-      .map((b) => ({ team: b.team, bid: b.bid, won: winners.includes(b) }));
-  });
-  for (const w of winners) {
-    const s = state.teams[w.team];
-    const id = state.round.lots[w.lot].part;
-    s.funds -= w.bid;
-    s.ledger.parts += w.bid;
-    addInv(s.inventory, id, 1);
-    recordPaid(state, w.team, id, w.bid);
-    state.round.bought[id] = (state.round.bought[id] ?? 0) + 1;
-    cards[w.team].bought.push({ id, name: CATALOG[id].name, price: w.bid, via: 'auction' });
+  // Sealed-bid auctions (classic seasons; otherwise resolved in the auction phase before the workshop).
+  if (!auctionPhaseOn(state)) {
+    const bids: Bid[] = [];
+    for (const t of TEAM_IDS) for (const b of plans[t].bids) if (b.bid <= available(state, t)) bids.push({ team: t, lot: b.lot, bid: b.bid, pref: b.pref });
+    const ranks = rankMap(state);
+    const winners = resolveAuctions(state.round.lots, bids, ranks, cfg.auction.maxWinsPerTeam);
+    state.round.lots.forEach((lot, i) => {
+      lot.bids = bids.filter((b) => b.lot === i)
+        .sort((a, b) => b.bid - a.bid || ranks[b.team] - ranks[a.team])
+        .map((b) => ({ team: b.team, bid: b.bid, won: winners.includes(b) }));
+    });
+    for (const w of winners) {
+      const s = state.teams[w.team];
+      const id = state.round.lots[w.lot].part;
+      s.funds -= w.bid;
+      s.ledger.parts += w.bid;
+      addInv(s.inventory, id, 1);
+      recordPaid(state, w.team, id, w.bid);
+      state.round.bought[id] = (state.round.bought[id] ?? 0) + 1;
+      cards[w.team].bought.push({ id, name: CATALOG[id].name, price: w.bid, via: 'auction' });
+    }
+  }
+  // Board: sellers whose card was written before the sale; then unlistings, re-pricing and new listings.
+  if (onBoard) {
+    for (const x of boardInfo.sold) if (!cards[x.seller].sold.some((y) => y.listing === x.id)) cards[x.seller].sold.push({ id: x.part, name: x.name, price: x.price, to: x.buyer, listing: x.id });
+    for (const t of TEAM_IDS) if (plans[t].board) applyBoardOrders(state, t, plans[t].board!, boardInfo);
+    boardInfo.standing = openListings(state).map(listingInfo);
   }
   // Venue draft.
   let pickedBy: TeamId | null = null;
@@ -328,7 +376,7 @@ function resolveWorkshop(state: SeasonState, decisions: Record<TeamId, WorkshopD
   }
   state.scenes.push({
     type: 'workshop', round: r, cards: TEAM_IDS.map((t) => cards[t]), auctions: state.round.lots,
-    venue: venueTheme(state.round.venue), venuePickedBy: pickedBy, ...(council ? { council } : {}),
+    venue: venueTheme(state.round.venue), venuePickedBy: pickedBy, ...(council ? { council } : {}), ...(onBoard ? { board: boardInfo } : {}),
   });
   state.cursor = { phase: 'battle_intro', round: r, battle: 1 };
 }
@@ -400,6 +448,13 @@ function resolvePit(state: SeasonState, decisions: Record<TeamId, PitDecision>):
       return { team: t, bot: s.build!.name, health: r2((s.battleCondition?.hull ?? max) / max) };
     });
   }
+  if (!hasDiplomacy(state)) {
+    // No diplomacy phase: the plan written in the pit is final.
+    const plans = TEAM_IDS.map((t) => applyTactics(state, t, decisions[t].tactics!, decisions[t].variants, () => false));
+    state.scenes.push({ type: 'pit', round: c.round, battle: c.battle, cards, plans });
+    state.cursor = { ...c, phase: 'battle' };
+    return;
+  }
   state.scenes.push({ type: 'pit', round: c.round, battle: c.battle, cards });
   state.cursor = { ...c, phase: 'diplomacy' };
 }
@@ -440,27 +495,8 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
   for (const t of TEAM_IDS) {
     const s = state.teams[t];
     const d = decisions[t];
-    let chosenTactics = d.tactics;
-    const lab = s.basecamp.sim_lab ?? 0;
-    if (lab > 0 && state.config.basecamp.sim_lab.enabled && (state.config.simLab.sims[lab] ?? 0) > 0) {
-      const cands = [d.tactics, ...(d.variants ?? [])].map((x) => stripTruces(x, t, dealBetween));
-      const { best, report } = runSimLab(state, t, cands);
-      chosenTactics = [d.tactics, ...(d.variants ?? [])][best];
-      s.simLab = report;
-    }
-    const tactics: Tactics = JSON.parse(JSON.stringify(chosenTactics));
-    if (tactics.truces) {
-      tactics.truces = tactics.truces.filter((tr) => !tr.onlyIfDeal || dealBetween(t, tr.with));
-      for (const tr of tactics.truces) delete tr.onlyIfDeal;
-      if (!tactics.truces.length) delete tactics.truces;
-    }
-    s.tactics = tactics;
+    plans.push(applyTactics(state, t, d.tactics, d.variants, dealBetween));
     s.notes = d.notes ?? s.notes;
-    plans.push({
-      team: t, tacticsName: tactics.name ?? 'Unnamed plan',
-      rules: tactics.rules.map((r, i) => ({ label: r.label ?? `Rule ${i + 1}`, if: r.if, move: describeMove(r.do) })),
-      truces: (tactics.truces ?? []).map((tr) => tr.with),
-    });
     for (const r of d.reactions ?? []) {
       if (!state.battle.messages.some((m) => m.from === r.about && m.to === t)) continue;
       reactions.push({ team: t, about: r.about, stance: r.stance, comment: r.comment });
@@ -472,6 +508,31 @@ function resolveDiplomacy(state: SeasonState, decisions: Record<TeamId, Diplomac
     deals: state.battle.deals.map((d) => ({ ...d })), reactions, plans,
   });
   state.cursor = { ...c, phase: 'battle' };
+}
+
+/** Fix a team's battle plan (sim lab picks among variants; deal-only truces dropped without a deal). */
+function applyTactics(state: SeasonState, t: TeamId, main: Tactics, variants: Tactics[] | undefined, dealBetween: (a: TeamId, b: TeamId) => boolean): PlanCard {
+  const s = state.teams[t];
+  let chosenTactics = main;
+  const lab = s.basecamp.sim_lab ?? 0;
+  if (lab > 0 && state.config.basecamp.sim_lab.enabled && (state.config.simLab.sims[lab] ?? 0) > 0) {
+    const cands = [main, ...(variants ?? [])].map((x) => stripTruces(x, t, dealBetween));
+    const { best, report } = runSimLab(state, t, cands);
+    chosenTactics = [main, ...(variants ?? [])][best];
+    s.simLab = report;
+  }
+  const tactics: Tactics = JSON.parse(JSON.stringify(chosenTactics));
+  if (tactics.truces) {
+    tactics.truces = tactics.truces.filter((tr) => !tr.onlyIfDeal || dealBetween(t, tr.with));
+    for (const tr of tactics.truces) delete tr.onlyIfDeal;
+    if (!tactics.truces.length) delete tactics.truces;
+  }
+  s.tactics = tactics;
+  return {
+    team: t, tacticsName: tactics.name ?? 'Unnamed plan',
+    rules: tactics.rules.map((r, i) => ({ label: r.label ?? `Rule ${i + 1}`, if: r.if, move: describeMove(r.do) })),
+    truces: (tactics.truces ?? []).map((tr) => tr.with),
+  };
 }
 
 function stripTruces(x: Tactics, team: TeamId, dealBetween: (a: TeamId, b: TeamId) => boolean): Tactics {

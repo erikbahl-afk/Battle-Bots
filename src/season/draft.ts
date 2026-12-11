@@ -109,7 +109,7 @@ export function resolveDraft(state: SeasonState, team: TeamId, d: DraftDecision)
     return;
   }
   state.scenes.push({ type: 'draft', round: state.cursor.round, battle: 0, picks: draft.picks.map((p) => ({ ...p })), unpicked: remainingSponsors(state) });
-  state.cursor = { phase: 'workshop', round: state.cursor.round, battle: 0 };
+  state.cursor = { phase: state.config.features?.auctionPhase ? 'auction' : 'workshop', round: state.cursor.round, battle: 0 };
 }
 
 // ───────────── briefing ─────────────

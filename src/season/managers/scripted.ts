@@ -20,6 +20,8 @@ import { remainingSponsors } from '../draft';
 import type { DraftDecision } from '../draft';
 import { familyOf } from '../sponsors';
 import { available, phaseKey, standings } from '../state';
+import { auctionPhaseOn, bargains, boardOn, feat, hasDiplomacy, scriptedBoardOrders } from '../base';
+import type { AuctionDecision } from '../base';
 import type { SeasonState } from '../state';
 
 export interface Personality {
@@ -210,6 +212,12 @@ export function scriptedWorkshop(state: SeasonState, team: TeamId): WorkshopDeci
     }
     for (const [id, n] of Object.entries(s.inventory)) for (let k = keep[id] ?? 0; k < n; k++) sell.push(id);
   }
+  // For-sale board (seasons with the board): spares are listed instead of sold; needed parts at a bargain are bought first.
+  let board: ReturnType<typeof scriptedBoardOrders> | undefined;
+  if (boardOn(state)) {
+    board = scriptedBoardOrders(state, team, sell.splice(0), (x) => rng.chance(x));
+    for (const l of bargains(state, team, need)) if (l.price <= funds) { buy.push({ listing: l.id }); funds -= l.price; need.splice(need.indexOf(l.part), 1); }
+  }
   // Shop parts for the target rung first, then sealed bids, then pre-buys for the rung after (minus what the bids need).
   const nTarget = target ? missing(target.build, s.inventory).length : 0;
   const shopBuy = (ids: string[], budget: number) => {
@@ -225,7 +233,7 @@ export function scriptedWorkshop(state: SeasonState, team: TeamId): WorkshopDeci
   const wanted = need.filter((id) => isAuctionPart(id) && state.round.lots.some((l) => l.part === id));
   for (const a of lad) for (const id of partsOf(a.build)) if (isAuctionPart(id) && !wanted.includes(id) && !(s.inventory[id] > 0) && state.round.lots.some((l) => l.part === id)) wanted.push(id);
   const bids: WorkshopDecision['buy'] = [];
-  for (const id of wanted.slice(0, 3)) {
+  for (const id of auctionPhaseOn(state) ? [] : wanted.slice(0, 3)) {
     const lot = state.round.lots.find((l) => l.part === id)!;
     let bid = Math.round(lot.reserve * (1 + p.bidAggro * rng.range(0.5, 1.5)));
     if (funds > 1500) bid = Math.max(bid, Math.round(Math.min(funds * 0.45, lot.reserve * 2.2)));
@@ -241,7 +249,29 @@ export function scriptedWorkshop(state: SeasonState, team: TeamId): WorkshopDeci
     : rng.pick(p.lines.statement);
   const lesson = state.cursor.round >= 2 ? scriptedLesson(state, team) : undefined;
   const council = scriptedVote(state, team);
-  return { buy, sell, upgrades, ...(venue ? { venue } : {}), ...(council ? { council } : {}), statement, ...(lesson ? { lesson } : {}), notes: `Ladder target: ${target?.id ?? 'complete'}.` };
+  return { buy, sell, ...(board ? { board } : {}), upgrades, ...(venue ? { venue } : {}), ...(council ? { council } : {}), statement, ...(lesson ? { lesson } : {}), notes: `Ladder target: ${target?.id ?? 'complete'}.` };
+}
+
+/** Auction phase (before the shop opens): bid on tier-3 lots the ladder needs, keeping money for the shop parts. */
+export function scriptedAuction(state: SeasonState, team: TeamId): AuctionDecision {
+  const p = PERSONALITIES[team];
+  const s = state.teams[team];
+  const rng = rngFor(state, team, 'auction');
+  const lad = ladder(p);
+  const target = targetRung(state, p);
+  const shopNeed = target ? missing(target.build, s.inventory).filter((id) => !isAuctionPart(id)) : [];
+  let funds = Math.max(0, available(state, team) - shopNeed.reduce((a, id) => a + (CATALOG[id]?.cost ?? 0), 0));
+  const wanted: string[] = [];
+  for (const a of lad) for (const id of partsOf(a.build)) if (isAuctionPart(id) && !wanted.includes(id) && !(s.inventory[id] > 0) && state.round.lots.some((l) => l.part === id)) wanted.push(id);
+  const bids: AuctionDecision['bids'] = [];
+  for (const id of wanted.slice(0, 3)) {
+    const lot = state.round.lots.find((l) => l.part === id)!;
+    let bid = Math.round(lot.reserve * (1 + p.bidAggro * rng.range(0.5, 1.5)));
+    if (funds > 1500) bid = Math.max(bid, Math.round(Math.min(funds * 0.45, lot.reserve * 2.2)));
+    bid = Math.min(funds, bid);
+    if (bid >= lot.reserve) bids.push({ part: id, bid });
+  }
+  return { bids, statement: bids.length ? `We want the ${CATALOG[bids[0].part]?.name ?? bids[0].part}. ${rng.pick(p.lines.statement)}` : rng.pick(p.lines.statement), notes: s.notes };
 }
 
 function inStock(state: SeasonState, team: TeamId, id: string): boolean {
@@ -353,7 +383,7 @@ export function scriptedPit(state: SeasonState, team: TeamId): PitDecision {
     if (planPit(state, team, build).errors.length && s.lastBuild) build = s.lastBuild;
   }
   if (validateBuild(build, s.inventory).length || planPit(state, team, build).errors.length) build = fallbackBuild(state, team);
-  const message = makeMessage(state, team, rng);
+  const message = feat(state).message ? makeMessage(state, team, rng) : null;
   // Second offer slot: sometimes a trade, loan, buy request or borrow request (so sims exercise them).
   const left = available(state, team) - (message?.deal?.kind === 'pact' || message?.deal?.kind === 'payment' ? message.deal.amount : 0);
   const po = rng.chance(0.35) ? scriptedPartOffer(state, team, (xs) => rng.pick(xs), (x) => rng.chance(x), Math.max(0, left)) : null;
@@ -362,6 +392,13 @@ export function scriptedPit(state: SeasonState, team: TeamId): PitDecision {
   const spare = left - (po ? partSenderEscrow(po.deal) : 0);
   const boost = boostsOn(state) && spare >= 300 && rng.chance(0.35) ? rng.pick(boostItems(state).filter((b) => b.price <= spare - 150)) ?? null : null;
   const lesson = s.results.length ? scriptedLesson(state, team) : undefined;
+  if (!hasDiplomacy(state)) {
+    // No diplomacy phase: the plan is written in the pit (final).
+    const best = ladder(p).find((a) => validateTactics(a.tactics, build).errors.length === 0 && sameWeapons(a.build, build))
+      ?? ladder(p).find((a) => validateTactics(a.tactics, build).errors.length === 0);
+    const tactics: Tactics = clone(best?.tactics ?? DEFAULT_TACTICS);
+    return { build, tactics, ...(boost ? { boost: boost.id } : {}), statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
+  }
   return { build, message, ...(partDeal ? { partDeal: partDeal as never } : {}), ...(boost ? { boost: boost.id } : {}) /* raw decision shape: {to, kind, ...} */, statement: rng.pick(p.lines.statement), ...(lesson ? { lesson } : {}), notes: s.notes };
 }
 
@@ -533,6 +570,7 @@ export function scriptedFinale(state: SeasonState, team: TeamId): FinaleDecision
 export function scriptedDecide(state: SeasonState, team: TeamId): unknown {
   switch (state.cursor.phase) {
     case 'draft': return scriptedDraft(state, team);
+    case 'auction': return scriptedAuction(state, team);
     case 'workshop': return scriptedWorkshop(state, team);
     case 'pit': return scriptedPit(state, team);
     case 'diplomacy': return scriptedDiplomacy(state, team);
